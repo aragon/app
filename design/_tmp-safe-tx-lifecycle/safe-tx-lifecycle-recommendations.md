@@ -111,7 +111,7 @@ Check with Kay if this is needed.
 - Inside it: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.", above the raw bytes.
 - Total actions counts it.
 - Approve and Execute: yellow warning style instead of blue.
-- Sign dialog: a warning card, "This transaction has an incomplete action". Same pattern as #25.
+- Sign dialog: a warning card, "This transaction has an incomplete action", and a yellow Sign button. Same pattern as #25.
 - Row header: the warning icon in place of the transaction icon.
 - Both warning icons say why on hover.
 - No message above the actions.
@@ -132,7 +132,7 @@ Merge into #25.
 Merge #24 into this: one warning for any delegate call to an address that isn't Safe's batching contract, whether it has code yet or not.
 - Next to the transaction's actions: "This transaction runs code from an address that isn't Safe's batching contract. That code can do anything with the Safe, including changing its owners."
 - Approve: yellow warning style instead of blue.
-- Sign dialog: the same warning above the transaction. No checkbox.
+- Sign dialog: the same warning above the transaction, and a yellow Sign button. No checkbox.
 - Execute: the same pattern as signing (yellow Execute, the warning in the execute dialog). If the address still has no code, the warning says: "There's no code at this address yet, so executing now won't do anything."
 
 ### #26 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS

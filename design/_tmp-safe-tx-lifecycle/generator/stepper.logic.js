@@ -223,7 +223,9 @@ class Component extends DCLogic {
       title: copy.title, description: copy.description,
       rows, primary,
       secondary: s.bg && !s.done ? { label: 'Continue in background', onClick: this.background } : { label: 'Close', onClick: this.cancel, disabled: this.inFlight() || s.done },
-      codeWarning, codeText, codeTitle, codeAck, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
+      // with the warning card showing, the footer's main button takes the kit's warning variant, as the button that opened the dialog
+      // (the kit's Dialog.Footer has only primary and critical: a change to the kit in the app)
+      codeWarning, plainFooter: !codeWarning, codeText, codeTitle, codeAck, acked: s.acked, ack: (v) => this.setState({ acked: v === true }),
       switchNetwork: this.outcome() === 'networkReject' && s.sign !== 'success',
       confirmWarning: onchain && s.confirm === 'warning',
       // the card is the Transactions row's header: icon, Safe name, number, the row's second line and its status tag (tx.row)

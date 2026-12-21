@@ -93,7 +93,15 @@ body{margin:0}
       </ul>
     </div>
   </x-import>
+  <sc-if value="{{plainFooter}}" hint-placeholder-val="{{yes}}">
   <x-import ${K}Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+  </sc-if>
+  <sc-if value="{{codeWarning}}" hint-placeholder-val="{{no}}">
+  <div class="flex flex-col rounded-b-xl px-inset-surface pt-inset-surface-flat pb-inset-surface backdrop-blur-md gradient-surface-primary-to-t"><div class="flex gap-group--12-16 flex-col md:flex-row">
+    <x-import ${K}Button" size="md" variant="warning" on-click="{{primary.onClick}}" is-loading="{{primary.isLoading}}" icon-left="{{primary.iconLeft}}" disabled="{{primary.disabled}}">{{primary.label}}</x-import>
+    <x-import ${K}Button" size="md" variant="tertiary" on-click="{{secondary.onClick}}" disabled="{{secondary.disabled}}">{{secondary.label}}</x-import>
+  </div></div>
+  </sc-if>
 </x-import>
 <x-import ${K}DialogAlert.Root" open="{{retryOpen}}" on-open-change="{{retryChange}}" variant="warning" size="lg" container-class-name="dlg-container--static" hidden-description="Warning that retrying an unconfirmed transaction may execute the action twice.">
   <x-import ${K}DialogAlert.Header" title="Your previous transaction may still succeed"></x-import>
