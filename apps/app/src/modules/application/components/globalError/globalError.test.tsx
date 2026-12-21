@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react';
+import { FEATURE_FLAGS_OVERRIDES_COOKIE_NAME } from '@/shared/featureFlags/featureFlags.constants';
+import { serializeFeatureFlagOverridesToCookie } from '@/shared/featureFlags/utils/cookieOverrides';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { testLogger } from '@/test/utils';
 import { GlobalError, type IGlobalErrorProps } from './globalError';
@@ -44,6 +46,30 @@ describe('<GlobalError /> component', () => {
         render(createTestComponent());
         expect(document.documentElement.dataset.theme).toBeUndefined();
         expect(document.documentElement.dataset.spacing).toBeUndefined();
+        process.env.NEXT_PUBLIC_ENV = env;
+    });
+
+    it('keeps the current theme when the environment is unknown', () => {
+        const env = process.env.NEXT_PUBLIC_ENV;
+        process.env.NEXT_PUBLIC_ENV = 'unknown';
+        render(createTestComponent());
+        expect(document.documentElement.dataset.theme).toBeUndefined();
+        expect(document.documentElement.dataset.typography).toBeUndefined();
+        process.env.NEXT_PUBLIC_ENV = env;
+    });
+
+    it('ignores the local overrides of the feature flags', () => {
+        const env = process.env.NEXT_PUBLIC_ENV;
+        process.env.NEXT_PUBLIC_ENV = 'production';
+        document.cookie = serializeFeatureFlagOverridesToCookie({
+            sioColour: true,
+            sioTypography: true,
+            sioSpacing: true,
+        });
+        render(createTestComponent());
+        expect(document.documentElement.dataset.theme).toBeUndefined();
+        expect(document.documentElement.dataset.typography).toBeUndefined();
+        document.cookie = `${FEATURE_FLAGS_OVERRIDES_COOKIE_NAME}=; max-age=0; path=/`;
         process.env.NEXT_PUBLIC_ENV = env;
     });
 

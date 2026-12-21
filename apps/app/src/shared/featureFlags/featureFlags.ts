@@ -1,13 +1,11 @@
 import { headers } from 'next/headers';
 import { cache } from 'react';
-import {
-    FEATURE_FLAG_BASE_ENVIRONMENTS,
-    type FeatureFlagDefinition,
-    type FeatureFlagEnvironment,
-    type FeatureFlagKey,
-    type FeatureFlagOverrides,
-    type FeatureFlagSnapshot,
-    type IFeatureFlagsProvider,
+import type {
+    FeatureFlagDefinition,
+    FeatureFlagEnvironment,
+    FeatureFlagKey,
+    FeatureFlagSnapshot,
+    IFeatureFlagsProvider,
 } from './featureFlags.api';
 import { FEATURE_FLAG_DEFINITIONS } from './featureFlags.constants';
 import {
@@ -15,37 +13,7 @@ import {
     GithubCmsFeatureFlagsProvider,
 } from './providers/githubProvider';
 import { getEnvironment } from './utils/getEnvironment';
-import { getEnvironmentValue } from './utils/getEnvironmentValue';
-
-// Environment first, then the base environment: local override > CMS (environment) > code
-// (environment) > CMS (base) > code (base) > default.
-const resolveFlagValue = (
-    definition: FeatureFlagDefinition,
-    overrides: FeatureFlagOverrides,
-    baseOverrides: FeatureFlagOverrides,
-    env: FeatureFlagEnvironment,
-): boolean => {
-    if (overrides[definition.key] != null) {
-        return overrides[definition.key] === true;
-    }
-
-    const envValue = getEnvironmentValue(definition.environments, env);
-    if (envValue != null) {
-        return envValue;
-    }
-
-    if (baseOverrides[definition.key] != null) {
-        return baseOverrides[definition.key] === true;
-    }
-
-    const baseEnv = FEATURE_FLAG_BASE_ENVIRONMENTS[env];
-    const baseValue =
-        baseEnv != null
-            ? getEnvironmentValue(definition.environments, baseEnv)
-            : undefined;
-
-    return baseValue ?? definition.defaultValue;
-};
+import { resolveFlagValue } from './utils/resolveFlagValue';
 
 class FeatureFlags {
     private provider: IFeatureFlagsProvider;
@@ -89,9 +57,9 @@ class FeatureFlags {
             description: definition.description,
             enabled: resolveFlagValue(
                 definition,
+                this.environment,
                 overrides,
                 baseOverrides,
-                this.environment,
             ),
         }));
     }
