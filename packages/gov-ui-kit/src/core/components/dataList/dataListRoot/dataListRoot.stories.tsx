@@ -29,7 +29,7 @@ const ListItemComponent = (props: { id: number }) => (
 
 const ListItemComponentLoading = () => (
     <DataListItem className="flex animate-pulse flex-row items-center gap-2 py-4 md:py-6">
-        <div className="size-6 rounded-full bg-surface-secondary" />
+        <div className="size-6 rounded-round bg-surface-secondary" />
         <div className="flex grow flex-col gap-2">
             <div className="h-2 grow rounded-md bg-surface-secondary" />
             <div className="h-2 w-1/3 rounded-md bg-surface-secondary" />

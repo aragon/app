@@ -6,10 +6,160 @@
     @apply bg-linear-to-t from-neutral-50/100 to-neutral-50/0;
 }
 
+/* An eased fade (Emil, larsenwork easing gradient): a linear fade from a solid colour bands visibly. */
 @utility gradient-surface-primary-to-b {
-    @apply bg-linear-to-b from-(--guk-gradient-surface-primary) to-(--guk-gradient-surface-primary-transparent);
+    background-image: linear-gradient(
+        to bottom,
+        var(--guk-gradient-surface-primary) 0%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 73.8%,
+                transparent
+            )
+            19%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 54.1%,
+                transparent
+            )
+            34%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 38.2%,
+                transparent
+            )
+            47%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 27.8%,
+                transparent
+            )
+            56.5%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 19.4%,
+                transparent
+            )
+            65%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 12.6%,
+                transparent
+            )
+            73%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 7.5%,
+                transparent
+            )
+            80.2%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 4.2%,
+                transparent
+            )
+            86.1%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 2.1%,
+                transparent
+            )
+            91%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 0.8%,
+                transparent
+            )
+            95.2%,
+        var(--guk-gradient-surface-primary-transparent) 100%
+    );
 }
 
+/* An eased fade (Emil, larsenwork easing gradient): a linear fade from a solid colour bands visibly. */
 @utility gradient-surface-primary-to-t {
-    @apply bg-linear-to-t from-(--guk-gradient-surface-primary) to-(--guk-gradient-surface-primary-transparent);
+    background-image: linear-gradient(
+        to top,
+        var(--guk-gradient-surface-primary) 0%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 73.8%,
+                transparent
+            )
+            19%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 54.1%,
+                transparent
+            )
+            34%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 38.2%,
+                transparent
+            )
+            47%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 27.8%,
+                transparent
+            )
+            56.5%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 19.4%,
+                transparent
+            )
+            65%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 12.6%,
+                transparent
+            )
+            73%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 7.5%,
+                transparent
+            )
+            80.2%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 4.2%,
+                transparent
+            )
+            86.1%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 2.1%,
+                transparent
+            )
+            91%,
+        color-mix(
+                in oklab,
+                var(--guk-gradient-surface-primary) 0.8%,
+                transparent
+            )
+            95.2%,
+        var(--guk-gradient-surface-primary-transparent) 100%
+    );
+}
+
+/* A sticky bar over the page (a table header): the page colour, solid for the top 70 %, then an eased fade, so rows
+   scrolling under it disappear without a hard edge. Pair it with a backdrop blur masked toward the bottom (`backdrop-blur-sm mask-b-from-60%`). */
+@utility gradient-body-to-b {
+    background-image: linear-gradient(
+        to bottom,
+        var(--guk-bg-body) 70.0%,
+        color-mix(in oklab, var(--guk-bg-body) 73.8%, transparent) 75.7%,
+        color-mix(in oklab, var(--guk-bg-body) 54.1%, transparent) 80.2%,
+        color-mix(in oklab, var(--guk-bg-body) 38.2%, transparent) 84.1%,
+        color-mix(in oklab, var(--guk-bg-body) 27.8%, transparent) 87.0%,
+        color-mix(in oklab, var(--guk-bg-body) 19.4%, transparent) 89.5%,
+        color-mix(in oklab, var(--guk-bg-body) 12.6%, transparent) 91.9%,
+        color-mix(in oklab, var(--guk-bg-body) 7.5%, transparent) 94.1%,
+        color-mix(in oklab, var(--guk-bg-body) 4.2%, transparent) 95.8%,
+        color-mix(in oklab, var(--guk-bg-body) 2.1%, transparent) 97.3%,
+        color-mix(in oklab, var(--guk-bg-body) 0.8%, transparent) 98.6%,
+        transparent 100.0%
+    );
 }

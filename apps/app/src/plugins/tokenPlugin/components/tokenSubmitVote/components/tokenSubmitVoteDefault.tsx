@@ -198,7 +198,7 @@ export const TokenSubmitVoteDefault: React.FC<ITokenSubmitVoteDefaultProps> = (
                 </div>
             )}
             {showOptions && (
-                <Card className="p-inset-surface-wide shadow-surface-sm">
+                <Card className="p-inset-surface-wide shadow-raised">
                     <TokenVotingOptions
                         isVeto={isVeto}
                         onChange={setSelectedOption}

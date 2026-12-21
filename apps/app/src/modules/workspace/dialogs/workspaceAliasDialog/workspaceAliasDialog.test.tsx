@@ -8,7 +8,7 @@ import {
     type IAddressInputResolvedValue,
 } from '@aragon/gov-ui-kit';
 import { QueryClient } from '@tanstack/react-query';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as Wagmi from 'wagmi';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
@@ -117,16 +117,13 @@ describe('<WorkspaceAliasDialog /> component', () => {
 
     const getAddressInput = () =>
         screen.findByRole('textbox', { name: /workspaceAliasDialog.address/ });
-    // A fixed address shows read-only, in full, with no field to type in.
+    // A fixed address shows in full in the address field, locked: nothing to type in.
     const findFixedAddress = async () => {
-        const fixed = await screen.findByText(
-            addressUtils.getChecksum(treasury),
-        );
-        expect(
-            screen.queryByRole('textbox', {
-                name: /workspaceAliasDialog.address/,
-            }),
-        ).not.toBeInTheDocument();
+        const fixed = await screen.findByRole('textbox', {
+            name: /workspaceAliasDialog.address/,
+        });
+        expect(fixed).toBeDisabled();
+        expect(fixed).toHaveValue(addressUtils.getChecksum(treasury));
 
         return fixed;
     };
@@ -414,8 +411,12 @@ describe('<WorkspaceAliasDialog /> component', () => {
         render(createTestComponent({ alias: stored }));
 
         await findFixedAddress();
-        // Only the name: the address of a saved name is fixed, read-only.
-        expect(screen.getAllByRole('textbox')).toHaveLength(1);
+        // Only the name can be typed in: the address of a saved name is fixed, its field locked.
+        expect(
+            screen
+                .getAllByRole('textbox')
+                .filter((textbox) => !(textbox as HTMLInputElement).disabled),
+        ).toHaveLength(1);
         expect(
             screen.queryByRole('button', { name: /resourcesInput.add/ }),
         ).not.toBeInTheDocument();
@@ -929,20 +930,33 @@ describe('<WorkspaceAliasDialog /> component', () => {
         });
 
         it('opens the fixed address on the explorer of the page network', async () => {
+            // The app builds explorer links in its address book provider; here, one that names the network it is given.
+            const buildExplorerUrl = (address: string, chainId: number) =>
+                `https://explorer-${chainId.toString()}.test/address/${address}`;
             render(
-                createTestComponent({
-                    address: treasury,
-                    chainId: baseChainId,
-                }),
+                <AddressResolutionProvider buildExplorerUrl={buildExplorerUrl}>
+                    {createTestComponent({
+                        address: treasury,
+                        chainId: baseChainId,
+                    })}
+                </AddressResolutionProvider>,
             );
 
+            // The locked field shows the address as picked: its popover, on hover, holds the explorer link.
+            await findFixedAddress();
+            await userEvent.hover(
+                screen.getByText(addressUtils.getChecksum(treasury), {
+                    ignore: 'textarea',
+                }),
+            );
+            const popover = await screen.findByRole('tooltip');
             expect(
-                await screen.findByRole('link', {
+                within(popover).getByRole('link', {
                     name: 'Open in block explorer',
                 }),
             ).toHaveAttribute(
                 'href',
-                `${networkDefinitions[Network.BASE_MAINNET].blockExplorers?.default.url}/address/${addressUtils.getChecksum(treasury)}`,
+                `https://explorer-${baseChainId.toString()}.test/address/${addressUtils.getChecksum(treasury)}`,
             );
         });
 

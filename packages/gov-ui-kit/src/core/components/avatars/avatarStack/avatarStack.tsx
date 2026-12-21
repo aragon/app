@@ -146,7 +146,7 @@ export const AvatarStack: React.FC<IAvatarStackProps> = (props) => {
     const stackSize = size ?? (avatars.length <= 1 ? 'md' : avatars.length === 2 ? 'sm' : 'xs');
     const slotSizeClassName = responsiveUtils.generateClassNames(stackSize, responsiveSize, responsiveSizeClasses);
     const overlapClassName = responsiveUtils.generateClassNames(stackSize, responsiveSize, responsiveOverlapClasses);
-    const slotBaseClassName = 'relative flex shrink-0 overflow-hidden rounded-full [&>*]:size-full!';
+    const slotBaseClassName = 'relative flex shrink-0 overflow-hidden rounded-round [&>*]:size-full!';
 
     const visibleAvatars = avatars.length > 3 ? avatars.slice(0, 2) : avatars;
     const overflowCount = avatars.length - visibleAvatars.length;

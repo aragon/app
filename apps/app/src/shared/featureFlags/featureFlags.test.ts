@@ -214,7 +214,7 @@ describe('FeatureFlags service', () => {
             );
         });
 
-        it('resolves the real definitions in occ as production plus the workspaces flag', async () => {
+        it('resolves the real definitions in occ as production plus the workspaces and Sio flags', async () => {
             const occ = createService({
                 overrides: {},
                 environment: 'occ',
@@ -236,11 +236,15 @@ describe('FeatureFlags service', () => {
             expect(getEnabled(occSnapshot)).toEqual({
                 ...getEnabled(productionSnapshot),
                 workspaces: true,
+                sioColour: true,
+                sioTypography: true,
+                sioSpacing: true,
             });
             expect(getEnabled(occSnapshot).workspaces).toBe(true);
             expect(getEnabled(occSnapshot).debugPanel).toBe(false);
             expect(getEnabled(occSnapshot).useMocks).toBe(false);
             expect(getEnabled(productionSnapshot).workspaces).toBe(false);
+            expect(getEnabled(productionSnapshot).sioColour).toBe(false);
         });
     });
 

@@ -196,7 +196,7 @@ describe('<WorkspaceAccountSelector /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('summarizes account avatars beyond the first two on the aggregated trigger', () => {
+    it('summarizes the accounts beyond the first on the aggregated trigger', () => {
         mockAccountOptions({
             options: [
                 allAccountsOption,
@@ -216,7 +216,8 @@ describe('<WorkspaceAccountSelector /> component', () => {
         });
         render(createTestComponent());
 
-        expect(screen.getByText('+2')).toBeInTheDocument();
+        // Four accounts in the space of one avatar: the first, then a count of the other three.
+        expect(screen.getByText('+3')).toBeInTheDocument();
     });
 
     it('displays the address of the active account under its name', () => {

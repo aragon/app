@@ -38,8 +38,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
     };
 
     // Over an open dialog: its own focus scope pauses the dialog's focus trap, so its fields take focus, and as the top
-    // layer it takes Escape, which cancels the form and leaves the dialog open. The dialog makes the body ignore the
-    // pointer: the form takes it back.
+    // layer it takes Escape, which cancels the form and leaves the dialog open.
     return (
         <FocusScope
             asChild={true}
@@ -48,7 +47,7 @@ export const RoleFlagForm: React.FC<IRoleFlagFormProps> = (props) => {
             <DismissableLayer asChild={true} onEscapeKeyDown={onCancel}>
                 <form
                     aria-label={title}
-                    className="pointer-events-auto fixed bottom-4 left-4 z-[60] flex max-h-[80vh] w-[360px] flex-col gap-group overflow-y-auto rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface shadow-surface-md"
+                    className="fixed bottom-4 left-4 z-[60] flex max-h-[80vh] w-[360px] flex-col gap-group overflow-y-auto rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface shadow-overlay"
                     data-debug-panel=""
                     onSubmit={handleSubmit}
                 >

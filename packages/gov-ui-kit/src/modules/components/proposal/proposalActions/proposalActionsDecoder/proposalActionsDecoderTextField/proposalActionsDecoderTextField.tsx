@@ -1,4 +1,4 @@
-import { InputText, TextArea } from '../../../../../../core';
+import { InputText, Tag, TextArea } from '../../../../../../core';
 import { ProposalActionsDecoderMode } from '../proposalActionsDecoder.api';
 import { proposalActionsDecoderUtils } from '../proposalActionsDecoderUtils';
 import type { IProposalActionsDecoderTextFieldProps } from './proposalActionsDecoderTextField.api';
@@ -10,7 +10,7 @@ export const ProposalActionsDecoderTextField: React.FC<IProposalActionsDecoderTe
 
     const label = (
         <>
-            {name} <span className="text-surface-secondary">({type})</span>
+            {name} <Tag className="inline-flex! align-baseline" label={type} variant="neutral" />
         </>
     );
     const inputLabels = hideLabels ? undefined : { label, helpText: notice };

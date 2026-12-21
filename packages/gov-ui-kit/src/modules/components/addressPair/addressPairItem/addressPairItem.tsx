@@ -33,22 +33,22 @@ export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
     return (
         <div
             className={classNames(
-                'group relative h-20 border-surface-default', // default
-                'hover:border-surface-hover hover:shadow-surface-md', // hover
+                'group relative h-20 border-surface-default shadow-raised transition-state', // default, raised like a data list item
+                'hover:border-surface-hover hover:shadow-raised-strong', // hover
                 'active:border-surface-active-card active:shadow-none', // active
                 'md:w-1/2', // responsive
                 {
-                    'rounded-t-xl md:rounded-l-xl md:rounded-r-none': position === 'first', // first base
-                    'rounded-b-xl md:rounded-l-none md:rounded-r-xl': position === 'second', // second base
+                    'rounded-t-surface md:rounded-l-surface md:rounded-r-none': position === 'first', // first base
+                    'rounded-b-surface md:rounded-l-none md:rounded-r-surface': position === 'second', // second base
                 },
                 {
                     'border-x border-t md:border-y md:border-r-0 md:border-l': position === 'first', // first borders
                     'border-x border-b md:border-y md:border-r md:border-l-0': position === 'second', // second borders
                 },
                 {
-                    'focus-visible:rounded-t-xl md:focus-visible:rounded-l-xl md:focus-visible:rounded-r-none':
+                    'focus-visible:rounded-t-surface md:focus-visible:rounded-l-surface md:focus-visible:rounded-r-none':
                         position === 'first', // first focus
-                    'focus-visible:rounded-b-xl md:focus-visible:rounded-l-none md:focus-visible:rounded-r-xl':
+                    'focus-visible:rounded-b-surface md:focus-visible:rounded-l-none md:focus-visible:rounded-r-surface':
                         position === 'second', // second focus
                 },
             )}
@@ -67,7 +67,6 @@ export const AddressPairItem: React.FC<IAddressPairItemProps> = (props) => {
                 <MemberAvatar
                     address={participant.address}
                     avatarSrc={participant.avatarSrc}
-                    className="group-hover:shadow-surface-md group-active:shadow-none"
                     responsiveSize={{ md: 'md' }}
                 />
                 <div className="flex min-w-0 flex-col">

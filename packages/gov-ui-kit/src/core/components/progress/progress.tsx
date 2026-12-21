@@ -104,7 +104,7 @@ export const Progress: React.FC<IProgressProps> = (props) => {
                     data-value={processedIndicator}
                     style={{ left: `${processedIndicator.toString()}%`, transform: 'translateX(-50%)' }}
                 >
-                    <div className="h-full w-0.5 rounded-full bg-surface-primary-inverse" />
+                    <div className="h-full w-0.5 rounded-round bg-surface-primary-inverse" />
                 </div>
             )}
         </div>

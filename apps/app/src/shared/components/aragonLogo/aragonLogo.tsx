@@ -4,7 +4,7 @@ import { AragonLogoIcon } from './aragonLogoIcon';
 import { AragonLogoWithText } from './aragonLogoWithText';
 
 export type LogoVariant = 'primary' | 'white' | 'inherit';
-export type LogoSize = 'xs' | 'sm' | 'md' | 'lg';
+export type LogoSize = 'xs' | 'sm' | 'md' | 'lg' | 'text';
 
 export interface IAragonLogoProps extends ComponentProps<'div'> {
     /**
@@ -17,7 +17,8 @@ export interface IAragonLogoProps extends ComponentProps<'div'> {
      */
     eagleClassName?: string;
     /**
-     * Logo size
+     * Logo size. `text` sizes the full logo to the text around it: its wordmark takes the text's cap height and sits on
+     * its baseline when the parent aligns its items by baseline (`items-baseline`).
      * @default 'md'
      */
     size?: LogoSize;
@@ -42,6 +43,10 @@ const logoSizeClassNames: Record<LogoSize, string> = {
     sm: 'h-6',
     md: 'h-8',
     lg: 'h-10',
+    // The wordmark's capitals are 17.2 of the logo's 40 units and its baseline 12.4 above the bottom; Inter and Manrope
+    // set capitals at 0.72-0.73 of the font size. So 1.684em matches the text's cap height, and moving the logo down by
+    // 12.4 / 40 of that (0.522em) puts the wordmark's baseline on the text's.
+    text: 'relative top-[0.522em] h-[1.684em]',
 };
 
 export const AragonLogo: React.FC<IAragonLogoProps> = (props) => {

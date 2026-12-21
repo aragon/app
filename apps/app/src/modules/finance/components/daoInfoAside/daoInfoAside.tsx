@@ -9,6 +9,7 @@ import {
     IconType,
 } from '@aragon/gov-ui-kit';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { ResourceLink } from '@/shared/components/resourceLink';
 import { StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -87,7 +88,7 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
                     </DefinitionList.Item>
                 </DefinitionList.Container>
 
-                <div className="flex flex-col gap-related">
+                <div className="flex flex-col gap-group--fixed-12">
                     {links.map((link) => (
                         <ResourceLink
                             isExternal={true}
@@ -109,11 +110,11 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
                         >
                             {t('app.finance.financeDetailsList.octavLabel')}
                         </Button>
-                        <p className="type-supporting--compact-detail text-surface-secondary">
-                            {t(
+                        <FooterInfo
+                            text={t(
                                 'app.finance.financeDetailsList.octavDescription',
                             )}
-                        </p>
+                        />
                     </div>
                 )}
             </>

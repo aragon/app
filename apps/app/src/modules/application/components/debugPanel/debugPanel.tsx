@@ -11,15 +11,31 @@ import {
     roleInspectorControlName,
     useRoleInspector,
 } from '../../hooks/useRoleInspector';
+import {
+    spacingOverlayControlName,
+    useSpacingOverlay,
+} from '../../hooks/useSpacingOverlay';
 import { useTokenPreview } from '../../hooks/useTokenPreview';
+import { tokenPreviewUtils } from '../../utils/tokenPreviewUtils';
 import { RoleInspectorLazy } from '../roleInspector/lazyRoleInspector';
+import { SpacingOverlayLazy } from '../spacingOverlay/lazySpacingOverlay';
 import { DebugPanelControl } from './debugPanelControl';
 import { RoleFlagList } from './roleFlagList';
 import { WorkspaceRegistryControls } from './workspaceRegistryControls';
-// The kit's preview value sets (Next, Dark) and the Next faces: loaded with the panel only, so they never reach other
-// users.
-import '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/nextTypographyFonts.css';
-import '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/preview/index.css';
+
+// Rank of the toggles that lead their group, ahead of every other control.
+const toggleRank: Record<string, number> = {
+    [roleInspectorControlName]: -2,
+    [spacingOverlayControlName]: -1,
+};
+
+// Feature flags left out of the panel: the panel's own flag, and the flags of the token modes, whose pickers under
+// "Design system" already show and switch what the page renders (the flags set the default of an environment, changed in
+// the CMS).
+const hiddenFlags = new Set<string>([
+    'debugPanel',
+    ...tokenPreviewUtils.axes.map(({ featureFlag }) => featureFlag),
+]);
 
 const groupOrder: Record<string, number> = {
     Global: 0,
@@ -34,6 +50,7 @@ export const DebugPanel: React.FC = () => {
     useAddressImpersonation();
     useTokenPreview();
     const isRoleInspectorOn = useRoleInspector();
+    const isSpacingOverlayOn = useSpacingOverlay();
     const { t } = useTranslations();
     const { snapshot: featureFlagsSnapshot, setOverride } = useFeatureFlags();
 
@@ -49,8 +66,7 @@ export const DebugPanel: React.FC = () => {
         });
 
         featureFlagsSnapshot.forEach((flag) => {
-            // Don't show debugPanel flag in the debug panel itself
-            if (flag.key === 'debugPanel') {
+            if (hiddenFlags.has(flag.key)) {
                 return;
             }
 
@@ -99,17 +115,26 @@ export const DebugPanel: React.FC = () => {
             {/* biome-ignore lint/plugin/noPrimitiveSpacing: debug panel, never shown to users */}
             <div className="flex flex-col gap-2">
                 {groupedControls[group]
-                    ?.toSorted(
-                        (left, right) =>
-                            Number(right.name === roleInspectorControlName) -
-                            Number(left.name === roleInspectorControlName),
-                    )
-                    .map((control) => (
+                    ?.map((control, index) => ({
+                        control,
+                        // The two toggles lead their group: "Show roles", then "Show spacing".
+                        rank: toggleRank[control.name] ?? index,
+                    }))
+                    .toSorted((left, right) => left.rank - right.rank)
+                    .map(({ control }, index, sorted) => (
                         <Fragment key={control.name}>
                             <DebugPanelControl control={control} />
-                            {control.name === roleInspectorControlName && (
-                                <RoleFlagList />
-                            )}
+                            {/* The role flags follow the toggles. */}
+                            {control.name === roleInspectorControlName &&
+                                sorted[index + 1]?.control.name !==
+                                    spacingOverlayControlName && (
+                                    <RoleFlagList />
+                                )}
+                            {control.name === spacingOverlayControlName &&
+                                sorted[index - 1]?.control.name ===
+                                    roleInspectorControlName && (
+                                    <RoleFlagList />
+                                )}
                         </Fragment>
                     ))}
             </div>
@@ -129,6 +154,7 @@ export const DebugPanel: React.FC = () => {
     return (
         <>
             {isRoleInspectorOn && <RoleInspectorLazy />}
+            {isSpacingOverlayOn && <SpacingOverlayLazy />}
             {/* Halfway up: the support chat launcher owns the bottom-right corner and rests above the page footer. */}
             <Button
                 className="fixed top-1/2 right-4.5 -translate-y-1/2"

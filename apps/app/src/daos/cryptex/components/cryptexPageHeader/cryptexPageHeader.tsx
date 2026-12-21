@@ -63,20 +63,20 @@ export const CryptexPageHeader: React.FC<ICryptexPageHeaderProps> = (props) => {
                 />
                 {/* Left bloom — upper left behind welcome text */}
                 <div
-                    className="absolute -top-20 -left-24 h-[520px] w-[520px] rounded-full bg-[#B493FF]/30 blur-[130px] transition-opacity duration-[1200ms] ease-in-out"
+                    className="absolute -top-20 -left-24 h-[520px] w-[520px] rounded-round bg-[#B493FF]/30 blur-[130px] transition-opacity duration-[1200ms] ease-in-out"
                     style={{ opacity: isLightMode ? 1 : 0 }}
                 />
                 <div
-                    className="absolute -top-20 -left-20 h-[480px] w-[480px] rounded-full bg-purple-500/20 blur-[120px] transition-opacity duration-[1200ms] ease-in-out"
+                    className="absolute -top-20 -left-20 h-[480px] w-[480px] rounded-round bg-purple-500/20 blur-[120px] transition-opacity duration-[1200ms] ease-in-out"
                     style={{ opacity: isLightMode ? 0 : 1 }}
                 />
                 {/* Center-bottom bloom — soft edge distinction near cards */}
                 <div
-                    className="absolute -bottom-16 left-[48%] h-[280px] w-[440px] -translate-x-1/2 rounded-full bg-[#C7B0FF]/30 blur-[115px] transition-opacity duration-[1200ms] ease-in-out"
+                    className="absolute -bottom-16 left-[48%] h-[280px] w-[440px] -translate-x-1/2 rounded-round bg-[#C7B0FF]/30 blur-[115px] transition-opacity duration-[1200ms] ease-in-out"
                     style={{ opacity: isLightMode ? 1 : 0 }}
                 />
                 <div
-                    className="absolute -bottom-42 left-[48%] h-[190px] w-[720px] -translate-x-1/2 rounded-full bg-purple-500/14 blur-[120px] transition-opacity duration-[1200ms] ease-in-out"
+                    className="absolute -bottom-42 left-[48%] h-[190px] w-[720px] -translate-x-1/2 rounded-round bg-purple-500/14 blur-[120px] transition-opacity duration-[1200ms] ease-in-out"
                     style={{ opacity: isLightMode ? 0 : 1 }}
                 />
                 {/* Noise grain layer */}

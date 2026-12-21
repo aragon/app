@@ -1,0 +1,549 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import semanticSource from '../../../../design-system/tokens/source/semantic.tokens.json';
+import {
+    aliasLabelOf,
+    chrome,
+    contrastRatio,
+    cssVar,
+    DocLink,
+    descriptionOf,
+    flattenTokens,
+    formatColor,
+    InUse,
+    ModeAlias,
+    mono,
+    NoMatch,
+    ResetRootPreviews,
+    RowLegend,
+    TokenFilter,
+    TokenGroup,
+    TokenSection,
+    varOfPath,
+} from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Colors" />
+
+export const semantic = semanticSource.semantic;
+
+{/* Names: the CSS variable of a path as the generator wrote it (variables.json); the class is the variable without
+    `--guk-`, read by the functional utilities of colorRoles.css. Gradient stops have no class of their own. */}
+
+export const varOf = (path) => varOfPath(`semantic.${path}`);
+
+export const classOf = (path) => (path.startsWith('gradient.') ? undefined : varOf(path)?.slice('--guk-'.length));
+
+export const e = (path) => cssVar(varOf(path));
+
+{/* A component alias says which role it follows in the last sentence of its description ("Follows bg-surface-tertiary."). */}
+
+export const followsOf = (path) => /Follows ([a-z0-9-]+)\.\s*$/.exec(descriptionOf(`semantic.${path}`) ?? '')?.[1];
+
+export const isComponentAlias = (path) => followsOf(path) != null;
+
+{/* A role that no component uses yet says so at the end of its description ("Not used yet."). */}
+
+export const isUnused = (path) => /Not used yet\.\s*$/.test(descriptionOf(`semantic.${path}`) ?? '');
+
+{/* State roles: the hover, pressed, selected and disabled steps of a role. The resting `default` stays open. */}
+
+export const foldedStates = ['hover', 'active', 'selected', 'disabled'];
+
+export const isStateRole = (path) =>
+    path
+        .split('.')
+        .slice(2)
+        .join('.')
+        .split('-')
+        .some((word) => foldedStates.includes(word));
+
+{/* Words of a role name, for the rare role the source has no description for. */}
+
+export const roleWords = {
+    primary: 'main rank',
+    secondary: 'second rank',
+    tertiary: 'third rank',
+    solid: 'strong fill',
+    subtle: 'light tint',
+    inverse: 'on a dark or solid fill',
+    default: 'resting state',
+    hover: 'hovered',
+    active: 'pressed',
+    selected: 'selected',
+    disabled: 'disabled',
+    focus: 'keyboard focus',
+};
+
+export const describeFromName = (path) =>
+    (path.split('.').slice(2).join('.') || path.split('.')[1])
+        .split('-')
+        .map((word) => roleWords[word] ?? word)
+        .join(' · ');
+
+export const literalText = (value) =>
+    value?.hex == null ? undefined : value.alpha == null || value.alpha === 1 ? value.hex : `${value.hex} at ${Math.round(value.alpha * 100)}%`;
+
+{/* Previews: the token on the property it is meant for, inside the column's theme. */}
+
+export const checker = `repeating-conic-gradient(${chrome.border} 0 25%, transparent 0 50%) 0 0 / 10px 10px`;
+
+{/* The fill a text or icon role is previewed on, and checked for contrast on, as a path in the token source. */}
+
+export const backdropPathFor = (path) => {
+    const [family, group, role] = path.split('.');
+    // A light status, accent or brand icon is made for the solid fill of its group.
+    if (family === 'icon' && group !== 'surface' && role === 'secondary') {
+        return `semantic.bg.${group}.solid`;
+    }
+    // Status secondary text is the text of its Tooltip.
+    if (family === 'text' && role === 'secondary' && ['success', 'warning', 'critical', 'info'].includes(group)) {
+        return `semantic.bg.${group}.solid-tooltip`;
+    }
+    if (family === 'text' && group === 'accent' && role === 'secondary') {
+        return 'semantic.bg.accent.subtle';
+    }
+    if (!path.includes('inverse')) {
+        return 'semantic.bg.surface.primary';
+    }
+    if (path.includes('brand')) {
+        return 'semantic.bg.brand.solid';
+    }
+    return group === 'accent' ? 'semantic.bg.accent.solid' : 'semantic.bg.surface.tertiary-inverse';
+};
+
+export const backdropVarFor = (path) => varOfPath(backdropPathFor(path));
+
+export const backdropFor = (path) => cssVar(backdropVarFor(path));
+
+{/* WCAG 2 minimums: 4.5:1 for text (1.4.3) and 3:1 for icons (1.4.11). Disabled controls have no minimum. */}
+
+export const contrastLine = (path, read, foreground) => {
+    const family = path.split('.')[0];
+    if (family !== 'text' && family !== 'icon') {
+        return [];
+    }
+    const ratio = contrastRatio(foreground, read(backdropVarFor(path)).value);
+    if (ratio == null) {
+        return [];
+    }
+    const minimum = family === 'text' ? 4.5 : 3;
+    const disabled = path.includes('disabled');
+    const passes = ratio >= minimum;
+    const verdict = disabled ? 'disabled' : passes ? 'passes' : `below ${minimum}`;
+    return [{ label: 'contrast', text: `${ratio.toFixed(1)}:1 ${verdict}`, noCompare: true, warn: !disabled && !passes }];
+};
+
+export const IconGlyph = ({ color, size = 18 }) => (
+    <svg aria-hidden="true" height={size} style={{ color, flex: 'none' }} viewBox="0 0 20 20" width={size}>
+        <path
+            d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm4.03 6.28-4.75 5a.75.75 0 0 1-1.08.01l-2.25-2.25 1.06-1.06 1.7 1.7 4.23-4.43 1.09 1.03Z"
+            fill="currentColor"
+        />
+    </svg>
+);
+
+export const box = { height: 32, borderRadius: 6, display: 'flex', alignItems: 'center', paddingInline: 10, boxSizing: 'border-box' };
+
+export const Preview = ({ path }) => {
+    const family = path.split('.')[0];
+    const expr = e(path);
+    if (family === 'bg' || family === 'gradient') {
+        return (
+            <div style={{ ...box, background: checker, padding: 0 }}>
+                <div style={{ height: '100%', width: '100%', borderRadius: 6, background: expr, boxShadow: `inset 0 0 0 1px ${chrome.border}` }} />
+            </div>
+        );
+    }
+    if (family === 'text') {
+        return <div style={{ ...box, background: backdropFor(path), color: expr, fontSize: 15, fontWeight: 500 }}>Aa Proposal</div>;
+    }
+    if (family === 'icon') {
+        return (
+            <div style={{ ...box, background: backdropFor(path), gap: 6 }}>
+                <IconGlyph color={expr} />
+                <IconGlyph color={expr} size={14} />
+            </div>
+        );
+    }
+    if (family === 'border') {
+        return <div style={{ ...box, background: chrome.surface, border: `2px solid ${expr}` }} />;
+    }
+    return <div style={{ ...box, background: chrome.surface, border: `1px solid ${chrome.border}`, boxShadow: `0 0 0 3px ${expr}`, marginInline: 3 }} />;
+};
+
+{/* One row per token. Built once, so the row functions keep their identity between renders. */}
+
+export const colorRow = (token) => {
+    const { path } = token;
+    const variable = varOf(path);
+    const className = classOf(path);
+    const description = descriptionOf(`semantic.${path}`);
+    return {
+        id: path,
+        names: className ? [className] : [`var(${variable})`],
+        variable,
+        source: `semantic.${path}`,
+        description: description ?? describeFromName(path),
+        descriptionDerived: description == null,
+        alias: aliasLabelOf(`semantic.${path}`) ?? literalText(token.value),
+        values: ({ read }) => {
+            const { value, fromSource } = read(variable);
+            return [{ text: formatColor(value), fromSource }, ...contrastLine(path, read, value)];
+        },
+        preview: () => <Preview path={path} />,
+        footer: ({ mode }) => <ModeAlias axis="theme" mode={mode} path={`semantic.${path}`} />,
+    };
+};
+
+export const getFamily = (family) =>
+    flattenTokens(semantic[family]).map((token) => colorRow({ ...token, path: `${family}.${token.path}` }));
+
+export const families = Object.fromEntries(['bg', 'text', 'icon', 'border', 'ring', 'gradient'].map((family) => [family, getFamily(family)]));
+
+{/* Guidance per group: what each group is for. */}
+
+export const groupGuide = {
+    surface:
+        'Neutral UI: the page furniture, cards, panels, inputs and lists, so everything that is neither an action nor a status. The ranks go from primary (the most prominent) to tertiary. Inverse roles sit on dark fills.',
+    body: 'The page itself, behind every surface.',
+    accent: 'Interactive emphasis: primary and secondary actions, and selected and active controls. Accent tells people "you can act here", so don’t use it for decoration.',
+    brand: 'Brand moments that are not actions: hero banners, the brand mark and illustrations. For a button, use accent.',
+    link: 'Inline links. Primary links are accent blue. Secondary links are neutral and get darker on hover (navigation, footers, tabs).',
+    success: 'A positive outcome: executed, approved, passed, connected.',
+    warning: 'Something needs attention, but the person can still continue: pending, expiring, risky input.',
+    critical: 'Errors and destructive outcomes: failed, rejected, invalid input, delete.',
+    info: 'Neutral notices and hints that are neither good news nor bad news.',
+    skeleton: 'The shimmer of loading placeholders, from the start through the middle to the end.',
+};
+
+export const familyGuide = {
+    'gradient.surface': 'Fades over neutral surfaces, such as the edge of a scrolling list or of collapsed text, which fades into the surface behind it.',
+    'gradient.brand': 'Fades of the brand fill, for hero and navigation backgrounds.',
+};
+
+export const groupTitle = (group) => (group === 'body' ? 'Page' : group.charAt(0).toUpperCase() + group.slice(1));
+
+export const FamilyGroups = ({ family }) => {
+    const rows = families[family];
+    const groups = new Map();
+    for (const row of rows) {
+        const key = row.id.split('.')[1];
+        groups.set(key, [...(groups.get(key) ?? []), row]);
+    }
+    return (
+        <>
+            {[...groups.entries()].map(([group, tokens]) => {
+                const aliases = tokens.filter((row) => isComponentAlias(row.id));
+                const unused = tokens.filter((row) => !isComponentAlias(row.id) && isUnused(row.id));
+                const roles = tokens.filter((row) => !isComponentAlias(row.id) && !isUnused(row.id));
+                const resting = roles.filter((row) => !isStateRole(row.id));
+                // A group made only of states (links) keeps them open.
+                const open = resting.length > 0 ? resting : roles;
+                const states = resting.length > 0 ? roles.filter((row) => isStateRole(row.id)) : [];
+                return (
+                    <TokenGroup
+                        axis="theme"
+                        folds={[
+                            { label: 'Hover, pressed, selected and disabled states', rows: states },
+                            { label: 'Component aliases: a value for one component only, so try to reuse a role above first', rows: aliases },
+                            { label: 'Not used yet: roles that no component uses so far', rows: unused },
+                        ]}
+                        guidance={familyGuide[`${family}.${group}`] ?? groupGuide[group]}
+                        key={group}
+                        rows={open}
+                        tag={group === 'body' ? `${family}.body` : `${family}.${group}.*`}
+                        title={groupTitle(group)}
+                    />
+                );
+            })}
+            <NoMatch rows={rows} />
+        </>
+    );
+};
+
+{/* In use: pairings as the kit's components use them, each listing its classes. */}
+
+export const cardUses = ['bg-surface-primary', 'border-surface-default', 'text-surface-primary', 'text-surface-secondary', 'text-surface-tertiary', 'icon-surface-primary'];
+
+export const CardSample = () => (
+    <div style={{ background: e('bg.surface.primary'), border: `1px solid ${e('border.surface.default')}`, borderRadius: 12, padding: 14 }}>
+        <div style={{ color: e('text.surface.primary'), fontWeight: 600, fontSize: 15 }}>Fund the grants program</div>
+        <div style={{ color: e('text.surface.secondary'), fontSize: 13, marginTop: 4 }}>Transfer 50,000 USDC to the grants multisig.</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 10, color: e('text.surface.tertiary'), fontSize: 12 }}>
+            <IconGlyph color={e('icon.surface.primary')} size={14} /> Ends in 3 days
+        </div>
+    </div>
+);
+
+export const buttonUses = ['bg-accent-default', 'text-accent-inverse', 'border-accent-fill', 'bg-accent-default-inverse', 'text-accent-default', 'border-accent-default', 'bg-surface-default', 'text-surface-default', 'border-surface-default'];
+
+export const ButtonSample = ({ bg, text, border, children }) => (
+    <span style={{ display: 'inline-block', background: e(bg), color: e(text), border: `1px solid ${e(border)}`, borderRadius: 10, padding: '6px 12px', fontSize: 13, fontWeight: 600 }}>
+        {children}
+    </span>
+);
+
+export const ButtonsSample = () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <ButtonSample bg="bg.accent.default" border="border.accent.fill" text="text.accent.inverse">Vote</ButtonSample>
+        <ButtonSample bg="bg.accent.default-inverse" border="border.accent.default" text="text.accent.default">Delegate</ButtonSample>
+        <ButtonSample bg="bg.surface.default" border="border.surface.default" text="text.surface.default">Cancel</ButtonSample>
+    </div>
+);
+
+export const statuses = ['success', 'warning', 'critical', 'info'];
+
+export const statusMessages = { success: 'Proposal executed', warning: 'Voting ends soon', critical: 'Execution failed', info: 'Quorum not reached yet' };
+
+export const alertUses = ['bg-surface-primary', 'border-critical-primary', 'icon-critical-primary', 'text-critical-primary', 'bg-critical-subtle-tag'];
+
+export const AlertsSample = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {statuses.map((status) => (
+            <div key={status} style={{ background: e('bg.surface.primary'), border: `1px solid ${e(`border.${status}.primary`)}`, borderRadius: 10, padding: '8px 10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: e(`text.${status}.primary`), fontWeight: 600, fontSize: 13 }}>
+                    <IconGlyph color={e(`icon.${status}.primary`)} size={16} /> {statusMessages[status]}
+                    <span style={{ marginLeft: 'auto', background: e(`bg.${status}.subtle-tag`), color: e(`text.${status}.primary`), borderRadius: 999, padding: '1px 8px', fontSize: 11 }}>
+                        {status}
+                    </span>
+                </div>
+            </div>
+        ))}
+    </div>
+);
+
+export const formUses = ['text-surface-primary', 'text-link-default', 'bg-surface-default', 'border-accent-active', 'ring-accent-focus', 'text-surface-placeholder'];
+
+export const FormSample = () => (
+    <div>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: e('text.surface.primary') }}>
+            Read the <span style={{ color: e('text.link.default'), textDecoration: 'underline' }}>voting rules</span> before you vote.
+        </p>
+        <div style={{ marginTop: 10, background: e('bg.surface.default'), border: `1px solid ${e('border.accent.active')}`, boxShadow: `0 0 0 3px ${e('ring.accent.focus')}`, borderRadius: 8, padding: '6px 10px', fontSize: 13, color: e('text.surface.placeholder') }}>
+            Search proposals
+        </div>
+    </div>
+);
+
+export const glossary = [
+    ['Family', 'bg text icon border ring gradient', 'The property that it colors. Pick the family first: text takes text-* and an icon takes icon-*.'],
+    ['Group', 'surface accent brand link success warning critical info', 'What the element is: neutral UI, an action, the brand, a link or a status.'],
+    ['Rank', 'primary secondary tertiary solid subtle inverse', 'How much emphasis it has, or what it sits on (inverse goes on dark or solid fills).'],
+    ['State', 'default hover active selected disabled focus', 'The state of an interactive element. Use the states as a set on one element: bg-accent-default hover:bg-accent-hover active:bg-accent-active.'],
+];
+
+{/* One name taken apart, each part labeled with the row of the glossary it comes from. */}
+
+export const anatomy = [
+    ['bg', 'family'],
+    ['accent', 'group'],
+    ['hover', 'state'],
+];
+
+export const Anatomy = () => (
+    <div className="sb-unstyled" style={{ display: 'flex', alignItems: 'flex-start', margin: '8px 0 16px' }}>
+        {anatomy.map(([part, label], index) => (
+            <div key={part} style={{ display: 'flex', alignItems: 'flex-start' }}>
+                {index > 0 && <span style={{ fontFamily: mono, fontSize: 18, lineHeight: '30px', color: chrome.muted, paddingInline: 2 }}>-</span>}
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontFamily: mono, fontSize: 18, lineHeight: '28px', padding: '0 6px', borderBottom: `2px solid ${chrome.accent}`, color: chrome.text }}>{part}</span>
+                    <span style={{ fontSize: 11, color: chrome.muted }}>{label}</span>
+                </div>
+            </div>
+        ))}
+        <span style={{ fontSize: 14, lineHeight: '30px', color: chrome.muted, marginLeft: 16 }}>
+            the fill (bg) of an action (accent) while the pointer is on it (hover)
+        </span>
+    </div>
+);
+
+export const Glossary = () => (
+    <table>
+        <thead>
+            <tr>
+                <th>Part</th>
+                <th>Values</th>
+                <th>Meaning</th>
+            </tr>
+        </thead>
+        <tbody>
+            {glossary.map(([part, values, meaning]) => (
+                <tr key={part}>
+                    <td>{part}</td>
+                    <td style={{ fontFamily: mono, fontSize: 12 }}>{values.split(' ').join(', ')}</td>
+                    <td>{meaning}</td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+);
+
+export const Count = () => Object.values(families).reduce((sum, rows) => sum + rows.length, 0);
+
+<ResetRootPreviews />
+
+# Colors
+
+Color roles name a **job**, not a color. `bg-surface-primary` means "the fill of a primary surface", whether that fill
+is a gray or a near-black in a given theme. Pick the family by the property (`bg-`, `text-`, `icon-`, `border-`,
+`ring-`), then the group by what the element is, and then the rank or state. Don't use a primitive such as
+`bg-neutral-0`. The roles are what change between themes, and `lint:check` flags primitive color classes outside
+`src/theme`. The <DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> explains how roles, primitives and
+modes fit together.
+
+A role is `<family>-<group>-<rank or state>`, so you can read a name from left to right:
+
+<Anatomy />
+
+<Glossary />
+
+## How to read a row
+
+<RowLegend
+    axis="theme"
+    derivedDescriptions={true}
+    extra={
+        <>
+            <li>
+                <strong>Contrast</strong>: text and icon rows also show their contrast on the fill of their preview, in
+                each mode. That fill is <code>bg-surface-primary</code>, or the solid or dark fill for an{' '}
+                <code>-inverse</code> role. Text needs 4.5:1 and icons need 3:1 (WCAG AA). Disabled roles have no
+                minimum, and neither does an icon that is only decoration or that repeats the text next to it. A
+                pairing on a tinted fill or a hover fill isn't checked here, so check that pairing in the component.
+            </li>
+            <li>
+                Each group shows its resting roles. Its hover, pressed, selected and disabled states are folded under
+                it, and so are its <strong>component aliases</strong> and the roles that no component uses yet. A
+                component alias is a role plus a component suffix, such as <code>bg-surface-tertiary-avatar</code>,
+                and it follows one role for one component.
+            </li>
+        </>
+    }
+/>
+
+## In use
+
+The roles are designed in pairs. Text goes with the fill that it sits on, and a status keeps all of its parts in one
+group.
+
+<InUse
+    axis="theme"
+    guidance="A card is a primary surface with a default border. Its title is primary text, its body is secondary text and its meta line is tertiary text."
+    title="Card"
+    uses={cardUses}
+>
+    {() => <CardSample />}
+</InUse>
+
+<InUse
+    axis="theme"
+    guidance="A primary action has an accent fill with inverse text. A secondary action has the inverse fill with accent text. A tertiary action uses the neutral surface. Each of them also has hover and active roles with the same name."
+    title="Buttons"
+    uses={buttonUses}
+>
+    {() => <ButtonsSample />}
+</InUse>
+
+<InUse
+    axis="theme"
+    guidance="A status uses one group for the border, the icon and the title, and the body text stays neutral. The classes below are the critical ones. Tags sit on the subtle tag fill of their status."
+    title="Status alerts and tags"
+    uses={alertUses}
+>
+    {() => <AlertsSample />}
+</InUse>
+
+<InUse
+    axis="theme"
+    guidance="Links in running text take the link roles. A focused field takes the active accent border and the accent focus ring. An empty field shows placeholder text."
+    title="Text, link and a focused field"
+    uses={formUses}
+>
+    {() => <FormSample />}
+</InUse>
+
+## All <Count /> color roles
+
+The roles are split by family. Pick one below, or pick All to see every family on one long page. The bar stays at the
+top while you scroll, and the filter looks through every family and opens the folded rows.
+
+<TokenFilter
+    placeholder="Filter by class, variable or description, e.g. tooltip, hover, critical"
+    sections={[
+        { id: 'bg', label: 'Backgrounds' },
+        { id: 'text', label: 'Text' },
+        { id: 'icon', label: 'Icons' },
+        { id: 'border', label: 'Borders' },
+        { id: 'ring', label: 'Focus rings' },
+        { id: 'gradient', label: 'Gradients' },
+    ]}
+/>
+
+<TokenSection id="bg">
+
+## Backgrounds
+
+`bg-*` sets `background-color`. The page is `bg-body`, and surfaces sit on it, from primary (cards, dialogs) to
+tertiary (wells, neutral tags). On a `-subtle` fill, use the group's `text-*-primary`. On a `-solid` fill, use inverse
+text and icons. Transparent roles tint whatever is under them, and we use them for hover and press on lists.
+
+<FamilyGroups family="bg" />
+
+</TokenSection>
+
+<TokenSection id="text">
+
+## Text
+
+`text-*` sets `color`. Stick to the three neutral ranks: primary for content and titles, secondary for supporting text
+and tertiary for meta. Status text (`text-critical-primary`) is for the title of a status, not for long body copy.
+
+<FamilyGroups family="text" />
+
+</TokenSection>
+
+<TokenSection id="icon">
+
+## Icons
+
+`icon-*` sets `color`, and the icon's `currentColor` fill picks it up. Icons are a step lighter than the text beside
+them (`icon-surface-primary` next to `text-surface-secondary`). A status icon takes the group of its status.
+
+<FamilyGroups family="icon" />
+
+</TokenSection>
+
+<TokenSection id="border">
+
+## Borders
+
+`border-*` sets `border-color`, and so do `border-x-*`, `border-y-*`, `border-t-*`, `border-r-*`, `border-b-*` and
+`border-l-*`. Add the width with `border` or `border-2`. Surface borders outline cards, inputs and dividers. Status
+borders mark a field or a card with that status. The `-fill` roles draw a border in the button's own fill color.
+
+<FamilyGroups family="border" />
+
+</TokenSection>
+
+<TokenSection id="ring">
+
+## Focus rings
+
+`ring-*` sets the ring color. Use the `focus-ring` utility with the ring role of the element's group, for example
+`focus-ring ring-accent-focus` (or `focus-ring-primary`). Status buttons use the ring of their status.
+
+<FamilyGroups family="ring" />
+
+</TokenSection>
+
+<TokenSection id="gradient">
+
+## Gradients
+
+Gradient stops don't have a class of their own. Utilities read them (`gradient-surface-primary-to-b`,
+`gradient-surface-primary-to-t`), or you can pass the variable to a gradient class, for example
+`from-(--guk-gradient-surface-secondary) to-(--guk-gradient-surface-secondary-transparent)`. Each fade pairs a color
+with the `-transparent` stop of the same hue, so the fade doesn't turn gray.
+
+<FamilyGroups family="gradient" />
+
+</TokenSection>

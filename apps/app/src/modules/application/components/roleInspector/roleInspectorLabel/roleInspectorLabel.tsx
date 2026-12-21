@@ -1,15 +1,16 @@
 import { Button } from '@aragon/gov-ui-kit';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 import {
     roleInspectorUtils,
     roleLayerLabels,
     roleLayers,
 } from '../../../utils/roleInspectorUtils';
+import { spacingStepUtils } from '../../../utils/spacingStepUtils';
 import type { IRoleInspectorLabelProps } from './roleInspectorLabel.api';
 
 const labelWidth = 320;
+// The room the label needs before it is measured.
 const roomNeeded = 160;
-const roomNeededWithFlag = 260;
 
 /**
  * Places the label flush on the top edge of the element, below it when there is no room above, inside it when it
@@ -38,12 +39,19 @@ const getPosition = (
 export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
     props,
 ) => {
-    const { roles, targetRect, flag, onFlag, onRemoveFlag } = props;
+    const { roles, element, targetRect, flag, onFlag, onRemoveFlag } = props;
 
-    const position = getPosition(
-        targetRect,
-        flag == null ? roomNeeded : roomNeededWithFlag,
-    );
+    // The label grows with the roles, their descriptions and a flag, so it is placed by its measured height.
+    const labelRef = useRef<HTMLElement>(null);
+    const [height, setHeight] = useState(roomNeeded);
+    useLayoutEffect(() => {
+        const measured = labelRef.current?.offsetHeight;
+        // Nothing measures until the label is laid out (or in a test DOM): keep the estimate.
+        if (measured != null && measured > 0 && measured !== height) {
+            setHeight(measured);
+        }
+    });
+    const position = getPosition(targetRect, height);
     const changedLayers = roleLayers.filter(
         (layer) => flag?.intendedRoles[layer] != null,
     );
@@ -52,13 +60,39 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
     return (
         <section
             aria-label="Roles"
-            className="pointer-events-auto fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-surface-md"
+            className="pointer-events-auto fixed z-[60] flex flex-col gap-related rounded-lg border border-surface-secondary bg-surface-primary p-inset-tight shadow-overlay"
             data-debug-panel=""
+            ref={labelRef}
             style={{ ...position, width: labelWidth }}
         >
             <dl className="flex flex-col gap-tight">
                 {roleLayers.map((layer) => {
-                    const lines = roleInspectorUtils.formatLayer(roles, layer);
+                    const lines = roleInspectorUtils.getLayerLines(
+                        roles,
+                        layer,
+                        {
+                            stepOf: spacingStepUtils.isPreviewActive()
+                                ? (entry) =>
+                                      // A height or width is a size, not a space: it keeps its name.
+                                      /height|width/.test(entry.property)
+                                          ? undefined
+                                          : spacingStepUtils.getStep(
+                                                entry.role,
+                                                spacingStepUtils.getDimension(
+                                                    entry.property,
+                                                ),
+                                            )
+                                : undefined,
+                            pxOf:
+                                element == null
+                                    ? undefined
+                                    : (entry) =>
+                                          roleInspectorUtils.getSpacingPx(
+                                              element,
+                                              entry,
+                                          ),
+                        },
+                    );
 
                     return (
                         <div className="flex flex-col" key={layer}>
@@ -72,10 +106,17 @@ export const RoleInspectorLabel: React.FC<IRoleInspectorLabelProps> = (
                             ) : (
                                 lines.map((line) => (
                                     <dd
-                                        className="type-caption type-mono text-surface-secondary"
-                                        key={line}
+                                        className="flex flex-col"
+                                        key={line.text}
                                     >
-                                        {line}
+                                        <span className="type-caption type-mono text-surface-secondary">
+                                            {line.text}
+                                        </span>
+                                        {line.description != null && (
+                                            <span className="type-caption text-surface-tertiary">
+                                                {line.description}
+                                            </span>
+                                        )}
                                     </dd>
                                 ))
                             )}

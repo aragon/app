@@ -151,7 +151,7 @@ export const GovernanceStageSettingsField: React.FC<
             )}
             useCustomWrapper={true}
         >
-            <DefinitionList.Container className="rounded-xl border border-surface-secondary px-inset-surface-wide py-inset-surface-flat--fixed-16">
+            <DefinitionList.Container className="rounded-surface border border-surface-secondary px-inset-surface-wide py-inset-surface-flat--fixed-16">
                 {approvingBodyCount > 0 && (
                     <DefinitionList.Item
                         term={t(

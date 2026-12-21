@@ -33,7 +33,7 @@ export const CapitalDistributorCampaignListItem: React.FC<
                 'px-inset-item py-inset-item--12-24',
                 className,
                 {
-                    'border-surface-selected shadow-accent-default! hover:border-surface-selected':
+                    'border-surface-selected shadow-raised-accent-strong! hover:border-surface-selected':
                         isActive,
                 },
             )}

@@ -46,7 +46,7 @@ export const PermissionNodeDetailPanel: React.FC<
 
     return (
         <div
-            className="absolute z-30 flex w-[320px] flex-col overflow-hidden rounded-lg border border-surface-secondary-panel bg-surface-primary shadow-surface-md"
+            className="absolute z-30 flex w-[320px] flex-col overflow-hidden rounded-surface border border-surface-secondary-panel bg-surface-primary shadow-overlay"
             ref={panelRef}
             style={style}
         >

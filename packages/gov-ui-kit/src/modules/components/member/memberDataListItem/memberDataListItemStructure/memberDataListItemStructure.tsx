@@ -85,7 +85,7 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
             )}
             {...otherProps}
         >
-            <div className="mb-tight flex w-full items-center justify-between">
+            <div className="flex w-full items-center justify-between">
                 <MemberAvatar address={address} avatarSrc={avatarSrc} responsiveSize={{ md: 'md' }} size="sm" />
                 {isDelegate && !isCurrentUser && (
                     <Tag label={copy.memberDataListItemStructure.yourDelegate} variant="info" />
@@ -96,20 +96,20 @@ export const MemberDataListItemStructure: React.FC<IMemberDataListItemProps> = (
                 <AddressOutput address={address} className="truncate" />
             </Heading>
             {showDelegationOrTokenInformation && (
-                <div className="flex flex-col gap-y-related--fixed-8">
+                <div className="mt-related--fixed-8 flex flex-col gap-y-tight--2-4">
                     <Heading
                         as="h3"
                         className={classNames({
                             invisible: delegationCount == null || delegationCount === 0,
                         })}
-                        typeClassName="type-supporting"
+                        typeClassName="type-caption"
                     >
                         <span className="text-surface-primary">{formattedDelegationCount}</span>{' '}
                         <span className="text-surface-secondary">
                             {copy.memberDataListItemStructure[delegationCount === 1 ? 'delegation' : 'delegations']}
                         </span>
                     </Heading>
-                    <Heading as="h3" typeClassName="type-supporting">
+                    <Heading as="h3" typeClassName="type-caption">
                         <span className="text-surface-primary">
                             {formattedTokenAmount ?? ''}
                             {tokenSymbol ? ` ${tokenSymbol}` : ''}

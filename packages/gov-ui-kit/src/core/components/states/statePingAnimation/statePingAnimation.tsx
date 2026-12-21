@@ -31,11 +31,11 @@ export const StatePingAnimation: React.FC<IStatePingAnimationProps> = (props) =>
         >
             <span
                 className={classNames(
-                    'absolute inline-flex size-full animate-ping rounded-full opacity-75',
+                    'absolute inline-flex size-full animate-ping rounded-round opacity-75',
                     variantToBgClassName[variant],
                 )}
             />
-            <span className={classNames('relative inline-flex size-3 rounded-full', variantToBgClassName[variant])} />
+            <span className={classNames('relative inline-flex size-3 rounded-round', variantToBgClassName[variant])} />
         </span>
     );
 };

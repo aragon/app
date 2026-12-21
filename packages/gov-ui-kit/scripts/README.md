@@ -12,7 +12,7 @@ refactor (such as a token or class change that should keep every colour) changes
 pnpm visual-diff ref main                  # main vs the working tree
 pnpm visual-diff ref main --filter button  # only story ids containing this text
 pnpm visual-diff ref HEAD~1 --head HEAD    # two refs, working tree untouched
-pnpm visual-diff ref main --theme next     # under a token preview (a row of .storybook/tokenPreviews.json)
+pnpm visual-diff ref main --theme next-v3-sio  # under a token preview (a row of .storybook/tokenPreviews.json)
 ```
 
 `ref` builds a static Storybook of the ref in a temporary git worktree (dependencies come from

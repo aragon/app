@@ -1,7 +1,7 @@
 // The generated CSS. Every `<layer>.config.json` lays the tokens of `<layer>.tokens.json` out as `*.css` files plus a
 // barrel in `src/theme/tokens/<layer>/` (or its `dir`), and may describe preview files: the tokens a mode changes,
 // under the mode's selector. Next to them, `design-system/tokens/variables.json` maps every CSS variable to its token, per layer,
-// and lists the role utilities and the variables they read (`$utilities`).
+// with what each one is for (`$descriptions`), and lists the role utilities and the variables they read (`$utilities`).
 
 import assert from 'node:assert/strict';
 import { declaration, literal } from './dtcg.mjs';
@@ -42,8 +42,28 @@ const createNameOf = (cssNames) => {
     };
 };
 
-const indent = (text) => text.replace(/^(?=.)/gm, '    ');
+const INDENT = '    ';
+const indent = (text) => text.replace(/^(?=.)/gm, INDENT);
 const block = ([selector, lines]) => `${selector} {\n${indent(lines.join('\n'))}\n}`;
+
+// The generated files keep the kit's 120 columns; a comment sits inside one block, so it is indented once.
+const COMMENT_WIDTH = 120 - INDENT.length;
+
+// `text` as a CSS comment: `/* text */` on one line when it fits, else wrapped at spaces, its continuation lines
+// aligned with the text of the first.
+const comment = (text) => {
+    assert(!text.includes('*/') && !text.includes('\n'), `A description cannot end a comment or break a line: ${text}`);
+    const lines = [];
+    let line = '/*';
+    for (const word of text.split(' ')) {
+        if (line.length > 2 && line.length + word.length + 1 > COMMENT_WIDTH - ' */'.length) {
+            lines.push(line);
+            line = '  ';
+        }
+        line += ` ${word}`;
+    }
+    return [...lines, `${line} */`];
+};
 
 // Kit-relative path -> generated text. `layers`: layer name -> its config. `documentPaths`: a source file -> the token
 // paths it defines. `modeTokens`: the documents of a mode -> the tokens with those documents merged over `tokens`.
@@ -58,6 +78,7 @@ export const renderCss = ({ tokens, layers, documentPaths, modeTokens, utilities
     };
     const placed = new Map(); // CSS name -> token path, in output order
     const variables = {}; // layer -> { CSS name: token path }
+    const descriptions = {}; // CSS name -> the description of its token or role group
     const files = new Map();
     const writeDir = (dir, texts, sources) => {
         for (const [file, text] of texts) {
@@ -71,38 +92,71 @@ export const renderCss = ({ tokens, layers, documentPaths, modeTokens, utilities
         const own = documentPaths(`${layer}.tokens.json`);
         variables[layer] = {};
         // A line ending in `;` is CSS; any other line is a token path of the layer's document: that token, or every
-        // token under that group.
-        const renderLine = (line) => {
-            if (line.endsWith(';')) {
-                return [line];
+        // token under that group. A token's description is a comment above it; a description that a role group gives
+        // its parts sits once, above the first of them. Preview files stay values only.
+        const renderLines = (lines) => {
+            let previousOwner;
+            let previousCommented = false;
+            const out = [];
+            for (const line of lines) {
+                if (line.endsWith(';')) {
+                    if (previousCommented) {
+                        out.push('');
+                    }
+                    out.push(line);
+                    previousOwner = undefined;
+                    previousCommented = false;
+                    continue;
+                }
+                const paths = own.filter((path) => path === line || path.startsWith(`${line}.`));
+                assert(paths.length > 0, `${layer}.config.json: no token at or under ${line}`);
+                for (const path of paths) {
+                    const name = varOf(path);
+                    assert(placed.get(name) !== path, `${layer}.config.json: token ${path} is placed twice`);
+                    assert(!placed.has(name), `${path} and ${placed.get(name)} share the CSS name ${name}`);
+                    placed.set(name, path);
+                    variables[layer][name] = path;
+                    const token = tokens.get(path);
+                    if (token.description !== undefined) {
+                        descriptions[name] = token.description;
+                    }
+                    // The token, or the role group whose description it shares.
+                    const owner = token.describedBy ?? path;
+                    if (owner !== previousOwner) {
+                        const commented = token.description !== undefined;
+                        // A blank line sets a commented token or role group apart from what comes before and after.
+                        if ((commented || previousCommented) && out.length > 0) {
+                            out.push('');
+                        }
+                        if (commented) {
+                            out.push(...comment(token.description));
+                        }
+                        previousCommented = commented;
+                    }
+                    out.push(declaration(name, token, varOf));
+                    previousOwner = owner;
+                }
             }
-            const paths = own.filter((path) => path === line || path.startsWith(`${line}.`));
-            assert(paths.length > 0, `${layer}.config.json: no token at or under ${line}`);
-            return paths.map((path) => {
-                const name = varOf(path);
-                assert(placed.get(name) !== path, `${layer}.config.json: token ${path} is placed twice`);
-                assert(!placed.has(name), `${path} and ${placed.get(name)} share the CSS name ${name}`);
-                placed.set(name, path);
-                variables[layer][name] = path;
-                return declaration(name, tokens.get(path), varOf);
-            });
+            return out;
         };
         const texts = Object.entries(config.files).map(([file, blocks]) => [
             file,
             Object.entries(blocks)
-                .map(([selector, lines]) => block([selector, lines.flatMap(renderLine)]))
+                .map(([selector, lines]) => block([selector, renderLines(lines)]))
                 .join('\n\n'),
         ]);
         writeDir(config.dir ?? `${THEME_DIR}/${layer}`, texts, [`${layer}.tokens.json`, `${layer}.config.json`]);
     }
     // For tools that read a class's token by the variable its utility reads (the app's role inspector): JSON, so it
-    // carries its description as a key.
+    // carries its description as a key. `$descriptions` gives each variable the description the CSS comments carry, so
+    // a tool can say what a role is for.
     files.set(
         VARIABLES_FILE,
         `${JSON.stringify(
             {
                 $description:
-                    'GENERATED by scripts/tokens/generate.mjs: per layer, every CSS variable of the generated CSS and the token path it holds; $utilities: per role CSS file in src/theme/tokens/, each utility and the variable prefixes each of its values falls back through. Do not edit.',
+                    'GENERATED by scripts/tokens/generate.mjs: per layer, every CSS variable of the generated CSS and the token path it holds; $descriptions: what each variable is for; $utilities: per role CSS file in src/theme/tokens/, each utility and the variable prefixes each of its values falls back through. Do not edit.',
+                $descriptions: descriptions,
                 $utilities: utilities,
                 ...variables,
             },

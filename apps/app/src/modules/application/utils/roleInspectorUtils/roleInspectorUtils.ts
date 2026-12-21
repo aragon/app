@@ -6,8 +6,10 @@ import { tokenPreviewUtils } from '../tokenPreviewUtils';
 import {
     type IElementRoles,
     type IRoleEntry,
+    type IRoleLine,
     type RoleLayer,
     roleLayers,
+    type TokenDescriptions,
     type TokenVariables,
 } from './roleInspectorUtils.api';
 
@@ -74,6 +76,7 @@ export const roleUtilityLabels: Record<string, string> = {
 // The kit's layers, then the app's, so the roles a flag offers list the kit's in token order before the app's.
 const {
     $description: _description,
+    $descriptions: tokenDescriptions,
     $utilities: roleUtilities,
     app,
     ...kitLayers
@@ -83,6 +86,45 @@ const defaultVariables: TokenVariables = Object.assign(
     ...Object.values(kitLayers),
     app,
 );
+
+// What each variable's role is for, read by the inspector under each role.
+const descriptions: TokenDescriptions = tokenDescriptions;
+
+export interface IFormatLayerOptions {
+    /**
+     * Step of the spacing model a spacing role maps to, undefined to keep today's name.
+     */
+    stepOf?: (entry: IRoleEntry) => string | undefined;
+    /**
+     * Rendered value of a spacing entry (`16px`), undefined to leave it out.
+     */
+    pxOf?: (entry: IRoleEntry) => string | undefined;
+}
+
+// The computed properties a spacing entry renders as, by its `property`; two values are shown when they differ.
+const spacingStyleProperties: Record<string, (keyof CSSStyleDeclaration)[]> = {
+    padding: ['paddingTop', 'paddingLeft'],
+    'padding x': ['paddingLeft'],
+    'padding y': ['paddingTop'],
+    'padding top': ['paddingTop'],
+    'padding bottom': ['paddingBottom'],
+    'padding left': ['paddingLeft'],
+    'padding right': ['paddingRight'],
+    'padding start': ['paddingInlineStart'],
+    'margin x': ['marginLeft'],
+    'margin y': ['marginTop'],
+    'margin top': ['marginTop'],
+    'margin bottom': ['marginBottom'],
+    'margin left': ['marginLeft'],
+    'margin right': ['marginRight'],
+    'margin start': ['marginInlineStart'],
+    gap: ['rowGap', 'columnGap'],
+    'column gap': ['columnGap'],
+    'row gap': ['rowGap'],
+    height: ['height'],
+    'min height': ['minHeight'],
+    width: ['width'],
+};
 
 // Longest prefix first, so `border-t-…` is not read as `border-…` and `min-h-…` not as `m…`.
 const functionalUtilities = (
@@ -123,21 +165,27 @@ const colourFamilies = [
 ];
 
 /**
- * The token path a utility reads for a value: each value of the utility at the first variable it falls back to that
- * has one, the first value's path; undefined unless every value has one.
+ * The variable a utility reads for a value and the token path it holds: each value of the utility at the first
+ * variable it falls back to that has a path, the first value's; undefined unless every value has one.
  */
 const readUtility = (
     { reads }: IRoleUtility,
     value: string,
     variables: TokenVariables,
-) => {
-    const paths = reads.map((fallbacks) =>
+): { variable: string; path: string } | undefined => {
+    const found = reads.map((fallbacks) =>
         fallbacks
-            .map((variablePrefix) => variables[`${variablePrefix}${value}`])
-            .find((path) => path != null),
+            .map((variablePrefix) => `${variablePrefix}${value}`)
+            .find((variable) => variables[variable] != null),
     );
 
-    return paths.every((path) => path != null) ? paths[0] : undefined;
+    if (found.some((variable) => variable == null)) {
+        return undefined;
+    }
+
+    const variable = found[0] as string;
+
+    return { variable, path: variables[variable] };
 };
 
 const emptyRoles = (): IElementRoles => ({ colour: [], text: [], spacing: [] });
@@ -266,23 +314,85 @@ class RoleInspectorUtils {
 
     /**
      * Formats the roles of one layer as lines of `property: role`; the text layer falls back to the inherited role,
-     * then to "no role".
+     * then to "no role". For spacing, `stepOf` names a role by the step of the spacing model it maps to instead of
+     * today's token, and `pxOf` adds the value the element renders (`gap: gap-md · 16px`).
      */
-    formatLayer = (roles: IElementRoles, layer: RoleLayer): string[] => {
-        const lines = roles[layer].map(
-            (entry) => `${entry.property}: ${this.formatEntry(entry)}`,
-        );
+    formatLayer = (
+        roles: IElementRoles,
+        layer: RoleLayer,
+        options: IFormatLayerOptions = {},
+    ): string[] =>
+        this.getLayerLines(roles, layer, options).map(({ text }) => text);
+
+    /**
+     * The lines of `formatLayer`, each with what its role is for, so the inspector can say it under the role.
+     */
+    getLayerLines = (
+        roles: IElementRoles,
+        layer: RoleLayer,
+        options: IFormatLayerOptions = {},
+    ): IRoleLine[] => {
+        const { stepOf, pxOf } = options;
+        const lines = roles[layer].map((entry) => {
+            const isSpacing = layer === 'spacing';
+            const name =
+                (isSpacing ? stepOf?.(entry) : undefined) ??
+                this.formatEntry(entry);
+            const px = isSpacing ? pxOf?.(entry) : undefined;
+
+            return {
+                text: `${entry.property}: ${name}${px == null ? '' : ` · ${px}`}`,
+                description: entry.description,
+            };
+        });
 
         if (layer !== 'text' || this.hasTypeRole(roles.text)) {
             return lines;
         }
 
-        const inherited =
-            roles.inheritedText == null
-                ? 'type: no role'
-                : `type: ${this.formatEntry(roles.inheritedText.entry)} (inherited)`;
+        const { inheritedText } = roles;
+        const inherited: IRoleLine =
+            inheritedText == null
+                ? { text: 'type: no role' }
+                : {
+                      text: `type: ${this.formatEntry(inheritedText.entry)} (inherited)`,
+                      description: inheritedText.entry.description,
+                  };
 
         return [inherited, ...lines];
+    };
+
+    /**
+     * Returns the value a spacing entry renders on the element (`16px`, `16px / 12px` for two axes that differ), read
+     * from its computed style; a space-between role reads the margin of the element's second child.
+     */
+    getSpacingPx = (
+        element: Element,
+        entry: IRoleEntry,
+    ): string | undefined => {
+        const between: Record<string, keyof CSSStyleDeclaration> = {
+            'space between (x)': 'marginLeft',
+            'space between (y)': 'marginTop',
+        };
+        const child = element.children[1];
+        const values =
+            entry.property in between
+                ? child == null
+                    ? []
+                    : [getComputedStyle(child)[between[entry.property]]]
+                : (spacingStyleProperties[entry.property] ?? []).map(
+                      (property) => getComputedStyle(element)[property],
+                  );
+        const rounded = [
+            ...new Set(
+                values
+                    .map((value) => Number.parseFloat(String(value)))
+                    .filter((value) => !Number.isNaN(value))
+                    .map((value) => `${Math.round(value * 10) / 10}px`),
+            ),
+        ];
+
+        return rounded.length === 0 ? undefined : rounded.join(' / ');
     };
 
     /**
@@ -460,13 +570,16 @@ class RoleInspectorUtils {
         }
 
         // Every style sets all five parts of `type-*`; its font size stands for them.
-        return variables[`--guk-type-font-size-${value}`] == null
+        const variable = `--guk-type-font-size-${value}`;
+
+        return variables[variable] == null
             ? undefined
             : {
                   variant,
                   layer: 'text',
                   property: 'type',
                   ...this.withException(value),
+                  description: descriptions[variable],
               };
     };
 
@@ -485,7 +598,9 @@ class RoleInspectorUtils {
         const value = name.slice(utility.prefix.length + 1);
         const role = `${colourFamilyOf(utility.reads[0][0])}-${value}`;
 
-        return readUtility(utility, value, variables) == null
+        const read = readUtility(utility, value, variables);
+
+        return read == null
             ? undefined
             : {
                   variant,
@@ -493,6 +608,7 @@ class RoleInspectorUtils {
                   property: utility.property,
                   role,
                   baseRole: role,
+                  description: descriptions[read.variable],
               };
     };
 
@@ -507,21 +623,22 @@ class RoleInspectorUtils {
             }
 
             const { property } = utility;
-            const path = readUtility(
+            const read = readUtility(
                 utility,
                 name.slice(utility.prefix.length + 1),
                 variables,
             );
 
-            if (path != null) {
+            if (read != null) {
                 // `space.<group>.<token>.…`
-                const token = path.split('.')[2];
+                const token = read.path.split('.')[2];
 
                 return {
                     variant,
                     layer: 'spacing',
                     property,
                     ...this.withException(token),
+                    description: descriptions[read.variable],
                 };
             }
         }

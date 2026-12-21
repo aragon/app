@@ -64,9 +64,9 @@ export const ProposalVotingStage: React.FC<IProposalVotingStageProps> = (props) 
         <ProposalVotingContextProvider bodyList={bodyList}>
             <Accordion.Item value={index.toString()} {...otherProps}>
                 <Accordion.ItemHeader>
-                    <div className="flex grow flex-row justify-between gap-group-stepped">
+                    <div className="flex grow flex-row items-baseline justify-between gap-group-stepped">
                         <div className="flex flex-col items-start gap-tight">
-                            <p className="type-title-item--unstepped text-surface-primary">{name}</p>
+                            <p className="type-title-group text-surface-primary">{name}</p>
                             <ProposalVotingStatus
                                 endDate={endDate}
                                 isMultiStage={true}
@@ -75,7 +75,7 @@ export const ProposalVotingStage: React.FC<IProposalVotingStageProps> = (props) 
                                 status={status}
                             />
                         </div>
-                        <p className="mt-tight type-supporting--compact-meta text-surface-secondary">
+                        <p className="type-supporting--compact-meta text-surface-secondary">
                             {copy.proposalVotingStage.stage(index + 1)}
                         </p>
                     </div>

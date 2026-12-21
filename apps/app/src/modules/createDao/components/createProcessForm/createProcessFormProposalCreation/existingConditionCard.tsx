@@ -62,7 +62,7 @@ export const ExistingConditionCard: React.FC<IExistingConditionCardProps> = (
         onAddressChange(value?.address ?? '');
 
     return (
-        <Card className="w-full shrink-0 border-surface-selected p-inset-surface-flat--fixed-16 shadow-accent-default!">
+        <Card className="w-full shrink-0 border-surface-selected p-inset-surface-flat--fixed-16 shadow-raised-accent-strong!">
             <div className="flex w-full min-w-0 flex-col items-start gap-related sm:flex-row sm:items-start sm:gap-related--fixed-8">
                 <AddressInput
                     chainId={chainId}

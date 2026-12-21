@@ -92,7 +92,7 @@ export const ListboxMenu: React.FC<IListboxMenuProps> = (props) => {
     const menuClassName = classNames(
         // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the lg size
         'pointer-events-auto fixed z-[var(--guk-dropdown-container-content-z-index)] flex flex-col overflow-hidden border-x border-accent-active bg-surface-primary shadow-primary-lg',
-        { 'rounded-b-xl border-b': isBottom, 'rounded-t-xl border-t': !isBottom },
+        { 'rounded-b-control border-b': isBottom, 'rounded-t-control border-t': !isBottom },
         className,
     );
 

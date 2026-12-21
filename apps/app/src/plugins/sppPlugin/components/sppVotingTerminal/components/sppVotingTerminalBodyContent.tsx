@@ -188,7 +188,7 @@ export const SppVotingTerminalBodyContent: React.FC<
                         }
                         stage={stage}
                     >
-                        <div className="flex flex-col gap-y-group pt-section--24-32">
+                        <div className="flex flex-col gap-y-group pt-section--24-32 empty:hidden">
                             {isHistoryMissing && (
                                 <AlertInline
                                     message={t(

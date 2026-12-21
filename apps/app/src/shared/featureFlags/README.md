@@ -249,7 +249,8 @@ featureFlags/
 ├── featureFlags.ts                  # Main service class
 ├── utils/
 │   ├── getEnvironment.ts            # Environment resolver
-│   ├── getEnvironmentValue.ts       # Per-environment value lookup with base-environment fallback
+│   ├── getEnvironmentValue.ts       # Per-environment value lookup
+│   ├── resolveFlagValue.ts          # Resolution order: overrides, environment, base environment, default
 │   └── cookieOverrides.ts           # Cookie parsing/serialization
 └── providers/
     └── githubProvider.ts            # GitHub CMS provider implementation

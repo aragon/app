@@ -6,6 +6,10 @@
 @theme {
     --radius-*: initial;
     --radius-md: 4px;
+
+    /* 6px, between md (4) and lg (8): small controls and tooltips in the Sio radii. */
+    --radius-base: 6px;
+
     --radius-lg: 8px;
     --radius-xl: 12px;
     --radius-2xl: 16px;

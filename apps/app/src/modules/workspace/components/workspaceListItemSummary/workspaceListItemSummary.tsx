@@ -39,8 +39,12 @@ export const WorkspaceListItemSummary: React.FC<
     const { avatar, title, identifier, description, value, tag } = props;
 
     return (
-        <div className="flex min-w-0 grow items-center gap-x-related--12-16">
-            {avatar}
+        // Baseline row: the value, the tag and the accordion chevron sit on the title's first line; the avatar stays
+        // centred on the whole row.
+        <div className="flex min-w-0 grow items-baseline gap-x-related--12-16">
+            {avatar != null && (
+                <span className="flex shrink-0 self-center">{avatar}</span>
+            )}
             <div className="flex min-w-0 grow flex-col items-start gap-y-tight--2-4">
                 <div className="flex max-w-full gap-x-phrase--fixed-6 text-left type-title-item text-surface-primary">
                     <span className="truncate">{title}</span>
@@ -61,7 +65,14 @@ export const WorkspaceListItemSummary: React.FC<
                     {value}
                 </span>
             )}
-            {tag != null && <Tag className="shrink-0" {...tag} />}
+            {tag != null && (
+                // A zero-height box on the title's baseline: the 24px tag centres on the 20px title line and
+                // overflows it, so it never pushes the row's content down.
+                <span className="flex max-h-0 shrink-0 items-center type-title-item">
+                    <span aria-hidden={true}>{'\u200B'}</span>
+                    <Tag className="shrink-0" {...tag} />
+                </span>
+            )}
         </div>
     );
 };

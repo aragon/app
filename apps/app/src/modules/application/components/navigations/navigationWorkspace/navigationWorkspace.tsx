@@ -127,8 +127,7 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
                     <button
                         aria-expanded={isDialogOpen}
                         aria-haspopup="dialog"
-                        // biome-ignore lint/plugin/noPrimitiveSpacing: frame of the workspace avatar button and the overlap of the stacked chevrons
-                        className="flex min-w-0 cursor-pointer items-center gap-nav-related--8-12 rounded-lg border border-surface-default bg-surface-default py-1.5 pr-control-sm--8-12 pl-1.5 text-surface-default shadow-surface-sm ring-accent-focus focus-ring transition-all hover:border-surface-hover hover:bg-surface-hover hover:shadow-surface-default active:border-surface-active active:bg-surface-active active:text-surface-active md:rounded-xl md:py-2 md:pl-2"
+                        className="flex min-w-0 cursor-pointer items-center gap-nav-related--8-12 rounded-control-sm border border-surface-default bg-surface-default py-inset-nav--6-8 pr-control-lg pl-control-md text-surface-default shadow-raised ring-accent-focus focus-ring transition-state hover:border-surface-hover hover:bg-surface-hover hover:shadow-raised-strong active:border-surface-active active:bg-surface-active active:text-surface-active md:rounded-xl"
                         onClick={() => handleDialogOpenChange(true)}
                         type="button"
                     >
@@ -143,7 +142,7 @@ export const NavigationWorkspace: React.FC<INavigationWorkspaceProps> = (
                             <span className="truncate type-control--workspace-switcher text-surface-primary">
                                 {workspace?.name}
                             </span>
-                            <span className="truncate type-caption--framework-leading">
+                            <span className="truncate type-caption">
                                 {activeOption?.label}
                             </span>
                         </span>

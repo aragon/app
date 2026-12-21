@@ -46,10 +46,6 @@ export interface INavigationUserMenuProps {
     todos?: INavigationUserMenuTodos;
 }
 
-// A 48px item: a 32px icon slot within 8px 12px, in place of the kit item's own padding.
-const itemClassName =
-    'px-inset-item-flat--fixed-12! py-inset-item-flat--fixed-8!';
-
 // Radix menus cancel Tab and move between menu items only, which would leave the explorer link of the address out of
 // reach: Tab and Shift+Tab move through every tab stop of the menu instead, wrapping at the ends.
 const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -96,10 +92,9 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
         iconClassName = 'icon-surface-default',
         trailing?: ReactNode,
     ) => (
-        <span className="flex items-center gap-related">
-            <span className="flex size-8 shrink-0 items-center justify-center">
-                <Icon className={iconClassName} icon={icon} size="md" />
-            </span>
+        // As a navigation link of the sidebar: the kit item's 16 × 12 inset, a 16px icon, 8px to the label.
+        <span className="flex items-center gap-nav-related">
+            <Icon className={iconClassName} icon={icon} size="md" />
             <span className="grow truncate text-surface-primary">{label}</span>
             {trailing}
         </span>
@@ -115,7 +110,7 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
             {/* Lays its children out as the menu's own, only to catch their Tab presses. */}
             <div className="contents" onKeyDown={handleMenuKeyDown} role="none">
                 {address != null && (
-                    <div className="flex items-center gap-related px-inset-item-flat--fixed-12 py-inset-item-flat--fixed-8">
+                    <div className="flex items-center gap-related px-inset-item-flat py-control-item-flat">
                         <MemberAvatar
                             address={address}
                             avatarSrc={avatarSrc}
@@ -152,11 +147,11 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
                         )}
                     </div>
                 )}
-                <hr className="border-t border-surface-secondary" />
+                {/* Inset like the header: it starts under the avatar and stops as far from the right edge; 8px to the first item. */}
+                <hr className="mx-inset-item-flat mb-related--fixed-8 border-t border-surface-secondary" />
                 {todos != null && (
                     <Dropdown.Item
                         aria-current={todos.isActive ? 'page' : undefined}
-                        className={itemClassName}
                         href={todos.href}
                     >
                         {renderItemContent(
@@ -176,10 +171,7 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
                     </Dropdown.Item>
                 )}
                 {profileMode != null && (
-                    <Dropdown.Item
-                        className={itemClassName}
-                        onSelect={() => openProfile(profileMode)}
-                    >
+                    <Dropdown.Item onSelect={() => openProfile(profileMode)}>
                         {renderItemContent(
                             profileMode === 'edit'
                                 ? IconType.PEN
@@ -190,7 +182,7 @@ export const NavigationUserMenu: React.FC<INavigationUserMenuProps> = (
                         )}
                     </Dropdown.Item>
                 )}
-                <Dropdown.Item className={itemClassName} onSelect={disconnect}>
+                <Dropdown.Item onSelect={disconnect}>
                     {renderItemContent(
                         IconType.LOGOUT,
                         t('app.application.navigationUserMenu.disconnect'),

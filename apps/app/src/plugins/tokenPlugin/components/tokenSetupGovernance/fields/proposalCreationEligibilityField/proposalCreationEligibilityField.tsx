@@ -39,7 +39,7 @@ export const ProposalCreationEligibilityField: React.FC<
         onChange(value === 'members' ? '1' : '0');
 
     return (
-        <Card className="flex flex-col gap-section p-inset-surface-wide shadow-surface-sm">
+        <Card className="flex flex-col gap-section p-inset-surface-wide shadow-raised">
             <RadioGroup
                 className="w-full"
                 helpText={t(

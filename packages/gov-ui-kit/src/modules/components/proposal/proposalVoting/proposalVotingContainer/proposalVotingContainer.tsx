@@ -16,10 +16,17 @@ export interface IProposalVotingContainerProps
      * End date of the proposal in timestamp or ISO format.
      */
     endDate?: number | string;
+    /**
+     * Name of the single stage, shown as the title above the status like the header of a stage. Leave the `name` of
+     * the body content out when it would repeat this name.
+     */
+    name?: string;
 }
 
 export const ProposalVotingContainer: React.FC<IProposalVotingContainerProps> = (props) => {
-    const { status, bodyList, endDate, className, children, ...otherProps } = props;
+    const { status, bodyList, endDate, name, className, children, ...otherProps } = props;
+
+    const statusNode = <ProposalVotingStatus endDate={endDate} isMultiStage={false} status={status} />;
 
     return (
         <ProposalVotingContextProvider bodyList={bodyList}>
@@ -30,7 +37,14 @@ export const ProposalVotingContainer: React.FC<IProposalVotingContainerProps> = 
                 )}
                 {...otherProps}
             >
-                <ProposalVotingStatus endDate={endDate} isMultiStage={false} status={status} />
+                {name == null ? (
+                    statusNode
+                ) : (
+                    <div className="flex flex-col items-start gap-tight">
+                        <p className="type-title-group text-surface-primary">{name}</p>
+                        {statusNode}
+                    </div>
+                )}
                 {children}
             </Card>
         </ProposalVotingContextProvider>

@@ -43,12 +43,11 @@ export const ExploreDaosPageClient: React.FC<IExploreDaosPageClientProps> = (
         <>
             <ExploreNav />
             <div
-                // biome-ignore lint/plugin/noPrimitiveSpacing: explore hero pulled up by the header height, and its section paddings: no role has them
+                // biome-ignore lint/plugin/noPrimitiveSpacing: explore hero pulled up by the header height: no role has it
                 className="relative mt-[-72px] flex flex-col items-center self-stretch bg-brand-solid pt-[72px] md:-mt-24 md:pt-24"
                 id="explore-page-hero"
             >
-                {/* biome-ignore lint/plugin/noPrimitiveSpacing: explore hero pulled up by the header height, and its section paddings: no role has them */}
-                <Container className="w-full py-10 md:px-6 md:py-12">
+                <Container className="w-full py-inset-page--40-48 md:px-inset-page">
                     <Image
                         alt="Background Texture"
                         className="absolute top-0 left-0 size-full object-cover"

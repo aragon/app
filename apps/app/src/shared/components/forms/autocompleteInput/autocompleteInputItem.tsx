@@ -22,7 +22,7 @@ export const AutocompleteInputItem = forwardRef<
     const { id, icon, name, info } = item;
 
     const itemClassName = classNames(
-        'flex flex-row items-center justify-between gap-group rounded-lg px-inset-item-flat--fixed-12 py-control-item-flat--fixed-8 hover:cursor-pointer',
+        'flex flex-row items-center justify-between gap-group rounded-nested-sm px-inset-item-flat--fixed-12 py-control-item-flat--fixed-8 hover:cursor-pointer',
         { 'bg-surface-hover text-surface-hover-label': isActive },
         { 'text-surface-default': !isActive },
         className,

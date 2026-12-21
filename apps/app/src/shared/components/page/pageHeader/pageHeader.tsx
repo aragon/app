@@ -78,8 +78,7 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                 {breadcrumbs && (
                     <Breadcrumbs links={breadcrumbs} tag={breadcrumbsTag} />
                 )}
-                {/* biome-ignore lint/plugin/noPrimitiveSpacing: page header gaps from lg: no role has them */}
-                <div className="flex w-full min-w-0 flex-row gap-10 md:gap-16 lg:gap-10 xl:gap-16">
+                <div className="flex w-full min-w-0 flex-row gap-layout--40-64 lg:gap-layout--fixed-40 xl:gap-layout--40-64">
                     <div className="flex w-full flex-col gap-section">
                         <div className="flex flex-col gap-y-related--8-12">
                             <Heading as="h1" typeClassName="type-title-page">
@@ -109,8 +108,7 @@ export const PageHeader: React.FC<IPageHeaderProps> = (props) => {
                             )}
                         </div>
                         {stats != null && stats.length > 0 && (
-                            // biome-ignore lint/plugin/noPrimitiveSpacing: page header gaps from lg: no role has them
-                            <div className="flex flex-row gap-section py-related lg:gap-10 xl:gap-16">
+                            <div className="flex flex-row gap-section py-related lg:gap-layout--fixed-40 xl:gap-layout--40-64">
                                 {stats.map((stat) => (
                                     <PageHeaderStat
                                         key={stat.label}

@@ -213,12 +213,13 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     // An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder titles
     // it instead.
     const header = (title != null || onEdit != null) && (
-        <span className="flex items-center gap-related">
+        // Laid out like a data list row: avatar, then the title and its source line, the gaps of the rows.
+        <span className="flex items-center gap-related--12-16">
             {popover.renderAvatar?.(checksumAddress, network)}
-            <span className="flex min-w-0 grow flex-col gap-tight">
+            <span className="flex min-w-0 grow flex-col gap-y-tight--2-4">
                 <PopoverTitle isPlaceholder={title == null}>{title?.label ?? texts.unnamedAddress}</PopoverTitle>
                 {headerSource != null && (
-                    <bdi className="truncate type-body-compact--unstepped text-surface-secondary">{headerSource}</bdi>
+                    <bdi className="truncate type-supporting--compact-meta text-surface-secondary">{headerSource}</bdi>
                 )}
                 {/* The warnings are about the title: they stay with it, above the divider. */}
                 {sortWarnings(warnings).map((warning) => (
@@ -241,7 +242,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     onClick={handleEdit}
                     size="sm"
                     title={texts.editName}
-                    variant="tertiary"
+                    variant="ghost"
                 />
             )}
         </span>

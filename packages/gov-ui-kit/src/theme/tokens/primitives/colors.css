@@ -63,5 +63,7 @@
     --color-critical-700: #b31b35;
     --color-critical-800: #901132;
     --color-critical-900: #770a30;
+
+    /* CSS transparent keyword; represented as sRGB black with alpha 0. */
     --color-transparent: transparent;
 }

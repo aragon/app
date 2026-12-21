@@ -206,6 +206,7 @@ export const RoleInspector: React.FC = () => {
                         <RoleInspectorBox rect={rect} variant="inspected" />
                         {editing == null && (
                             <RoleInspectorLabel
+                                element={inspected}
                                 flag={inspectedFlag}
                                 onFlag={() =>
                                     setEditing({

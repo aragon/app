@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "0287a695c187fa63595d951cd3d65d6523829c97edf4083ff3774d58651e449c",
+            "sha256": "f91997a8f9365457163df4d762b69c70f655efb583cedd27feb8631579f72f3f",
             "totalRecords": 459,
             "entryCount": 157,
             "uiEntryCount": 150,
@@ -282,7 +282,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:283",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:284",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -2901,7 +2901,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:21",
+                "source": "kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:26",
                 "stories": []
             }
         },
@@ -3667,7 +3667,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/tooltip/tooltip.tsx:72",
+                "source": "kit:src/core/components/tooltip/tooltip.tsx:76",
                 "stories": [
                     "kit:src/core/components/tooltip/tooltip.stories.tsx:1"
                 ]
@@ -3861,7 +3861,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/valueBox.tsx:45",
+                "source": "kit:src/core/components/addressOutput/valueBox.tsx:49",
                 "stories": [
                     "kit:src/core/components/addressOutput/valueBox.stories.tsx:1"
                 ]
@@ -4018,7 +4018,7 @@
             "alternatives": [],
             "keyProps": [],
             "usageNotes": [
-                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.",
+                "The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use the control radius at every width.",
                 "Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.",
                 "Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context."
             ],
@@ -4028,7 +4028,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/wallet/wallet.tsx:42",
+                "source": "kit:src/modules/components/wallet/wallet.tsx:41",
                 "stories": [
                     "kit:src/modules/components/wallet/wallet.stories.tsx:1"
                 ]

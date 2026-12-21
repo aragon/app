@@ -1,0 +1,125 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import tokenPreviews from '../../../../.storybook/tokenPreviews.json';
+import { AxisModeNames, DocLink, ResetRootPreviews } from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Overview" />
+
+export const pages = [
+    ['Colors', 'bg-surface-primary, text-surface-secondary, border-critical-primary', 'The fill, text, icon, border, focus ring and gradient colors of every element.', 'theme'],
+    ['Typography', 'type-title-section, type-body, type-strong', 'The font family, size, line height, weight and letter spacing of text, set together by one class.', 'typography'],
+    ['Spacing', 'px-inset-item, gap-related, h-control-md', 'Padding, gaps, margins and control sizes.', 'spacing'],
+    ['Radius', 'rounded-surface, rounded-control', 'The corners of surfaces, controls, tooltips and pills.', 'theme'],
+    ['Shadows', 'shadow-raised, shadow-overlay', 'How high a surface sits above the page.', 'theme'],
+    ['Motion', 'transition-state, transition-motion', 'How a state change or a moving part is animated. These are CSS, not DTCG tokens.', undefined],
+];
+
+export const PageTable = () => (
+    <table>
+        <thead>
+            <tr>
+                <th>Page</th>
+                <th>For</th>
+                <th>Classes</th>
+                <th>Modes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {pages.map(([page, classes, use, axis]) => (
+                <tr key={page}>
+                    <td>
+                        <DocLink title={`Theme/Tokens/Semantic/${page}`}>{page}</DocLink>
+                    </td>
+                    <td>{use}</td>
+                    <td>
+                        <code>{classes}</code>
+                    </td>
+                    <td>{axis ? <AxisModeNames axis={axis} /> : 'The same in every mode'}</td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+);
+
+export const ModeTable = () => (
+    <table>
+        <thead>
+            <tr>
+                <th>Family of modes</th>
+                <th>Modes</th>
+                <th>Attribute</th>
+                <th>Pages</th>
+            </tr>
+        </thead>
+        <tbody>
+            {tokenPreviews.map(({ attribute, title, modes }) => (
+                <tr key={attribute}>
+                    <td>{title}</td>
+                    <td>
+                        <AxisModeNames axis={attribute} />
+                    </td>
+                    <td>
+                        <code>{modes.map((mode) => `data-${attribute}="${mode}"`).join(', ')}</code>
+                    </td>
+                    <td>{pages.filter((page) => page[3] === attribute).map((page) => page[0]).join(', ')}</td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+);
+
+<ResetRootPreviews />
+
+# Semantic tokens
+
+A **primitive** is a raw value, and its name says what the value is: `--color-neutral-0` is white, `--radius-xl` is
+12px and `--text-sm` is 14px. A **semantic role** has a name that says what the value is _for_: `bg-surface-primary` is
+the fill of a card, `rounded-control` is the corner of a button and `type-supporting` is a secondary line under a title.
+A role points to a primitive (or holds a value of its own), and a mode can point it somewhere else. So a theme or a
+redesign changes the roles in one place, and the components can keep their classes.
+
+Components and app code should use roles. Primitives are only there to build the roles from. The primitive token
+pages list them, but only for reference.
+
+## The families
+
+<PageTable />
+
+## Modes
+
+A mode is a set of values that the roles take. The published CSS only has **Current**. The other modes are previews
+that exist only in this Storybook (`design-system/tokens/preview`). A `data-*` attribute on the root sets them, and you
+can pick them from the toolbar. There are three families of modes, and you can switch each family on its own:
+
+<ModeTable />
+
+Every token page shows the modes of its family **side by side**, with one column per mode, whatever the toolbar is set
+to. It also marks the values that differ from Current. If you want to see a mode in the components, pick it in the
+toolbar.
+
+## Names
+
+Every role can be written in three ways, and you can copy each of them on every token page:
+
+- **The class**: `<property>-<role>`. This is the Tailwind utility you write, for example `bg-surface-primary`,
+  `type-body`, `px-inset-item`, `rounded-surface` or `shadow-raised`.
+- **The CSS variable**: color, type and spacing roles are the kit's own `--guk-<family>-<…>` variables
+  (`--guk-bg-surface-primary`, `--guk-type-font-size-body`, `--guk-space-x-inset-item`). Radius and shadow roles are
+  Tailwind theme variables (`--radius-surface`, `--shadow-raised`). Tailwind only writes a variable into the CSS when a
+  class it compiles reads it, so you should prefer the class.
+- **The source path**: where the token is defined in `design-system/tokens/source/` (`semantic.bg.surface.primary`).
+
+A role name goes from general to specific. It starts with the family or property, then the group (what the element
+is), and then the rank or state (`bg` › `accent` › `hover`). A component alias adds a suffix for the one component that
+needs its own value (`bg-surface-tertiary-avatar`). An exception adds `--<pattern>` after its role
+(`gap-related--8-12`).
+
+## Rules
+
+- **Use a role class.** Colors, text, spacing, corners, shadows and transitions should take the role for their job.
+- **Don't use primitive color, type or spacing classes** outside `src/theme`, such as `bg-neutral-0`, `text-sm`,
+  `font-semibold`, `p-4` or `md:gap-6`. `lint:check` fails on them unless a `biome-ignore` comment explains why.
+- **Don't add `md:` to a role.** The role already holds its own `md` step.
+- **Exceptions and component aliases are legacy.** They keep the value that a place had before we had roles. New code
+  should use a role. If no role fits, raise it in the design token review instead of adding an exception or an alias.
+- **Tokens are generated.** Edit the DTCG source in `design-system/tokens/source/` and run `pnpm tokens:generate`.
+  These pages read the same source.

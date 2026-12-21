@@ -72,7 +72,7 @@ export const AdvancedDateInputFixed: React.FC<IAdvancedDateInputFixedProps> = (
     return (
         <Card
             className={classNames(
-                'flex flex-col gap-group p-inset-surface-wide shadow-surface-sm',
+                'flex flex-col gap-group p-inset-surface-wide shadow-raised',
                 className,
             )}
             {...otherProps}

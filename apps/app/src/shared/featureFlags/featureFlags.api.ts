@@ -32,7 +32,10 @@ export type FeatureFlagKey =
     | 'helpCenter'
     | 'telegramSubscription'
     | 'domainMemberList'
-    | 'workspaces';
+    | 'workspaces'
+    | 'sioColour'
+    | 'sioTypography'
+    | 'sioSpacing';
 
 /**
  * Feature flag definition structure.

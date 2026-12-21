@@ -306,7 +306,7 @@ export const WorkspaceGettingStarted: React.FC<
                                 />
                             ) : (
                                 <>
-                                    <Card className="p-inset-surface shadow-surface-sm">
+                                    <Card className="p-inset-surface shadow-raised">
                                         <WorkspaceAccountSelect
                                             initialMode={
                                                 isAddressViewOpen

@@ -10,17 +10,28 @@ export const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const isAlias = (value) => typeof value === 'string' && value.startsWith('{') && value.endsWith('}');
 const aliasTarget = (value) => value.slice(1, -1);
 
-// Path ("color.primary.50") -> { type, value, extensions } in document order. A group's $type is inherited.
-const collectTokens = (group, inheritedType, prefix = '', tokens = new Map()) => {
+// Path ("color.primary.50") -> { type, value, extensions, description, describedBy } in document order. A group's
+// $type is inherited. `description` is the token's own `$description` or, without one, that of its closest group (not
+// the document's): a typography or spacing role describes its parts on the role group. `describedBy` is the path that
+// carries it.
+const collectTokens = (group, inheritedType, prefix = '', tokens = new Map(), inherited = {}) => {
     const type = group.$type ?? inheritedType;
+    const described =
+        prefix && typeof group.$description === 'string' ? { text: group.$description, by: prefix } : inherited;
     if (Object.hasOwn(group, '$value')) {
         assert(type, `Missing type: ${prefix}`);
-        tokens.set(prefix, { type, value: group.$value, extensions: group.$extensions?.['org.aragon.gov-ui-kit'] });
+        tokens.set(prefix, {
+            type,
+            value: group.$value,
+            extensions: group.$extensions?.['org.aragon.gov-ui-kit'],
+            description: described.text,
+            describedBy: described.by,
+        });
         return tokens;
     }
     for (const [key, child] of Object.entries(group)) {
         if (!key.startsWith('$')) {
-            collectTokens(child, type, prefix ? `${prefix}.${key}` : key, tokens);
+            collectTokens(child, type, prefix ? `${prefix}.${key}` : key, tokens, described);
         }
     }
     return tokens;
@@ -71,6 +82,8 @@ const expandComposites = (tokens) =>
                       {
                           type,
                           value: isAlias(token.value) ? `{${aliasTarget(token.value)}.${part}}` : token.value[part],
+                          description: token.description,
+                          describedBy: token.describedBy,
                       },
                   ])
                 : [[path, token]],

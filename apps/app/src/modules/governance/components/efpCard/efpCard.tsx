@@ -1,4 +1,5 @@
 import { Button, DefinitionList, IconType } from '@aragon/gov-ui-kit';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { useTranslations } from '../../../../shared/components/translationsProvider';
 import type { IEfpStats } from '../../api/efpService/domain';
 
@@ -47,9 +48,7 @@ export const EfpCard: React.FC<IEfpCardProps> = (props) => {
                 >
                     {t('app.governance.efpCard.cta')}
                 </Button>
-                <p className="text-center type-supporting--compact-detail text-surface-secondary">
-                    {t('app.governance.efpCard.info')}
-                </p>
+                <FooterInfo text={t('app.governance.efpCard.info')} />
             </div>
         </div>
     );

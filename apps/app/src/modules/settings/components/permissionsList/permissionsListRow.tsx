@@ -72,7 +72,7 @@ export const PermissionsListRow: React.FC<IPermissionsListRowProps> = (
 
     return (
         <>
-            <div className="flex flex-col gap-group rounded-xl border border-surface-secondary bg-surface-primary p-inset-surface-flat--fixed-16 md:hidden">
+            <div className="flex flex-col gap-group rounded-surface border border-surface-secondary bg-surface-primary p-inset-surface-flat--fixed-16 md:hidden">
                 <div className="flex items-start justify-between gap-related">
                     <p className="min-w-0 truncate type-title-item--unstepped type-mono text-surface-primary">
                         {permissionName}

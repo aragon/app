@@ -715,8 +715,8 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                             ? 'border-dashed'
                             : 'border-solid',
                         isDragging
-                            ? 'border-accent-active bg-accent-hover-inverse shadow-accent-default'
-                            : 'border-accent-default bg-accent-default-inverse shadow-accent-sm hover:border-accent-hover hover:bg-accent-hover-inverse hover:shadow-accent-default active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
+                            ? 'shadow-accent-default border-accent-active bg-accent-hover-inverse'
+                            : 'shadow-accent-sm hover:shadow-accent-default border-accent-default bg-accent-default-inverse hover:border-accent-hover hover:bg-accent-hover-inverse active:border-accent-active active:bg-accent-active-inverse active:shadow-none',
                     )}
                     data-testid="action-composer-zone"
                     {...(canImport && {

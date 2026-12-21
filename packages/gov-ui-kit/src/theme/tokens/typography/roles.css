@@ -4,6 +4,7 @@
  */
 
 @theme {
+    /* Use for the one statement a landing screen leads with. Never use more than one per screen. */
     --guk-type-font-family-display: var(--font-sans);
     --guk-type-font-size-display: var(--text-3xl);
     --guk-type-font-weight-display: var(--font-weight-normal);
@@ -12,6 +13,8 @@
     --guk-type-md-font-size-display: var(--text-5xl);
     --guk-type-md-line-height-display: var(--leading-tight);
     --guk-type-md-letter-spacing-display: 0px;
+
+    /* Use for the title that names the whole screen the person is on: one per page, the h1. */
     --guk-type-font-family-title-page: var(--font-sans);
     --guk-type-font-size-title-page: var(--text-2xl);
     --guk-type-font-weight-title-page: var(--font-weight-normal);
@@ -20,6 +23,8 @@
     --guk-type-md-font-size-title-page: var(--text-3xl);
     --guk-type-md-line-height-title-page: var(--leading-tight);
     --guk-type-md-letter-spacing-title-page: 0px;
+
+    /* Use for the title of a region of a page that groups several cards, lists or blocks. */
     --guk-type-font-family-title-section: var(--font-sans);
     --guk-type-font-size-title-section: var(--text-xl);
     --guk-type-font-weight-title-section: var(--font-weight-normal);
@@ -28,6 +33,9 @@
     --guk-type-md-font-size-title-section: var(--text-2xl);
     --guk-type-md-line-height-title-section: var(--leading-tight);
     --guk-type-md-letter-spacing-title-section: 0px;
+
+    /* Use for the title of one self-contained block: a card, a side panel, a dialog or the field group of a wizard
+       step. */
     --guk-type-font-family-title-group: var(--font-sans);
     --guk-type-font-size-title-group: var(--text-lg);
     --guk-type-font-weight-title-group: var(--font-weight-normal);
@@ -36,6 +44,8 @@
     --guk-type-md-font-size-title-group: var(--text-xl);
     --guk-type-md-line-height-title-group: var(--leading-tight);
     --guk-type-md-letter-spacing-title-group: 0px;
+
+    /* Use for the name of one item among peers in a list, table or grid. */
     --guk-type-font-family-title-item: var(--font-sans);
     --guk-type-font-size-title-item: var(--text-base);
     --guk-type-font-weight-title-item: var(--font-weight-normal);
@@ -44,6 +54,8 @@
     --guk-type-md-font-size-title-item: var(--text-lg);
     --guk-type-md-line-height-title-item: var(--leading-tight);
     --guk-type-md-letter-spacing-title-item: 0px;
+
+    /* Use for running text that a person reads in full on a page. */
     --guk-type-font-family-body: var(--font-sans);
     --guk-type-font-size-body: var(--text-base);
     --guk-type-font-weight-body: var(--font-weight-normal);
@@ -52,6 +64,20 @@
     --guk-type-md-font-size-body: var(--text-lg);
     --guk-type-md-line-height-body: var(--leading-normal);
     --guk-type-md-letter-spacing-body: 0px;
+
+    /* Use for the lead paragraph under a page title: the large step of body. Until the rename it has the same values
+       as body, and body--framework-leading will become it. */
+    --guk-type-font-family-body-lg: var(--font-sans);
+    --guk-type-font-size-body-lg: var(--text-base);
+    --guk-type-font-weight-body-lg: var(--font-weight-normal);
+    --guk-type-letter-spacing-body-lg: 0px;
+    --guk-type-line-height-body-lg: var(--leading-normal);
+    --guk-type-md-font-size-body-lg: var(--text-lg);
+    --guk-type-md-line-height-body-lg: var(--leading-normal);
+    --guk-type-md-letter-spacing-body-lg: 0px;
+
+    /* Use for running text inside a component that has little room: alert and dialog descriptions, and help text
+       under a field. */
     --guk-type-font-family-body-compact: var(--font-sans);
     --guk-type-font-size-body-compact: var(--text-sm);
     --guk-type-font-weight-body-compact: var(--font-weight-normal);
@@ -60,6 +86,20 @@
     --guk-type-md-font-size-body-compact: var(--text-base);
     --guk-type-md-line-height-body-compact: var(--leading-normal);
     --guk-type-md-letter-spacing-body-compact: 0px;
+
+    /* Use for small running text, one step below body: the footer today. In Sio it is 14px at every width. In
+       Current it keeps the footer's 12px from before Sio, since the footer is its only use; when the type roles are
+       renamed, body-compact, supporting, label-option and control-sm become this one role. */
+    --guk-type-font-family-body-sm: var(--font-sans);
+    --guk-type-font-size-body-sm: var(--text-xs);
+    --guk-type-font-weight-body-sm: var(--font-weight-normal);
+    --guk-type-letter-spacing-body-sm: 0px;
+    --guk-type-line-height-body-sm: var(--leading-default-xs);
+    --guk-type-md-font-size-body-sm: var(--text-xs);
+    --guk-type-md-line-height-body-sm: var(--leading-default-xs);
+    --guk-type-md-letter-spacing-body-sm: 0px;
+
+    /* Use for a short secondary line that qualifies a title or a value. */
     --guk-type-font-family-supporting: var(--font-sans);
     --guk-type-font-size-supporting: var(--text-sm);
     --guk-type-font-weight-supporting: var(--font-weight-normal);
@@ -68,6 +108,9 @@
     --guk-type-md-font-size-supporting: var(--text-base);
     --guk-type-md-line-height-supporting: var(--leading-tight);
     --guk-type-md-letter-spacing-supporting: 0px;
+
+    /* Use for small print that nobody reads first: footnotes, counters, units, URLs under a link name and legal
+       lines. */
     --guk-type-font-family-caption: var(--font-sans);
     --guk-type-font-size-caption: var(--text-xs);
     --guk-type-font-weight-caption: var(--font-weight-normal);
@@ -76,6 +119,8 @@
     --guk-type-md-font-size-caption: var(--text-sm);
     --guk-type-md-line-height-caption: var(--leading-tight);
     --guk-type-md-letter-spacing-caption: 0px;
+
+    /* Use for the name of a field the person fills in, like a form label or legend. */
     --guk-type-font-family-label: var(--font-sans);
     --guk-type-font-size-label: var(--text-base);
     --guk-type-font-weight-label: var(--font-weight-normal);
@@ -84,6 +129,8 @@
     --guk-type-md-font-size-label: var(--text-lg);
     --guk-type-md-line-height-label: var(--leading-tight);
     --guk-type-md-letter-spacing-label: 0px;
+
+    /* Use for the name of one choice the person can pick: a checkbox, radio, switch or toggle. */
     --guk-type-font-family-label-option: var(--font-sans);
     --guk-type-font-size-label-option: var(--text-sm);
     --guk-type-font-weight-label-option: var(--font-weight-normal);
@@ -92,6 +139,9 @@
     --guk-type-md-font-size-label-option: var(--text-base);
     --guk-type-md-line-height-label-option: var(--leading-tight);
     --guk-type-md-letter-spacing-label-option: 0px;
+
+    /* Use for text inside an interactive control of the default size: buttons, tabs, menu and navigation items, and
+       typed text. It keeps one size at every width. */
     --guk-type-font-family-control: var(--font-sans);
     --guk-type-font-size-control: var(--text-base);
     --guk-type-font-weight-control: var(--font-weight-normal);
@@ -100,6 +150,9 @@
     --guk-type-md-font-size-control: var(--text-base);
     --guk-type-md-line-height-control: var(--leading-tight);
     --guk-type-md-letter-spacing-control: 0px;
+
+    /* Use for text inside small controls. In Current it keeps one size at every width, because the step follows the
+       control size, not the screen width; Sio grows it on desktop like body-sm. */
     --guk-type-font-family-control-sm: var(--font-sans);
     --guk-type-font-size-control-sm: var(--text-sm);
     --guk-type-font-weight-control-sm: var(--font-weight-normal);
@@ -108,6 +161,8 @@
     --guk-type-md-font-size-control-sm: var(--text-sm);
     --guk-type-md-line-height-control-sm: var(--leading-tight);
     --guk-type-md-letter-spacing-control-sm: 0px;
+
+    /* Use for a headline figure in a summary, which people read at a glance and compare with the ones next to it. */
     --guk-type-font-family-stat: var(--font-sans);
     --guk-type-font-size-stat: var(--text-lg);
     --guk-type-font-weight-stat: var(--font-weight-normal);
@@ -116,6 +171,8 @@
     --guk-type-md-font-size-stat: var(--text-xl);
     --guk-type-md-line-height-stat: var(--leading-default-xl);
     --guk-type-md-letter-spacing-stat: 0px;
+
+    /* Use for a short explanation that appears on hover or focus. It keeps one size at every width. */
     --guk-type-font-family-tooltip: var(--font-sans);
     --guk-type-font-size-tooltip: var(--text-sm);
     --guk-type-font-weight-tooltip: var(--font-weight-semibold);
@@ -124,6 +181,8 @@
     --guk-type-md-font-size-tooltip: var(--text-sm);
     --guk-type-md-line-height-tooltip: var(--leading-tight);
     --guk-type-md-letter-spacing-tooltip: 0px;
+
+    /* Inline alert message: the one-line message of an inline alert (validation and status under a field) */
     --guk-type-font-family-supporting--inline-alert: var(--font-sans);
     --guk-type-font-size-supporting--inline-alert: var(--text-xs);
     --guk-type-font-weight-supporting--inline-alert: var(--font-weight-normal);
@@ -132,6 +191,8 @@
     --guk-type-md-font-size-supporting--inline-alert: var(--text-base);
     --guk-type-md-line-height-supporting--inline-alert: var(--leading-tight);
     --guk-type-md-letter-spacing-supporting--inline-alert: 0px;
+
+    /* Alert card headline: the message line of an alert card (semibold through type-strong) */
     --guk-type-font-family-title-group--alert: var(--font-sans);
     --guk-type-font-size-title-group--alert: var(--text-sm);
     --guk-type-font-weight-title-group--alert: var(--font-weight-normal);
@@ -140,6 +201,8 @@
     --guk-type-md-font-size-title-group--alert: var(--text-base);
     --guk-type-md-line-height-title-group--alert: var(--leading-normal);
     --guk-type-md-letter-spacing-title-group--alert: 0px;
+
+    /* Radio label, fixed at the desktop size */
     --guk-type-font-family-label-option--radio: var(--font-sans);
     --guk-type-font-size-label-option--radio: var(--text-base);
     --guk-type-font-weight-label-option--radio: var(--font-weight-normal);
@@ -148,6 +211,8 @@
     --guk-type-md-font-size-label-option--radio: var(--text-base);
     --guk-type-md-line-height-label-option--radio: var(--leading-tight);
     --guk-type-md-letter-spacing-label-option--radio: 0px;
+
+    /* Item titles in the asset transfer card (the asset and the two participants), one step down from the item title */
     --guk-type-font-family-title-item--compact-list: var(--font-sans);
     --guk-type-font-size-title-item--compact-list: var(--text-sm);
     --guk-type-font-weight-title-item--compact-list: var(--font-weight-normal);
@@ -156,6 +221,9 @@
     --guk-type-md-font-size-title-item--compact-list: var(--text-base);
     --guk-type-md-line-height-title-item--compact-list: var(--leading-tight);
     --guk-type-md-letter-spacing-title-item--compact-list: 0px;
+
+    /* A row's value or status set as large as the row's title (asset amounts, transaction values, voting progress
+       status, workspace and lock list values, governance body info) */
     --guk-type-font-family-supporting--row-value: var(--font-sans);
     --guk-type-font-size-supporting--row-value: var(--text-base);
     --guk-type-font-weight-supporting--row-value: var(--font-weight-normal);
@@ -164,6 +232,8 @@
     --guk-type-md-font-size-supporting--row-value: var(--text-lg);
     --guk-type-md-line-height-supporting--row-value: var(--leading-tight);
     --guk-type-md-letter-spacing-supporting--row-value: 0px;
+
+    /* Summary card figure: CardSummary's value at page-title size */
     --guk-type-font-family-stat--summary-card: var(--font-sans);
     --guk-type-font-size-stat--summary-card: var(--text-2xl);
     --guk-type-font-weight-stat--summary-card: var(--font-weight-normal);
@@ -172,6 +242,9 @@
     --guk-type-md-font-size-stat--summary-card: var(--text-3xl);
     --guk-type-md-line-height-stat--summary-card: var(--leading-tight);
     --guk-type-md-letter-spacing-stat--summary-card: 0px;
+
+    /* Secondary lines and values at 16/20 that keep one size: summary card description, wizard progress, fee rows,
+       action detail values, transaction step labels, status messages */
     --guk-type-font-family-supporting--detail-value: var(--font-sans);
     --guk-type-font-size-supporting--detail-value: var(--text-base);
     --guk-type-font-weight-supporting--detail-value: var(--font-weight-normal);
@@ -180,6 +253,8 @@
     --guk-type-md-font-size-supporting--detail-value: var(--text-base);
     --guk-type-md-line-height-supporting--detail-value: var(--leading-tight);
     --guk-type-md-letter-spacing-supporting--detail-value: 0px;
+
+    /* Footnotes set at the body size: data list counters and footer copyright lines */
     --guk-type-font-family-caption--footnote: var(--font-sans);
     --guk-type-font-size-caption--footnote: var(--text-base);
     --guk-type-font-weight-caption--footnote: var(--font-weight-normal);
@@ -188,6 +263,8 @@
     --guk-type-md-font-size-caption--footnote: var(--text-base);
     --guk-type-md-line-height-caption--footnote: var(--leading-tight);
     --guk-type-md-letter-spacing-caption--footnote: 0px;
+
+    /* Data list action row ("add" rows) that steps up on desktop like a list item */
     --guk-type-font-family-control--list-action: var(--font-sans);
     --guk-type-font-size-control--list-action: var(--text-base);
     --guk-type-font-weight-control--list-action: var(--font-weight-normal);
@@ -196,6 +273,8 @@
     --guk-type-md-font-size-control--list-action: var(--text-lg);
     --guk-type-md-line-height-control--list-action: var(--leading-tight);
     --guk-type-md-letter-spacing-control--list-action: 0px;
+
+    /* Breadcrumb text, which steps up on desktop where controls keep one size */
     --guk-type-font-family-control--stepped-nav: var(--font-sans);
     --guk-type-font-size-control--stepped-nav: var(--text-sm);
     --guk-type-font-weight-control--stepped-nav: var(--font-weight-normal);
@@ -204,6 +283,9 @@
     --guk-type-md-font-size-control--stepped-nav: var(--text-base);
     --guk-type-md-line-height-control--stepped-nav: var(--leading-tight);
     --guk-type-md-letter-spacing-control--stepped-nav: 0px;
+
+    /* Controls whose line box is the body line height (16 px / 1.5): multi-line fields, account and workspace picker
+       rows, the landing link, the help center brand */
     --guk-type-font-family-control--tall-line: var(--font-sans);
     --guk-type-font-size-control--tall-line: var(--text-base);
     --guk-type-font-weight-control--tall-line: var(--font-weight-normal);
@@ -212,6 +294,9 @@
     --guk-type-md-font-size-control--tall-line: var(--text-base);
     --guk-type-md-line-height-control--tall-line: var(--leading-normal);
     --guk-type-md-letter-spacing-control--tall-line: 0px;
+
+    /* Secondary lines and values at the document default (16 px, line height 1.5) at every width (allowed-action
+       contracts, profile address, dispatch panel values, vote dialog totals) */
     --guk-type-font-family-supporting--body-size: var(--font-sans);
     --guk-type-font-size-supporting--body-size: var(--text-base);
     --guk-type-font-weight-supporting--body-size: var(--font-weight-normal);
@@ -220,6 +305,9 @@
     --guk-type-md-font-size-supporting--body-size: var(--text-base);
     --guk-type-md-line-height-supporting--body-size: var(--leading-normal);
     --guk-type-md-letter-spacing-supporting--body-size: 0px;
+
+    /* Body text that keeps the phone size (16 px, line height 1.5) on desktop: dialog and panel bodies, page and
+       section descriptions, definition list values, the rich text editor, the landing page */
     --guk-type-font-family-body--unstepped: var(--font-sans);
     --guk-type-font-size-body--unstepped: var(--text-base);
     --guk-type-font-weight-body--unstepped: var(--font-weight-normal);
@@ -228,6 +316,8 @@
     --guk-type-md-font-size-body--unstepped: var(--text-base);
     --guk-type-md-line-height-body--unstepped: var(--leading-normal);
     --guk-type-md-letter-spacing-body--unstepped: 0px;
+
+    /* Secondary line under a definition list value */
     --guk-type-font-family-caption--definition-description: var(--font-sans);
     --guk-type-font-size-caption--definition-description: var(--text-xs);
     --guk-type-font-weight-caption--definition-description: var(--font-weight-normal);
@@ -236,6 +326,8 @@
     --guk-type-md-font-size-caption--definition-description: var(--text-sm);
     --guk-type-md-line-height-caption--definition-description: var(--leading-normal);
     --guk-type-md-letter-spacing-caption--definition-description: 0px;
+
+    /* Explanations in dialogs, panels and cards that keep the phone size on desktop */
     --guk-type-font-family-body-compact--unstepped: var(--font-sans);
     --guk-type-font-size-body-compact--unstepped: var(--text-sm);
     --guk-type-font-weight-body-compact--unstepped: var(--font-weight-normal);
@@ -244,6 +336,8 @@
     --guk-type-md-font-size-body-compact--unstepped: var(--text-sm);
     --guk-type-md-line-height-body-compact--unstepped: var(--leading-normal);
     --guk-type-md-letter-spacing-body-compact--unstepped: 0px;
+
+    /* Option card label (checkbox and radio cards), desktop line height left to the size default */
     --guk-type-font-family-label-option--card: var(--font-sans);
     --guk-type-font-size-label-option--card: var(--text-sm);
     --guk-type-font-weight-label-option--card: var(--font-weight-normal);
@@ -252,6 +346,9 @@
     --guk-type-md-font-size-label-option--card: var(--text-base);
     --guk-type-md-line-height-label-option--card: var(--leading-default-base);
     --guk-type-md-letter-spacing-label-option--card: 0px;
+
+    /* Secondary lines at 14/17.5 that keep one size: option card descriptions, voting stage labels, navigation group
+       labels, picker and dialog details */
     --guk-type-font-family-supporting--compact-meta: var(--font-sans);
     --guk-type-font-size-supporting--compact-meta: var(--text-sm);
     --guk-type-font-weight-supporting--compact-meta: var(--font-weight-normal);
@@ -260,6 +357,8 @@
     --guk-type-md-font-size-supporting--compact-meta: var(--text-sm);
     --guk-type-md-line-height-supporting--compact-meta: var(--leading-tight);
     --guk-type-md-letter-spacing-supporting--compact-meta: 0px;
+
+    /* Toggle label at the body line height */
     --guk-type-font-family-label-option--toggle: var(--font-sans);
     --guk-type-font-size-label-option--toggle: var(--text-sm);
     --guk-type-font-weight-label-option--toggle: var(--font-weight-normal);
@@ -268,6 +367,9 @@
     --guk-type-md-font-size-label-option--toggle: var(--text-base);
     --guk-type-md-line-height-label-option--toggle: var(--leading-normal);
     --guk-type-md-letter-spacing-label-option--toggle: 0px;
+
+    /* Captions left at the sizes' default line heights (link URLs and descriptions, page header stat labels, the
+       workspace switcher, voting terminal headings) */
     --guk-type-font-family-caption--framework-leading: var(--font-sans);
     --guk-type-font-size-caption--framework-leading: var(--text-xs);
     --guk-type-font-weight-caption--framework-leading: var(--font-weight-normal);
@@ -276,6 +378,8 @@
     --guk-type-md-font-size-caption--framework-leading: var(--text-sm);
     --guk-type-md-line-height-caption--framework-leading: var(--leading-default-sm);
     --guk-type-md-letter-spacing-caption--framework-leading: 0px;
+
+    /* Main entity lists: the proposal, DAO and member list items name their entity at the group-title size */
     --guk-type-font-family-title-item--entity-list: var(--font-sans);
     --guk-type-font-size-title-item--entity-list: var(--text-lg);
     --guk-type-font-weight-title-item--entity-list: var(--font-weight-normal);
@@ -284,6 +388,8 @@
     --guk-type-md-font-size-title-item--entity-list: var(--text-xl);
     --guk-type-md-line-height-title-item--entity-list: var(--leading-tight);
     --guk-type-md-letter-spacing-title-item--entity-list: 0px;
+
+    /* Item titles left at the sizes' default line heights (voter rows, gauge rows, contract cards, policy details) */
     --guk-type-font-family-title-item--framework-leading: var(--font-sans);
     --guk-type-font-size-title-item--framework-leading: var(--text-base);
     --guk-type-font-weight-title-item--framework-leading: var(--font-weight-normal);
@@ -292,6 +398,9 @@
     --guk-type-md-font-size-title-item--framework-leading: var(--text-lg);
     --guk-type-md-line-height-title-item--framework-leading: var(--leading-default-lg);
     --guk-type-md-letter-spacing-title-item--framework-leading: 0px;
+
+    /* Secondary and status lines left at the sizes' default line heights (vote amounts, simulation status, voting
+       body brand, Safe review terms, lock list labels) */
     --guk-type-font-family-supporting--framework-leading: var(--font-sans);
     --guk-type-font-size-supporting--framework-leading: var(--text-sm);
     --guk-type-font-weight-supporting--framework-leading: var(--font-weight-normal);
@@ -300,6 +409,9 @@
     --guk-type-md-font-size-supporting--framework-leading: var(--text-base);
     --guk-type-md-line-height-supporting--framework-leading: var(--leading-default-base);
     --guk-type-md-letter-spacing-supporting--framework-leading: 0px;
+
+    /* Labels, counters and badges at 14 px that keep one size (stat card labels, step badges, the action position
+       counter, chat markdown h6) */
     --guk-type-font-family-caption--compact-label: var(--font-sans);
     --guk-type-font-size-caption--compact-label: var(--text-sm);
     --guk-type-font-weight-caption--compact-label: var(--font-weight-normal);
@@ -308,6 +420,9 @@
     --guk-type-md-font-size-caption--compact-label: var(--text-sm);
     --guk-type-md-line-height-caption--compact-label: var(--leading-default-sm);
     --guk-type-md-letter-spacing-caption--compact-label: 0px;
+
+    /* Item titles that keep the desktop size at every width (voting stages, DAO hierarchy, permission rows, strategy
+       items) */
     --guk-type-font-family-title-item--unstepped: var(--font-sans);
     --guk-type-font-size-title-item--unstepped: var(--text-lg);
     --guk-type-font-weight-title-item--unstepped: var(--font-weight-normal);
@@ -316,6 +431,8 @@
     --guk-type-md-font-size-title-item--unstepped: var(--text-lg);
     --guk-type-md-line-height-title-item--unstepped: var(--leading-tight);
     --guk-type-md-letter-spacing-title-item--unstepped: 0px;
+
+    /* Voting body name heading the body's panel, with default line heights */
     --guk-type-font-family-title-group--voting-body: var(--font-sans);
     --guk-type-font-size-title-group--voting-body: var(--text-base);
     --guk-type-font-weight-title-group--voting-body: var(--font-weight-normal);
@@ -324,6 +441,9 @@
     --guk-type-md-font-size-title-group--voting-body: var(--text-lg);
     --guk-type-md-line-height-title-group--voting-body: var(--leading-default-lg);
     --guk-type-md-letter-spacing-title-group--voting-body: 0px;
+
+    /* Item names in picker and function rows at a fixed size with the default line height (gauge and campaign
+       pickers, dispatch routers, smart contract functions) */
     --guk-type-font-family-title-item--picker-row: var(--font-sans);
     --guk-type-font-size-title-item--picker-row: var(--text-lg);
     --guk-type-font-weight-title-item--picker-row: var(--font-weight-normal);
@@ -332,6 +452,9 @@
     --guk-type-md-font-size-title-item--picker-row: var(--text-lg);
     --guk-type-md-line-height-title-item--picker-row: var(--leading-default-lg);
     --guk-type-md-letter-spacing-title-item--picker-row: 0px;
+
+    /* Short notes, errors and messages inside components at 14 px with the default line height (simulation and
+       download errors, file notes, chat messages and tables, code blocks) */
     --guk-type-font-family-body-compact--component-note: var(--font-sans);
     --guk-type-font-size-body-compact--component-note: var(--text-sm);
     --guk-type-font-weight-body-compact--component-note: var(--font-weight-normal);
@@ -340,6 +463,8 @@
     --guk-type-md-font-size-body-compact--component-note: var(--text-sm);
     --guk-type-md-line-height-body-compact--component-note: var(--leading-default-sm);
     --guk-type-md-letter-spacing-body-compact--component-note: 0px;
+
+    /* Dates in list rows, set at the supporting size (transaction rows) */
     --guk-type-font-family-caption--list-date: var(--font-sans);
     --guk-type-font-size-caption--list-date: var(--text-sm);
     --guk-type-font-weight-caption--list-date: var(--font-weight-normal);
@@ -348,6 +473,8 @@
     --guk-type-md-font-size-caption--list-date: var(--text-base);
     --guk-type-md-line-height-caption--list-date: var(--leading-tight);
     --guk-type-md-letter-spacing-caption--list-date: 0px;
+
+    /* Empty-state title in the inline (not stacked) layout, one title step down */
     --guk-type-font-family-title-section--inline-empty-state: var(--font-sans);
     --guk-type-font-size-title-section--inline-empty-state: var(--text-base);
     --guk-type-font-weight-title-section--inline-empty-state: var(--font-weight-normal);
@@ -356,6 +483,8 @@
     --guk-type-md-font-size-title-section--inline-empty-state: var(--text-lg);
     --guk-type-md-line-height-title-section--inline-empty-state: var(--leading-tight);
     --guk-type-md-letter-spacing-title-section--inline-empty-state: 0px;
+
+    /* Empty-state description in the inline layout, at caption size */
     --guk-type-font-family-supporting--inline-empty-state: var(--font-sans);
     --guk-type-font-size-supporting--inline-empty-state: var(--text-xs);
     --guk-type-font-weight-supporting--inline-empty-state: var(--font-weight-normal);
@@ -364,6 +493,8 @@
     --guk-type-md-font-size-supporting--inline-empty-state: var(--text-sm);
     --guk-type-md-line-height-supporting--inline-empty-state: var(--leading-tight);
     --guk-type-md-letter-spacing-supporting--inline-empty-state: 0px;
+
+    /* Markdown h1 inside the prose container: plugin weight 800, the sizes' default line heights */
     --guk-type-font-family-title-page--markdown: var(--font-sans);
     --guk-type-font-size-title-page--markdown: var(--text-2xl);
     --guk-type-font-weight-title-page--markdown: 800;
@@ -372,6 +503,8 @@
     --guk-type-md-font-size-title-page--markdown: var(--text-3xl);
     --guk-type-md-line-height-title-page--markdown: var(--leading-default-3xl);
     --guk-type-md-letter-spacing-title-page--markdown: 0px;
+
+    /* Markdown h2 inside the prose container: plugin weight 700, default line heights */
     --guk-type-font-family-title-section--markdown: var(--font-sans);
     --guk-type-font-size-title-section--markdown: var(--text-xl);
     --guk-type-font-weight-title-section--markdown: 700;
@@ -380,6 +513,8 @@
     --guk-type-md-font-size-title-section--markdown: var(--text-2xl);
     --guk-type-md-line-height-title-section--markdown: var(--leading-default-2xl);
     --guk-type-md-letter-spacing-title-section--markdown: 0px;
+
+    /* Markdown h3 inside the prose container: plugin weight 600, default line heights */
     --guk-type-font-family-title-group--markdown: var(--font-sans);
     --guk-type-font-size-title-group--markdown: var(--text-lg);
     --guk-type-font-weight-title-group--markdown: 600;
@@ -388,6 +523,8 @@
     --guk-type-md-font-size-title-group--markdown: var(--text-xl);
     --guk-type-md-line-height-title-group--markdown: var(--leading-default-xl);
     --guk-type-md-letter-spacing-title-group--markdown: 0px;
+
+    /* Markdown h4 inside the prose container: plugin weight 600, default line heights */
     --guk-type-font-family-title-item--markdown: var(--font-sans);
     --guk-type-font-size-title-item--markdown: var(--text-base);
     --guk-type-font-weight-title-item--markdown: 600;
@@ -396,6 +533,8 @@
     --guk-type-md-font-size-title-item--markdown: var(--text-lg);
     --guk-type-md-line-height-title-item--markdown: var(--leading-default-lg);
     --guk-type-md-letter-spacing-title-item--markdown: 0px;
+
+    /* Markdown h5 inside the prose container, default line heights */
     --guk-type-font-family-supporting--markdown: var(--font-sans);
     --guk-type-font-size-supporting--markdown: var(--text-sm);
     --guk-type-font-weight-supporting--markdown: var(--font-weight-normal);
@@ -404,6 +543,8 @@
     --guk-type-md-font-size-supporting--markdown: var(--text-base);
     --guk-type-md-line-height-supporting--markdown: var(--leading-default-base);
     --guk-type-md-letter-spacing-supporting--markdown: 0px;
+
+    /* Markdown h6 inside the prose container, default line heights */
     --guk-type-font-family-caption--markdown: var(--font-sans);
     --guk-type-font-size-caption--markdown: var(--text-xs);
     --guk-type-font-weight-caption--markdown: var(--font-weight-normal);
@@ -412,6 +553,8 @@
     --guk-type-md-font-size-caption--markdown: var(--text-sm);
     --guk-type-md-line-height-caption--markdown: var(--leading-default-sm);
     --guk-type-md-letter-spacing-caption--markdown: 0px;
+
+    /* Markdown paragraphs, bold and italic runs inside the prose container (prose.css), default line heights */
     --guk-type-font-family-body-compact--markdown: var(--font-sans);
     --guk-type-font-size-body-compact--markdown: var(--text-sm);
     --guk-type-font-weight-body-compact--markdown: var(--font-weight-normal);
@@ -420,6 +563,8 @@
     --guk-type-md-font-size-body-compact--markdown: var(--text-base);
     --guk-type-md-line-height-body-compact--markdown: var(--leading-default-base);
     --guk-type-md-letter-spacing-body-compact--markdown: 0px;
+
+    /* Paragraphs inside a markdown blockquote, which keep the typography plugin's quote weight (500) */
     --guk-type-font-family-body-compact--markdown-quote: var(--font-sans);
     --guk-type-font-size-body-compact--markdown-quote: var(--text-sm);
     --guk-type-font-weight-body-compact--markdown-quote: 500;
@@ -428,6 +573,10 @@
     --guk-type-md-font-size-body-compact--markdown-quote: var(--text-base);
     --guk-type-md-line-height-body-compact--markdown-quote: var(--leading-default-base);
     --guk-type-md-letter-spacing-body-compact--markdown-quote: 0px;
+
+    /* Use on top of any role to add emphasis (weight 600). */
     --guk-type-strong: var(--font-weight-semibold);
+
+    /* Use on top of any role for machine text: identifiers, selectors, calldata and code. */
     --guk-type-mono: var(--font-mono);
 }

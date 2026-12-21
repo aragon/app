@@ -155,7 +155,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:283`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:284`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressPair
@@ -1427,7 +1427,7 @@ ProposalVotingContainer: layout container for child items of the ProposalVoting 
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:21`
+- `kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:26`
 
 ### ProposalVoting.Details
 
@@ -1819,7 +1819,7 @@ Hover/focus tooltip (Radix) with content and variant.
 
 **References**
 
-- `kit:src/core/components/tooltip/tooltip.tsx:72`
+- `kit:src/core/components/tooltip/tooltip.tsx:76`
 - `kit:src/core/components/tooltip/tooltip.stories.tsx:1`
 
 ### TransactionDataListItem.Skeleton
@@ -1885,7 +1885,7 @@ Shows a full address or hash on one line in a grey box, with its copy button, th
 
 **References**
 
-- `kit:src/core/components/addressOutput/valueBox.tsx:45`
+- `kit:src/core/components/addressOutput/valueBox.tsx:49`
 - `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
 
 ### VoteDataListItem.Skeleton
@@ -1940,7 +1940,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **Usage notes**
 
-- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
+- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use the control radius at every width.
 - Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
 - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context.
 
@@ -1955,7 +1955,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:42`
+- `kit:src/modules/components/wallet/wallet.tsx:41`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components

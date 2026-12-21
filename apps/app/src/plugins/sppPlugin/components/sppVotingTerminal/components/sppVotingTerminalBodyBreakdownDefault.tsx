@@ -60,7 +60,7 @@ export const SppVotingTerminalBodyBreakdownDefault: React.FC<
         <Tabs.Content value={ProposalVotingTab.BREAKDOWN}>
             <div
                 className={classNames(
-                    'rounded-xl border border-surface-secondary bg-surface-primary px-inset-item py-inset-item shadow-surface-sm',
+                    'rounded-surface border border-surface-secondary bg-surface-primary px-inset-item py-inset-item shadow-raised',
                     'flex w-full min-w-fit flex-row justify-between gap-related--fixed-8',
                     style,
                 )}

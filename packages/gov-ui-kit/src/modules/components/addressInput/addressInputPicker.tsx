@@ -191,7 +191,7 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
                 ))}
                 {/* Stays at the bottom over the list, which scrolls under it, blurred. */}
                 <ListboxFooter
-                    className="sticky bottom-0 pt-inset-tight--fixed-8 pb-inset-item-flat--fixed-16 gradient-surface-primary-to-t"
+                    className="sticky bottom-0 gradient-surface-primary-to-t pt-inset-tight--fixed-8 pb-inset-item-flat--fixed-16"
                     navigateLabel={copy.addressInput.select}
                     pickLabel={copy.addressInput.selectAddress}
                 />

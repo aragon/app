@@ -1,0 +1,216 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import semanticTokens from '../../../../design-system/tokens/source/semantic.tokens.json';
+import {
+    aliasLabelOf,
+    chrome,
+    cssVar,
+    DocLink,
+    flattenTokens,
+    InUse,
+    ModeAlias,
+    mono,
+    ResetRootPreviews,
+    RoleLabel,
+    RowLegend,
+    readVar,
+    TokenGroup,
+    toPx,
+    useElementRead,
+    varOfPath,
+} from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Radius" />
+
+{/* The radius roles in source order, with their CSS variable (variables.json) and Tailwind class. Radius roles change
+    with the colour theme, so the columns are the colour themes. */}
+
+export const radiusRoles = flattenTokens(semanticTokens.semantic.radius).map((token) => {
+    const variable = varOfPath(`semantic.radius.${token.path}`);
+    return { ...token, key: token.path, variable, className: variable.replace(/^--radius-/, 'rounded-') };
+});
+
+export const roleOf = (key) => radiusRoles.find((role) => role.key === key);
+
+export const r = (key) => cssVar(roleOf(key).variable);
+
+export const tint = {
+    background: cssVar('--guk-bg-accent-subtle'),
+    border: `1px solid ${cssVar('--guk-border-accent-default')}`,
+    boxSizing: 'border-box',
+};
+
+export const radiusRow = (role) => ({
+    id: role.key,
+    names: [role.className],
+    variable: role.variable,
+    source: `semantic.radius.${role.key}`,
+    description: role.description,
+    alias: aliasLabelOf(`semantic.radius.${role.key}`),
+    values: ({ read }) => {
+        const { value, fromSource } = read(role.variable);
+        return [{ text: toPx(value), fromSource }];
+    },
+    preview: () => <div style={{ ...tint, width: 56, height: 56, borderRadius: cssVar(role.variable) }} />,
+    footer: ({ mode }) => <ModeAlias axis="theme" mode={mode} path={`semantic.radius.${role.key}`} />,
+});
+
+{/* Groups by job. Any role not listed here lands in "Other", so a new token always shows up on the page. */}
+
+export const groups = [
+    {
+        title: 'Surfaces',
+        keys: ['surface'],
+        guidance:
+            'The outer corner of anything that holds content: cards, data list items, dialogs, dropdowns, popovers and alert cards. Start here, because every other radius on a surface is chosen relative to this one.',
+    },
+    {
+        title: 'Controls',
+        keys: ['control', 'control-sm'],
+        guidance:
+            'Things that people press or type into. Use control for the md and lg sizes and control-sm for the sm size, so a small button does not look rounder than its label.',
+    },
+    {
+        title: 'Tooltips',
+        keys: ['tooltip'],
+        guidance: 'Small floating labels. Their corner stays tight, so a short line of text does not turn into a pill.',
+    },
+    {
+        title: 'Nested elements',
+        keys: ['nested-xs', 'nested-sm', 'nested-md'],
+        guidance:
+            'A child that sits flush inside a surface, such as a dropdown item or a menu row. Pick the role by the gap between the child and the edge of the surface. The inner corner should be the outer corner minus that gap, so that both curves stay concentric (see Nesting below).',
+    },
+    {
+        title: 'Round',
+        keys: ['round'],
+        guidance: 'Pills and circles: tags, avatars, radios, switches, spinners, progress bars and status dots. They are fully rounded in every theme.',
+    },
+];
+
+export const otherKeys = radiusRoles.map(({ key }) => key).filter((key) => !groups.some((group) => group.keys.includes(key)));
+
+export const allGroups = [...groups, { title: 'Other', keys: otherKeys, guidance: 'Roles that this page does not group yet. See the description of each one.' }].map(
+    (group) => ({ ...group, rows: radiusRoles.filter((role) => group.keys.includes(role.key)).map(radiusRow) }),
+);
+
+export const Groups = () =>
+    allGroups.map((group) => <TokenGroup axis="theme" guidance={group.guidance} key={group.title} rows={group.rows} title={group.title} />);
+
+{/* Nesting: one surface per nested role, padded by the gap its description names. */}
+
+export const nestedRoles = radiusRoles
+    .map((role) => ({ ...role, gap: Number(/(\d+)\s?px gap/.exec(role.description ?? '')?.[1]) }))
+    .filter((role) => role.key.startsWith('nested') && role.gap > 0);
+
+export const readPx = (variable) => (element) => Number.parseFloat(toPx(readVar(element, variable).value));
+
+export const pxReaders = Object.fromEntries(radiusRoles.map((role) => [role.key, readPx(role.variable)]));
+
+export const NestedDemo = ({ role }) => {
+    const [outerRef, outer] = useElementRead(pxReaders.surface);
+    const [innerRef, inner] = useElementRead(pxReaders[role.key]);
+    const derived = outer == null ? undefined : Math.max(0, outer - role.gap);
+    return (
+        <div ref={outerRef} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ background: chrome.surface, border: `1px solid ${chrome.border}`, borderRadius: r('surface'), padding: role.gap }}>
+                <div ref={innerRef} style={{ ...tint, height: 40, borderRadius: cssVar(role.variable) }} />
+            </div>
+            <RoleLabel>
+                rounded-surface › {role.className} ({role.gap}px gap): {outer}px − {role.gap}px = {derived}px; the role is {inner}px
+                {inner != null && derived != null && (inner === derived ? ' (concentric)' : ' (rounder than concentric)')}
+            </RoleLabel>
+        </div>
+    );
+};
+
+{/* In use: a surface with controls, a tag, an avatar and a tooltip, each labelled with its class. */}
+
+export const Labelled = ({ label, children }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
+        {children}
+        <RoleLabel>{label}</RoleLabel>
+    </div>
+);
+
+export const InUseExample = () => {
+    const control = { border: `1px solid ${chrome.border}`, background: chrome.surface, color: chrome.text, fontSize: 13, padding: '0 12px', display: 'flex', alignItems: 'center', boxSizing: 'border-box' };
+    const solid = { ...control, border: 0, background: cssVar('--guk-bg-accent-default'), color: cssVar('--guk-text-accent-inverse') };
+    return (
+        <div style={{ background: chrome.surface, border: `1px solid ${chrome.border}`, borderRadius: r('surface'), padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <Labelled label="rounded-round">
+                    <div style={{ ...tint, width: 32, height: 32, borderRadius: r('round') }} />
+                </Labelled>
+                <strong style={{ fontSize: 14, flex: 1 }}>Proposal 12</strong>
+                <Labelled label="rounded-round">
+                    <span style={{ ...tint, fontSize: 11, padding: '2px 8px', borderRadius: r('round') }}>Active</span>
+                </Labelled>
+            </div>
+            <Labelled label="rounded-control">
+                <div style={{ ...control, height: 40, width: '100%', borderRadius: r('control'), color: chrome.muted }}>Search…</div>
+            </Labelled>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+                <Labelled label="rounded-control">
+                    <div style={{ ...solid, height: 40, borderRadius: r('control') }}>Vote</div>
+                </Labelled>
+                <Labelled label="rounded-control-sm">
+                    <div style={{ ...control, height: 32, borderRadius: r('control-sm') }}>Details</div>
+                </Labelled>
+                <Labelled label="rounded-tooltip">
+                    <div style={{ fontSize: 11, padding: '4px 8px', background: cssVar('--guk-bg-surface-tertiary-inverse'), color: cssVar('--guk-text-surface-inverse'), borderRadius: r('tooltip') }}>
+                        Ends in 2 days
+                    </div>
+                </Labelled>
+            </div>
+            <div style={{ background: chrome.surface, border: `1px solid ${chrome.border}`, borderRadius: r('surface'), padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {['Edit', 'Duplicate'].map((item) => (
+                    <div key={item} style={{ ...tint, border: 0, padding: '6px 10px', fontSize: 13, borderRadius: r('nested-sm') }}>
+                        {item}
+                    </div>
+                ))}
+                <RoleLabel>rounded-surface › rounded-nested-sm (8px gap)</RoleLabel>
+            </div>
+        </div>
+    );
+};
+
+<ResetRootPreviews />
+
+# Radius
+
+Corner roles say **what an element is**, not how round it is. Pick the role by the element (a surface, a control, a
+tooltip, a pill). For a child inside a surface, pick it by the gap between the child and the edge. Use the role class
+(`rounded-surface`, `rounded-control`, …), not a primitive such as `rounded-xl`, because the roles change with the
+**color theme** and the primitives do not. The <DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink>
+explains how roles, primitives and modes fit together.
+
+## How to read a row
+
+<RowLegend axis="theme" />
+
+## In use
+
+The surface sets the outer corner. The controls inside it take their own roles, the pills and avatars stay round, and
+the items of the menu follow the curve of the surface.
+
+<InUse axis="theme">{() => <InUseExample />}</InUse>
+
+## Roles
+
+<Groups />
+
+## Nesting
+
+When a child sits inside a surface, its corner should follow the curve of the surface: **inner radius = outer radius −
+gap**. Choose the nested role by the gap. From a 16px gap on, the child is far enough from the edge to take its own
+role (for example `rounded-control`). This page reads the gap of each nested role from its description.
+
+<InUse axis="theme">
+    {() => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {nestedRoles.map((role) => (
+                <NestedDemo key={role.key} role={role} />
+            ))}
+        </div>
+    )}
+</InUse>

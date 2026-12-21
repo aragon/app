@@ -36,21 +36,26 @@ export const NavigationLinksItem: React.FC<INavigationLinksItemProps> = (
         hrefPath !== '/' &&
         pathname.includes(hrefPath);
 
+    // The link of the current page keeps its selected colours on hover; only a press darkens it.
     const linkClassNames = classNames(
-        'truncate type-control text-link-secondary-default hover:text-link-secondary-hover-nav active:text-link-secondary-active',
-        'group flex items-center gap-nav-related py-inset-nav-item ring-accent-focus focus-ring',
+        'truncate type-control active:text-link-secondary-active',
+        'group flex items-center gap-nav-related py-inset-nav-item ring-accent-focus focus-ring transition-state',
         {
-            'rounded-xl px-inset-nav-item hover:bg-surface-hover':
+            'rounded-control px-inset-nav-item hover:bg-surface-hover':
                 variant === 'column',
         },
         { 'bg-surface-selected': isActive && variant === 'column' },
-        { 'text-surface-selected-label': isActive },
+        isActive
+            ? 'text-surface-selected-label'
+            : 'text-link-secondary-default hover:text-link-secondary-hover-nav',
         className,
     );
 
     const iconClassNames = classNames(
-        isActive ? 'icon-accent-selected' : 'icon-surface-default',
-        'group-active:icon-surface-active',
+        isActive
+            ? 'icon-surface-selected'
+            : 'icon-surface-default group-hover:icon-surface-hover',
+        'transition-state group-active:icon-surface-active',
     );
 
     return (

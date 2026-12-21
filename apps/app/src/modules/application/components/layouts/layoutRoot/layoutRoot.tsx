@@ -21,6 +21,7 @@ import {
     SupportChatContextProvider,
     SupportChatPanel,
 } from '../../supportChat';
+import { TokenPreviewStylesLazy } from '../../tokenPreviewStyles';
 import './layoutRoot.css';
 
 export interface ILayoutRootProps {
@@ -54,12 +55,19 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
         featureFlagsSnapshot.find((f) => f.key === 'debugPanel')?.enabled ??
         false;
 
-    // Token previews of the debug panel: a stored mode is only rendered while the panel is enabled, so a user
-    // without the panel always gets the default values.
-    const tokenPreviewAttributes = tokenPreviewUtils.getServerAttributes(
+    // Token modes: the Sio mode of each axis whose feature flag is enabled, and a mode stored by the debug panel only
+    // while the panel is enabled, so a user without the panel gets the flagged or the current values.
+    const tokenPreviewAttributes = tokenPreviewUtils.getServerAttributes({
         isDebugPanelEnabled,
-        requestHeaders.get('cookie'),
-    );
+        isFlagEnabled: (key) =>
+            featureFlagsSnapshot.find((flag) => flag.key === key)?.enabled ??
+            false,
+        cookieSource: requestHeaders.get('cookie'),
+    });
+
+    // The stylesheet of the Sio modes loads only where the page renders a mode or the debug panel can switch to one.
+    const hasTokenPreviewStyles =
+        isDebugPanelEnabled || Object.keys(tokenPreviewAttributes).length > 0;
 
     const queryClient = new QueryClient();
     await Promise.all([
@@ -70,6 +78,7 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
     return (
         <html className="h-full" lang="en" {...tokenPreviewAttributes}>
             <body className="flex h-full flex-col bg-body has-[[data-app-sidebar]]:bg-body-sidebar">
+                {hasTokenPreviewStyles && <TokenPreviewStylesLazy />}
                 <NextTopLoader
                     color="var(--guk-bg-accent-solid)"
                     easing="ease-in-out"

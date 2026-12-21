@@ -138,14 +138,12 @@ describe('<RoleInspector /> component', () => {
                 <RoleInspector />
             </>,
         );
-        // The dialog makes the body ignore the pointer; jsdom does not load the class that gives it back to the form.
-        const user = userEvent.setup({ pointerEventsCheck: 0 });
+        const user = userEvent.setup();
 
         fireEvent.click(screen.getByRole('button', { name: 'Vote' }), {
             altKey: true,
         });
         const note = screen.getByLabelText('Note');
-        fireEvent.pointerDown(note);
         await user.click(note);
         await user.type(note, 'Smaller');
 
