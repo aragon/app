@@ -80,17 +80,17 @@ The array itself (the list as a whole):
 
 The actions themselves (one item in the list):
 
-- [ ] **The part that couldn't be read (#22).** It shows as its own item at the end of the list, the way the app already shows an action it can't decode, with its raw bytes. It has to say so while collapsed.
+- [x] **The part that couldn't be read (#22).** Built in proposed #22 as one more item at the end of the list, using the app's existing state for an action it cannot decode (the kit's `RAW_CALLDATA` item): "Unknown" in yellow with the warning icon and "Unverified contract" in the header, so it says so while collapsed; inside, "Action had issues with decoding" / "Some action fields may not be displaying properly." above the raw bytes. Nothing new was written or drawn.
+- [ ] **#22, open:** the unread item has no contract address, so the header shows a stray link arrow with no address; and "Total actions" still reads "1 action" beside two items.
 - [ ] **An action that runs another contract's code as the Safe (#25, with #23 and #24).** That specific action is marked. There can be more than one in a batch. Wording open: "unknown" is inaccurate, since the test is only "not Safe's batching contract".
 
 Moved out of this section, because they are not about the array or its actions:
 
-- **To approving:** #25's yellow Approve and Execute buttons. Open question: when does a fact about one action change the buttons?
+- **To approving:** the yellow Approve and Execute buttons. Built for #22: the buttons carry the array-wide signal ("what is listed is not everything"), so no separate message above the list is needed, and the detail sits on the item. Not built yet for #25. Proposed rule, not confirmed: the buttons turn yellow when the actions shown are not the whole of what approving commits the owner to.
 - **To the transaction:** "Failed" for #42 and #51, and what a rejection cancels for #45 (a rejection has no actions).
 
 Proposed to drop, not confirmed yet:
 
-- #22's message above the list ("This transaction is malformed…"): the unread item already makes the list complete.
 - #42, #51's "These actions didn't execute.": "Failed" on the transaction covers its actions.
 
 **Transaction details (new, collapsed, below the actions)**
@@ -105,6 +105,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 
 - **#2** — the intro and the offer to execute don't belong in the dialog; the create wizard should handle them.
 - **#3** — likely out of date; see checklist.
+- **#22: the message above the actions** ("This transaction is malformed and may not do what’s listed. Consider rejecting it."). Dropped: the yellow buttons say it for the whole array and the unread item says it in the list.
 
 ## Checklist: every recommendation
 
@@ -200,7 +201,7 @@ Every difference between the canvas pages "app today" and "proposed", for review
 | #19 | The Safe and the Safe queue disagree on its version — AWAITING_CONFIRMATIONS | The review warning no longer shows in the dialog. Its place on the page (actions, Transaction details) is not designed yet. |
 | #20 | Two readings of what it does disagree — AWAITING_CONFIRMATIONS | The review warning no longer shows in the dialog. Its place on the page (actions, Transaction details) is not designed yet. |
 | #21 | Its hash cannot be checked — AWAITING_CONFIRMATIONS | The review warning no longer shows in the dialog. Its place on the page (actions, Transaction details) is not designed yet. |
-| #22 | Part of it could not be read — AWAITING_CONFIRMATIONS | The review warning no longer shows in the dialog. Its place on the page (actions, Transaction details) is not designed yet. |
+| #22 | Part of it could not be read — AWAITING_CONFIRMATIONS | The part that could not be read is one more item at the end of the actions, shown exactly as the app shows an action it cannot decode: "Unknown" with the warning icon and "Unverified contract" in the header, and inside it "Action had issues with decoding" / "Some action fields may not be displaying properly." above the raw bytes. Approve (and Execute) take the kit's yellow warning button. No message above the list and none in the dialog. Open: the item has no contract address to show, and "Total actions" still counts 1. |
 | #23 | It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS | The review warning no longer shows in the dialog. Its place on the page (actions, Transaction details) is not designed yet. |
 | #24 | It delegate-calls an address with no code — AWAITING_CONFIRMATIONS | The dialog shows an orange warning card with a checkbox, "I understand this runs code from an unknown address", that enables Sign message. The warning next to the actions and the yellow Approve button are not designed yet. |
 | #25 | It delegate-calls an unknown contract — AWAITING_CONFIRMATIONS | The dialog shows an orange warning card with a checkbox, "I understand this runs code from an unknown address", that enables Sign message. The warning next to the actions and the yellow Approve button are not designed yet. |

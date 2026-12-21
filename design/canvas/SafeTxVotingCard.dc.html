@@ -28,9 +28,9 @@ body{margin:0}
 <sc-if value="{{v.rejQueued}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="A rejection of this transaction is queued." variant="warning"><p>{{v.rejQueuedText}}</p></x-import></div></sc-if>
 <sc-if value="{{showActions}}" hint-placeholder-val="{{true}}">
 <div class="ws-sv-actions">
-<sc-if value="{{v.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{v.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
 <sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
-<sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
+<sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
 <sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
 <sc-if value="{{v.canReject}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
 <sc-if value="{{v.rejected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Rejection signed</x-import></sc-if>
@@ -67,6 +67,8 @@ class Component extends DCLogic {
     return {
       v, yes: true, six: 6, tab: v.tab || 'BREAKDOWN',
       showActions: main,
+      // v.warning: the actions shown are not the whole of what the transaction does (the kit's warning button)
+      mainVariant: v.warning ? 'warning' : 'primary',
       emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },
     };
   }

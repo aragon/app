@@ -636,6 +636,7 @@ class Component extends DCLogic {
     // so the row has no nonce (workspaceTransactionListItem buildExecutionDisplay), no action count, and the actions read
     // answers 404 (safeExecutionDetails → transactionExecutionActions loadError)
     const unrecorded = !!t.exec && !t.exec.viaService;
+    const unread = PROPOSED && this.sit().alert === 'incompleteBatch' && t.id === this.sit().focus && !rejection;
     return Object.assign({}, voteRows, {
       id: t.id,
       icon: rejection ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : 'neutral',
@@ -664,6 +665,10 @@ class Component extends DCLogic {
         { term: 'Current Safe nonce', definition: String(w.nonce) },
       ],
       action, selector: rejection ? '0x' : c.data.slice(0, 10),
+      // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
+      // (no inputData: "Unknown", the header's warning icon, the raw view); the main buttons take the kit's warning variant
+      hasUnread: unread, actionsCount: unread ? 2 : 1, warning: unread,
+      unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '', data: '0x00a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: null } : null,
       lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
       execDate: execAt,
       execBy: t.exec ? { address: ADDR[t.exec.by] || ADDR.kofi } : {},

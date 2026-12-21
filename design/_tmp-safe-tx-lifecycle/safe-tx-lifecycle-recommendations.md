@@ -107,9 +107,9 @@ Check with Kay if this is needed.
 
 ### #22 Part of it could not be read — AWAITING_CONFIRMATIONS
 
-- On the row, above the actions: "This transaction is malformed and may not do what’s listed. Consider rejecting it."
-- Below the readable actions, one item for the rest, with its raw bytes.
-- Approve stays enabled, with no message in the dialog.
+- Below the readable actions, one item for the rest, shown as the app shows an action it can't decode, with its raw bytes.
+- Approve and Execute: yellow warning style instead of blue.
+- No message above the actions and none in the dialog.
 - Engineering: raise or remove the four-level limit, so a well-formed bundle is never reported as malformed.
 
 ### #23 It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS
