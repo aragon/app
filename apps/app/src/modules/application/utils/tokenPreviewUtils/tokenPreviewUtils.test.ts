@@ -1,4 +1,34 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { readSource, sourceRoot } from '@/shared/testUtils/sourceScanTestUtils';
+import { spacingStepUtils } from '../spacingStepUtils';
 import { tokenPreviewUtils } from './tokenPreviewUtils';
+
+// The kit's generated preview stylesheets: a mode they declare no `[data-<attribute>="<mode>"]` selector for sets an
+// attribute no CSS reads, so the page quietly shows Current. The kit ties its own copies of the names in
+// scripts/tokens/previewModes.test.mjs.
+const previewDir = path.resolve(
+    sourceRoot,
+    '../node_modules/@aragon/gov-ui-kit/design-system/tokens/preview',
+);
+
+const modesOf = (css: string): Record<string, string[]> => {
+    const modes: Record<string, string[]> = {};
+    for (const [, attribute, mode] of css.matchAll(
+        /\[data-([a-z-]+)="([^"]+)"\]/g,
+    )) {
+        modes[attribute] = [...(modes[attribute] ?? []), mode];
+    }
+    return modes;
+};
+
+const declaredModes = modesOf(
+    fs
+        .readdirSync(previewDir)
+        .filter((name) => name.endsWith('.css'))
+        .map((name) => fs.readFileSync(path.join(previewDir, name), 'utf8'))
+        .join('\n'),
+);
 
 describe('tokenPreview utils', () => {
     const { axes, defaultMode } = tokenPreviewUtils;
@@ -106,6 +136,38 @@ describe('tokenPreview utils', () => {
                     cookieSource: cookieOf('purple', axis),
                 }),
             ).toEqual(flagged);
+        });
+    });
+
+    describe('mode names', () => {
+        it.each(axes)(
+            'names only modes the kit preview declares for the $attribute axis',
+            (axis) => {
+                const declared = declaredModes[axis.attribute] ?? [];
+
+                expect(declared).toEqual(expect.arrayContaining(axis.modes));
+                expect(axis.modes).toContain(axis.flagMode);
+                for (const mode of Object.keys(axis.labels ?? {})) {
+                    expect([defaultMode, ...axis.modes]).toContain(mode);
+                }
+            },
+        );
+
+        it('names only declared modes in the spacing step utils and the hand-written app selectors', () => {
+            expect(declaredModes.spacing).toEqual(
+                expect.arrayContaining(spacingStepUtils.previewModes),
+            );
+
+            const layoutCss = readSource(
+                'modules/application/components/layouts/layoutRoot/layoutRoot.css',
+            );
+            for (const [attribute, modes] of Object.entries(
+                modesOf(layoutCss),
+            )) {
+                expect(declaredModes[attribute]).toEqual(
+                    expect.arrayContaining(modes),
+                );
+            }
         });
     });
 });
