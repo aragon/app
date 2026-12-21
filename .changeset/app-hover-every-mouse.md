@@ -2,4 +2,4 @@
 "@aragon/app": patch
 ---
 
-Show hover colors on every computer used with a mouse, including Windows machines whose browser reports no hover. The current sidebar link keeps its gray on hover, the sidebar account button gets no hover shadow, and action search rows hold still under smaller headers.
+Show hover colors on every computer used with a mouse, including Windows machines whose browser reports no hover. The current sidebar link keeps its gray on hover, the sidebar account button gets no hover shadow, action search rows hold still under smaller headers, and the name dialog shows a fixed address as plain text again.
