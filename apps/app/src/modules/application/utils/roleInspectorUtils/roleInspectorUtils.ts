@@ -13,91 +13,71 @@ import {
     type TokenVariables,
 } from './roleInspectorUtils.api';
 
-type ColourFamily = 'bg' | 'text' | 'border' | 'icon' | 'ring';
-
-type SpacingDimension = 'x' | 'y' | 'gap' | 'height';
-
-interface IUtilityFamily<TReads> {
+/**
+ * A functional role utility of the kit: `<prefix>-<value>` sets one property from the variables it reads.
+ */
+interface IRoleUtility {
+    /**
+     * Class prefix (`bg`, `border-t`, `px`).
+     */
+    prefix: string;
     /**
      * What the class sets, in plain words.
      */
     property: string;
     /**
-     * What the utility reads: its colour family, or its spacing dimensions in the order the utility falls back.
+     * Each value the utility reads, as the variable prefixes it falls back through (`--guk-space-x-`, then
+     * `--guk-space-gap-`); `p` reads two values at once.
      */
-    reads: TReads;
+    reads: string[][];
 }
 
 /**
- * The colour utilities of the kit's `colorRoles.css`: `<utility>-<value>` reads `--guk-<family>-<value>`.
+ * What each role utility sets, in plain words. The utilities and the variables they read come from the kit
+ * (`$utilities` in `variables.json`, generated from its role CSS); a utility without a label here shows its prefix.
  */
-const colourUtilities: Record<string, IUtilityFamily<ColourFamily>> = {
-    bg: { property: 'background', reads: 'bg' },
-    text: { property: 'text colour', reads: 'text' },
-    icon: { property: 'icon colour', reads: 'icon' },
-    border: { property: 'border', reads: 'border' },
-    'border-x': { property: 'border left & right', reads: 'border' },
-    'border-y': { property: 'border top & bottom', reads: 'border' },
-    'border-t': { property: 'border top', reads: 'border' },
-    'border-r': { property: 'border right', reads: 'border' },
-    'border-b': { property: 'border bottom', reads: 'border' },
-    'border-l': { property: 'border left', reads: 'border' },
-    ring: { property: 'focus ring', reads: 'ring' },
+export const roleUtilityLabels: Record<string, string> = {
+    bg: 'background',
+    text: 'text colour',
+    icon: 'icon colour',
+    border: 'border',
+    'border-x': 'border left & right',
+    'border-y': 'border top & bottom',
+    'border-t': 'border top',
+    'border-r': 'border right',
+    'border-b': 'border bottom',
+    'border-l': 'border left',
+    ring: 'focus ring',
+    p: 'padding',
+    px: 'padding x',
+    py: 'padding y',
+    pt: 'padding top',
+    pb: 'padding bottom',
+    pl: 'padding left',
+    pr: 'padding right',
+    ps: 'padding start',
+    mx: 'margin x',
+    my: 'margin y',
+    mt: 'margin top',
+    mb: 'margin bottom',
+    ml: 'margin left',
+    mr: 'margin right',
+    ms: 'margin start',
+    gap: 'gap',
+    'gap-x': 'column gap',
+    'gap-y': 'row gap',
+    'space-x': 'space between (x)',
+    'space-y': 'space between (y)',
+    h: 'height',
+    'min-h': 'min height',
+    w: 'width',
 };
-
-const inlineReads: SpacingDimension[] = ['x', 'gap'];
-const blockReads: SpacingDimension[] = ['y', 'gap'];
-const gapReads: SpacingDimension[] = ['gap'];
-const heightReads: SpacingDimension[] = ['height'];
-
-/**
- * The spacing utilities of the kit's `spacingRoles.css`: `<utility>-<value>` reads `--guk-space-<dimension>-<value>`,
- * the first dimension that has the value. `p` is the only one that needs two at once.
- */
-const spacingUtilities: Record<string, IUtilityFamily<SpacingDimension[]>> = {
-    p: { property: 'padding', reads: ['x', 'y'] },
-    px: { property: 'padding x', reads: inlineReads },
-    py: { property: 'padding y', reads: blockReads },
-    pt: { property: 'padding top', reads: blockReads },
-    pb: { property: 'padding bottom', reads: blockReads },
-    pl: { property: 'padding left', reads: inlineReads },
-    pr: { property: 'padding right', reads: inlineReads },
-    ps: { property: 'padding start', reads: inlineReads },
-    mx: { property: 'margin x', reads: inlineReads },
-    my: { property: 'margin y', reads: blockReads },
-    mt: { property: 'margin top', reads: blockReads },
-    mb: { property: 'margin bottom', reads: blockReads },
-    ml: { property: 'margin left', reads: inlineReads },
-    mr: { property: 'margin right', reads: inlineReads },
-    ms: { property: 'margin start', reads: inlineReads },
-    gap: { property: 'gap', reads: gapReads },
-    'gap-x': { property: 'column gap', reads: gapReads },
-    'gap-y': { property: 'row gap', reads: gapReads },
-    'space-x': { property: 'space between (x)', reads: gapReads },
-    'space-y': { property: 'space between (y)', reads: gapReads },
-    h: { property: 'height', reads: heightReads },
-    'min-h': { property: 'min height', reads: heightReads },
-    w: { property: 'width', reads: heightReads },
-};
-
-/**
- * The fixed modifier utilities of the kit's `typeRoles.css`.
- */
-const typeModifiers = ['strong', 'mono', 'numeric'];
-
-// Longest prefix first, so `border-t-…` is not read as `border-…` and `min-h-…` not as `m…`.
-const byLength = (left: string, right: string) => right.length - left.length;
-const colourPrefixes = Object.keys(colourUtilities).toSorted(byLength);
-const spacingPrefixes = Object.keys(spacingUtilities).toSorted(byLength);
-
-const colourFamilies: ColourFamily[] = ['bg', 'text', 'border', 'icon', 'ring'];
-
-const colourVariable = /^--guk-(bg|text|border|icon|ring)-(.+)$/;
 
 // The kit's layers, then the app's, so the roles a flag offers list the kit's in token order before the app's.
 const {
     $description: _description,
     $descriptions: tokenDescriptions,
+    $utilities: roleUtilities,
     app,
     ...kitLayers
 } = tokenVariables;
@@ -144,6 +124,68 @@ const spacingStyleProperties: Record<string, (keyof CSSStyleDeclaration)[]> = {
     height: ['height'],
     'min height': ['minHeight'],
     width: ['width'],
+};
+
+// Longest prefix first, so `border-t-…` is not read as `border-…` and `min-h-…` not as `m…`.
+const functionalUtilities = (
+    utilities: Record<string, string[][]>,
+): IRoleUtility[] =>
+    Object.entries(utilities)
+        .filter(([name]) => name.endsWith('-*'))
+        .map(([name, reads]) => {
+            const prefix = name.slice(0, -'-*'.length);
+
+            return {
+                prefix,
+                property: roleUtilityLabels[prefix] ?? prefix,
+                reads,
+            };
+        })
+        .toSorted((left, right) => right.prefix.length - left.prefix.length);
+
+const colourUtilities = functionalUtilities(roleUtilities.colorRoles);
+const spacingUtilities = functionalUtilities(roleUtilities.spacingRoles);
+
+/**
+ * The fixed modifier utilities of the kit's `typeRoles.css` (`type-strong`).
+ */
+const typeModifiers = Object.keys(roleUtilities.typeRoles)
+    .filter((name) => !name.endsWith('-*'))
+    .map((name) => name.slice('type-'.length));
+
+// `--guk-bg-` -> `bg`: the colour family a utility reads, in the order the kit declares them.
+const colourFamilyOf = (variablePrefix: string) =>
+    variablePrefix.slice('--guk-'.length, -1);
+const colourFamilies = [
+    ...new Set(
+        Object.values(roleUtilities.colorRoles).flatMap((reads) =>
+            reads.flat().map(colourFamilyOf),
+        ),
+    ),
+];
+
+/**
+ * The variable a utility reads for a value and the token path it holds: each value of the utility at the first
+ * variable it falls back to that has a path, the first value's; undefined unless every value has one.
+ */
+const readUtility = (
+    { reads }: IRoleUtility,
+    value: string,
+    variables: TokenVariables,
+): { variable: string; path: string } | undefined => {
+    const found = reads.map((fallbacks) =>
+        fallbacks
+            .map((variablePrefix) => `${variablePrefix}${value}`)
+            .find((variable) => variables[variable] != null),
+    );
+
+    if (found.some((variable) => variable == null)) {
+        return undefined;
+    }
+
+    const variable = found[0] as string;
+
+    return { variable, path: variables[variable] };
 };
 
 const emptyRoles = (): IElementRoles => ({ colour: [], text: [], spacing: [] });
@@ -361,23 +403,20 @@ class RoleInspectorUtils {
     getIntendedRoleOptions = (
         variables: TokenVariables = defaultVariables,
     ): Record<RoleLayer, string[]> => {
-        const colour: Record<ColourFamily, string[]> = {
-            bg: [],
-            text: [],
-            border: [],
-            icon: [],
-            ring: [],
-        };
+        const colour = new Map<string, string[]>(
+            colourFamilies.map((family) => [family, []]),
+        );
         const text = new Set<string>();
         const spacing = new Set<string>();
 
         for (const [variable, path] of Object.entries(variables)) {
             const [root, group, name] = path.split('.');
-            const colourMatch = colourVariable.exec(variable);
+            const family = colourFamilies.find((item) =>
+                variable.startsWith(`--guk-${item}-`),
+            );
 
-            if (root === 'semantic' && colourMatch != null) {
-                const family = colourMatch[1] as ColourFamily;
-                colour[family].push(`${family}-${colourMatch[2]}`);
+            if (root === 'semantic' && family != null) {
+                colour.get(family)?.push(variable.slice('--guk-'.length));
             } else if (root === 'type' && group === 'role') {
                 text.add(name);
             } else if (
@@ -389,7 +428,7 @@ class RoleInspectorUtils {
         }
 
         return {
-            colour: colourFamilies.flatMap((family) => colour[family]),
+            colour: [...colour.values()].flat(),
             text: [...text, ...typeModifiers],
             spacing: [...spacing],
         };
@@ -549,26 +588,27 @@ class RoleInspectorUtils {
         variant: string | undefined,
         variables: TokenVariables,
     ): IRoleEntry | undefined => {
-        const prefix = colourPrefixes.find((item) =>
-            name.startsWith(`${item}-`),
+        const utility = colourUtilities.find(({ prefix }) =>
+            name.startsWith(`${prefix}-`),
         );
-        if (prefix == null) {
+        if (utility == null) {
             return undefined;
         }
 
-        const { property, reads } = colourUtilities[prefix];
-        const value = name.slice(prefix.length + 1);
-        const variable = `--guk-${reads}-${value}`;
+        const value = name.slice(utility.prefix.length + 1);
+        const role = `${colourFamilyOf(utility.reads[0][0])}-${value}`;
 
-        return variables[variable] == null
+        const read = readUtility(utility, value, variables);
+
+        return read == null
             ? undefined
             : {
                   variant,
                   layer: 'colour',
-                  property,
-                  role: `${reads}-${value}`,
-                  baseRole: `${reads}-${value}`,
-                  description: descriptions[variable],
+                  property: utility.property,
+                  role,
+                  baseRole: role,
+                  description: descriptions[read.variable],
               };
     };
 
@@ -577,35 +617,28 @@ class RoleInspectorUtils {
         variant: string | undefined,
         variables: TokenVariables,
     ): IRoleEntry | undefined => {
-        for (const prefix of spacingPrefixes) {
-            if (!name.startsWith(`${prefix}-`)) {
+        for (const utility of spacingUtilities) {
+            if (!name.startsWith(`${utility.prefix}-`)) {
                 continue;
             }
 
-            const { property, reads } = spacingUtilities[prefix];
-            const value = name.slice(prefix.length + 1);
-            const names = reads.map(
-                (dimension) => `--guk-space-${dimension}-${value}`,
+            const { property } = utility;
+            const read = readUtility(
+                utility,
+                name.slice(utility.prefix.length + 1),
+                variables,
             );
-            // `p-*` sets both axes from one inset; every other utility reads its dimensions in fallback order.
-            const variable =
-                prefix === 'p'
-                    ? names.every((item) => variables[item] != null)
-                        ? names[0]
-                        : undefined
-                    : names.find((item) => variables[item] != null);
-            const path = variable == null ? undefined : variables[variable];
 
-            if (variable != null && path != null) {
+            if (read != null) {
                 // `space.<group>.<token>.…`
-                const token = path.split('.')[2];
+                const token = read.path.split('.')[2];
 
                 return {
                     variant,
                     layer: 'spacing',
                     property,
                     ...this.withException(token),
-                    description: descriptions[variable],
+                    description: descriptions[read.variable],
                 };
             }
         }

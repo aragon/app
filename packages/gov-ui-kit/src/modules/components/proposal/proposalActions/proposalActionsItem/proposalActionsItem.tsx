@@ -25,7 +25,6 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
 ) => {
     const {
         action,
-        actionFunctionSelector,
         index,
         value,
         CustomComponent,
@@ -82,7 +81,14 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
             return false;
         }
     })();
-    const isNativeTransfer = action.data === '0x' && isSendingValue && !action.inputData?.parameters.length;
+    // `isNativeSend` is the header's rule: a call with no calldata, whatever it sends. `isNativeTransfer` adds "sends
+    // value", for the view modes: a native transfer has no decoded view.
+    const isNativeSend = action.data === '0x' && !action.inputData?.parameters.length;
+    const isNativeTransfer = isNativeSend && isSendingValue;
+    // A send with no value set yet, such as a transfer whose token is not picked: titled as a plain transfer.
+    const isUnsetSend = isNativeSend && action.value.trim() === '';
+    // The selector of a contract call: the first 4 bytes of its calldata, what is signed.
+    const functionSelector = /^0x[0-9a-fA-F]{8}/.test(action.data) ? action.data.slice(0, 10).toLowerCase() : undefined;
     const supportsDecodedView = isAbiAvailable && !isRawCalldataAction && !isNativeTransfer;
 
     const [activeViewMode, setActiveViewMode] = useState<ProposalActionsItemViewMode>(
@@ -167,16 +173,23 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
                 index={index}
                 removeControl={editMode && arrayControls != null ? arrayControls.remove : undefined}
             >
-                <SmartContractFunctionDataListItem.Structure
-                    asChild={true}
-                    chainId={chainId}
-                    className="w-full bg-transparent"
-                    contractAddress={action.to}
-                    contractName={action.inputData?.contract}
-                    displayWarning={displayHeaderWarning}
-                    functionName={action.inputData?.function}
-                    functionSelector={actionFunctionSelector}
-                />
+                {isNativeSend ? (
+                    // No function, selector or contract: the recipient and the amount are in the body.
+                    <p className="type-title-item--picker-row text-surface-primary">
+                        {isUnsetSend ? copy.proposalActionsItem.transfer : copy.proposalActionsItem.nativeTransfer}
+                    </p>
+                ) : (
+                    <SmartContractFunctionDataListItem.Structure
+                        asChild={true}
+                        chainId={chainId}
+                        className="w-full bg-transparent"
+                        contractAddress={action.to}
+                        contractName={action.inputData?.contract}
+                        displayWarning={displayHeaderWarning}
+                        functionName={action.inputData?.function}
+                        functionSelector={functionSelector}
+                    />
+                )}
             </Accordion.ItemHeader>
             <Accordion.ItemContent
                 className={classNames({ 'cursor-default': editMode })}

@@ -217,4 +217,43 @@ describe('bigIntUtils', () => {
             expect(() => bigIntUtils.parseUnits('1e100000000', 18)).toThrow();
         });
     });
+
+    describe('parseExactAmount', () => {
+        it.each([
+            ['a whole amount', '2', 6, BigInt(2_000_000)],
+            [
+                'as many decimal places as the token has',
+                '1.999999',
+                6,
+                BigInt(1_999_999),
+            ],
+            [
+                'trailing zeros past the decimals',
+                '1.50000000',
+                6,
+                BigInt(1_500_000),
+            ],
+            ['scientific notation', '5e-1', 1, BigInt(5)],
+            ['scientific notation with trailing zeros', '100e-2', 0, BigInt(1)],
+            ['zero', '0', 18, BigInt(0)],
+        ])('reads %s', (_, value, decimals, expected) => {
+            expect(bigIntUtils.parseExactAmount(value, decimals)).toEqual(
+                expected,
+            );
+        });
+
+        it.each([
+            ['empty', '', 6],
+            ['blank', '  ', 6],
+            ['more decimal places than the token has', '1.9999999', 6],
+            ['a fraction that would round to zero', '0.0000004', 6],
+            ['a fraction of a token with no decimals', '0.5', 0],
+            ['scientific notation past the decimals', '5e-7', 6],
+            ['malformed', '1abc', 6],
+        ])('gives nothing for an amount that is %s', (_, value, decimals) => {
+            expect(
+                bigIntUtils.parseExactAmount(value, decimals),
+            ).toBeUndefined();
+        });
+    });
 });

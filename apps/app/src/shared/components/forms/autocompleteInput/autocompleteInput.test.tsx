@@ -1,5 +1,5 @@
 import { IconType } from '@aragon/gov-ui-kit';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { AutocompleteInput } from './autocompleteInput';
 import type { IAutocompleteInputProps } from './autocompleteInput.api';
@@ -33,6 +33,28 @@ describe('<AutocompleteInput /> component', () => {
         expect(screen.getByRole('listbox')).toBeInTheDocument();
         expect(screen.getByText(items[0].name)).toBeInTheDocument();
         expect(screen.getByText(items[1].name)).toBeInTheDocument();
+    });
+
+    it('keeps the focus in the input on a press on the menu outside its items, so Enter still selects', async () => {
+        const onChange = jest.fn();
+        const items = [{ id: '0', name: 'item-0', icon: IconType.APP_ASSETS }];
+        render(
+            createTestComponent({
+                items,
+                onChange,
+                keepOpenOnSelect: true,
+                activateFirstMatch: true,
+            }),
+        );
+        const input = screen.getByRole('combobox');
+        await userEvent.click(input);
+
+        // The menu itself, e.g. its scrollbar: the browser would move the focus there.
+        expect(fireEvent.mouseDown(screen.getByRole('listbox'))).toBe(false);
+        expect(input).toHaveFocus();
+
+        await userEvent.keyboard('{Enter}');
+        expect(onChange).toHaveBeenCalledWith('0', '');
     });
 
     it('closes the items menu on item selected', async () => {
@@ -275,19 +297,151 @@ describe('<AutocompleteInput /> component', () => {
         expect(onChange).toHaveBeenCalledWith(items[1].id, 'bbb');
     });
 
-    it('always renders items regardless of search value when alwaysVisible property is set to true', async () => {
+    it('renders an item for the queries its isVisible returns true for, whatever its texts', async () => {
         const items = [
             {
                 id: '1',
                 name: 'one',
                 icon: IconType.APP_ASSETS,
-                alwaysVisible: true,
+                isVisible: () => true,
             },
         ];
         render(createTestComponent({ items }));
         await userEvent.type(screen.getByRole('combobox'), 'two');
         const optionElement = screen.getByRole('option');
         expect(optionElement).toHaveTextContent('one');
+    });
+
+    it('hides an item for the queries its isVisible returns false for, even when its texts match', async () => {
+        const items = [
+            {
+                id: '1',
+                name: 'one',
+                icon: IconType.APP_ASSETS,
+                isVisible: (query: string) => query === 'two',
+            },
+        ];
+        render(createTestComponent({ items }));
+        await userEvent.type(screen.getByRole('combobox'), 'one');
+        expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    });
+
+    describe('keepOpenOnSelect', () => {
+        const items = [
+            { id: '0', name: 'item-0', icon: IconType.APP_ASSETS },
+            {
+                id: '1',
+                name: 'opener',
+                icon: IconType.APP_ASSETS,
+                closesMenu: true,
+            },
+        ];
+
+        it('keeps the menu open and clears the search after a selection', async () => {
+            const onChange = jest.fn();
+            render(
+                createTestComponent({
+                    items,
+                    onChange,
+                    keepOpenOnSelect: true,
+                }),
+            );
+            await userEvent.type(screen.getByRole('combobox'), 'item');
+            await userEvent.click(
+                screen.getByRole('option', { name: /item-0/ }),
+            );
+            expect(onChange).toHaveBeenCalledWith('0', 'item');
+            expect(screen.getByRole('listbox')).toBeInTheDocument();
+            expect(screen.getByRole('combobox')).toHaveValue('');
+        });
+
+        it('keeps the focus in the input only for an item that keeps the menu open', async () => {
+            render(createTestComponent({ items, keepOpenOnSelect: true }));
+            await userEvent.click(screen.getByRole('combobox'));
+
+            const keepOpen = screen.getByRole('option', { name: /item-0/ });
+            expect(fireEvent.mouseDown(keepOpen)).toBe(false);
+            const opener = screen.getByRole('option', { name: /opener/ });
+            expect(fireEvent.mouseDown(opener)).toBe(true);
+        });
+
+        it('closes the menu on an item with closesMenu', async () => {
+            render(createTestComponent({ items, keepOpenOnSelect: true }));
+            await userEvent.click(screen.getByRole('combobox'));
+            await userEvent.click(
+                screen.getByRole('option', { name: /opener/ }),
+            );
+            expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        });
+    });
+
+    it('lists the items with no group first, each part in its list order', async () => {
+        const items = [
+            {
+                id: 'g',
+                name: 'grouped',
+                icon: IconType.APP_ASSETS,
+                groupId: 'group',
+            },
+            { id: 'a', name: 'first', icon: IconType.APP_ASSETS },
+            { id: 'b', name: 'second', icon: IconType.APP_ASSETS },
+            { id: 'c', name: 'third', icon: IconType.APP_ASSETS },
+        ];
+        render(
+            createTestComponent({
+                items,
+                groups: [{ id: 'group', name: 'Group', address: '0x1' }],
+            }),
+        );
+        await userEvent.click(screen.getByRole('combobox'));
+
+        expect(
+            screen.getAllByRole('option').map((option) => option.id),
+        ).toEqual(['a', 'b', 'c', 'g']);
+    });
+
+    describe('activateFirstMatch', () => {
+        const items = [
+            {
+                id: 'add',
+                name: 'add',
+                icon: IconType.PLUS,
+                isVisible: () => true,
+            },
+            { id: '0', name: 'item-0', icon: IconType.APP_ASSETS },
+            { id: '1', name: 'item-1', icon: IconType.APP_ASSETS },
+        ];
+
+        it('makes the first item active as the menu opens, so Enter selects it', async () => {
+            const onChange = jest.fn();
+            render(
+                createTestComponent({
+                    items,
+                    onChange,
+                    activateFirstMatch: true,
+                }),
+            );
+            await userEvent.click(screen.getByRole('combobox'));
+            expect(screen.getByRole('option', { name: /add/ })).toHaveAttribute(
+                'aria-selected',
+                'true',
+            );
+            await userEvent.keyboard('{Enter}');
+            expect(onChange).toHaveBeenCalledWith('add', '');
+        });
+
+        it('makes the first match active after a search, not an item always listed', async () => {
+            const onChange = jest.fn();
+            render(
+                createTestComponent({
+                    items,
+                    onChange,
+                    activateFirstMatch: true,
+                }),
+            );
+            await userEvent.type(screen.getByRole('combobox'), 'item-1{Enter}');
+            expect(onChange).toHaveBeenCalledWith('1', 'item-1');
+        });
     });
 
     it('sanitizes the input value before passing it to onChange on selection', async () => {
@@ -297,7 +451,7 @@ describe('<AutocompleteInput /> component', () => {
                 id: '1',
                 name: 'one',
                 icon: IconType.APP_ASSETS,
-                alwaysVisible: true,
+                isVisible: () => true,
             },
         ];
         render(createTestComponent({ items, onChange }));

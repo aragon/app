@@ -1,11 +1,6 @@
-import {
-    AlertCard,
-    Button,
-    Dropdown,
-    Heading,
-    IconType,
-} from '@aragon/gov-ui-kit';
+import { Button, Heading, IconType } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
+import type { ReactNode } from 'react';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IWizardStepProps,
@@ -13,21 +8,6 @@ import {
     useWizardFooter,
     Wizard,
 } from '../../wizard';
-
-export interface IWizardPageStepDropdownItem {
-    /**
-     * Label of the dropdown item.
-     */
-    label: string;
-    /**
-     * ID of the form to trigger the submit for.
-     */
-    formId?: string;
-    /**
-     * Function triggered on dropdown item click.
-     */
-    onClick?: () => void;
-}
 
 export interface IWizardPageStepProps extends IWizardStepProps {
     /**
@@ -39,13 +19,19 @@ export interface IWizardPageStepProps extends IWizardStepProps {
      */
     description: string;
     /**
-     * Instead of "Next" button, render a dropdown with given items.
-     */
-    nextDropdownItems?: IWizardPageStepDropdownItem[];
-    /**
      * Disables the next button when set to true.
      */
     disableNext?: boolean;
+    /**
+     * More buttons of the step, shown left of its next button.
+     */
+    footerTools?: ReactNode;
+    /**
+     * Puts Back and Next one section gap (40px on desktop) under the content, not a layout gap: for a step that ends
+     * with a large zone of its own, such as the "Add action" zone of the action composer.
+     * @default false
+     */
+    compactFooter?: boolean;
 }
 
 export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
@@ -54,27 +40,23 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
         description,
         children,
         className,
-        nextDropdownItems,
         disableNext = false,
+        compactFooter = false,
+        footerTools,
         ...otherProps
     } = props;
 
     const { t } = useTranslations();
 
-    const { hasPrevious } = useWizardContext();
-    const {
-        displayValidationError,
-        validationStatus,
-        submitLabel,
-        submitVariant,
-        onPreviousClick,
-        submitHelpText,
-    } = useWizardFooter();
+    const { hasNext, hasPrevious } = useWizardContext();
+    const { submitLabel, submitVariant, onPreviousClick, submitHelpText } =
+        useWizardFooter();
 
     return (
         <Wizard.Step
             className={classNames(
-                'flex h-full flex-col justify-between gap-layout',
+                'flex h-full flex-col justify-between',
+                compactFooter ? 'gap-section-stepped' : 'gap-layout',
                 className,
             )}
             {...otherProps}
@@ -91,18 +73,6 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                 {children}
             </div>
             <div className="flex flex-col gap-section">
-                {displayValidationError && (
-                    <AlertCard
-                        message={t(
-                            `app.shared.wizardPage.step.error.${validationStatus}.title`,
-                        )}
-                        variant="critical"
-                    >
-                        {t(
-                            `app.shared.wizardPage.step.error.${validationStatus}.description`,
-                        )}
-                    </AlertCard>
-                )}
                 <div className="flex flex-col gap-related">
                     <div className="flex flex-row justify-between">
                         <Button
@@ -114,37 +84,21 @@ export const WizardPageStep: React.FC<IWizardPageStepProps> = (props) => {
                         >
                             {t('app.shared.wizardPage.step.back')}
                         </Button>
-                        {nextDropdownItems != null &&
-                        nextDropdownItems.length > 0 ? (
-                            <Dropdown.Container
-                                disabled={disableNext}
-                                label={submitLabel}
-                                size="lg"
-                                variant={submitVariant}
-                            >
-                                {nextDropdownItems.map(
-                                    ({ label, onClick, formId }) => (
-                                        <Dropdown.Item
-                                            formId={formId}
-                                            key={label}
-                                            onClick={onClick}
-                                        >
-                                            {label}
-                                        </Dropdown.Item>
-                                    ),
-                                )}
-                            </Dropdown.Container>
-                        ) : (
+                        <div className="flex flex-row gap-related">
+                            {footerTools}
                             <Button
                                 disabled={disableNext}
-                                iconRight={IconType.CHEVRON_RIGHT}
+                                // The arrow leads to the next step: a final submit goes nowhere, so it has none.
+                                iconRight={
+                                    hasNext ? IconType.CHEVRON_RIGHT : undefined
+                                }
                                 size="lg"
                                 type="submit"
                                 variant={submitVariant}
                             >
                                 {submitLabel}
                             </Button>
-                        )}
+                        </div>
                     </div>
                     {submitHelpText && (
                         <p className="text-right type-supporting--compact-meta text-surface-secondary">

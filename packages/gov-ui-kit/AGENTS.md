@@ -107,7 +107,7 @@ app and the kit needs two changeset files. `pnpm validate:changesets` enforces t
 - **No new uses of an exception.** A type or spacing exception (`type-supporting--inline-alert`, `gap-related--8-12`)
   keeps an old Current value in the one place it was made for, and the Sio themes already replace it with its role.
   New code takes the role; `pnpm test` (`test:exceptions`, from the repo root) fails on an exception in a file that did
-  not use it before. Only a design that needs a value no role has adds one, with `--write`, so the review sees it.
+  not use it before (the list holds file names, so a file that only moves keeps its uses). Only a design that needs a value no role has adds one, with `--write`, so the review sees it.
   They are removed with Current (APP-1623).
 - **No Tailwind arbitrary values** (`w-[42%]`). Use the token/scale.
 - **No component without a co-located `*.stories.tsx`.** Storybook is the docs source of truth.

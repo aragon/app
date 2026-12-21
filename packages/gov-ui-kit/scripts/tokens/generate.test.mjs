@@ -9,6 +9,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'tailwindcss';
 import { generate, staleFiles } from './generate.mjs';
+import { parseUtilities } from './lib/utilities.mjs';
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const sourceDir = resolve(kitRoot, 'design-system/tokens/source');
@@ -49,6 +50,51 @@ test('the files on disk are what the source generates, and generation is determi
     const files = generate();
     assert.deepEqual(staleFiles(files), []);
     assert.deepEqual([...generate()], [...files]);
+});
+
+test('the role utilities and the variables they read are listed from the role CSS, base declarations only', () => {
+    const css = `
+        /* @utility commented-* { color: --value(--guk-nope-*); } */
+        @utility bg-* {
+            background-color: --value(--guk-bg-*);
+        }
+        @utility p-* {
+            padding: --value(--guk-space-y-*) --value(--guk-space-x-*);
+            @variant md {
+                padding: --value(--guk-space-md-y-*) --value(--guk-space-md-x-*);
+            }
+        }
+        @utility space-x-* {
+            :where(& > :not(:last-child)) {
+                margin-inline-start: calc(--value(--guk-space-gap-*) * 0);
+                margin-inline-end: calc(--value(--guk-space-gap-*) * 1);
+            }
+        }
+        @utility px-* {
+            padding-inline: --value(--guk-space-x-*, --guk-space-gap-*);
+        }
+        @utility type-strong {
+            font-weight: var(--guk-type-strong);
+        }`;
+    assert.deepEqual(parseUtilities(css), {
+        'bg-*': [['--guk-bg-']],
+        'p-*': [['--guk-space-y-'], ['--guk-space-x-']],
+        'space-x-*': [['--guk-space-gap-']],
+        'px-*': [['--guk-space-x-', '--guk-space-gap-']],
+        'type-strong': [],
+    });
+});
+
+test('a changed role utility makes variables.json stale', (context) => {
+    const dir = mkdtempSync(join(tmpdir(), 'govkit-roles-'));
+    context.after(() => rmSync(dir, { recursive: true, force: true }));
+    cpSync(resolve(kitRoot, 'src/theme/tokens'), dir, { recursive: true });
+    const file = join(dir, 'spacingRoles.css');
+    const original = readFileSync(file, 'utf8');
+    const drifted = original.replace('@utility ps-* {', '@utility pe-* {');
+    assert.notEqual(drifted, original);
+    writeFileSync(file, drifted);
+    assert.deepEqual(staleFiles(generate(sourceDir, dir)), [resolve(kitRoot, 'design-system/tokens/variables.json')]);
 });
 
 test('the generated CSS keeps its constructs', () => {

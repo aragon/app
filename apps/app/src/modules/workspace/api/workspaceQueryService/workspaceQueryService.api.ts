@@ -63,6 +63,23 @@ export interface IWorkspaceQueryResponse<TData>
     partial: boolean;
 }
 
+/**
+ * Maximum number of accounts accepted per request by the workspace valuations API, lower than
+ * {@link workspaceAccountsRequestLimit} as each address can cost a paid provider call.
+ */
+export const workspaceAccountValuationsRequestLimit = 50;
+
+export interface IGetWorkspaceAccountValuationsBody {
+    /**
+     * Accounts to value, max {@link workspaceAccountValuationsRequestLimit}. Matched back by network and address, as the
+     * backend removes duplicates and checksums the addresses.
+     */
+    accounts: IWorkspaceAccountRef[];
+}
+
+export interface IGetWorkspaceAccountValuationsParams
+    extends IRequestBodyParams<IGetWorkspaceAccountValuationsBody> {}
+
 export interface IGetWorkspaceAccountsBody {
     /**
      * Accounts to resolve. Duplicates are removed and addresses are checksummed by the backend, so the response may

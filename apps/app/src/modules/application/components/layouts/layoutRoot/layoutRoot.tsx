@@ -21,12 +21,8 @@ import {
     SupportChatContextProvider,
     SupportChatPanel,
 } from '../../supportChat';
+import { TokenPreviewStylesLazy } from '../../tokenPreviewStyles';
 import './layoutRoot.css';
-// The kit's Sio value sets and their faces. Loaded on every page so a feature-flagged mode renders on the first paint;
-// each rule applies only under its `data-theme`, `data-typography` or `data-spacing` value, so without one the page
-// keeps the current values, and a browser downloads a face only while a mode uses it.
-import '../../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/nextTypographyFonts.css';
-import '../../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/preview/index.css';
 
 export interface ILayoutRootProps {
     /**
@@ -69,6 +65,10 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
         cookieSource: requestHeaders.get('cookie'),
     });
 
+    // The stylesheet of the Sio modes loads only where the page renders a mode or the debug panel can switch to one.
+    const hasTokenPreviewStyles =
+        isDebugPanelEnabled || Object.keys(tokenPreviewAttributes).length > 0;
+
     const queryClient = new QueryClient();
     await Promise.all([
         queryClient.prefetchQuery(sanctionedAddressesOptions()),
@@ -78,6 +78,7 @@ export const LayoutRoot: React.FC<ILayoutRootProps> = async (props) => {
     return (
         <html className="h-full" lang="en" {...tokenPreviewAttributes}>
             <body className="flex h-full flex-col bg-body has-[[data-app-sidebar]]:bg-body-sidebar">
+                {hasTokenPreviewStyles && <TokenPreviewStylesLazy />}
                 <NextTopLoader
                     color="var(--guk-bg-accent-solid)"
                     easing="ease-in-out"

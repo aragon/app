@@ -1,5 +1,11 @@
 import { GukModulesProvider, IconType } from '@aragon/gov-ui-kit';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { generateTokenPluginSettings } from '@/plugins/tokenPlugin/testUtils';
 import { TokenProposalActionType } from '@/plugins/tokenPlugin/types';
@@ -25,8 +31,11 @@ import { ActionComposer } from './actionComposer';
 describe('ActionComposer', () => {
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    // jsdom has no layout, so no scrolling: the menu scrolls its active item into view through this call.
+    const scrollIntoView = jest.fn();
 
     beforeEach(() => {
+        Element.prototype.scrollIntoView = scrollIntoView;
         useDaoSpy.mockReturnValue(
             generateReactQueryResultSuccess({ data: generateDao() }),
         );
@@ -34,6 +43,7 @@ describe('ActionComposer', () => {
     });
 
     afterEach(() => {
+        scrollIntoView.mockReset();
         useDaoSpy.mockReset();
         useDialogContextSpy.mockReset();
     });
@@ -56,11 +66,46 @@ describe('ActionComposer', () => {
         );
     };
 
-    it('renders WalletConnect button by default', () => {
+    const connectEntry = 'app.governance.actionComposer.customItem.CONNECT_APP';
+    const uploadEntry =
+        'app.governance.actionComposer.customItem.UPLOAD_ACTIONS';
+    const invalidFile =
+        'app.governance.createProposalForm.actionsImportExport.errors.invalidJSON';
+
+    // The search opens from "Add action"; its entries are the options of the list.
+    const openSearch = async () => {
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.governance.actionComposer.addAction',
+            }),
+        );
+        return screen.getByRole('combobox');
+    };
+
+    const queryEntry = (name: string) =>
+        screen.queryByRole('option', { name: new RegExp(name) });
+
+    const pickEntry = async (name: string) => {
+        await openSearch();
+        await userEvent.click(
+            screen.getByRole('option', { name: new RegExp(name) }),
+        );
+    };
+
+    const dropOnZone = (files: File[], types = ['Files']) => {
+        const zone = screen.getByTestId('action-composer-zone');
+        const dataTransfer = {
+            files: { item: (index: number) => files[index] ?? null },
+            types,
+        };
+        fireEvent.dragOver(zone, { dataTransfer });
+        fireEvent.drop(zone, { dataTransfer });
+    };
+
+    it('offers WalletConnect in the search by default', async () => {
         render(createTestComponent());
-        expect(
-            screen.getByRole('button', { name: /walletConnect/i }),
-        ).toBeInTheDocument();
+        await openSearch();
+        expect(queryEntry(connectEntry)).toBeInTheDocument();
     });
 
     // WalletConnect requests become actions of the list being built, which shows their addresses in full: they never
@@ -72,9 +117,7 @@ describe('ActionComposer', () => {
         const action = generateProposalAction();
         render(createTestComponent({ onAddAction }));
 
-        await userEvent.click(
-            screen.getByRole('button', { name: /walletConnect/i }),
-        );
+        await pickEntry(connectEntry);
         const [dialogId, { params }] = open.mock.calls[0] as [
             string,
             { params: IWalletConnectActionDialogParams },
@@ -91,11 +134,10 @@ describe('ActionComposer', () => {
         ]);
     });
 
-    it('does not render WalletConnect button when hideWalletConnect is true', () => {
+    it('does not offer WalletConnect when hideWalletConnect is true', async () => {
         render(createTestComponent({ hideWalletConnect: true }));
-        expect(
-            screen.queryByRole('button', { name: /walletConnect/i }),
-        ).not.toBeInTheDocument();
+        await openSearch();
+        expect(queryEntry(connectEntry)).not.toBeInTheDocument();
     });
 
     describe('actions added through WalletConnect', () => {
@@ -130,9 +172,7 @@ describe('ActionComposer', () => {
             const onAddAction = jest.fn();
             render(createTestComponent({ ...props, onAddAction }));
 
-            await userEvent.click(
-                screen.getByRole('button', { name: /walletConnect/i }),
-            );
+            await pickEntry(connectEntry);
             const { params } = openMock.mock.calls[0][1] as {
                 params: IWalletConnectActionDialogParams;
             };
@@ -239,9 +279,7 @@ describe('ActionComposer', () => {
             const onAddAction = jest.fn();
             render(createTestComponent({ onAddAction }));
 
-            await userEvent.click(
-                screen.getByRole('button', { name: /walletConnect/i }),
-            );
+            await pickEntry(connectEntry);
             const { params } = openMock.mock.calls[0][1] as {
                 params: IWalletConnectActionDialogParams;
             };
@@ -296,9 +334,7 @@ describe('ActionComposer', () => {
             }),
         );
 
-        await userEvent.click(
-            screen.getByRole('button', { name: /walletConnect/i }),
-        );
+        await pickEntry(connectEntry);
 
         expect(openMock).toHaveBeenCalledWith(
             GovernanceDialogId.WALLET_CONNECT_ACTION,
@@ -312,7 +348,7 @@ describe('ActionComposer', () => {
         );
     });
 
-    it('does not offer WalletConnect outside DAO context without an account to connect as', () => {
+    it('does not offer WalletConnect outside DAO context without an account to connect as', async () => {
         useDaoSpy.mockReturnValue(
             generateReactQueryResultLoading() as ReturnType<
                 typeof daoService.useDao
@@ -325,9 +361,8 @@ describe('ActionComposer', () => {
             }),
         );
 
-        expect(
-            screen.queryByRole('button', { name: /walletConnect/i }),
-        ).not.toBeInTheDocument();
+        await openSearch();
+        expect(queryEntry(connectEntry)).not.toBeInTheDocument();
     });
 
     it('does not render the authorized-actions switch when no allowlist restricts the actions', () => {
@@ -342,9 +377,9 @@ describe('ActionComposer', () => {
         expect(screen.getByRole('switch')).toBeChecked();
     });
 
-    // The switch also gates the import and WalletConnect buttons, so defaulting it on where the
+    // The switch also gates the upload and WalletConnect entries, so defaulting it on where the
     // caller cannot afford that takes both away.
-    it('honours an overridden initial switch state and keeps the import buttons reachable', () => {
+    it('honours an overridden initial switch state and keeps the import entries reachable', async () => {
         render(
             createTestComponent({
                 allowedActions: [],
@@ -353,27 +388,24 @@ describe('ActionComposer', () => {
         );
 
         expect(screen.getByRole('switch')).not.toBeChecked();
-        expect(
-            screen.getByRole('button', {
-                name: 'app.governance.createProposalForm.actionsImportExport.importButton',
-            }),
-        ).toBeInTheDocument();
-        expect(
-            screen.getByRole('button', { name: /walletConnect/i }),
-        ).toBeInTheDocument();
+        await openSearch();
+        expect(queryEntry(uploadEntry)).toBeInTheDocument();
+        expect(queryEntry(connectEntry)).toBeInTheDocument();
     });
 
-    it('hides the import and WalletConnect buttons while the switch is on', () => {
-        render(createTestComponent({ allowedActions: [] }));
+    it('hides the upload and WalletConnect entries and turns dropping off while the switch is on', async () => {
+        const onAddAction = jest.fn();
+        render(createTestComponent({ allowedActions: [], onAddAction }));
 
+        dropOnZone([]);
+        expect(screen.queryByText(invalidFile)).not.toBeInTheDocument();
         expect(
-            screen.queryByRole('button', {
-                name: 'app.governance.createProposalForm.actionsImportExport.importButton',
-            }),
-        ).not.toBeInTheDocument();
-        expect(
-            screen.queryByRole('button', { name: /walletConnect/i }),
-        ).not.toBeInTheDocument();
+            screen.getByText('app.governance.actionComposer.zone.help'),
+        ).toBeInTheDocument();
+
+        await openSearch();
+        expect(queryEntry(uploadEntry)).not.toBeInTheDocument();
+        expect(queryEntry(connectEntry)).not.toBeInTheDocument();
     });
 
     it('offers the actions of the account and adds the one selected', async () => {
@@ -416,12 +448,7 @@ describe('ActionComposer', () => {
             }),
         );
 
-        await userEvent.click(
-            screen.getByRole('button', {
-                name: 'app.governance.actionComposer.addAction.default',
-            }),
-        );
-        await userEvent.type(screen.getByRole('combobox'), 'Account');
+        await userEvent.type(await openSearch(), 'Account');
 
         expect(screen.getByText('Account group')).toBeInTheDocument();
         await userEvent.click(
@@ -436,15 +463,632 @@ describe('ActionComposer', () => {
         const user = userEvent.setup();
         render(createTestComponent());
 
-        await user.click(
-            screen.getByRole('button', {
-                name: 'app.governance.actionComposer.addAction.default',
-            }),
-        );
-
-        const input = screen.getByRole('combobox');
+        const input = await openSearch();
         await user.type(input, 'Set metadata');
 
         expect(input).toHaveValue('Set metadata');
+    });
+
+    describe('add action zone', () => {
+        it('is a large zone with a solid border and the help line while there are no actions', () => {
+            render(createTestComponent());
+
+            const zone = screen.getByTestId('action-composer-zone');
+            expect(zone).toHaveClass('min-h-[216px]', 'border-solid');
+            expect(zone).not.toHaveClass('border-dashed');
+            expect(
+                screen.getByText('app.governance.actionComposer.zone.help'),
+            ).toHaveClass('md:hidden');
+            expect(
+                screen.getByText(
+                    'app.governance.actionComposer.zone.helpWithDrop',
+                ),
+            ).toHaveClass('hidden', 'md:inline');
+        });
+
+        it('is a slim row with a solid border and no help line under the actions, with the More menu below it', () => {
+            render(
+                createTestComponent({
+                    hasActions: true,
+                    onDownloadActions: jest.fn(),
+                    onRemoveAllActions: jest.fn(),
+                }),
+            );
+
+            const zone = screen.getByTestId('action-composer-zone');
+            expect(zone).toHaveClass('min-h-control-lg', 'border-solid');
+            expect(zone).not.toHaveClass('border-dashed');
+            expect(
+                screen.queryByText(/actionComposer.zone.help/),
+            ).not.toBeInTheDocument();
+            const more = screen.getByRole('button', {
+                name: 'app.governance.actionComposer.moreActions',
+            });
+            expect(zone).not.toContainElement(more);
+            expect(
+                zone.compareDocumentPosition(more) &
+                    Node.DOCUMENT_POSITION_FOLLOWING,
+            ).toBeTruthy();
+            expect(more.closest('.justify-end')).not.toBeNull();
+        });
+
+        it('asks for the file while one is dragged over it', () => {
+            render(createTestComponent());
+            const zone = screen.getByTestId('action-composer-zone');
+
+            fireEvent.dragOver(zone, { dataTransfer: { types: ['Files'] } });
+
+            expect(
+                screen.getByText('app.governance.actionComposer.zone.dropping'),
+            ).toBeInTheDocument();
+            expect(zone).toHaveClass('border-dashed');
+            expect(zone).not.toHaveClass('border-solid');
+        });
+
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'makes the %s dashed with the accent background while a file is over it',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+                const zone = screen.getByTestId('action-composer-zone');
+
+                fireEvent.dragOver(zone, {
+                    dataTransfer: { types: ['Files'] },
+                });
+
+                expect(zone).toHaveClass(
+                    'border-dashed',
+                    'bg-accent-hover-inverse',
+                );
+            },
+        );
+
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'turns the %s dashed while a file is dragged anywhere over the page, solid again once it leaves',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+                const zone = screen.getByTestId('action-composer-zone');
+                const file = { dataTransfer: { types: ['Files'] } };
+
+                fireEvent.dragEnter(document.body, file);
+                expect(zone).toHaveClass('border-dashed');
+
+                // Entering a child of the page, then leaving the body, keeps the file over the page.
+                const child = document.body.appendChild(
+                    document.createElement('div'),
+                );
+                fireEvent.dragEnter(child, file);
+                fireEvent.dragLeave(document.body, file);
+                expect(zone).toHaveClass('border-dashed');
+
+                fireEvent.dragLeave(child, file);
+                expect(zone).toHaveClass('border-solid');
+                child.remove();
+            },
+        );
+
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'turns the %s back to solid after a drop anywhere on the page',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+                const zone = screen.getByTestId('action-composer-zone');
+                const file = { dataTransfer: { types: ['Files'] } };
+
+                fireEvent.dragEnter(document.body, file);
+                fireEvent.drop(document.body, file);
+
+                expect(zone).toHaveClass('border-solid');
+            },
+        );
+
+        it.each([
+            ['large zone', false],
+            ['slim row', true],
+        ])(
+            'keeps the %s solid while text, not a file, is dragged',
+            (_size, hasActions) => {
+                render(createTestComponent({ hasActions }));
+
+                fireEvent.dragEnter(document.body, {
+                    dataTransfer: { types: ['text/plain'] },
+                });
+
+                expect(screen.getByTestId('action-composer-zone')).toHaveClass(
+                    'border-solid',
+                );
+            },
+        );
+
+        it('adds the actions of the first dropped file, through the upload path', async () => {
+            const action = generateProposalAction({
+                to: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
+            });
+            const decodeSpy = jest
+                .spyOn(smartContractService, 'decodeTransactionsLight')
+                .mockResolvedValue([action]);
+            const onAddAction = jest.fn();
+            render(createTestComponent({ onAddAction }));
+
+            const exported = [{ to: action.to, value: '0', data: action.data }];
+            const file = new File([JSON.stringify(exported)], 'actions.json', {
+                type: 'application/json',
+            });
+            const other = new File(['[]'], 'other.json', {
+                type: 'application/json',
+            });
+            dropOnZone([file, other]);
+
+            await waitFor(() =>
+                expect(onAddAction).toHaveBeenCalledWith([
+                    expect.objectContaining({ to: action.to, daoId: 'dao-1' }),
+                ]),
+            );
+            expect(decodeSpy).toHaveBeenCalledTimes(1);
+            decodeSpy.mockRestore();
+        });
+
+        it.each([
+            ['a file that is not JSON', [new File(['hello'], 'notes.txt')]],
+            ['text instead of a file', []],
+        ])(
+            'says "not a valid actions file" below the zone for %s',
+            async (_, files) => {
+                const onAddAction = jest.fn();
+                render(createTestComponent({ onAddAction }));
+
+                dropOnZone(files);
+
+                // Under the zone, like a form field's error, not inside it.
+                const message = await screen.findByText(invalidFile);
+                expect(
+                    screen.getByTestId('action-composer-zone'),
+                ).not.toContainElement(message);
+                expect(onAddAction).not.toHaveBeenCalled();
+            },
+        );
+
+        it('opens the file picker from the upload entry of the search', async () => {
+            const { container } = render(createTestComponent());
+            const input =
+                container.querySelector<HTMLInputElement>(
+                    'input[type="file"]',
+                )!;
+            const clickSpy = jest.spyOn(input, 'click');
+
+            await pickEntry(uploadEntry);
+
+            expect(clickSpy).toHaveBeenCalled();
+        });
+    });
+
+    describe('file drops', () => {
+        const fileTransfer = { types: ['Files'], files: { item: () => null } };
+
+        it('keeps a file dropped next to the zone from replacing the page', () => {
+            render(createTestComponent());
+
+            expect(
+                fireEvent.dragOver(document.body, {
+                    dataTransfer: fileTransfer,
+                }),
+            ).toBe(false);
+            expect(
+                fireEvent.drop(document.body, { dataTransfer: fileTransfer }),
+            ).toBe(false);
+            expect(screen.queryByText(invalidFile)).not.toBeInTheDocument();
+        });
+
+        it('leaves other drops, such as text into a field, to the page', () => {
+            render(createTestComponent());
+
+            expect(
+                fireEvent.drop(document.body, {
+                    dataTransfer: { types: ['text/plain'] },
+                }),
+            ).toBe(true);
+        });
+
+        it('leaves drops to the page with the plain button', () => {
+            render(createTestComponent({ layout: 'button' }));
+
+            expect(
+                fireEvent.drop(document.body, { dataTransfer: fileTransfer }),
+            ).toBe(true);
+        });
+
+        it('reads one file at a time: no drop and no upload entry while one is loading', async () => {
+            const decodeSpy = jest
+                .spyOn(smartContractService, 'decodeTransactionsLight')
+                .mockReturnValue(new Promise(() => undefined));
+            render(createTestComponent());
+
+            const exported = [
+                {
+                    to: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
+                    value: '0',
+                    data: '0x',
+                },
+            ];
+            const file = () =>
+                new File([JSON.stringify(exported)], 'actions.json', {
+                    type: 'application/json',
+                });
+            dropOnZone([file()]);
+            await screen.findByText(
+                'app.governance.createProposalForm.actionsImportExport.uploadLoading',
+            );
+            dropOnZone([file()]);
+
+            await openSearch();
+            expect(queryEntry(uploadEntry)).not.toBeInTheDocument();
+            expect(decodeSpy).toHaveBeenCalledTimes(1);
+            decodeSpy.mockRestore();
+        });
+    });
+
+    describe('search', () => {
+        it.each([
+            ['the large zone', false],
+            ['the slim row', true],
+        ])(
+            'opens in place of %s, reserving the room of its whole menu',
+            async (_, hasActions) => {
+                render(createTestComponent({ hasActions }));
+
+                await openSearch();
+
+                // The input, the menu's top padding, then its list and key footer (268px + 48px).
+                expect(
+                    screen.getByTestId('action-composer-search').style
+                        .minHeight,
+                ).toBe(
+                    'calc(var(--guk-space-height-control-lg) + var(--guk-space-y-inset-tight--fixed-4) + 316px)',
+                );
+                expect(
+                    screen
+                        .getByTestId('action-composer-zone')
+                        .closest('.hidden'),
+                ).not.toBeNull();
+            },
+        );
+
+        describe('scroll on open', () => {
+            const originalMatchMedia = window.matchMedia;
+            const originalInnerHeight = window.innerHeight;
+            const originalScrollBy = window.scrollBy;
+            const scrollBy = jest.fn();
+            let searchRect = { top: 0, bottom: 0, height: 0 };
+            // The box of the scrolling element around the search, when a test gives it one.
+            let containerRect: { top: number; bottom: number } | undefined;
+            let rectSpy: jest.SpyInstance;
+
+            // jsdom has no layout: the search gets the given box, in a window 800px high.
+            beforeEach(() => {
+                window.scrollBy = scrollBy;
+                Object.defineProperty(window, 'innerHeight', {
+                    configurable: true,
+                    value: 800,
+                });
+                rectSpy = jest
+                    .spyOn(Element.prototype, 'getBoundingClientRect')
+                    .mockImplementation(function (this: Element) {
+                        const isSearch =
+                            this.getAttribute('data-testid') ===
+                            'action-composer-search';
+                        if (isSearch) {
+                            return searchRect as DOMRect;
+                        }
+                        return (
+                            this === document.body ? containerRect : {}
+                        ) as DOMRect;
+                    });
+            });
+
+            afterEach(() => {
+                window.matchMedia = originalMatchMedia;
+                Object.defineProperty(window, 'innerHeight', {
+                    configurable: true,
+                    value: originalInnerHeight,
+                });
+                window.scrollBy = originalScrollBy;
+                scrollBy.mockReset();
+                rectSpy.mockRestore();
+                containerRect = undefined;
+            });
+
+            const setReducedMotion = (matches: boolean) => {
+                window.matchMedia = jest.fn(
+                    () => ({ matches }) as MediaQueryList,
+                );
+            };
+
+            it('scrolls down smoothly until 80% of the search shows, keeping the last action above it', async () => {
+                setReducedMotion(false);
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                render(createTestComponent({ hasActions: true }));
+
+                await openSearch();
+
+                // The bottom fifth of the search (100px) stays under the fold: 1100 - 100 - 800.
+                await waitFor(() =>
+                    expect(scrollBy).toHaveBeenCalledWith({
+                        top: 200,
+                        behavior: 'smooth',
+                    }),
+                );
+            });
+
+            it('does not scroll when most of the search already shows', async () => {
+                searchRect = { top: 100, bottom: 600, height: 500 };
+                const requestFrame = jest
+                    .spyOn(window, 'requestAnimationFrame')
+                    .mockImplementation(() => 1);
+                render(createTestComponent());
+
+                await openSearch();
+                const [frame] = requestFrame.mock.calls.at(-1) ?? [];
+                frame?.(0);
+
+                expect(frame).toBeDefined();
+                expect(scrollBy).not.toHaveBeenCalled();
+                requestFrame.mockRestore();
+            });
+
+            it('never scrolls the top of the search out of view', async () => {
+                searchRect = { top: 50, bottom: 1550, height: 1500 };
+                render(createTestComponent());
+
+                await openSearch();
+
+                await waitFor(() =>
+                    expect(scrollBy).toHaveBeenCalledWith(
+                        expect.objectContaining({ top: 50 }),
+                    ),
+                );
+            });
+
+            it('jumps without a smooth scroll for reduced motion', async () => {
+                setReducedMotion(true);
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                render(createTestComponent());
+
+                await openSearch();
+
+                await waitFor(() =>
+                    expect(scrollBy).toHaveBeenCalledWith({
+                        top: 200,
+                        behavior: 'auto',
+                    }),
+                );
+            });
+
+            it('scrolls again after an action is added, which pushes it down', async () => {
+                const user = userEvent.setup();
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                render(createTestComponent());
+
+                await openSearch();
+                await user.keyboard('MetadataUpdate{Enter}');
+
+                await waitFor(() => expect(scrollBy).toHaveBeenCalledTimes(2));
+            });
+
+            it('scrolls one frame later, after the menu has scrolled its active item into view', async () => {
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                const requestFrame = jest
+                    .spyOn(window, 'requestAnimationFrame')
+                    .mockImplementation(() => 1);
+                const cancelFrame = jest.spyOn(window, 'cancelAnimationFrame');
+                const { unmount } = render(createTestComponent());
+
+                await openSearch();
+                expect(scrollBy).not.toHaveBeenCalled();
+                const [frame] = requestFrame.mock.calls.at(-1) ?? [];
+                frame?.(0);
+                expect(scrollBy).toHaveBeenCalledTimes(1);
+
+                unmount();
+                expect(cancelFrame).toHaveBeenCalledWith(1);
+                requestFrame.mockRestore();
+                cancelFrame.mockRestore();
+            });
+
+            it('scrolls the element it sits in, such as a dialog, within the box of that element', async () => {
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                containerRect = { top: 100, bottom: 700 };
+                const body = document.body;
+                const containerScrollBy = jest.fn();
+                body.scrollBy = containerScrollBy;
+                const scrollHeight = jest
+                    .spyOn(body, 'scrollHeight', 'get')
+                    .mockReturnValue(2000);
+                const clientHeight = jest
+                    .spyOn(body, 'clientHeight', 'get')
+                    .mockReturnValue(600);
+                const originalGetComputedStyle = window.getComputedStyle;
+                const styleSpy = jest
+                    .spyOn(window, 'getComputedStyle')
+                    .mockImplementation((element) =>
+                        element === body
+                            ? ({ overflowY: 'auto' } as CSSStyleDeclaration)
+                            : originalGetComputedStyle(element),
+                    );
+                render(createTestComponent());
+
+                await openSearch();
+
+                // 1100 - 100 - 700: measured from the bottom of the dialog, not of the window.
+                await waitFor(() =>
+                    expect(containerScrollBy).toHaveBeenCalledWith(
+                        expect.objectContaining({ top: 300 }),
+                    ),
+                );
+                expect(scrollBy).not.toHaveBeenCalled();
+
+                styleSpy.mockRestore();
+                scrollHeight.mockRestore();
+                clientHeight.mockRestore();
+                Reflect.deleteProperty(body, 'scrollBy');
+            });
+
+            it('does not scroll for the plain button', async () => {
+                searchRect = { top: 600, bottom: 1100, height: 500 };
+                render(createTestComponent({ layout: 'button' }));
+
+                await openSearch();
+
+                expect(scrollBy).not.toHaveBeenCalled();
+            });
+        });
+
+        it('gives the focus back to "Add action" on Esc', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+
+            await openSearch();
+            await user.keyboard('{Escape}');
+
+            expect(
+                screen.getByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
+            ).toHaveFocus();
+        });
+
+        it('gives the focus back to "Add action" after an entry that opens something else', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+
+            const input = await openSearch();
+            await user.type(input, 'UPLOAD_ACTIONS{Enter}');
+
+            expect(
+                screen.getByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
+            ).toHaveFocus();
+        });
+
+        it('announces the added action and clears an earlier file error', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+
+            dropOnZone([]);
+            expect(await screen.findByText(invalidFile)).toBeInTheDocument();
+            const input = screen.getByRole('combobox');
+            act(() => input.focus());
+            await user.type(input, 'MetadataUpdate{Enter}');
+
+            const announcement = screen.getByText(/actionComposer.actionAdded/);
+            expect(announcement.closest('[aria-live="polite"]')).not.toBeNull();
+            expect(announcement).toHaveTextContent(/MetadataUpdate/);
+            expect(screen.queryByText(invalidFile)).not.toBeInTheDocument();
+        });
+
+        it('makes the first item active as it opens, and the first match after a search', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+
+            const input = await openSearch();
+            // "Add contract address" comes first.
+            expect(
+                screen.getByRole('option', { name: /ADD_CONTRACT/ }),
+            ).toHaveAttribute('aria-selected', 'true');
+
+            await user.type(input, 'MetadataUpdate');
+            const active = screen
+                .getAllByRole('option')
+                .find(
+                    (option) => option.getAttribute('aria-selected') === 'true',
+                );
+            expect(active).toHaveTextContent(
+                'app.governance.actionComposer.nativeItem.MetadataUpdate',
+            );
+        });
+
+        it('adds the action on Enter, keeping the search open and clearing it', async () => {
+            const user = userEvent.setup();
+            const onAddAction = jest.fn();
+            render(createTestComponent({ onAddAction }));
+
+            const input = await openSearch();
+            await user.type(input, 'MetadataUpdate{Enter}');
+
+            expect(onAddAction).toHaveBeenCalledTimes(1);
+            expect(input).toHaveValue('');
+            expect(screen.getByRole('listbox')).toBeInTheDocument();
+        });
+
+        it('offers a transfer to a pasted address, which starts with that recipient, still editable', async () => {
+            const user = userEvent.setup();
+            const onAddAction = jest.fn();
+            render(createTestComponent({ onAddAction }));
+            const transferTo =
+                'app.governance.actionComposer.customItem.TRANSFER_TO_ADDRESS';
+
+            const input = await openSearch();
+            expect(queryEntry(transferTo)).not.toBeInTheDocument();
+            await user.click(input);
+            await user.paste('0xd8da6bf26964af9d7eed9e03e53415d37aa96045');
+            await user.click(
+                screen.getByRole('option', { name: new RegExp(transferTo) }),
+            );
+
+            expect(onAddAction).toHaveBeenCalledWith([
+                expect.objectContaining({
+                    type: ProposalActionType.TRANSFER,
+                    receiver: {
+                        address: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+                    },
+                }),
+            ]);
+            expect(onAddAction.mock.calls[0][0][0]).not.toHaveProperty(
+                'lockedReceiver',
+            );
+            expect(
+                screen.getByText(/actionComposer.actionAdded/),
+            ).toHaveTextContent(/nativeItem.Transfer/);
+        });
+
+        it('offers no transfer to an address for a search that is not an address', async () => {
+            const user = userEvent.setup();
+            render(createTestComponent());
+
+            const input = await openSearch();
+            await user.type(input, '0xd8da6bf2');
+            expect(
+                queryEntry(
+                    'app.governance.actionComposer.customItem.TRANSFER_TO_ADDRESS',
+                ),
+            ).not.toBeInTheDocument();
+        });
+
+        it('closes on an entry that opens something else', async () => {
+            render(createTestComponent());
+
+            await pickEntry(connectEntry);
+
+            expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        });
+    });
+
+    describe('as a plain button', () => {
+        it('shows the button with no zone, and offers no upload', async () => {
+            render(createTestComponent({ layout: 'button' }));
+
+            expect(
+                screen.queryByTestId('action-composer-zone'),
+            ).not.toBeInTheDocument();
+            await openSearch();
+            expect(queryEntry(uploadEntry)).not.toBeInTheDocument();
+        });
     });
 });

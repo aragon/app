@@ -33,6 +33,7 @@ import {
 import { useWorkspaceAccountSuggestions } from '../../hooks/useWorkspaceAccountSuggestions';
 import { useWorkspaceAccountNames } from '../../hooks/useWorkspaceAccountText';
 import { useWorkspaceDaos } from '../../hooks/useWorkspaceDaos';
+import { useWorkspaceSafeValuations } from '../../hooks/useWorkspaceSafeValuations';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 
 export interface IWorkspaceAccountSelectProps {
@@ -98,7 +99,6 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
     const { t } = useTranslations();
     const { address } = useWalletAccount();
     const { suggestions, isPending } = useWorkspaceAccountSuggestions(address);
-
     // Accounts picked by address stay listed, so unchecking one does not make it disappear.
     const [addedOptions, setAddedOptions] = useState<IAccountOption[]>([]);
 
@@ -201,6 +201,31 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
         ),
         ...listedOptions,
     ];
+    // The suggestions are read as one group once the list is complete, not from what the search shows, so typing never
+    // sends another request to the paid provider behind it. Every other listed account (added by address, held,
+    // kept) is read as a group of its own, so adding one never changes the key of the suggestions' values.
+    const suggestedValuations = useWorkspaceSafeValuations({
+        accounts: suggestions.map(({ account }) => account),
+        enabled: !isPending,
+    });
+    const otherValuations = useWorkspaceSafeValuations({
+        accounts: options
+            .map(({ account }) => account)
+            .filter(
+                (account) =>
+                    !suggestions.some((suggestion) =>
+                        isSameAccount(suggestion.account, account),
+                    ),
+            ),
+        enabled: !isPending,
+    });
+    const valuations = {
+        ...suggestedValuations.valuations,
+        ...otherValuations.valuations,
+    };
+    const isValuationPending =
+        suggestedValuations.isPending || otherValuations.isPending;
+
     // DAO rows no suggestion describes (held, added by address, just created) read their DAO for name and avatar,
     // from the cache the workspace pages fill. Safes have no avatar source and show the Safe logo.
     const { daos } = useWorkspaceDaos(
@@ -350,8 +375,10 @@ export const WorkspaceAccountSelect: React.FC<IWorkspaceAccountSelectProps> = (
                     }
                     isInWorkspace={isInWorkspace(option.account)}
                     isMultiSelect={true}
+                    isValuationPending={isValuationPending}
                     note={getNote(option.account, option.role)}
                     onClick={() => toggle(option.account)}
+                    valuation={valuations[option.account.id]}
                 />
             )}
             SkeletonElement={WorkspaceSelectAccountDialogItemSkeleton}

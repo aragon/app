@@ -1,7 +1,6 @@
-import { Icon } from '@aragon/gov-ui-kit';
+import { Icon, KeyHint } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
 import { type ComponentProps, forwardRef } from 'react';
-import { KeyboardShortcut } from '../../keyboardShortcut';
 import type { IAutocompleteInputItem } from './autocompleteInput.api';
 
 export interface IAutocompleteInputItemProps extends ComponentProps<'div'> {
@@ -59,7 +58,7 @@ export const AutocompleteInputItem = forwardRef<
                         {info}
                     </span>
                 )}
-                {isActive && <KeyboardShortcut>↵</KeyboardShortcut>}
+                {isActive && <KeyHint>↵</KeyHint>}
             </span>
         </div>
     );

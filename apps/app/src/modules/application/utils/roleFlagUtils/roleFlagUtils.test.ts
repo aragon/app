@@ -84,6 +84,26 @@ describe('roleFlag utils', () => {
         unsubscribe();
     });
 
+    it('drops stored entries that are not a flag, so the panel can still render the rest', () => {
+        const { currentRoles, ...withoutRoles } = generateFlag({ id: 'old' });
+        // A flag saved before the spacing layer was added.
+        const oldFlag = {
+            ...withoutRoles,
+            currentRoles: { colour: [], text: [] },
+            intendedRoles: { spacing: 'stack-related' },
+        };
+        window.localStorage.setItem(
+            roleFlagUtils.storageKey,
+            JSON.stringify([null, {}, oldFlag, generateFlag()]),
+        );
+        const unsubscribe = roleFlagUtils.subscribe(jest.fn());
+
+        const flags = roleFlagUtils.getFlags();
+        expect(flags.map(({ id }) => id)).toEqual(['flag-1']);
+        expect(() => roleFlagUtils.toMarkdown(flags)).not.toThrow();
+        unsubscribe();
+    });
+
     it('exports a readable Markdown list', () => {
         const markdown = roleFlagUtils.toMarkdown([
             generateFlag(),

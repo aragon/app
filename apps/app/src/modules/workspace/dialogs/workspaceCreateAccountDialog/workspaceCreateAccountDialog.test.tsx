@@ -1,4 +1,4 @@
-import { addressUtils, Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
+import { Dialog, GukModulesProvider } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import * as useWalletAccountModule from '@/modules/application/hooks/useWalletAccount';
@@ -195,7 +195,7 @@ describe('<WorkspaceCreateAccountDialog /> component', () => {
             screen.getByRole('textbox', {
                 name: /accessibleName \(number=1\)/,
             }),
-        ).toHaveValue(addressUtils.truncateAddress(address));
+        ).toHaveValue(address);
 
         expect(screen.getAllByText(/approvals.label/)).toHaveLength(1);
         expect(screen.getByText(/approvals.helpText/)).toBeInTheDocument();

@@ -174,6 +174,8 @@ export const TokenSetupMembershipImportToken: React.FC<
                     helpText={t(
                         'app.plugins.token.tokenSetupMembership.importToken.helpText',
                     )}
+                    // A token contract, never an account: no address book.
+                    hidePicker={true}
                     onAccept={(value) =>
                         onImportTokenAddressChange(value?.address ?? '')
                     }

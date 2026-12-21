@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import * as createProposalForm from '@/modules/governance/components/createProposalForm';
 import { generateSafeInfo } from '@/plugins/safeMultisigPlugin/testUtils/generators/safeInfo';
 import * as safeService from '@/shared/api/safeService';
@@ -60,6 +61,27 @@ describe('<SafeAddOwnerActionCreate /> component', () => {
             ],
             index: precedingActions.length,
         });
+
+    it('reports an owner that is not set as mandatory and one that cannot be resolved as invalid', async () => {
+        const getForm = renderAction();
+
+        await act(async () => {
+            await getForm().trigger('actions.[0].owner');
+        });
+
+        expect(
+            getForm().getFieldState('actions.[0].owner').error?.message,
+        ).toEqual('app.shared.formField.error.required');
+
+        await userEvent.type(screen.getAllByRole('textbox')[0], 'vitalki.eth');
+        await act(async () => {
+            await getForm().trigger('actions.[0].owner');
+        });
+
+        expect(
+            getForm().getFieldState('actions.[0].owner').error?.message,
+        ).toEqual('app.actions.safe.safeNewOwnerField.error.INVALID_ADDRESS');
+    });
 
     it('shows a loading status while the Safe owners load', () => {
         useSafeInfoSpy.mockReturnValue(

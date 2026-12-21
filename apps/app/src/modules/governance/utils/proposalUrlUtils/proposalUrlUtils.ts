@@ -13,7 +13,10 @@ class ProposalUrlUtils {
     /** Links to the proposal on its owning account, preserving the workspace selection. */
     getProposalUrl = (
         route: DaoRoute,
-        proposal: IProposal,
+        proposal: Pick<
+            IProposal,
+            'network' | 'daoAddress' | 'incrementalId' | 'pluginAddress'
+        >,
         dao: IDao | undefined,
         slug = proposalUtils.getProposalSlug(proposal, dao),
     ): string | undefined => {

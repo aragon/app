@@ -6,7 +6,7 @@ import * as wagmi from 'wagmi';
 import { tokenPreviewUtils } from '@/modules/application/utils/tokenPreviewUtils';
 import * as featureFlagsProvider from '@/shared/components/featureFlagsProvider';
 import { translations } from '@/shared/constants/translations';
-import { featureFlags } from '@/shared/featureFlags';
+import { type FeatureFlagKey, featureFlags } from '@/shared/featureFlags';
 import { testLogger } from '@/test/utils';
 import { type ILayoutRootProps, LayoutRoot } from './layoutRoot';
 
@@ -17,6 +17,10 @@ jest.mock('@vercel/speed-insights/next', () => ({
 
 jest.mock('../../debugPanel/lazyDebugPanel', () => ({
     DebugPanelLazy: () => null,
+}));
+
+jest.mock('../../tokenPreviewStyles', () => ({
+    TokenPreviewStylesLazy: () => <div data-testid="token-preview-styles" />,
 }));
 
 jest.mock('../../providers', () => ({
@@ -153,4 +157,27 @@ describe('<LayoutRoot /> component', () => {
         expect(dataset[spacingAxis.attribute]).toEqual(spacingAxis.flagMode);
         expect(dataset[typographyAxis.attribute]).toBeUndefined();
     });
+
+    it('does not load the token preview stylesheet while no mode is rendered and the debug panel is off', async () => {
+        render(await createTestComponent());
+        expect(
+            screen.queryByTestId('token-preview-styles'),
+        ).not.toBeInTheDocument();
+    });
+
+    it.each<FeatureFlagKey>([
+        'debugPanel',
+        ...tokenPreviewUtils.axes.map((axis) => axis.featureFlag),
+    ])(
+        'loads the token preview stylesheet when the %s feature flag is enabled',
+        async (key) => {
+            getSnapshotSpy.mockResolvedValue([
+                { key, name: key, description: '', enabled: true },
+            ]);
+            render(await createTestComponent());
+            expect(
+                screen.getByTestId('token-preview-styles'),
+            ).toBeInTheDocument();
+        },
+    );
 });

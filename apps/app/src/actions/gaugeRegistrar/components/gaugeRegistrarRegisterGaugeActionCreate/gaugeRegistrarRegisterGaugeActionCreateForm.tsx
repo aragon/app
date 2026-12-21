@@ -193,6 +193,8 @@ export const GaugeRegistrarRegisterGaugeActionCreateForm: React.FC<
                 helpText={t(
                     'app.actions.gaugeRegistrar.gaugeRegistrarRegisterGaugeActionCreateForm.qiToken.helpText',
                 )}
+                // A token contract, never an account: no address book.
+                hidePicker={true}
                 onAccept={onQiTokenAddressChange}
                 onChange={setQiTokenAddressInput}
                 placeholder={t(
@@ -232,6 +234,8 @@ export const GaugeRegistrarRegisterGaugeActionCreateForm: React.FC<
                 helpText={t(
                     'app.actions.gaugeRegistrar.gaugeRegistrarRegisterGaugeActionCreateForm.rewardController.helpText',
                 )}
+                // A protocol contract (the reward controller), never an account: no address book.
+                hidePicker={true}
                 onAccept={onRewardControllerAddressChange}
                 onChange={setRewardControllerAddressInput}
                 placeholder={t(

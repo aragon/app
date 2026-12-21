@@ -5,8 +5,8 @@ import {
     RadioCard,
     RadioGroup,
 } from '@aragon/gov-ui-kit';
-import { useEffect, useMemo } from 'react';
-import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
+import { useMemo } from 'react';
+import { useFieldArray, useWatch } from 'react-hook-form';
 import { CreateDaoSlotId } from '@/modules/createDao/constants/moduleSlots';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
 import { PluginSingleComponent } from '@/shared/components/pluginSingleComponent';
@@ -28,7 +28,6 @@ export const CreateProcessFormProposalCreation: React.FC<
     ICreateProcessFormProposalCreationProps
 > = () => {
     const { t } = useTranslations();
-    const { trigger } = useFormContext();
     const { isEnabled } = useFeatureFlags();
 
     const isExistingConditionEnabled = isEnabled(
@@ -98,10 +97,15 @@ export const CreateProcessFormProposalCreation: React.FC<
 
     const { ANY_WALLET, LISTED_BODIES } = ProposalCreationMode;
 
+    // No body or condition can create proposals in the mode picked: it stops Next (the rule) and shows a notice.
+    const hasProposalCreationProblem = (selectedMode: ProposalCreationMode) =>
+        selectedMode !== ANY_WALLET && !hasProposalCreationSources;
+
     const {
         onChange: onModeChange,
         value: mode,
-        alert: permissionsAlert,
+        // The settings' notice below shows the rule's message, once.
+        alert: _modeAlert,
         ...modeField
     } = useFormField<ICreateProcessFormData, 'proposalCreationMode'>(
         'proposalCreationMode',
@@ -111,7 +115,7 @@ export const CreateProcessFormProposalCreation: React.FC<
             ),
             rules: {
                 validate: (value) =>
-                    value !== ANY_WALLET && !hasProposalCreationSources
+                    hasProposalCreationProblem(value)
                         ? createProposalsError
                         : undefined,
             },
@@ -119,10 +123,11 @@ export const CreateProcessFormProposalCreation: React.FC<
         },
     );
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: hasProposalCreationSources is a trigger-only dep; validation must re-run when it changes
-    useEffect(() => {
-        void trigger('proposalCreationMode');
-    }, [trigger, hasProposalCreationSources]);
+    // No body or condition can create proposals: a problem of the settings, not of a field the user edits. It shows while
+    // it lasts, from the settings themselves, in place of the field's error; the rule above only stops Next.
+    const permissionsAlert = hasProposalCreationProblem(mode)
+        ? { message: t(createProposalsError), variant: 'critical' as const }
+        : undefined;
 
     return (
         <>

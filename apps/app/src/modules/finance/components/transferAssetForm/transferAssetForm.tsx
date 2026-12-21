@@ -1,10 +1,7 @@
 import { AddressInput, addressUtils } from '@aragon/gov-ui-kit';
-import classNames from 'classnames';
 import { useState } from 'react';
-import { useWatch } from 'react-hook-form';
 import {
     AssetInput,
-    type IAssetInputFormData,
     type IAssetInputProps,
 } from '@/modules/finance/components/assetInput';
 import type { Network } from '@/shared/api/daoService';
@@ -16,6 +13,10 @@ import type { ITransferAssetFormData } from './transferAssetFormDefinitions';
 
 export interface ITransferAssetFormProps
     extends Pick<IAssetInputProps, 'disableAssetField' | 'fieldPrefix'> {
+    /**
+     * Shows the recipient without letting it change, for a transfer that may only go to one recipient.
+     */
+    disableReceiverField?: boolean;
     /**
      * Address of the sender to fetch the asset list from.
      */
@@ -31,14 +32,15 @@ export interface ITransferAssetFormProps
 }
 
 export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
-    const { assetListParams, network, fieldPrefix, disableAssetField } = props;
+    const {
+        assetListParams,
+        network,
+        fieldPrefix,
+        disableAssetField,
+        disableReceiverField,
+    } = props;
 
     const { t } = useTranslations();
-
-    const assetValue = useWatch<Record<string, IAssetInputFormData['asset']>>({
-        name: `${fieldPrefix!}.asset`,
-        defaultValue: undefined,
-    });
 
     const {
         onChange: onReceiverChange,
@@ -61,17 +63,8 @@ export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
     const { id: chainId } = networkDefinitions[network];
 
     return (
-        <div
-            className={classNames('flex w-full flex-col', {
-                'gap-section': !assetValue,
-            })}
-        >
-            <AssetInput
-                disableAssetField={disableAssetField}
-                disableMaxValidation={true}
-                fetchAssetsParams={assetListParams}
-                fieldPrefix={fieldPrefix}
-            />
+        // The recipient first, then what is sent.
+        <div className="flex w-full flex-col gap-section">
             <AddressInput
                 chainId={chainId}
                 helpText={t('app.finance.transferAssetForm.receiver.helpText')}
@@ -82,6 +75,13 @@ export const TransferAssetForm: React.FC<ITransferAssetFormProps> = (props) => {
                 )}
                 value={receiverInput}
                 {...receiverField}
+                disabled={disableReceiverField}
+            />
+            <AssetInput
+                disableAssetField={disableAssetField}
+                disableMaxValidation={true}
+                fetchAssetsParams={assetListParams}
+                fieldPrefix={fieldPrefix}
             />
         </div>
     );

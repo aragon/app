@@ -20,6 +20,7 @@ export * from './heading';
 export * from './icon';
 export * from './illustrations';
 export * from './link';
+export * from './listbox';
 export * from './progress';
 export * from './rerender';
 export * from './spinner';

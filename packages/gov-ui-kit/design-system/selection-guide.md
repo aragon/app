@@ -76,11 +76,11 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **Usage notes**
 
-- The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
-- When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name.
+- The paste control calls `onChange` with the pasted text, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
+- A field left with a valid address shows it as picked: its name, the full address and × to clear it (none when disabled). A field left with a resolved ENS name invokes `onChange` with its address, and shows it as picked.
 - `onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.
 - With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.
-- ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link.
+- ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list).
 
 **Use when**
 
@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:89`
+- `kit:src/modules/components/addressInput/addressInput.tsx:110`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
@@ -174,6 +174,16 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 - `kit:src/modules/components/addressPair/addressPair.tsx:43`
 - `kit:src/modules/components/addressPair/addressPair.stories.tsx:1`
+
+### AddressPickerProvider
+
+`import { AddressPickerProvider } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressResolution/addressPickerProvider.tsx:97`
 
 ### AddressResolutionProvider
 
@@ -1138,6 +1148,16 @@ Time-of-day input field.
 - `kit:src/core/components/forms/inputTime/inputTime.tsx:11`
 - `kit:src/core/components/forms/inputTime/inputTime.stories.tsx:1`
 
+### KeyHint
+
+`import { KeyHint } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxFooter.tsx:10`
+
 ### Link
 
 `import { Link } from '@aragon/gov-ui-kit';`
@@ -1167,6 +1187,26 @@ Low-level ref-forwarding anchor primitive underlying Link.
 
 - `kit:src/core/components/link/linkBase/linkBase.tsx:6`
 - `kit:src/core/components/link/linkBase/linkBase.stories.tsx:1`
+
+### ListboxFooter
+
+`import { ListboxFooter } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxFooter.tsx:40`
+
+### ListboxMenu
+
+`import { ListboxMenu } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxMenu.tsx:45`
 
 ### MemberAvatar
 
@@ -2701,6 +2741,10 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 ### LinkVariant
 
 `'primary'`, `'neutral'`
+
+### ListboxMenuPlacement
+
+`'bottom'`, `'top'`
 
 ### NumberFormat
 
