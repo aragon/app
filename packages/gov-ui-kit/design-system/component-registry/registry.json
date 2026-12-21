@@ -6,11 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "90068f4e17ce714fdcc53f4e74f3babce2ce93bc",
+            "commit": "041496526fac7cd3fdde2fa01a1ee08e8c654e1d",
             "dirty": [
-                "packages/gov-ui-kit/index.css",
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.tsx"
+                "packages/gov-ui-kit/src/core/components/toggles/toggle/toggle.test.tsx",
+                "packages/gov-ui-kit/src/core/components/toggles/toggle/toggle.tsx"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -3964,7 +3963,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "782ad03c6187f4f40a70c59b001fb4cf933573681295be4d2ab6195404dcda99"
+                "sha256": "bcbb581a7ffb6e36e41ec973c1d383ee72214075e0912302b60e966d519059c3"
             },
             "props": [],
             "stories": [],
@@ -22778,7 +22777,7 @@
                 "repository": "kit",
                 "path": "src/core/components/toggles/toggle/toggle.tsx",
                 "line": 5,
-                "sha256": "12fcb2a34a43b601c37e4f95c49539426d3973d76f3d01a0fbb0c9556815fb18"
+                "sha256": "098a375dcf539da79e474b91e6d4f276bb797b347b55df2b4cde7493b8b3d171"
             },
             "props": [],
             "stories": [
@@ -22794,7 +22793,7 @@
                     "repository": "kit",
                     "path": "src/core/components/toggles/toggle/toggle.test.tsx",
                     "line": 1,
-                    "sha256": "634af96ad9609d0cfc57adf2c1de35d30871237eb62ed438073dff6a0a75bd7d"
+                    "sha256": "a1fe557133cf08bbcc8542d38bba0451e27c43d6ced527464215fda54711a38e"
                 }
             ],
             "docs": [],
@@ -32271,14 +32270,14 @@
                 "repository": "kit",
                 "path": "src/core/components/toggles/toggle/toggle.tsx",
                 "line": 21,
-                "sha256": "12fcb2a34a43b601c37e4f95c49539426d3973d76f3d01a0fbb0c9556815fb18"
+                "sha256": "098a375dcf539da79e474b91e6d4f276bb797b347b55df2b4cde7493b8b3d171"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/toggles/toggle/toggle.tsx",
                     "line": 5,
-                    "sha256": "12fcb2a34a43b601c37e4f95c49539426d3973d76f3d01a0fbb0c9556815fb18"
+                    "sha256": "098a375dcf539da79e474b91e6d4f276bb797b347b55df2b4cde7493b8b3d171"
                 }
             ],
             "stories": [
@@ -32294,7 +32293,7 @@
                     "repository": "kit",
                     "path": "src/core/components/toggles/toggle/toggle.test.tsx",
                     "line": 1,
-                    "sha256": "634af96ad9609d0cfc57adf2c1de35d30871237eb62ed438073dff6a0a75bd7d"
+                    "sha256": "a1fe557133cf08bbcc8542d38bba0451e27c43d6ced527464215fda54711a38e"
                 }
             ],
             "docs": [],
@@ -32353,21 +32352,21 @@
                         "path": "src/core/components/toggles/toggle/toggle.tsx",
                         "status": "changed",
                         "expectedSha256": "95f7468d1a4855d1d55cd77d82acc16f2ff50bffc88e804009d22773913277eb",
-                        "actualSha256": "12fcb2a34a43b601c37e4f95c49539426d3973d76f3d01a0fbb0c9556815fb18"
+                        "actualSha256": "098a375dcf539da79e474b91e6d4f276bb797b347b55df2b4cde7493b8b3d171"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/toggles/toggle/toggle.tsx",
                         "status": "changed",
                         "expectedSha256": "95f7468d1a4855d1d55cd77d82acc16f2ff50bffc88e804009d22773913277eb",
-                        "actualSha256": "12fcb2a34a43b601c37e4f95c49539426d3973d76f3d01a0fbb0c9556815fb18"
+                        "actualSha256": "098a375dcf539da79e474b91e6d4f276bb797b347b55df2b4cde7493b8b3d171"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/toggles/toggle/toggle.tsx",
                         "status": "changed",
                         "expectedSha256": "95f7468d1a4855d1d55cd77d82acc16f2ff50bffc88e804009d22773913277eb",
-                        "actualSha256": "12fcb2a34a43b601c37e4f95c49539426d3973d76f3d01a0fbb0c9556815fb18"
+                        "actualSha256": "098a375dcf539da79e474b91e6d4f276bb797b347b55df2b4cde7493b8b3d171"
                     },
                     {
                         "repository": "kit",
