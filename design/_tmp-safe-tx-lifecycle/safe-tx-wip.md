@@ -81,8 +81,8 @@ The array itself (the list as a whole):
 The actions themselves (one item in the list):
 
 - [x] **The part that couldn't be read (#22).** Built in proposed #22 for the case where one more action runs than the app can fully read. It is one more item at the end of the list, built from the app's item for an action it cannot decode. Title: the function's name when the first four bytes of the data were read ("transfer" in the frame), else the app's "Unknown"; always with the warning icon, because the inputs were not read, so it says so while collapsed. Contract: its real name and address, because they were read. Inside: the app's alert for an action it cannot decode, with wording of its own (new, agreed 21 December): "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.", above the raw bytes. The existing wording said the app had trouble displaying fields, which is not what happened. "Total actions" counts it.
-- [x] **An action that runs another contract's code as the Safe (#23, #24, #25: one state).** Built in the three proposed frames, marked the way #22 is: the warning icon on that action with the tooltip "Action runs code from an unknown address", and inside it an alert with that title and "That code can do anything with the Safe, including changing its owners." There can be more than one such action in a batch; each is marked.
-- [ ] **#23, #24, #25, open:** the word "unknown" is not accurate, since the test is only "not Safe's batching contract". It appears in the dialog card, the action's alert and both tooltips.
+- [x] **An action that runs another contract's code as the Safe (#23, #24, #25: one state).** Built in the three proposed frames, marked the way #22 is: the warning icon on that action with the tooltip "Action runs another contract's code as the Safe", and inside it an alert with that title and "That code can do anything with the Safe, including changing its owners." There can be more than one such action in a batch; each is marked.
+- [x] **#23, #24, #25: wording.** The warning says what the call does, "runs another contract's code as the Safe", and no longer calls the address unknown: the app shows the address and often the contract's name.
 
 Moved out of this section, because they are not about the array or its actions:
 
@@ -115,7 +115,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 
 ## Checklist: every recommendation
 
-DONE: 31 · Not started: 14 · In progress: 6 · Needs a check: 3 · Moved: 1
+DONE: 34 · Not started: 14 · In progress: 3 · Needs a check: 3 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -143,9 +143,9 @@ DONE: 31 · Not started: 14 · In progress: 6 · Needs a check: 3 · Moved: 1
 | #20 | Needs a check | Two readings of what it does disagree | Warning gone from the dialog, no place on the page yet. Check with Kay. |
 | #21 | DONE | Its hash cannot be checked | Removed with the review dialog. Nothing goes on the page. (To look through at the end: its reason relies on the hash check before signing, see #18.) |
 | #22 | DONE | Part of it could not be read | Built: the incomplete action as an item in the list, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
-| #23 | In progress | It delegate-calls an address whose code could not be read | One state with #24 and #25. Built: the marked action, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. Wording ("unknown") still open. |
-| #24 | In progress | It delegate-calls an address with no code | One state with #23 and #25, with no exception. Built, as #23. |
-| #25 | In progress | It delegate-calls a contract other than Safe's batching contracts | Built, as #23. Wording ("unknown") still open. |
+| #23 | DONE | It delegate-calls an address whose code could not be read | One state with #24 and #25. Built: the marked action, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
+| #24 | DONE | It delegate-calls an address with no code | One state with #23 and #25, with no exception. Built, as #23. |
+| #25 | DONE | It delegate-calls a contract other than Safe's batching contracts | Built, as #23. |
 | #26 | Not started | It pays a gas refund out of the Safe | Warning gone from the dialog. Its place on the page is not designed (S7, S8). |
 | #27 | DONE | You declined the approval in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
 | #28 | DONE | You declined the switch to the Safe's network | Stepper: standard "Switch network" card. |
@@ -203,7 +203,7 @@ Every difference between the canvas pages "app today" and "proposed" that has be
 - An owner that is a contract approves with an onchain transaction instead of being refused. (#31)
 - The inner action fails on chain: the dialog finishes as normal. (#42)
 - Rejecting when a rejection is already queued: the dialog, titled "Reject transaction", adds your approval to that rejection. (#44)
-- A warning card above the transaction, and a yellow sign button, when the transaction has an incomplete action or runs code from an unknown address. No checkbox. (#22, #23, #24, #25)
+- A warning card above the transaction, and a yellow sign button, when the transaction has an incomplete action or runs another contract’s code as the Safe. No checkbox. (#22, #23, #24, #25)
 - The other review warnings no longer show in the dialog. Their place on the page is not designed yet. (#19, #20, #21, #26)
 - When the flow finishes, the main button reads "Done" and Close is disabled, as in the standard dialog. (every frame)
 
@@ -214,17 +214,17 @@ Every difference between the canvas pages "app today" and "proposed" that has be
 
 ### Row header
 
-- The icon becomes the warning icon, with a tooltip, when the transaction has an incomplete action or runs code from an unknown address. (#22, #23, #24, #25)
+- The icon becomes the warning icon, with a tooltip, when the transaction has an incomplete action or runs another contract’s code as the Safe. (#22, #23, #24, #25)
 
 ### Approval card
 
-- Approve and Execute are yellow when the transaction has an incomplete action or runs code from an unknown address. (#22, #23, #24, #25)
+- Approve and Execute are yellow when the transaction has an incomplete action or runs another contract’s code as the Safe. (#22, #23, #24, #25)
 - Approve is no longer disabled for a transaction that runs code from an address with no code, or whose code could not be read. (#23, #24)
 
 ### Action array
 
 - An action that could only be read in part is one more item at the end of the list: its function name if it was read, else "Unknown"; the warning icon with a tooltip; its contract. Inside, "Action is incomplete" with its sentence, above the raw bytes. "Total actions" counts it. (#22)
-- An action that runs another contract's code as the Safe has the warning icon with a tooltip and, inside it, "Action runs code from an unknown address" with its sentence. One treatment, whether the address has code, has none, or its code could not be read. (#23, #24, #25)
+- An action that runs another contract's code as the Safe has the warning icon with a tooltip and, inside it, "Action runs another contract’s code as the Safe" with its sentence. One treatment, whether the address has code, has none, or its code could not be read. (#23, #24, #25)
 - Actions that arrive late show the list's loading state, and the app checks again every 2 seconds, 10 times. Only then does it show today's "could not be loaded" message. (#50)
 
 ### Executed transaction summary
@@ -242,7 +242,7 @@ What the frames use that a developer has to add, as far as it has been checked: 
 - Dialog descriptions: "To create the transaction, sign the message in your wallet." and the same sentence for reject and approve; "To approve the transaction, confirm the onchain transaction in your wallet." and the same sentence for execute and for approve and execute.
 - Eligibility dialog: "Not eligible to approve", "Not eligible to reject", "Not eligible to create a transaction", each with "You don’t meet the approval requirements." (or rejection, or transaction creation). The app's existing strings with "vote" replaced.
 - #22: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend."; in the dialog, "This transaction has an incomplete action" / "Some of an action’s data is missing, so its effects may not be what you or whoever created it intend."
-- #23, #24, #25: in the dialog, "This transaction runs code from an unknown address" / "That code can do anything with the Safe, including changing its owners."; on the action, "Action runs code from an unknown address" with the same sentence.
+- #23, #24, #25: in the dialog, "This transaction runs another contract’s code as the Safe" / "That code can do anything with the Safe, including changing its owners."; on the action, "Action runs another contract’s code as the Safe" with the same sentence.
 
 **Changes to the shared UI kit:**
 

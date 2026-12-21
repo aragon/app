@@ -49,7 +49,7 @@ const CODE = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedD
 const WARN = {
   incompleteBatch: ['This transaction has an incomplete action', 'I understand this has an incomplete action'],
 };
-const WARN_CODE = ['This transaction runs code from an unknown address', 'I understand this runs code from an unknown address'];
+const WARN_CODE = ['This transaction runs another contract’s code as the Safe', 'I understand this runs another contract’s code as the Safe'];
 const IDLE = { acked: false, prepare: 'pending', prepareLabel: '', sign: 'idle', confirm: 'idle', confirmLabel: '', index: 'idle', done: false, tries: 0, shift: 0 };
 class Component extends DCLogic {
   state = Object.assign({}, IDLE);

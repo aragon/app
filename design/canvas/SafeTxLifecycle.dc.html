@@ -513,7 +513,7 @@ class Component extends DCLogic {
     if (prev.situation !== this.props.situation) this.reset();
     // #22: the warning icon in the incomplete action's header says why on hover. The kit's header has no tooltip of its own,
     // so the prototype sets the browser's; in the app this is a change to the kit's action header
-    if (PROPOSED && (this.sit().alert === 'incompleteBatch' || CODE_ALERTS.includes(this.sit().alert))) setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = this.sit().alert === 'incompleteBatch' ? 'Action is incomplete' : 'Action runs code from an unknown address'; el.appendChild(t); } }), 300);
+    if (PROPOSED && (this.sit().alert === 'incompleteBatch' || CODE_ALERTS.includes(this.sit().alert))) setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = this.sit().alert === 'incompleteBatch' ? 'Action is incomplete' : 'Action runs another contract’s code as the Safe'; el.appendChild(t); } }), 300);
   }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
   reset = () => {
@@ -825,11 +825,11 @@ class Component extends DCLogic {
     const unrecorded = !!t.exec && !t.exec.viaService;
     const flagged = PROPOSED && t.id === this.sit().focus && !rejection;
     const unread = flagged && this.sit().alert === 'incompleteBatch';
-    // #23, #24, #25: one state. The action that runs another contract's code as the Safe is marked the way #22's incomplete action is
+    // #23, #24, #25: one state. The action that runs another contract’s code as the Safe is marked the way #22's incomplete action is
     const code = flagged && CODE_ALERTS.includes(this.sit().alert);
     const named = code; // #23, #24 and #25 are one state and show one screen
     const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
-      : ['This transaction runs code from an unknown address', 'Action runs code from an unknown address', 'That code can do anything with the Safe, including changing its owners.'];
+      : ['This transaction runs another contract’s code as the Safe', 'Action runs another contract’s code as the Safe', 'That code can do anything with the Safe, including changing its owners.'];
     return Object.assign({}, voteRows, {
       id: t.id,
       icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
