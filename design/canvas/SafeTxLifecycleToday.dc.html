@@ -511,7 +511,7 @@ class Component extends DCLogic {
     if (prev.situation !== this.props.situation) this.reset();
     // #22: the warning icon in the incomplete action's header says why on hover. The kit's header has no tooltip of its own,
     // so the prototype sets the browser's; in the app this is a change to the kit's action header
-    if (PROPOSED && this.sit().alert === 'incompleteBatch') setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = 'Some of this action’s data is missing'; el.appendChild(t); } }), 300);
+    if (PROPOSED && this.sit().alert === 'incompleteBatch') setTimeout(() => document.querySelectorAll('.ws-unread [class*="icon-warning"]').forEach((el) => { if (!el.querySelector('title')) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'title'); t.textContent = 'Action is incomplete'; el.appendChild(t); } }), 300);
   }
   sit() { return SIT[this.props.situation] || SIT.acSign; }
   reset = () => {
