@@ -4,7 +4,6 @@ import {
     type IconType,
     type IDropdownItemProps,
 } from '@aragon/gov-ui-kit';
-import classNames from 'classnames';
 import type { ReactNode } from 'react';
 
 export interface IWorkspaceMenuItemProps
@@ -22,7 +21,7 @@ export interface IWorkspaceMenuItemProps
      */
     avatar?: ReactNode;
     /**
-     * Icon of an action (e.g. Add account), whose label takes the grey of the item instead of the primary text colour.
+     * Icon of an action (e.g. Add account), in place of an avatar.
      */
     icon?: IconType;
     /**
@@ -54,12 +53,7 @@ export const WorkspaceMenuItem: React.FC<IWorkspaceMenuItemProps> = (props) => {
                     )}
                 </span>
                 <span className="flex min-w-0 grow flex-col">
-                    <span
-                        className={classNames(
-                            'truncate type-control--tall-line',
-                            { 'text-surface-primary': icon == null },
-                        )}
-                    >
+                    <span className="truncate type-control--tall-line text-surface-primary">
                         {label}
                     </span>
                     {description != null && (

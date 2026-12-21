@@ -8,13 +8,15 @@ import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { useDaoPlugins } from '@/shared/hooks/useDaoPlugins';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
+import { ActionsFooterTools } from '../../components/actionsFooterTools';
 import {
     CreateProposalForm,
     type ICreateProposalFormData,
 } from '../../components/createProposalForm';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import type { SimulateActionsTarget } from '../../dialogs/simulateActionsDialog';
-import { useSimulateActionsDropdown } from '../../hooks/useSimulateActionsDropdown';
+import { useProposalActionsEditor } from '../../hooks/useProposalActionsEditor';
+import { useSimulateActions } from '../../hooks/useSimulateActions';
 import {
     CreateProposalWizardStep,
     createProposalWizardId,
@@ -77,10 +79,13 @@ export const CreateProposalPageClientSteps: React.FC<
         [pluginAddress],
     );
 
-    const simulateDropdownItems = useSimulateActionsDropdown({
+    // One instance of the actions, for the editor and for the tools of the footer (More, Simulate).
+    const editor = useProposalActionsEditor({ daoId });
+    const simulate = useSimulateActions({
         network,
         target: simulationTarget,
         formId: createProposalWizardId,
+        prepare: editor.prepare,
     });
 
     return (
@@ -97,12 +102,21 @@ export const CreateProposalPageClientSteps: React.FC<
                 <CreateProposalForm.Metadata hideAddActions={isActionsFirst} />
             </WizardPage.Step>
             <WizardPage.Step
+                compactFooter={true}
                 description={t(
                     `app.governance.createProposalPage.steps.${CreateProposalWizardStep.ACTIONS}.description`,
                 )}
                 disableNext={isActionsFirst && !actions?.length}
+                footerTools={
+                    <ActionsFooterTools
+                        editor={editor}
+                        simulate={simulate}
+                        simulateLabel={t(
+                            'app.governance.simulateActionsDialog.simulate',
+                        )}
+                    />
+                }
                 hidden={addActions === false}
-                nextDropdownItems={simulateDropdownItems}
                 title={t(
                     `app.governance.createProposalPage.steps.${CreateProposalWizardStep.ACTIONS}.title`,
                 )}
@@ -110,6 +124,7 @@ export const CreateProposalPageClientSteps: React.FC<
             >
                 <CreateProposalForm.Actions
                     daoId={daoId}
+                    editor={editor}
                     pluginAddress={pluginAddress}
                 />
             </WizardPage.Step>

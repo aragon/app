@@ -12,6 +12,7 @@ import {
     renderSafeOwnerActionList,
     safeOwnerActionDialogContext,
     safeOwnerActionTestAddresses,
+    selectSafeOwner,
 } from '../../testUtils';
 import { SafeActionType } from '../../types/enum/safeActionType';
 import { SafeAddOwnerActionCreate } from '../safeAddOwnerActionCreate';
@@ -180,6 +181,108 @@ describe('<SafeRemoveOwnerActionCreate /> component', () => {
             await waitFor(() =>
                 expect(
                     getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
+        it('clears the error of a picked owner once the owner added before it is typed back', async () => {
+            const ownerY = getAddress(
+                '0x00000000000000000000000000000000000000dd',
+            );
+            const addAction = buildSafeOwnerFormAction(
+                SafeActionType.ADD_OWNER,
+                {},
+                {
+                    fieldId: 'add',
+                    owner: { address: ownerX },
+                    threshold: 2,
+                },
+            );
+            const { getForm } = renderSafeOwnerActionList({
+                actions: [addAction, removeAction],
+                components,
+            });
+            await screen.findAllByRole('textbox');
+
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerY }),
+            );
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error?.message,
+                ).toEqual(
+                    'app.actions.safe.safeOwnerSelectField.error.notOwner',
+                ),
+            );
+
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerX }),
+            );
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
+        it('clears the error of a picked owner once the action before it is fixed', async () => {
+            const addAction = buildSafeOwnerFormAction(
+                SafeActionType.ADD_OWNER,
+                {},
+                {
+                    fieldId: 'add',
+                    owner: { address: ownerX },
+                    threshold: 2,
+                },
+            );
+            const { getForm } = renderSafeOwnerActionList({
+                actions: [addAction, removeAction],
+                components,
+            });
+            await screen.findAllByRole('textbox');
+
+            // The Safe rejects the first action: the second one cannot know its owners.
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerA }),
+            );
+            await screen.findByText(
+                'app.actions.safe.safeOwnersStatus.invalidAction (number=1)',
+            );
+
+            act(() =>
+                getForm().setValue('actions.[0].owner', { address: ownerX }),
+            );
+
+            await screen.findAllByRole('textbox');
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[1].owner').error,
+                ).toBeUndefined(),
+            );
+        });
+
+        it('clears the error of a picked owner that is no longer one when another owner is picked', async () => {
+            const { getForm, getFieldArray } = renderSafeOwnerActionList({
+                actions: [swapAction, removeAction],
+                components,
+            });
+
+            act(() => getFieldArray().swap(0, 1));
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[0].owner').error?.message,
+                ).toEqual(
+                    'app.actions.safe.safeOwnerSelectField.error.notOwner',
+                ),
+            );
+
+            await selectSafeOwner(ownerB);
+
+            await waitFor(() =>
+                expect(
+                    getForm().getFieldState('actions.[0].owner').error,
                 ).toBeUndefined(),
             );
         });

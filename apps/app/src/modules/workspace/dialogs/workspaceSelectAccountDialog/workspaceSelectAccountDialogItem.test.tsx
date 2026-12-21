@@ -11,8 +11,10 @@ import { Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { generateDao } from '@/shared/testUtils';
 import {
+    type IWorkspaceAccountValuation,
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
+    WorkspaceAccountValuationStatus,
 } from '../../api/workspaceQueryService';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import {
@@ -91,6 +93,91 @@ describe('<WorkspaceSelectAccountDialogItem /> component', () => {
         );
 
         expect(screen.getByText('Treasury')).toBeInTheDocument();
+    });
+
+    describe('value', () => {
+        // A Safe on a mainnet is the only account that is valued.
+        const mainnetSafe = {
+            ...account,
+            id: `${Network.ETHEREUM_MAINNET}-${address}`,
+            network: Network.ETHEREUM_MAINNET,
+        };
+        const valuation: IWorkspaceAccountValuation = {
+            network: Network.ETHEREUM_MAINNET,
+            address,
+            status: WorkspaceAccountValuationStatus.AVAILABLE,
+            tvl: { usd: '1234.50', asOf: '2026-12-11T10:00:00.000Z' },
+        };
+
+        it('displays the value of a Safe in multi-select mode', () => {
+            render(
+                createTestComponent({
+                    account: mainnetSafe,
+                    isMultiSelect: true,
+                    valuation,
+                }),
+            );
+
+            expect(
+                screen.getByText(/workspaceSelectAccountDialogItem.tvl/),
+            ).toBeInTheDocument();
+        });
+
+        it('displays a placeholder while the value of a Safe is being read', () => {
+            render(
+                createTestComponent({
+                    account: mainnetSafe,
+                    isMultiSelect: true,
+                    isValuationPending: true,
+                }),
+            );
+
+            expect(screen.getByRole('status')).toBeInTheDocument();
+        });
+
+        it.each([
+            ['unavailable', WorkspaceAccountValuationStatus.UNAVAILABLE],
+            ['unsupported', WorkspaceAccountValuationStatus.UNSUPPORTED],
+        ])('displays nothing for a value that is %s', (_label, status) => {
+            render(
+                createTestComponent({
+                    account: mainnetSafe,
+                    isMultiSelect: true,
+                    valuation: { ...valuation, status, tvl: undefined },
+                }),
+            );
+
+            expect(
+                screen.queryByText(/workspaceSelectAccountDialogItem.tvl/),
+            ).not.toBeInTheDocument();
+            expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        });
+
+        it('does not wait for the value of a Safe on a testnet', () => {
+            render(
+                createTestComponent({
+                    isMultiSelect: true,
+                    isValuationPending: true,
+                }),
+            );
+
+            expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        });
+
+        it('does not wait for the value of a DAO', () => {
+            render(
+                createTestComponent({
+                    account: {
+                        ...mainnetSafe,
+                        type: WorkspaceAccountType.DAO,
+                    },
+                    isMultiSelect: true,
+                    isValuationPending: true,
+                }),
+            );
+
+            expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        });
     });
 
     describe('multi-select mode', () => {

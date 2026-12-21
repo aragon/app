@@ -83,7 +83,7 @@ export const PermissionChangesCreate: React.FC<
     const rows = (useWatch({ name: rowsFieldName }) ?? []) as string[][];
 
     // With no rows there is no field left to fail, so the rows themselves must be required.
-    const { alert: rowsAlert } = useFormField<
+    const { alert: rowsAlert, ref: rowsRef } = useFormField<
         Record<string, string[][]>,
         string
     >(rowsFieldRelativeName, {
@@ -189,7 +189,8 @@ export const PermissionChangesCreate: React.FC<
                     name={`inputData.parameters.${(tupleIndex - 1).toString()}.value`}
                 />
             )}
-            <div className="flex w-full flex-col gap-related">
+            {/* The rows field's element, holding its inline error: a failed submit scrolls here and focuses "Add". */}
+            <div className="flex w-full flex-col gap-related" ref={rowsRef}>
                 {rows.map((row, rowIndex) => {
                     const operation = Number(row[columnIndex('operation')]);
                     const isRevoke = operation === PermissionOperation.REVOKE;

@@ -20,6 +20,9 @@ export interface IGetWorkspaceUrlParams {
 export interface IGetWorkspaceParams
     extends IRequestUrlParams<IGetWorkspaceUrlParams> {}
 
+export interface IDeleteWorkspaceParams
+    extends IRequestUrlParams<IGetWorkspaceUrlParams> {}
+
 /**
  * Body of the create-workspace request. The ID is assigned by the registry, so it is not part of the request.
  */

@@ -10,6 +10,16 @@
     }
 }
 
+/*
+ * The ring of a container whose control is its header, its first child: an accordion item. It shows for a keyboard focus
+ * on the header only, not for a field of its content, which has a focus state of its own.
+ */
+@utility focus-ring-header {
+    &:has(> :first-child:focus-visible, > :first-child :focus-visible) {
+        @apply ring-3 ring-offset-3;
+    }
+}
+
 @utility focus-ring-primary {
     @apply focus-ring;
 

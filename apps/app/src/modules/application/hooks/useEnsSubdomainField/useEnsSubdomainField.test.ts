@@ -13,7 +13,9 @@ describe('useEnsSubdomainField hook', () => {
     const mockField = (overrides?: Partial<{ error: { message: string } }>) => {
         useControllerSpy.mockReturnValue({
             field: { onChange: jest.fn(), onBlur: jest.fn() },
-            fieldState: { error: overrides?.error },
+            // Touched, so its error shows.
+            fieldState: { error: overrides?.error, isTouched: true },
+            formState: { submitCount: 0 },
         } as unknown as ReactHookForm.UseControllerReturn);
     };
 

@@ -1,17 +1,12 @@
 import {
+    AlertInline,
     addressUtils,
     type IProposalActionComponentProps,
     invariant,
 } from '@aragon/gov-ui-kit';
 import { useEffect } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
-import {
-    encodeFunctionData,
-    erc20Abi,
-    formatUnits,
-    type Hex,
-    zeroAddress,
-} from 'viem';
+import { erc20Abi, formatUnits, type Hex, zeroAddress } from 'viem';
 import { useBalance, useReadContract } from 'wagmi';
 import {
     type IAsset,
@@ -22,31 +17,23 @@ import {
     TransferAssetForm,
 } from '@/modules/finance/components/transferAssetForm';
 import type { AssetListParams } from '@/modules/finance/types';
-import { actionComposerUtils } from '@/modules/governance/components/actionComposer';
 import type { IImportedTransferActionData } from '@/modules/governance/utils/proposalActionsImportExportUtils';
+import {
+    type ITransferActionData,
+    transferActionUtils,
+} from '@/modules/governance/utils/transferActionUtils';
 import { useDao } from '@/shared/api/daoService';
+import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useFormField } from '@/shared/hooks/useFormField';
 import { useToken } from '@/shared/hooks/useToken';
-import { bigIntUtils } from '@/shared/utils/bigIntUtils';
 import { networkUtils } from '@/shared/utils/networkUtils';
 import type { IProposalActionData } from '../../../createProposalFormDefinitions';
 
 export interface ITransferAssetActionProps
     extends IProposalActionComponentProps<
-        IProposalActionData & IImportedTransferActionData
+        IProposalActionData & IImportedTransferActionData & ITransferActionData
     > {}
-
-const erc20TransferAbi = {
-    type: 'function',
-    inputs: [
-        { name: '_to', type: 'address' },
-        { name: '_value', type: 'uint256' },
-    ],
-    name: 'transfer',
-    outputs: [{ name: '', type: 'bool' }],
-    stateMutability: 'nonpayable',
-};
 
 export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
     props,
@@ -54,6 +41,11 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
     const { action, index, chainId: actionsChainId } = props;
 
     const { setValue, getValues } = useFormContext();
+    const { t } = useTranslations();
+
+    // The view holds what the user picks (token, recipient, amount). The call it makes (`to`, `value`, `data`) is
+    // built from them when the actions are committed (`transferActionUtils.buildTransferCall`): it is never written
+    // here, nor read back.
 
     // In DAO context the view resolves the DAO from the action. Outside of it (a Safe transaction) the action carries
     // its sender in `from`, and the network is the one of the chain the actions are composed for.
@@ -84,10 +76,13 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
         fieldName,
     );
 
-    // Fetch the token info and the balance of the DAO using the "to" attribute set on the action when the action type
-    // is transferActionLocked to correctly initialize the form data and disable the token selection.
+    // A locked transfer sends only its `lockedToken`, set at creation: the token field is set from it and disabled.
+    const { lockedToken } = action;
     const disableTokenSelection =
-        action.type === actionComposerUtils.transferActionLocked;
+        action.type === transferActionUtils.lockedTransferType;
+    // Locked to the native currency (an allowed native send): no token contract to read.
+    const isLockedNative = disableTokenSelection && lockedToken === zeroAddress;
+    const isLockedErc20 = disableTokenSelection && !isLockedNative;
     const { id: chainId, nativeCurrency } = networkDefinitions[network];
 
     // When action.from is empty or matches the fetched DAO, the fetched DAO *is* the source.
@@ -101,61 +96,45 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
     const isParentAccount =
         isSourceMatchingDao && (dao.linkedAccounts?.length ?? 0) > 0;
 
-    // For imported ERC20 actions, we need to fetch token details to get correct decimals
-    const isImportedErc20Action =
-        action.rawAmount != null && action.to !== zeroAddress;
-    const { data: token, isError: isTokenError } = useToken({
-        address: action.to as Hex,
-        chainId,
-        enabled: disableTokenSelection || isImportedErc20Action,
-    });
-    const isImportPending = isImportedErc20Action && !isTokenError;
-
-    const { data: tokenInfo } = useTokenInfo(
-        { urlParams: { network, address: action.to } },
-        { enabled: disableTokenSelection || isImportedErc20Action },
-    );
-    const importedTokenLogo = tokenInfo?.logo ?? '';
-    const { data: balance } = useReadContract({
-        abi: erc20Abi,
-        address: action.to as Hex,
-        functionName: 'balanceOf',
-        args: [senderAddress as Hex],
-        chainId,
-        query: { enabled: disableTokenSelection },
-    });
-
-    const receiver = useWatch<
-        Record<string, ITransferAssetFormData['receiver']>
-    >({
-        name: `${fieldName}.receiver`,
-        defaultValue: undefined,
-    });
     const asset = useWatch<Record<string, ITransferAssetFormData['asset']>>({
         name: `${fieldName}.asset`,
         defaultValue: undefined,
     });
-    const amount = useWatch<Record<string, ITransferAssetFormData['amount']>>({
-        name: `${fieldName}.amount`,
-        defaultValue: '0',
-    });
 
-    // Until an asset is picked the action transfers the native currency of the network (`to` is the zero address).
-    const tokenDecimals = asset?.token.decimals ?? nativeCurrency.decimals;
-    const tokenAddress = asset?.token.address ?? action.to;
-    const tokenName = asset?.token.name ?? nativeCurrency.name;
-
+    const tokenAddress = asset?.token.address;
     const isNativeToken = tokenAddress === zeroAddress;
 
-    // For imported/uploaded actions fetch balance for the current DAO but keep it separate from transferActionLocked, which is a different thing.
-    const shouldFetchImportedTokenBalance =
-        !disableTokenSelection && asset != null && asset.amount == null;
+    // The token whose details are fetched: the locked token, or the token of an imported ERC-20 transfer until its
+    // decimals are known.
+    const isImportedErc20Action =
+        action.rawAmount != null && tokenAddress != null && !isNativeToken;
+    const fetchedTokenAddress = isLockedErc20 ? lockedToken : tokenAddress;
+    const { data: token, isError: isTokenError } = useToken({
+        address: fetchedTokenAddress as Hex,
+        chainId,
+        enabled: isLockedErc20 || isImportedErc20Action,
+    });
+    const { data: tokenInfo } = useTokenInfo(
+        { urlParams: { network, address: fetchedTokenAddress ?? '' } },
+        { enabled: isLockedErc20 || isImportedErc20Action },
+    );
+    const importedTokenLogo = tokenInfo?.logo ?? '';
+    const { data: lockedTokenBalance } = useReadContract({
+        abi: erc20Abi,
+        address: lockedToken as Hex,
+        functionName: 'balanceOf',
+        args: [senderAddress as Hex],
+        chainId,
+        query: { enabled: isLockedErc20 },
+    });
+
+    // The balance of the sender for an asset that came without one (an imported action, the locked native currency), the max of the amount field.
+    const shouldFetchAssetBalance =
+        !isLockedErc20 && asset != null && asset.amount == null;
     const { data: nativeBalance } = useBalance({
         address: senderAddress as Hex,
         chainId,
-        query: {
-            enabled: shouldFetchImportedTokenBalance && isNativeToken,
-        },
+        query: { enabled: shouldFetchAssetBalance && isNativeToken },
     });
     const { data: erc20Balance } = useReadContract({
         abi: erc20Abi,
@@ -163,81 +142,89 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
         functionName: 'balanceOf',
         args: [senderAddress as Hex],
         chainId,
-        query: {
-            enabled: shouldFetchImportedTokenBalance && !isNativeToken,
-        },
+        query: { enabled: shouldFetchAssetBalance && !isNativeToken },
     });
 
-    const receiverAddress = addressUtils.isAddress(receiver?.address)
-        ? receiver?.address
-        : zeroAddress;
-
-    // Tolerant of what the field can hold: an empty value (the user cleared the field) and
-    // scientific notation (an amount that went through a Number conversion, e.g. "5.6e-10"),
-    // both of which make viem's parseUnits throw InvalidDecimalNumberError mid-render.
-    const weiAmount = bigIntUtils.parseUnits(amount, tokenDecimals);
-
-    // Initialize asset field for transferActionLocked case
+    // A transfer locked to the native currency selects it; its balance is read as for any asset that came without one.
     useEffect(() => {
-        if (!disableTokenSelection || token == null || balance == null) {
+        if (!isLockedNative || asset != null) {
             return;
         }
 
-        const tokenAsset = {
-            ...token,
-            address: tokenAddress,
-            network,
-            logo: importedTokenLogo,
-            priceUsd: '0',
-        };
-        const tokenBalance = formatUnits(balance, tokenDecimals);
-        const asset: IAsset = { token: tokenAsset, amount: tokenBalance };
+        setValue(`${fieldName}.asset`, {
+            token: {
+                address: zeroAddress,
+                network,
+                symbol: nativeCurrency.symbol,
+                name: nativeCurrency.name,
+                logo: '',
+                decimals: nativeCurrency.decimals,
+                priceUsd: '0',
+                totalSupply: null,
+            },
+            amount: undefined,
+        });
+    }, [isLockedNative, asset, network, nativeCurrency, setValue, fieldName]);
 
-        setValue(`${fieldName}.asset`, asset);
-    }, [
-        disableTokenSelection,
-        token,
-        balance,
-        tokenAddress,
-        tokenDecimals,
-        importedTokenLogo,
-        setValue,
-        fieldName,
-        network,
-    ]);
-
-    // Initialize imported ERC20 action with fetched token details and formatted amount
+    // A transfer locked to an ERC-20 token selects it once its details and the sender's balance are known.
     useEffect(() => {
         if (
-            !isImportedErc20Action ||
+            !isLockedErc20 ||
+            lockedToken == null ||
             token == null ||
-            action.rawAmount == null
+            lockedTokenBalance == null
         ) {
             return;
         }
 
-        const tokenAsset = {
-            ...token,
-            address: tokenAddress,
-            network,
-            logo: importedTokenLogo,
-            priceUsd: '0',
+        const lockedAsset: IAsset = {
+            token: {
+                ...token,
+                address: lockedToken,
+                network,
+                logo: importedTokenLogo,
+                priceUsd: '0',
+            },
+            amount: formatUnits(lockedTokenBalance, token.decimals),
         };
+        setValue(`${fieldName}.asset`, lockedAsset);
+    }, [
+        isLockedErc20,
+        lockedToken,
+        token,
+        lockedTokenBalance,
+        importedTokenLogo,
+        network,
+        setValue,
+        fieldName,
+    ]);
 
-        // Format the raw amount with the correct decimals
-        const formattedAmount = formatUnits(
-            BigInt(action.rawAmount),
-            token.decimals,
-        );
+    // An imported ERC-20 transfer gets its token's details, and its amount in units of the token, once the decimals
+    // are known.
+    useEffect(() => {
+        if (
+            !isImportedErc20Action ||
+            token == null ||
+            action.rawAmount == null ||
+            tokenAddress == null
+        ) {
+            return;
+        }
 
-        // Set both asset and amount fields
         setValue(`${fieldName}.asset`, {
-            token: tokenAsset,
+            token: {
+                ...token,
+                address: tokenAddress,
+                network,
+                logo: importedTokenLogo,
+                priceUsd: '0',
+            },
             amount: undefined,
         });
-        setValue(`${fieldName}.amount`, formattedAmount);
-
-        // Clear rawAmount after initialization
+        setValue(
+            `${fieldName}.amount`,
+            formatUnits(BigInt(action.rawAmount), token.decimals),
+        );
         setValue(`${fieldName}.rawAmount`, undefined);
     }, [
         isImportedErc20Action,
@@ -249,6 +236,22 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
         setValue,
         fieldName,
     ]);
+
+    // An imported ERC-20 transfer waits for the decimals of its token, never guessed: until they are read, its amount
+    // is unknown and the action is refused (publish, simulate and download stop at this field).
+    const tokenUnreadableKey =
+        'app.governance.createProposalForm.actionsImportExport.errors.tokenUnreadable';
+    const { alert: rawAmountAlert, ref: rawAmountRef } = useFormField<
+        Record<string, string | undefined>,
+        'rawAmount'
+    >('rawAmount', {
+        rules: {
+            validate: (value) => value == null || tokenUnreadableKey,
+        },
+        fieldPrefix: fieldName,
+    });
+    const showTokenUnreadable =
+        (isImportedErc20Action && isTokenError) || rawAmountAlert != null;
 
     // The backend token info can resolve after the imported action was already initialized
     // with an empty logo, so patch the asset once the logo is known. The address check makes
@@ -273,28 +276,26 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
         });
     }, [tokenInfo, asset, fieldName, setValue]);
 
-    // Update asset balance for imported actions. Uploaded and decoded transfer actions have token info, but don't have max available balance for the given DAO.
+    // Sets the balance of an asset that came without one.
     useEffect(() => {
-        if (isImportPending || !shouldFetchImportedTokenBalance) {
+        if (isImportedErc20Action || !shouldFetchAssetBalance) {
             return;
         }
 
-        const currentAsset = getValues(`${fieldName}.asset`);
-        if (currentAsset == null) {
+        const currentAsset = getValues(`${fieldName}.asset`) as
+            | IAsset
+            | undefined;
+        const balance = isNativeToken ? nativeBalance?.value : erc20Balance;
+
+        if (currentAsset == null || balance == null) {
             return;
         }
 
-        const balanceValue = isNativeToken
-            ? nativeBalance?.value
-            : erc20Balance;
+        const formattedBalance = formatUnits(
+            balance,
+            currentAsset.token.decimals,
+        );
 
-        if (balanceValue == null) {
-            return;
-        }
-
-        const formattedBalance = formatUnits(balanceValue, tokenDecimals);
-
-        // Only update if balance has actually changed to prevent loops
         if (currentAsset.amount !== formattedBalance) {
             setValue(`${fieldName}.asset`, {
                 ...currentAsset,
@@ -302,77 +303,13 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
             });
         }
     }, [
-        isImportPending,
-        shouldFetchImportedTokenBalance,
+        isImportedErc20Action,
+        shouldFetchAssetBalance,
         isNativeToken,
         nativeBalance,
         erc20Balance,
-        tokenDecimals,
         setValue,
         fieldName,
-        getValues,
-    ]);
-
-    useEffect(() => {
-        if (isImportPending) {
-            return;
-        }
-
-        let newData: string | undefined = '0x';
-
-        if (!isNativeToken) {
-            try {
-                newData = encodeFunctionData({
-                    abi: [erc20TransferAbi],
-                    args: [receiverAddress, weiAmount],
-                });
-            } catch {
-                // An absurd amount can exceed the uint256 range and make encoding throw.
-                // Leave data unset so amount-field validation surfaces the error to the
-                // user instead of crashing the whole create-proposal form.
-                newData = undefined;
-            }
-        }
-
-        // Get current inputData to preserve function and stateMutability
-        const currentAction = getValues(`actions.${index.toString()}`) as
-            | IProposalActionData
-            | undefined;
-        const currentInputData = currentAction?.inputData ?? {};
-
-        const newContractParameters = [
-            { name: '_to', type: 'address', value: receiverAddress },
-            { name: '_value', type: 'uint256', value: weiAmount.toString() },
-        ];
-        const processedParameters = isNativeToken ? [] : newContractParameters;
-
-        setValue(`${fieldName}.data`, newData);
-        setValue(
-            `${fieldName}.to`,
-            isNativeToken ? receiverAddress : tokenAddress,
-        );
-        setValue(`${fieldName}.amount`, formatUnits(weiAmount, tokenDecimals));
-        setValue(
-            `${fieldName}.value`,
-            isNativeToken ? weiAmount.toString() : '0',
-        );
-        // Preserve all inputData fields while updating specific ones
-        setValue(`${fieldName}.inputData`, {
-            ...currentInputData,
-            contract: tokenName,
-            parameters: processedParameters,
-        });
-    }, [
-        isImportPending,
-        isNativeToken,
-        receiverAddress,
-        tokenAddress,
-        tokenDecimals,
-        tokenName,
-        weiAmount,
-        fieldName,
-        index,
-        setValue,
         getValues,
     ]);
 
@@ -391,12 +328,24 @@ export const TransferAssetAction: React.FC<ITransferAssetActionProps> = (
         : { safe: { network, address: senderAddress } };
 
     return (
-        <TransferAssetForm
-            assetListParams={assetListParams}
-            disableAssetField={disableTokenSelection}
-            fieldPrefix={fieldName}
-            network={network}
-            sender={senderAddress}
-        />
+        // Full width, as the form it holds: a flex child of the action card would shrink to its content.
+        <div className="flex w-full flex-col gap-related--8-12">
+            <TransferAssetForm
+                assetListParams={assetListParams}
+                disableAssetField={disableTokenSelection}
+                disableReceiverField={action.lockedReceiver != null}
+                fieldPrefix={fieldName}
+                network={network}
+                sender={senderAddress}
+            />
+            <div ref={rawAmountRef}>
+                {showTokenUnreadable && (
+                    <AlertInline
+                        message={t(tokenUnreadableKey)}
+                        variant="critical"
+                    />
+                )}
+            </div>
+        </div>
     );
 };

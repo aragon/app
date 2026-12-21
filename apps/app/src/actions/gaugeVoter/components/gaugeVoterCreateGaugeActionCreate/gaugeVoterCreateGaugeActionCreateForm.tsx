@@ -113,6 +113,8 @@ export const GaugeVoterCreateGaugeActionCreateForm: React.FC<
                 helpText={t(
                     'app.actions.gaugeVoter.gaugeVoterCreateGaugeActionCreateForm.gaugeAddress.helpText',
                 )}
+                // A gauge contract, never an account: no address book.
+                hidePicker={true}
                 onAccept={onGaugeAddressChange}
                 onChange={setGaugeAddressInput}
                 placeholder={t(

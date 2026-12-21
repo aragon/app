@@ -22,7 +22,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, IAccordionItemProps>((pr
         'data-disabled:border-surface-disabled data-disabled:shadow-none', // disabled
         'data-[state=open]:border-surface-active-accordion', // open
         'hover:border-surface-hover hover:shadow-raised-strong', // hover
-        'ring-accent-focus focus-ring active:border-surface-active', // active / focus
+        'ring-accent-focus focus-ring-header active:border-surface-active', // active / focus on the header
         className,
     );
 

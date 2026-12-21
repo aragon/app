@@ -12,6 +12,7 @@ import {
     generateDialogContext,
     generateReactQueryResultSuccessWithData,
 } from '@/shared/testUtils';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { translationUtils } from '@/shared/utils/translationsUtils';
 import type { IAllowedAction } from '../../api/executeSelectorsService';
@@ -495,7 +496,8 @@ describe('<NestedActionsDialog /> component', () => {
         ['initially empty', [], true, []],
         ['empty baseline changed to valid', ['valid'], false, []],
         ['changed valid', ['valid'], false, [generateActionData()]],
-        ['changed invalid', ['invalid'], true, [generateActionData()]],
+        // Invalid actions don't disable Save: it is a submit, which shows their errors.
+        ['changed invalid', ['invalid'], false, [generateActionData()]],
         ['restored', ['valid', 'initial'], true, [generateActionData()]],
     ] as const)(
         'sets Save enabled state correctly when the draft is %s',
@@ -529,6 +531,33 @@ describe('<NestedActionsDialog /> component', () => {
         expect(dialogContext.close).toHaveBeenCalledWith(
             GovernanceDialogId.NESTED_ACTIONS,
         );
+    });
+
+    it('shows the errors of an invalid draft on Save, and keeps itself open', async () => {
+        const dialogContext = generateDialogContext();
+        useDialogContextSpy.mockReturnValue(dialogContext);
+        const focusFirstErrorSpy = jest.spyOn(
+            formErrorUtils,
+            'focusFirstError',
+        );
+        const onSubmit = jest.fn();
+
+        await createTestComponent({
+            initialActions: [generateActionData()],
+            onSubmit,
+        });
+        await setDraftState('invalid');
+        await userEvent.click(getSaveButton());
+
+        await waitFor(() =>
+            expect(focusFirstErrorSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ actions: expect.anything() }),
+                document,
+            ),
+        );
+        expect(onSubmit).not.toHaveBeenCalled();
+        expect(dialogContext.close).not.toHaveBeenCalled();
+        focusFirstErrorSpy.mockRestore();
     });
 
     it('prepares, submits and closes a changed non-empty draft', async () => {

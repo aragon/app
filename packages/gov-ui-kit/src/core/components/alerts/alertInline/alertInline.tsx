@@ -39,6 +39,7 @@ export const AlertInline: React.FC<IAlertInlineProps> = (props) => {
                 'inline-flex items-start gap-x-tight--fixed-8 rounded-md type-supporting--inline-alert',
                 className,
             )}
+            data-variant={variant}
             role="alert"
             {...rest}
         >

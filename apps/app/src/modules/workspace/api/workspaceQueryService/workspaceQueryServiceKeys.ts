@@ -2,6 +2,7 @@ import { apiVersionUtils } from '@/shared/utils/apiVersionUtils';
 import type {
     IGetWorkspaceAccountSuggestionsParams,
     IGetWorkspaceAccountsParams,
+    IGetWorkspaceAccountValuationsParams,
     IGetWorkspaceAssetListParams,
     IGetWorkspaceMemberListParams,
     IGetWorkspaceProposalListParams,
@@ -13,6 +14,7 @@ import type {
 export enum WorkspaceQueryServiceKey {
     ACCOUNTS = 'WORKSPACE_ACCOUNTS',
     ACCOUNT_SUGGESTIONS = 'WORKSPACE_ACCOUNT_SUGGESTIONS',
+    ACCOUNT_VALUATIONS = 'WORKSPACE_ACCOUNT_VALUATIONS',
     TRANSACTIONS = 'WORKSPACE_TRANSACTIONS',
     ASSET_LIST = 'WORKSPACE_ASSET_LIST',
     PROPOSAL_LIST = 'WORKSPACE_PROPOSAL_LIST',
@@ -24,6 +26,11 @@ export enum WorkspaceQueryServiceKey {
 export const workspaceQueryServiceKeys = {
     accountSuggestions: (params: IGetWorkspaceAccountSuggestionsParams) => [
         WorkspaceQueryServiceKey.ACCOUNT_SUGGESTIONS,
+        apiVersionUtils.getApiVersion(),
+        params,
+    ],
+    accountValuations: (params: IGetWorkspaceAccountValuationsParams) => [
+        WorkspaceQueryServiceKey.ACCOUNT_VALUATIONS,
         apiVersionUtils.getApiVersion(),
         params,
     ],

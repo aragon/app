@@ -1,4 +1,5 @@
-import { roleInspectorUtils } from './roleInspectorUtils';
+import tokenVariables from '../../../../../node_modules/@aragon/gov-ui-kit/design-system/tokens/variables.json';
+import { roleInspectorUtils, roleUtilityLabels } from './roleInspectorUtils';
 
 describe('roleInspector utils', () => {
     it('reads the role of each kind of role class, and nothing from other classes', () => {
@@ -49,6 +50,32 @@ describe('roleInspector utils', () => {
             undefined,
             undefined,
         ]);
+    });
+
+    it('names what every functional role utility of the kit sets, and no other', () => {
+        const { colorRoles, spacingRoles } = tokenVariables.$utilities;
+        const prefixes = Object.keys({ ...colorRoles, ...spacingRoles }).map(
+            (name) => name.replace(/-\*$/, ''),
+        );
+
+        expect(Object.keys(roleUtilityLabels).toSorted()).toEqual(
+            prefixes.toSorted(),
+        );
+    });
+
+    it('offers each colour role as its class, and the typography modifiers', () => {
+        const { colour, text } = roleInspectorUtils.getIntendedRoleOptions();
+
+        expect(colour).toEqual(
+            expect.arrayContaining([
+                'bg-surface-primary',
+                'text-surface-primary',
+                'border-surface-default',
+            ]),
+        );
+        expect(text).toEqual(
+            expect.arrayContaining(['body', 'strong', 'mono', 'numeric']),
+        );
     });
 
     it('reads the typography role an element inherits from the nearest ancestor that sets one', () => {
