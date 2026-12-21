@@ -139,7 +139,7 @@ DONE: 31 · Not started: 14 · In progress: 6 · Needs a check: 3 · Moved: 1
 | #19 | DONE | The Safe and the Safe queue disagree on its version | Removed with the review dialog. Nothing goes on the page: the app already computes the hashes with the version read on chain. |
 | #20 | Needs a check | Two readings of what it does disagree | Warning gone from the dialog, no place on the page yet. Check with Kay. |
 | #21 | DONE | Its hash cannot be checked | Removed with the review dialog. Nothing goes on the page. (To look through at the end: its reason relies on the hash check before signing, see #18.) |
-| #22 | DONE | Part of it could not be read | Built: the incomplete action as an item in the list, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. Needs two kit changes in the app: a tooltip on the action header's icon, a warning style for the dialog footer's button. |
+| #22 | DONE | Part of it could not be read | Built: the incomplete action as an item in the list, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
 | #23 | In progress | It delegate-calls an address whose code could not be read | No state of its own anymore; any address other than Safe's batching contract gets #25's warning. Left: #25's page part, and engineering skips the code read for the batching contract. |
 | #24 | In progress | It delegate-calls an address with no code | Merged into #25. Dialog part built. Left: #25's page part. |
 | #25 | In progress | It delegate-calls an unknown contract | Dialog part built. Left, on the page: the warning next to the actions and the yellow Approve button (S7, S4). |
@@ -225,6 +225,32 @@ Every difference between the canvas pages "app today" and "proposed", for review
 | #55 | Deleted while your page was open — REMOVED_FROM_SERVICE | "No longer executable" on the first step. |
 
 Frames with only the changes listed under "On every frame": #1, #2, #3, #9, #10, #11, #12, #13, #15, #16, #17, #33, #34, #35, #36, #37, #38, #39, #45, #46, #48, #49, #51, #52, #53, #54.
+
+### What the app does not have today
+
+Everything the frames use that a developer has to add. If it is not in this list, the frames use something the app already has.
+
+**Wording that is new** (checked against the app's string file; every other string in the frames exists):
+
+- Step labels: "Sign message", "Submit signature".
+- Step states: "Rejected by Safe queue", "No longer executable".
+- Dialog descriptions: "To create the transaction, sign the message in your wallet." and the same sentence for reject and approve; "To approve the transaction, confirm the onchain transaction in your wallet." and the same sentence for execute and for approve and execute.
+- Eligibility dialog: "Not eligible to approve", "Not eligible to reject", "Not eligible to create a transaction", each with "You don’t meet the approval requirements." (or rejection, or transaction creation). The app's existing strings with "vote" replaced.
+- #22: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend."; in the dialog, "This transaction has an incomplete action" / "Some of an action’s data is missing, so its effects may not be what you or whoever created it intend."
+- #24, #25: "This transaction runs code from an unknown address" / "That code can do anything with the Safe, including changing its owners." / "There's no code at this address yet, so executing now won't do anything."
+
+**Changes to the shared UI kit:**
+
+- Dialog footer: a warning style for its main button (it has only the normal and the red one). Used by #22, #24, #25.
+- Action header: a tooltip on its warning icon. Used by #22.
+- Action item: its alert takes the wording of the case (the frames replace "Action had issues with decoding" for #22).
+- Executed transaction summary: a loading value for "Total actions" (a spinner with "Loading actions data"). Used by #50.
+
+**Changes to app components:**
+
+- Transactions row header: its icon can be the warning icon and can carry a tooltip. Used by #22.
+- Safe approval card: Approve and Execute can take the warning style. Used by #22.
+- The app keeps what it read of an incomplete action, to show it as an item. Today it discards it. Used by #22.
 
 ### Canvas parts
 
