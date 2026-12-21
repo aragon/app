@@ -14,6 +14,8 @@ design-system/tokens/source/
   schema/format.2025.10.json    the published DTCG schema, unmodified
 design-system/tokens/app/       the generated CSS of app.tokens.json (do not edit)
 design-system/tokens/preview/   the generated preview CSS (do not edit)
+design-system/tokens/variables.json  per layer, every generated CSS variable and the token path it holds, and the
+                                     utilities of the role CSS with the variables they read (do not edit)
 design-system/tokens/nextTypographyFonts.css   the faces of the Next typography preview, loaded with the preview
 scripts/tokens/                 generate.mjs and lib/ (the generator), generate.test.mjs
 src/theme/tokens/<layer>/       the generated CSS (do not edit)

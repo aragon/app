@@ -3,6 +3,8 @@
 //
 // - src/theme/tokens/<layer>/*.css      the kit's token CSS (Tailwind `@theme` blocks) and a barrel, per layer; a
 //                                       layer's `dir` puts them elsewhere (design-system/tokens/app/: app-only tokens)
+// - design-system/tokens/variables.json every CSS variable and its token, per layer, and the utilities of the
+//                                       hand-written role CSS (src/theme/tokens/*Roles.css) with the variables they read
 // - design-system/tokens/preview/*.css  the preview modes: the tokens each mode changes (not in the npm package)
 // - the token source itself, normalised: every colour carries the `hex` of its components
 //
@@ -19,12 +21,15 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderCss } from './lib/css.mjs';
 import { readJson, readTokens, tokenPaths, withColorHex } from './lib/dtcg.mjs';
+import { parseUtilities, ROLE_FILES } from './lib/utilities.mjs';
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const defaultSourceDir = resolve(kitRoot, 'design-system/tokens/source');
+const defaultRolesDir = resolve(kitRoot, 'src/theme/tokens');
 
-// Every file the generator owns: absolute path -> text.
-export const generate = (sourceDir = defaultSourceDir) => {
+// Every file the generator owns: absolute path -> text. `rolesDir` holds the hand-written role CSS it lists the
+// utilities of.
+export const generate = (sourceDir = defaultSourceDir, rolesDir = defaultRolesDir) => {
     const schema = readJson(resolve(sourceDir, 'schema/format.2025.10.json'));
     const documents = new Map(); // file -> token document, as read
     const document = (name) => {
@@ -44,6 +49,9 @@ export const generate = (sourceDir = defaultSourceDir) => {
         ),
         documentPaths: (name) => tokenPaths(document(name)),
         modeTokens: (names) => readTokens(schema, defaults, names.map(document)),
+        utilities: Object.fromEntries(
+            ROLE_FILES.map((name) => [name, parseUtilities(readFileSync(resolve(rolesDir, `${name}.css`), 'utf8'))]),
+        ),
     });
     return new Map([
         ...[...documents].map(([file, json]) => [file, `${JSON.stringify(withColorHex(json), null, 4)}\n`]),
