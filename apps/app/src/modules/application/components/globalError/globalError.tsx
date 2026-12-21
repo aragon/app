@@ -8,6 +8,7 @@ import { FEATURE_FLAG_DEFINITIONS } from '@/shared/featureFlags/featureFlags.con
 import { getEnvironment } from '@/shared/featureFlags/utils/getEnvironment';
 import { resolveFlagValue } from '@/shared/featureFlags/utils/resolveFlagValue';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
+import { TokenPreviewStylesLazy } from '../tokenPreviewStyles';
 
 export interface IGlobalErrorProps {
     /**
@@ -44,6 +45,9 @@ export const GlobalError: React.FC<IGlobalErrorProps> = (props) => {
     return (
         <html lang="en" {...tokenPreviewAttributes}>
             <body>
+                {Object.keys(tokenPreviewAttributes).length > 0 && (
+                    <TokenPreviewStylesLazy />
+                )}
                 <ErrorFeedback />
             </body>
         </html>

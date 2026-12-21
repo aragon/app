@@ -5,6 +5,10 @@ import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { testLogger } from '@/test/utils';
 import { GlobalError, type IGlobalErrorProps } from './globalError';
 
+jest.mock('../tokenPreviewStyles', () => ({
+    TokenPreviewStylesLazy: () => <div data-testid="token-preview-styles" />,
+}));
+
 describe('<GlobalError /> component', () => {
     const logErrorSpy = jest.spyOn(monitoringUtils, 'logError');
 
@@ -37,6 +41,7 @@ describe('<GlobalError /> component', () => {
         render(createTestComponent());
         expect(document.documentElement.dataset.theme).toBe('next-v3-sio');
         expect(document.documentElement.dataset.typography).toBe('next-v3-sio');
+        expect(screen.getByTestId('token-preview-styles')).toBeInTheDocument();
         process.env.NEXT_PUBLIC_ENV = env;
     });
 
@@ -46,6 +51,9 @@ describe('<GlobalError /> component', () => {
         render(createTestComponent());
         expect(document.documentElement.dataset.theme).toBeUndefined();
         expect(document.documentElement.dataset.spacing).toBeUndefined();
+        expect(
+            screen.queryByTestId('token-preview-styles'),
+        ).not.toBeInTheDocument();
         process.env.NEXT_PUBLIC_ENV = env;
     });
 
