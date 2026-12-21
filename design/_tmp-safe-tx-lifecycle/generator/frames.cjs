@@ -1,0 +1,215 @@
+const fs = require('fs');
+const src = fs.readFileSync(__dirname + '/logic.js', 'utf8');
+const api = new Function('DCLogic', 'window', src + '\nreturn { SITUATIONS };')(class {}, {});
+const DIMLABEL = { state: 'model state', lives: 'where it exists', confirmations: 'confirmations', nonce: 'nonce position', slot: 'slot', execution: 'execution', safe: 'Safe owners / threshold', wallet: 'your wallet', page: 'your page' };
+const sits = api.SITUATIONS.map((x) => ({ id: x.id, title: x.title, base: x.base, vary: x.vary, differs: x.differs }));
+const cap = (id) => id[0].toUpperCase() + id.slice(1);
+// the baseline page (app today) keeps the first files; the proposed page gets its own, mounting the live parts
+const file = (id) => 'SafeLc' + cap(id) + '.dc.html';
+const pfile = (id) => 'SafeLcProposed' + cap(id) + '.dc.html';
+const TODAY = '2026-12-11';
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const ROWS = [
+  ["Before the Safe queue: DRAFT, HASH_APPROVED_ONCHAIN", ['draft', 'draftThreshold1', 'hashApproved']],
+  ["What can go wrong when you create (starts from #1)", ['crWalletReject', 'crQueueChanged', 'crUncertain', 'crFailed', 'crLoadFailed']],
+  ["Waiting for approvals: AWAITING_CONFIRMATIONS", ['acSign', 'acDelegate', 'acApproved', 'acLast', 'acNonOwner', 'acDisconnected', 'acOnchain', 'acThresholdRaised', 'acOwnerRemoved']],
+  ["Warnings in the review (starts from #9)", ['waHashMismatch', 'waVersionMismatch', 'waDecoderDisagreement', 'waHashUnverifiable', 'waIncompleteBatch', 'waDelegateTargetUnresolved', 'waCodelessDelegateCall', 'waUnrecognisedDelegateCall', 'waGasRefund']],
+  ["What can go wrong when you approve (starts from #9)", ['apWalletReject', 'apNetworkReject', 'apUncertain', 'apFailed', 'apContractOwner', 'apConnectNonOwner']],
+  ["Ready to execute: AWAITING_EXECUTION", ['aeReady', 'aeNotConfirmed', 'aeWaiting', 'aeBlockedEmpty', 'aeNonOwner', 'aeThresholdLowered', 'aeContractSig']],
+  ["What can go wrong when you execute (starts from #33)", ['exWalletReject', 'exFailed', 'exInnerFailure', 'exNotReady']],
+  ["Competing for the same number: the slot (EMPTY, SINGLE, CONFLICT, CONSUMED)", ['slotRejectionQueued', 'slotRejectionReady', 'slotReplacement']],
+  ["Sent, not yet in a block: EXECUTION_PENDING", ['pending', 'pendingOther']],
+  ["Finished on chain: SUCCESS, FAILED, CANCELLED", ['success', 'outside', 'failed', 'cancelledReplaced', 'cancelledRejected']],
+  ["Taken out of the queue without running: REMOVED_FROM_SERVICE (compared with #1)", ['removed', 'removedStale']],
+];
+const all = ROWS.flatMap((r) => r[1]);
+const missing = sits.filter((s) => !all.includes(s.id)).map((s) => s.id);
+if (missing.length || all.length !== sits.length) throw new Error('rows vs situations: ' + missing);
+const byId = Object.fromEntries(sits.map((s) => [s.id, s]));
+const NOTES = fs.existsSync(__dirname + '/notes.json') ? JSON.parse(fs.readFileSync(__dirname + '/notes.json', 'utf8')) : {};
+const writeFrame = (s, out, part, which) => {
+  const props = {
+    $preview: { width: 1440, height: 900 },
+  };
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(s.title)}</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="${part}" situation="${s.id}" hint-size="100%,900px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='${JSON.stringify(props)}'>
+// Safe transaction life cycle (${which}), situation "${s.id}": ${s.title.replace(/\n/g, ' ')}.
+// The situation, the app view and the model panel live in ${part}.dc.html. No tweaks: the frame shows this one situation.
+class Component extends DCLogic {}
+</script>
+</body>
+</html>
+`;
+  fs.writeFileSync('/home/user/app/design/canvas/' + out, html);
+};
+for (const s of sits) {
+  writeFrame(s, file(s.id), 'SafeTxLifecycleToday', 'app today');
+  writeFrame(s, pfile(s.id), 'SafeTxLifecycle', 'proposed');
+}
+// what the stepper changes in a frame, for its changelog
+const STEPPER = {
+  crWalletReject: '#4: "Rejected by wallet" on the Sign message step, with "Resend to wallet".',
+  crQueueChanged: '#5: the number updates to 13 with no message and the flow continues.',
+  crUncertain: '#6: the Submit signature step keeps its spinner while the app checks by itself. After a while (5 seconds here) Close becomes "Continue in background"; the check then finds the signature and the step completes. No orange state and no "Re-check" button.',
+  crFailed: '#7: "Rejected by Safe queue" on the Submit signature step, with "Retry".',
+  crLoadFailed: '#8: "Unable to prepare transaction" on the first step, with "Retry".',
+  apWalletReject: '#27: "Rejected by wallet" on the Sign message step, with "Resend to wallet".',
+  apNetworkReject: '#28: the standard "Switch network" card, then "Rejected by wallet" on the Sign message step.',
+  apUncertain: '#29: the Submit signature step keeps its spinner while the app checks by itself. After a while (5 seconds here) Close becomes "Continue in background"; the check then finds the signature and the step completes. No orange state and no "Re-check" button.',
+  apFailed: '#30: "Rejected by Safe queue" on the Submit signature step, with "Retry".',
+  apContractOwner: '#31: the approval is sent as an onchain transaction (the transaction variant), not refused.',
+  exWalletReject: '#40: "Rejected by wallet" on the Sign transaction step, with "Resend to wallet".',
+  exFailed: '#41: "Rejected by wallet" on the Sign transaction step, with "Resend to wallet".',
+  exInnerFailure: '#42: the stepper finishes as normal. The row still says "Executed": the "Failed" tag is not designed yet.',
+  exNotReady: '#43: "No longer executable" on the first step.',
+  pending: '#47: opens on the Confirm transaction step with a spinner, as the standard dialog waits for a block. After 90 seconds (6 here) the standard warning and "Resend to wallet" appear; clicking it first opens the app\'s "Your previous transaction may still succeed" dialog ("Retry transaction" / "Go back"), as for every onchain transaction.',
+  slotRejectionQueued: '#44: Reject transaction adds your approval to the rejection already queued, in the signing dialog titled "Reject transaction".',
+  removedStale: '#55: "No longer executable" on the first step.',
+  waHashMismatch: '#18: the hash check fails the first step ("Unable to prepare transaction"). Open: check with Kay.',
+};
+for (const id of ['waVersionMismatch', 'waDecoderDisagreement', 'waHashUnverifiable', 'waIncompleteBatch', 'waDelegateTargetUnresolved', 'waGasRefund']) STEPPER[id] = 'The review warning no longer shows in the dialog. Its place on the page (actions, Transaction details) is not designed yet.';
+for (const [id, n] of [['waCodelessDelegateCall', '#24'], ['waUnrecognisedDelegateCall', '#25']]) STEPPER[id] = n + ': the dialog shows an orange warning card with a checkbox, "I understand this runs code from an unknown address", that enables Sign message. The warning next to the actions and the yellow Approve button are not designed yet.';
+STEPPER.outside = '#50: the actions show the list\'s existing loading state (a skeleton row, the footer disabled) instead of "The actions of this transaction could not be loaded. Try again later." "Total actions" shows a spinner with "Loading actions data" (the app\'s existing string) until the count is known, the way the simulation rows show "Simulating". The app checks again every 2 seconds, 10 times (about 20 seconds), the rule it already uses while actions decode. If they have not arrived by then, it shows today\'s message.';
+STEPPER.apConnectNonOwner = '#32: after connecting, the app checks eligibility before any dialog opens, as it does for a vote on a proposal: "Checking permissions", then "Not eligible to approve" / "You don’t meet the approval requirements." with "Safe ownership: Not an owner of this Safe" and "OK". The sign dialog never opens. The strings are the app\'s with "vote" and "voting" replaced by the action.';
+STEPPER.acDisconnected = '#14: Approve, Reject and New transaction connect a wallet and check eligibility first ("Checking permissions"); an owner then goes on to the dialog.';
+// canvas-layout.json: the page
+const lp = '/home/user/app/design/canvas-layout.json';
+const layout = JSON.parse(fs.readFileSync(lp, 'utf8'));
+const NUM = Object.fromEntries(ROWS.flatMap(([, ids]) => ids).map((id, i) => [id, i + 1])); // #1.. in reading order, the same on both pages
+const rowsFor = (f, changelog) => ROWS.map(([title, ids]) => ({ title, artboards: ids.map((id) => {
+    const x = byId[id];
+    const note = NOTES[id] ? NOTES[id].note : x.base
+      ? '◆ Varies: ' + x.vary.map((k) => DIMLABEL[k]).join(', ') + '. Compared with "' + byId[x.base].title + '": ' + x.differs
+      : '◆ Baseline: ' + x.differs + ' Other frames are compared with this one.';
+    const a = { file: f(id), title: '#' + NUM[id] + ' ' + x.title, note };
+    if (changelog) a.changelog = 'Changelog\n' + TODAY + ': copied from "app today".\n' + TODAY + ': dialogs replaced by the Safe transaction stepper, built on the app\'s standard transaction dialog. "Review Safe transaction" is gone.\n' + TODAY + ': the dialog\'s card is the Transactions row header as it is (date line and status tag); a transaction being created shows "Draft" and no date.' + (STEPPER[id] ? '\n' + STEPPER[id] : '');
+    return a;
+  }) }));
+const BODY = [
+  'HOW TO READ THIS PAGE',
+  'Each frame is one situation of a Safe transaction, from the life cycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist).',
+  '• Left: the app as it is today, with its own buttons and dialogs.',
+  '• Right, on yellow: the model, not app UI. The transaction\'s state, its slot, the gaps between the app and the model, and every transition of the yaml for that state, which you can apply.',
+  '• No tweaks: each frame shows one situation.',
+  '',
+  'THE SAFE',
+  '5 owners, 3 approvals needed, unless a frame says otherwise. Titles and notes count against the 3 needed ("1 of 3").',
+  '',
+  'ROWS',
+  '• Top to bottom, in life cycle order.',
+  '• A row\'s first frame is the ordinary case; every other frame in the row is compared with it.',
+  '• A row whose title names a frame ("starts from #…", "compared with #…") is compared with that frame instead.',
+  '• "What can go wrong…" and "Warnings in the review" are not states of the model: each frame opens on what a dialog shows when something goes wrong, or on a review warning.',
+  '• Successes have no frame: click the dialog\'s button in the frame the row starts from.',
+  '',
+  'THE NOTE UNDER A FRAME',
+  '• What changes: the fact from the model that differs from the frame it is compared with.',
+  '• Now: how today\'s screen shows it, or that nothing changes.',
+  '• Recommended: an idea for how the screen could show it.',
+  '• The ◆ rows of the yellow panel are the model\'s dimensions that differ.',
+  '',
+  'ON EVERY FRAME (not repeated in the notes)',
+  '• The approval card counts against all 5 owners ("1 of 5 members"), so only the mark on its bar shows the 3 needed. Count against the 3 needed instead ("1 of 3 approvals").',
+  '• Under the Votes tab\'s list, the pagination "x of y Confirmations" with a full bar looks like an approval count. Hide it when every approval fits on one page.',
+].join('\n');
+layout.prototypePages = [
+  {
+    id: 'safe-lifecycle',
+    name: 'Safe transaction life cycle — app today',
+    note: 'APP TODAY: how the app renders every state of the Safe transaction life cycle now. The baseline: do not design on this page; design on "Safe transaction life cycle — proposed", where each frame sits in the same place. These frames mount frozen copies (SafeTxLifecycleToday, SafeTxVotingCardToday, SafeFlowTxDialogToday, SafeTransactionFlowDialogToday, SafeFlowReviewContentToday).\n\n' + BODY,
+    partPage: 'parts-safe',
+    rows: rowsFor(file, false),
+  },
+  {
+    id: 'safe-lifecycle-proposed',
+    name: 'Safe transaction life cycle — proposed',
+    note: 'PROPOSED: design here. Each frame shows the same situation as the frame in the same place on "app today". These frames mount SafeTxLifecycle, SafeTxVotingCard (which the Transactions and Safe transaction prototypes mount too, so a change to it shows there as well) SafeTxStepperDialog, the proposed dialog, SafePermissionCheckDialog, the eligibility check before it, and WsListItemSummary, the row summary that both the list row and the dialog\'s card mount; only this page mounts those three. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why.\n\n' + BODY,
+    partPage: 'parts-safe',
+    rows: rowsFor(pfile, true),
+  },
+];
+fs.writeFileSync(lp, JSON.stringify(layout, null, 4) + '\n');
+// sources.json
+const sp = '/home/user/app/design/sources.json';
+const sources = JSON.parse(fs.readFileSync(sp, 'utf8'));
+const lcSources = [
+  'apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx',
+  'apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts',
+  'apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx',
+  'apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts',
+  'apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx',
+  'apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx',
+  'apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx',
+  'apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx',
+];
+sources.parts.SafeTxLifecycle = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
+delete sources.parts.SafeLcSlotStartRejection;
+sources.parts.SafeTxLifecycleToday = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
+for (const s of sits) for (const f of [file, pfile]) sources.parts[f(s.id).replace('.dc.html', '')] = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
+const voting = { sources: ['apps/app/src/modules/safe/components/safeTransactionVoting/**'] };
+sources.parts.SafeTxVotingCard = voting;
+sources.parts.SafeTxVotingCardToday = voting;
+for (const n of ['SafeFlowTxDialog', 'SafeTransactionFlowDialog', 'SafeFlowReviewContent']) sources.parts[n + 'Today'] = sources.parts[n];
+sources.parts.WsListItemSummary = { sources: ['apps/app/src/modules/workspace/components/workspaceListItemSummary/**'] };
+sources.parts.SafePermissionCheckDialog = { sources: ['apps/app/src/modules/governance/dialogs/permissionCheckDialog/**', 'apps/app/src/modules/governance/hooks/usePermissionCheckGuard/**', 'apps/app/src/modules/governance/components/permissionsDefinitionList/**', 'apps/app/src/plugins/multisigPlugin/hooks/useMultisigPermissionCheckVoteSubmission/**'] };
+sources.parts.SafeTxStepperDialog = { sources: ['apps/app/src/shared/components/transactionDialog/**', 'apps/app/src/shared/components/transactionStatus/**', 'apps/app/src/modules/safe/dialogs/safeTransactionDialog/**', 'apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**'] };
+fs.writeFileSync(sp, JSON.stringify(sources, null, 4) + '\n');
+console.log(sits.length, 'frames');
+
+// the review list for developers: every difference between "proposed" and "app today", from the same lines as the changelog notes
+{
+  const ids = ROWS.flatMap(([, i]) => i);
+  const own = ids.filter((id) => STEPPER[id]);
+  const rest = ids.filter((id) => !STEPPER[id]).map((id) => '#' + NUM[id]);
+  const strip = (s) => { const t = s.replace(/^#\d+: /, ''); return t[0].toUpperCase() + t.slice(1); };
+  const md = [
+    '# Safe transaction life cycle: what "proposed" changes',
+    '',
+    'Every difference between the two canvas pages "Safe transaction life cycle — app today" and "Safe transaction life cycle — proposed", for review. Frame numbers are the same on both pages, so each line can be checked by opening the two frames side by side. The same lines are in the blue changelog note under each proposed frame.',
+    '',
+    'This file is written by the generator that writes the frames, so it changes together with them.',
+    '',
+    '## On every frame',
+    '',
+    '- The "Review Safe transaction" dialog is gone. Create, approve, reject and execute open the Safe transaction stepper, built on the app\'s standard transaction dialog. Signing a message has the steps Prepare transaction, Sign message, Submit signature; an onchain transaction keeps the standard steps.',
+    '- The card in that dialog is the Transactions row header as it is (date line and status tag). A transaction being created shows "Draft" and no date, then its real status once created.',
+    '- With no wallet connected, Approve, Reject and New transaction connect a wallet and check eligibility first ("Checking permissions"), as voting on a proposal does.',
+    '',
+    '## Frame by frame',
+    '',
+    '| Frame | Situation | What differs from the app today |',
+    '| --- | --- | --- |',
+    ...own.map((id) => '| #' + NUM[id] + ' | ' + byId[id].title + ' | ' + strip(STEPPER[id]).replace(/\|/g, '/') + ' |'),
+    '',
+    'Frames with only the changes listed under "On every frame": ' + rest.join(', ') + '.',
+    '',
+    '## Canvas parts',
+    '',
+    '- New: `SafeTxStepperDialog` (the stepper), `SafePermissionCheckDialog` (the eligibility check), `WsListItemSummary` (the row header, shared by the row and the stepper\'s card).',
+    '- Changed: `SafeTxLifecycle` (the proposed page mounts it).',
+    '- Frozen copy of the app today: `SafeTxLifecycleToday` and the `SafeLc*` frames. Not to be edited by hand; they catch up from the app.',
+    '',
+  ].join('\n');
+  fs.writeFileSync('/home/user/app/design/safe-tx-lifecycle-changes.md', md);
+}

@@ -1,0 +1,176 @@
+# Safe transactions redesign: work in progress
+
+A running to-do list for the design work on the "Safe transaction life cycle — proposed" page. It changes as we go.
+The recommendations live in `safe-tx-lifecycle-recommendations.md`, the analysis in `safe-tx-ux-brief.md`.
+
+## The passes
+
+1. **By surface** (in progress). Go through the brief's surfaces S1–S12 and design each one.
+   - Built, with open points below: S9 Safe transaction stepper
+   - Not started: S1 list structure, S2 row header, S3 approval card, S4 card buttons, S5 status line, S6 simulation, S7 actions area, S8 Transaction details, S10 create flow, S11 eligibility, S12 executed row
+2. **By flow.** Walk F1–F7 end to end on the proposed page and fix what breaks between surfaces.
+3. **Contradictions.** Go through the brief's section 6, plus "Recommendations we went back on" below.
+4. **Coverage.** Check every line of the checklist below is solved, moved, or dropped on purpose, and every frame on the proposed page shows it.
+
+## Stepper (S9): built on the proposed page
+
+One dialog, `SafeTxStepperDialog`, mounted by every frame of the proposed page. The "app today" page and the Prototypes page keep the old dialogs.
+
+- **Signing variant** (create, reject, approve): Prepare transaction → Sign message → Submit signature.
+- **Transaction variant** (execute, approve on chain #31, approve and execute #12): the standard four steps.
+- Titles: "Create transaction", "Approve transaction", "Reject transaction", "Execute transaction" (no "Safe").
+- Same as the standard dialog: header, "Switch network" card, "Transaction not yet confirmed" card (after 90 seconds unconfirmed), the transaction variant's step labels, "Rejected by wallet", "Taking longer than expected", "Awaiting signature" / "Resend to wallet" / "Retry" / "Close", and the "Details" block explorer link, which stays once the transaction is sent.
+- Different from the standard dialog:
+  - the card shows the transaction (Safe name, NCS number), not a proposal
+  - "No longer executable" on the first step when the transaction went stale
+  - the signing variant reads "Sign message" (step and button) and "Submit signature", and fails with "Rejected by Safe queue"
+  - when the Safe queue's answer is lost, the app checks by itself with a spinner; after a while Close becomes "Continue in background". No warning, no button
+  - "Done" as the end button
+- "Retry" never reopens the wallet: it resubmits the signature already made. Only "Resend to wallet" asks to sign again.
+- New copy to review: the descriptions ("To approve the transaction, sign the message in your wallet." and so on), "Sign message", "Submit signature", "Rejected by Safe queue", "No longer executable".
+
+**Stepper checklist (done, 18 December)**
+
+- [x] #24, #25: the dialog shows an orange warning card where the standard alerts go, with the checkbox "I understand this runs code from an unknown address" that enables the sign button. Built for approve and execute; the execute wording ("no code at this address yet") is built but no frame reaches it.
+- [x] #32: built as the app does it for a vote on a proposal. A button clicked with no wallet connects one, then "Checking permissions"; a non-owner stops at "Not eligible to approve" / "You don’t meet the approval requirements." / "Safe ownership: Not an owner of this Safe" / "OK", and the sign dialog never opens. The strings are the app's with "vote" and "voting" replaced by the action.
+- [x] "Index onchain data" shows only when the transaction goes on chain (execute, approve and execute, approve on chain #31), as in the standard dialog. Signing a message has no such step.
+- [x] Signing variant keeps three steps. After the Safe queue accepts, the app tells Aragon's backend to fetch the transaction (create and approve both, checked in the code). It waits up to 5 seconds, ignores a failure and shows success anyway, so it is not a step: that wait belongs to "Submit signature".
+- [x] #6, #29: no orange state and no "Re-check". The Submit signature step keeps its spinner while the app checks by itself; after a while Close becomes "Continue in background", as the standard dialog does for slow indexing, and the app keeps checking. Accepted: if the signature never arrived, there is no message; the row simply never shows it and the button is still there.
+- [x] #47: same as every onchain transaction in the app. "Resend to wallet" first opens the app's "Your previous transaction may still succeed" dialog ("Retry transaction" / "Go back"). Now drawn.
+- [x] #28: verified in the code. The standard dialog shows a declined network switch on the wallet step as "Rejected by wallet" with "Resend to wallet", and the blue "Switch network" card stays until the wallet is on the right network. The frame matches.
+- [x] The card is the Transactions row header as it is: icon, Safe name, NCS number, the row's date line and its status tag. A transaction being created shows "Draft" and no date, as the publish dialog shows a proposal. "1 action" is gone. Once created it shows its date and real status. In the prototype the row and the card mount one shared part, WsListItemSummary.
+- [x] Click-through flows in #1, #9, #14, #33 and #45: looked through by Evan (18 December). Phone width is still checked on three frames only.
+- [x] #44: Reject adds your approval to the rejection already queued. Not verified: what the real Safe queue answers to a duplicate rejection.
+
+**Found while building the stepper, but belonging to other surfaces**
+
+- [ ] List (S2): if the backend call after signing fails, the owner sees "Done" but the row can show the old approval count for a short while. The list should show the owner's own approval or new transaction at once, without waiting for the backend.
+- [ ] #12: entry point, not stepper. The stepper has an "Approve and execute" mode, but no button on the voting card opens it (S4).
+- [ ] #42, #51: the row still says "Executed", not "Failed" (S2).
+- [ ] #2: nothing offers to execute after creating on a one-approval Safe (S10).
+- [ ] #13, #37: a non-owner sees no Approve or Execute button at all, so the stepper never opens. The recommendations want the buttons kept (#13) and Execute for anyone (#37) (S4, S11).
+- [ ] The yellow panel text in each frame still describes today's dialogs.
+- [ ] The standard-dialog prototype (`TxFlowDialog`, used by the DAO prototypes) hides the "Details" link after confirming. The app keeps it. Not fixed, since it is a current prototype.
+
+**Decided in review (18 December)**
+
+- #5: the number updates silently, like Safe{Wallet}.
+- #6, #29: automatic check first, orange fallback after.
+- #8: renamed "The Safe could not be read from the chain". It is the prepare step failing, not the queue.
+- #44: Reject adds your approval to the queued rejection.
+- Seven canvas comments from 18 December are answered in chat and are still open as threads on the canvas.
+
+**Housekeeping**
+
+- [ ] This file, the recommendations list and the brief exist only in the session's temporary folder. They need a durable home.
+- [ ] The brief (`safe-tx-ux-brief.md`) predates the stepper: its S9 section and step names are out of date.
+
+## Action array and Transaction details (S7, S8): next surface
+
+Everything here is on the Transactions page, inside the expanded transaction. Nothing is built yet.
+
+The hierarchy this follows: a transaction has two children, approving (the approval card and its buttons) and the action array; the array's children are the actions themselves. A fact is shown on the object it is about.
+
+**Action array**
+
+The array itself (the list as a whole):
+
+- [x] **Late actions (#50): loading, not an error.** Built in proposed #50: the array shows its existing loading state (a skeleton row) instead of "The actions of this transaction could not be loaded. Try again later." "Total actions" shows a spinner with "Loading actions data" (the app's existing string) meanwhile, matching how the simulation rows show "Simulating"; the kit's summary has no loading value today, so that is a small kit change. The app keeps checking until they arrive. Note for implementation: the app's loading state draws one skeleton per known action, and here the count is not known yet, so it needs at least one row or it shows the "no actions" card.
+- [x] **Late actions (#50): how long it loads.** The app's existing rule, unchanged: check again every 2 seconds, 10 times (about 20 seconds), as it does while actions decode. If the actions have not arrived by then, show today's message, "The actions of this transaction could not be loaded. Try again later." Built in proposed #50.
+
+The actions themselves (one item in the list):
+
+- [ ] **The part that couldn't be read (#22).** It shows as its own item at the end of the list, the way the app already shows an action it can't decode, with its raw bytes. It has to say so while collapsed.
+- [ ] **An action that runs another contract's code as the Safe (#25, with #23 and #24).** That specific action is marked. There can be more than one in a batch. Wording open: "unknown" is inaccurate, since the test is only "not Safe's batching contract".
+
+Moved out of this section, because they are not about the array or its actions:
+
+- **To approving:** #25's yellow Approve and Execute buttons. Open question: when does a fact about one action change the buttons?
+- **To the transaction:** "Failed" for #42 and #51, and what a rejection cancels for #45 (a rejection has no actions).
+
+Proposed to drop, not confirmed yet:
+
+- #22's message above the list ("This transaction is malformed…"): the unread item already makes the list complete.
+- #42, #51's "These actions didn't execute.": "Failed" on the transaction covers its actions.
+
+**Transaction details (new, collapsed, below the actions)**
+
+- [ ] #26: add the section. It holds what "Verify transaction details" held in the review dialog.
+- [ ] #26: when there is a refund, its first line reads "Pays up to 0.002 ETH for gas to whoever executes."
+- [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
+
+## Recommendations we went back on
+
+Add to this list whenever a recommendation is dropped or changed during design. These also go to the brief's section 6.
+
+- **#2** — the intro and the offer to execute don't belong in the dialog; the create wizard should handle them.
+- **#3** — likely out of date; see checklist.
+
+## Checklist: every recommendation
+
+DONE: 30 · Not started: 15 · In progress: 6 · Needs a check: 3 · Moved: 1
+
+| Frame | Status | Situation | Where it stands |
+|---|---|---|---|
+| All | Not started | On every frame: count against the approvals needed ("1 of 3 approvals") |  |
+| All | Not started | On every frame: hide the Votes pagination when all approvals fit on one page |  |
+| #1 | DONE | Built but not yet sent to the Safe | Recommendation is "keep as is". |
+| #2 | Moved | Your approval alone is enough | Not in the dialog. The create wizard says your approval is the only one needed; how to offer execute is open. |
+| #3 | Needs a check | An owner approved it on chain before it was proposed | Probably out of date: written for the review dialog, which goes away. Decide if the wizard shows it or nothing does. |
+| #4 | DONE | You declined the signature in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
+| #5 | DONE | Another transaction took its number while you reviewed it | Stepper: number updates silently. Recommendation changed from the original notice. |
+| #6 | DONE | Your transaction was sent but no answer came back | Stepper: automatic check with a spinner, then "Continue in background". No orange state. |
+| #7 | DONE | The Safe queue refused your transaction | Stepper: short error line on the failed step. |
+| #8 | DONE | The Safe could not be read from the chain | Stepper: "Unable to prepare transaction" with "Retry". Frame renamed. |
+| #9 | Not started | You are eligible to approve it |  |
+| #10 | Not started | Proposed by a delegate so there are no approvals |  |
+| #11 | Not started | You approved and waiting for others |  |
+| #12 | In progress | You are eligible to approve and execute it at the same time | Stepper strings done ("Approve and execute"). Entry point open: no button on the voting card opens it (S4). |
+| #13 | Not started | Viewed by a wallet that is not an owner | A non-owner sees no buttons, so no dialog opens. Buttons and gate not built (S4, S11). |
+| #14 | DONE | No wallet connected | Buttons connect a wallet, then "Checking permissions", then the dialog. Same as #32. |
+| #15 | DONE | An owner approved it on chain | Recommendation is "keep as is". |
+| #16 | DONE | The Safe now needs 4 approvals instead of 3 | Recommendation is "keep as is". |
+| #17 | DONE | An owner who approved it was removed | Recommendation is "keep as is". |
+| #18 | Needs a check | The details from the queue or our backend do not match its hash | Hash check fails the first step. Check with Kay. |
+| #19 | DONE | The Safe and the Safe queue disagree on its version | Removed with the review dialog. Nothing goes on the page: the app already computes the hashes with the version read on chain. |
+| #20 | Needs a check | Two readings of what it does disagree | Warning gone from the dialog, no place on the page yet. Check with Kay. |
+| #21 | DONE | Its hash cannot be checked | Removed with the review dialog. Nothing goes on the page. (To look through at the end: its reason relies on the hash check before signing, see #18.) |
+| #22 | Not started | Part of it could not be read | Warning gone from the dialog. Its place on the page is not designed (S7, S8). |
+| #23 | In progress | It delegate-calls an address whose code could not be read | No state of its own anymore; any address other than Safe's batching contract gets #25's warning. Left: #25's page part, and engineering skips the code read for the batching contract. |
+| #24 | In progress | It delegate-calls an address with no code | Merged into #25. Dialog part built. Left: #25's page part. |
+| #25 | In progress | It delegate-calls an unknown contract | Dialog part built. Left, on the page: the warning next to the actions and the yellow Approve button (S7, S4). |
+| #26 | Not started | It pays a gas refund out of the Safe | Warning gone from the dialog. Its place on the page is not designed (S7, S8). |
+| #27 | DONE | You declined the approval in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
+| #28 | DONE | You declined the switch to the Safe's network | Stepper: standard "Switch network" card. |
+| #29 | DONE | Your approval was sent but no answer came back | Stepper: automatic check with a spinner, then "Continue in background". No orange state. |
+| #30 | DONE | The Safe queue refused your approval | Stepper: short error line on the failed step. |
+| #31 | DONE | Your owner wallet is a smart contract, and this Safe's version doesn't accept its signatures | Stepper: the approval goes on chain (transaction variant). |
+| #32 | DONE | You connected a wallet that is not an owner | "Not eligible to vote" dialog before any sign dialog, copied from proposal voting, with "vote" replaced by the action. |
+| #33 | DONE | You are eligible to execute it | Recommendation is "keep as is". |
+| #34 | Not started | Others approved it and you are eligible to execute it |  |
+| #35 | Not started | Approved, but waiting behind an earlier transaction |  |
+| #36 | Not started | Approved, but the transaction before it does not exist |  |
+| #37 | Not started | Approved, and viewed by a wallet that is not an owner |  |
+| #38 | DONE | The Safe now needs 2 approvals instead of 3 | Recommendation is "keep as is". |
+| #39 | Not started | Ops Safe changed its own owners, so its approval no longer counts |  |
+| #40 | DONE | You declined the execution in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
+| #41 | DONE | Your wallet refused to send the execution | Stepper: short error line on the failed step. |
+| #42 | In progress | Your execution went through, but the transfer failed | Stepper finishes as normal (done). Tag "Failed" and "These actions didn't execute." not designed (S2, S7). |
+| #43 | DONE | The Safe raised its requirement before you clicked Execute | Stepper: short error line on the failed step. |
+| #44 | In progress | Another owner proposed a rejection | Reject adds your approval to the queued rejection (done). How competing transactions are shown: exploration open. |
+| #45 | Not started | The rejection is ready to execute |  |
+| #46 | Not started | Another transaction was proposed on the same number |  |
+| #47 | DONE | You sent the execution | Stepper: spinner on "Confirm transaction", standard warning after 90 seconds. |
+| #48 | DONE | Another owner sent the execution | Recommendation is "keep as is". |
+| #49 | Not started | Executed |  |
+| #50 | DONE | Executed without the Safe queue and actions come late | Actions show the list's loading state instead of the error. |
+| #51 | Not started | Executed, but the transfer failed |  |
+| #52 | DONE | Replaced by another transaction | Recommendation is "keep as is". |
+| #53 | DONE | Cancelled by a rejection | Recommendation is "keep as is". |
+| #54 | DONE | Deleted from the Safe queue | Recommendation is "keep as is". |
+| #55 | DONE | Deleted while your page was open | Stepper: "No longer executable" on the first step. |
+
+## Questions for other people
+
+- [ ] Kay, #18: the hash check fails the first step with "Unable to prepare transaction". Is that the right place and wording?
+- [ ] Kay, #20: does "two readings of the transaction disagree" need any message? If yes, it goes in the actions area.

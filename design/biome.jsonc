@@ -8,7 +8,9 @@
         "includes": [
             "**",
             "!**/*.svg",
-            "!canvas"
+            "!canvas",
+            // temporary working files, to be removed (see its README)
+            "!_tmp-safe-tx-lifecycle"
         ]
     },
     "overrides": [
