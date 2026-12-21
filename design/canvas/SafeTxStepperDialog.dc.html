@@ -293,7 +293,7 @@ class Component extends DCLogic {
     // alert cards, and its checkbox enables the sign button (the standard footer's primaryActionDisabled)
     const codeWarning = CODE.includes(p.alert) && !this.creates() && !s.done;
     const [codeTitle, codeAck] = WARN[p.alert] || WARN_CODE;
-    const codeText = p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'That code can do anything with the Safe, including changing its owners.';
+    const codeText = p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'This action runs another contract’s code as if it were the Safe’s own.';
     const row = (label, state, extra) => Object.assign({
       label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
       isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',
