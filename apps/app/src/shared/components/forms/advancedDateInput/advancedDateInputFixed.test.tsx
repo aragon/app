@@ -37,6 +37,15 @@ describe('<AdvancedDateInputFixed /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('marks its card as the field, so a failed submit can scroll to it and focus its date', () => {
+        render(createTestComponent());
+
+        const card = document.querySelector('[data-form-field="startTime"]');
+        expect(card).toContainElement(
+            screen.getByLabelText(/advancedDateInput.fixed.date/),
+        );
+    });
+
     it('validates fixed date-time input', async () => {
         const minTime = DateTime.fromISO('2024-09-01T12:00:00');
         const infoText = 'End time must be after start time';

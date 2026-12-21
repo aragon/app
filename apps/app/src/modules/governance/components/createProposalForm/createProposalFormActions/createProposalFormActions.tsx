@@ -1,11 +1,14 @@
-import { addressUtils, type ProposalActionComponent } from '@aragon/gov-ui-kit';
+import {
+    AlertInline,
+    addressUtils,
+    type ProposalActionComponent,
+} from '@aragon/gov-ui-kit';
 import { useAllAllowedActions } from '@/modules/governance/api/executeSelectorsService';
 import { useAllDaoPermissions, useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { daoUtils } from '@/shared/utils/daoUtils';
-import { useDownloadProposalActions } from '../../../hooks/useDownloadProposalActions';
-import { useProposalActionsField } from '../../../hooks/useProposalActionsField';
+import type { IProposalActionsEditorState } from '../../../hooks/useProposalActionsEditor';
 import { ActionComposer, actionComposerUtils } from '../../actionComposer';
 import { ProposalActionsEditList } from '../../proposalActionsEditList';
 import type { IProposalActionData } from '../createProposalFormDefinitions';
@@ -20,12 +23,16 @@ export interface ICreateProposalFormActionsProps {
      * Address of the plugin to create the proposal for.
      */
     pluginAddress: string;
+    /**
+     * The actions to edit, from `useProposalActionsEditor`; the wizard step offers their More menu in its footer.
+     */
+    editor: IProposalActionsEditorState;
 }
 
 export const CreateProposalFormActions: React.FC<
     ICreateProposalFormActionsProps
 > = (props) => {
-    const { daoId, pluginAddress } = props;
+    const { daoId, pluginAddress, editor } = props;
 
     const daoUrlParams = { id: daoId };
     const { data: dao } = useDao({ urlParams: daoUrlParams });
@@ -54,12 +61,8 @@ export const CreateProposalFormActions: React.FC<
     const { t } = useTranslations();
     const { chainId } = useDaoChain({ daoId });
 
-    const {
-        actionsMerged,
-        handleAddAction,
-        handleRemoveAllActions,
-        getArrayControls,
-    } = useProposalActionsField();
+    const { actionsMerged, handleAddAction, getArrayControls, hasPinErrors } =
+        editor;
 
     const { data: allowedActions } = useAllAllowedActions(
         { urlParams: { network: dao!.network, pluginAddress }, chainId },
@@ -68,9 +71,6 @@ export const CreateProposalFormActions: React.FC<
     const { data: daoPermissions } = useAllDaoPermissions({
         urlParams: { network: dao!.network, daoAddress: targetDaoAddress },
     });
-
-    const { isPinning, hasPinErrors, handleDownloadActions } =
-        useDownloadProposalActions({ daoId });
 
     const { pluginComponents } = actionComposerUtils.getDaoPluginActions(
         dao,
@@ -97,7 +97,8 @@ export const CreateProposalFormActions: React.FC<
     const hasActions = actionsMerged.length > 0;
 
     return (
-        <div className="flex flex-col gap-y-section-wide">
+        // The composer's zone is the list's next item, at the cards' gap.
+        <div className="flex flex-col gap-related">
             <ProposalActionsEditList
                 actionsMerged={actionsMerged}
                 chainId={chainId}
@@ -110,16 +111,20 @@ export const CreateProposalFormActions: React.FC<
                     daoId={targetDaoId}
                     daoPermissions={daoPermissions}
                     hasActions={hasActions}
-                    hasPinErrors={hasPinErrors}
-                    isPinning={isPinning}
                     onAddAction={handleAddAction}
-                    onDownloadActions={handleDownloadActions}
-                    onRemoveAllActions={handleRemoveAllActions}
                 />
             ) : (
                 <p className="text-accent-primary">
                     {t('app.governance.createProposalForm.actions.loading')}
                 </p>
+            )}
+            {/* The last Download or Simulate failed while preparing the actions, such as uploading metadata to IPFS: this
+                says why nothing was downloaded or simulated. */}
+            {hasPinErrors && (
+                <AlertInline
+                    message={t('app.governance.actionComposer.prepareError')}
+                    variant="critical"
+                />
             )}
         </div>
     );

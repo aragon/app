@@ -23,6 +23,8 @@ export const AddressInputControl: React.FC<IAddressInputControlProps> = (
     return (
         <AddressInput
             hideControls={true}
+            // A developer tool: no address book, nothing recorded as recent.
+            hidePicker={true}
             label={label}
             onAccept={handleAccept}
             onChange={setInputValue}

@@ -47,8 +47,12 @@ jobs:
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
+  # Every BV job shares the wallet, so they queue on one group (app-release.yml, app-nightly.yml).
   bv:
     needs: deploy
+    concurrency:
+      group: bv-wallet
+      cancel-in-progress: false
     uses: aragon/github-templates/.github/workflows/e2e.yml@v1
     with:
       deployment-url: https://stg.app.aragon.org

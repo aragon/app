@@ -1,7 +1,7 @@
 import classNames from 'classnames';
-import type { HTMLAttributes } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 
-export interface ICardProps extends HTMLAttributes<HTMLDivElement> {}
+export interface ICardProps extends ComponentPropsWithRef<'div'> {}
 
 /**
  * Usage notes:

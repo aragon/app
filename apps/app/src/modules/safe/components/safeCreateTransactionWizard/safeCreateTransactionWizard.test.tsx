@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
 import * as proposalActionsEditor from '@/modules/governance/components/proposalActionsEditor';
+import * as useProposalActionsEditor from '@/modules/governance/hooks/useProposalActionsEditor';
 import * as useProposalActionsPreset from '@/modules/governance/hooks/useProposalActionsPreset';
-import * as useSimulateActionsDropdown from '@/modules/governance/hooks/useSimulateActionsDropdown';
+import * as useSimulateActions from '@/modules/governance/hooks/useSimulateActions';
 import { generateProposalAction } from '@/modules/governance/testUtils';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
@@ -26,14 +27,39 @@ describe('<SafeCreateTransactionWizard /> component', () => {
     const containerSpy = jest.spyOn(WizardPage, 'Container');
     const stepSpy = jest.spyOn(WizardPage, 'Step');
     const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
-    const useSimulateActionsDropdownSpy = jest.spyOn(
-        useSimulateActionsDropdown,
-        'useSimulateActionsDropdown',
+    const useSimulateActionsSpy = jest.spyOn(
+        useSimulateActions,
+        'useSimulateActions',
     );
     const useProposalActionsPresetSpy = jest.spyOn(
         useProposalActionsPreset,
         'useProposalActionsPreset',
     );
+    const useProposalActionsEditorSpy = jest.spyOn(
+        useProposalActionsEditor,
+        'useProposalActionsEditor',
+    );
+    const handleDownloadActions = jest.fn();
+    const handleRemoveAllActions = jest.fn();
+
+    // The one instance of the actions, shared by the editor and the footer.
+    const mockEditor = (actionCount: number) => {
+        const editor = {
+            actionsMerged: new Array(actionCount).fill(
+                generateProposalAction(),
+            ),
+            handleDownloadActions,
+            handleRemoveAllActions,
+            isPinning: false,
+            hasPinErrors: false,
+        };
+        useProposalActionsEditorSpy.mockReturnValue(
+            editor as unknown as ReturnType<
+                typeof useProposalActionsEditor.useProposalActionsEditor
+            >,
+        );
+        return editor;
+    };
 
     const safeAddress = '0x0000000000000000000000000000000000000001';
     const network = Network.ETHEREUM_SEPOLIA;
@@ -67,9 +93,15 @@ describe('<SafeCreateTransactionWizard /> component', () => {
             generateDialogContext({ open: openMock }),
         );
         proposalActionsEditorSpy.mockReturnValue(<div>actions editor</div>);
-        stepSpy.mockImplementation((props) => <div>{props.children}</div>);
+        stepSpy.mockImplementation((props) => (
+            <div>
+                {props.children}
+                {props.footerTools}
+            </div>
+        ));
         trackSpy.mockImplementation(() => undefined);
-        useSimulateActionsDropdownSpy.mockReturnValue(undefined);
+        useSimulateActionsSpy.mockReturnValue(undefined);
+        mockEditor(0);
         useProposalActionsPresetSpy.mockReturnValue([]);
         mockContainer();
     });
@@ -80,7 +112,10 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         containerSpy.mockReset();
         stepSpy.mockReset();
         trackSpy.mockReset();
-        useSimulateActionsDropdownSpy.mockReset();
+        useSimulateActionsSpy.mockReset();
+        useProposalActionsEditorSpy.mockReset();
+        handleDownloadActions.mockReset();
+        handleRemoveAllActions.mockReset();
         useProposalActionsPresetSpy.mockReset();
         openMock.mockReset();
     });
@@ -107,7 +142,11 @@ describe('<SafeCreateTransactionWizard /> component', () => {
 
         expect(screen.getByText('actions editor')).toBeInTheDocument();
         expect(proposalActionsEditorSpy).toHaveBeenCalledWith(
-            expect.objectContaining({ network, accountAddress: safeAddress }),
+            expect.objectContaining({
+                network,
+                accountAddress: safeAddress,
+                showMoreMenu: false,
+            }),
             undefined,
         );
     });
@@ -137,25 +176,73 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         );
     });
 
-    it('offers to simulate the Safe transaction on the network of the Safe before creating it', () => {
-        const dropdownItems = [
-            { label: 'simulate', onClick: jest.fn() },
-            { label: 'skip', formId: safeCreateTransactionWizardId },
-        ];
-        useSimulateActionsDropdownSpy.mockReturnValue(dropdownItems);
-
+    // Footer: [More] [Simulate transaction] [Create transaction], Create being the plain submit of the step.
+    it('offers More, Simulate transaction and Create transaction in the footer', async () => {
+        const simulate = jest.fn();
+        useSimulateActionsSpy.mockReturnValue(simulate);
+        mockEditor(1);
         render(createTestComponent(undefined, actions));
 
-        expect(useSimulateActionsDropdownSpy).toHaveBeenLastCalledWith({
+        expect(useSimulateActionsSpy).toHaveBeenLastCalledWith({
             network,
             target: { type: 'safe', safeAddress },
             formId: safeCreateTransactionWizardId,
             onSimulated: expect.any(Function),
         });
-        expect(stepSpy).toHaveBeenLastCalledWith(
-            expect.objectContaining({ nextDropdownItems: dropdownItems }),
-            undefined,
+        expect(
+            screen.getByRole('button', {
+                name: 'app.safe.safeCreateTransactionWizard.submitLabel',
+            }),
+        ).toBeInTheDocument();
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.safe.safeCreateTransactionWizard.simulate',
+            }),
         );
+        expect(simulate).toHaveBeenCalled();
+    });
+
+    it('downloads and removes all the actions from the More menu', async () => {
+        mockEditor(1);
+        render(createTestComponent(undefined, actions));
+
+        const openMore = () =>
+            userEvent.click(
+                screen.getByRole('button', {
+                    name: /app.governance.actionComposer.moreActions/,
+                }),
+            );
+        await openMore();
+        await userEvent.click(
+            screen.getByRole('menuitem', {
+                name: /app.governance.actionComposer.downloadAsJSON/,
+            }),
+        );
+        await openMore();
+        await userEvent.click(
+            screen.getByRole('menuitem', {
+                name: /app.governance.actionComposer.removeAllActions/,
+            }),
+        );
+
+        expect(handleDownloadActions).toHaveBeenCalled();
+        expect(handleRemoveAllActions).toHaveBeenCalled();
+    });
+
+    it('hides Simulate transaction where the network has no simulation, and More without actions', () => {
+        render(createTestComponent());
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'app.safe.safeCreateTransactionWizard.simulate',
+            }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', {
+                name: /app.governance.actionComposer.moreActions/,
+            }),
+        ).not.toBeInTheDocument();
     });
 
     it('enables the next step once there is an action', () => {
@@ -231,7 +318,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
 
     it('hands the latest simulation to the create dialog', async () => {
         render(createTestComponent(undefined, actions));
-        const { onSimulated } = useSimulateActionsDropdownSpy.mock.lastCall![0];
+        const { onSimulated } = useSimulateActionsSpy.mock.lastCall![0];
         const first = {
             actions: [{ to: '0x1', data: '0x' as const, value: '0' }],
             status: 'failed' as const,

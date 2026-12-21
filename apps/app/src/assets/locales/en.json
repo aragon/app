@@ -1918,6 +1918,7 @@
           "50": "50%",
           "75": "75%"
         },
+        "selectTokenFirst": "Select the token to transfer",
         "token": {
           "trigger": "Select"
         }
@@ -2078,17 +2079,18 @@
     },
     "governance": {
       "actionComposer": {
-        "addAction": {
-          "default": "Action",
-          "walletConnect": "Connect"
-        },
+        "addAction": "Add action",
         "authorizedSwitchLabel": "Only show allowed actions",
         "customItem": {
           "ADD_CONTRACT": "Add contract address",
-          "RAW_CALLDATA": "Enter raw calldata"
+          "TRANSFER_TO_ADDRESS": "Transfer to this address",
+          "RAW_CALLDATA": "Enter raw calldata",
+          "CONNECT_APP": "WalletConnect",
+          "UPLOAD_ACTIONS": "Upload actions from a JSON file"
         },
-        "downloadAsJSON": "Download as JSON",
+        "downloadAsJSON": "Download actions as JSON",
         "downloadPinning": "Preparing download...",
+        "prepareError": "The actions' data could not be uploaded to IPFS. Please, try again.",
         "retry": "Retry",
         "input": {
           "placeholder": "Search by action, contract name, or address",
@@ -2106,7 +2108,13 @@
         "rawCalldataFunction": "Unknown",
         "removeAllActions": "Remove all actions",
         "unknownFunction": "Unknown",
-        "unverifiedContract": "Unverified contract"
+        "unverifiedContract": "Unverified contract",
+        "zone": {
+          "help": "Search for an action.",
+          "helpWithDrop": "Search for an action, or drop a JSON file of actions here.",
+          "dropping": "Drop the file to add its actions."
+        },
+        "actionAdded": "{{name}} added"
       },
       "createExecuteActionsPage": {
         "steps": {
@@ -2128,27 +2136,15 @@
           "loading": "Loading actions data"
         },
         "actionsImportExport": {
-          "downloadAsJSON": "Download as JSON",
           "errors": {
             "invalidAddress": "Invalid address format in action \"to\" field.",
             "invalidData": "Invalid data format in action \"data\" field. Must be a hex string.",
             "invalidFormat": "The uploaded data is incorrectly formatted. e.g. [{\"to\":\"\",\"value\": 0,\"data\": \"\"}]",
-            "invalidJSON": "The uploaded file is not a valid JSON.",
-            "invalidValue": "Invalid value in action \"value\" field. Must be a non-negative number."
+            "invalidJSON": "Not a valid actions file.",
+            "invalidValue": "Invalid value in action \"value\" field. Must be a non-negative number.",
+            "tokenUnreadable": "The details of this token could not be loaded, so its amount can't be read. Remove this action and add it again later."
           },
-          "uploadLoading": "Decoding actions, please wait.",
-          "import": {
-            "accept": "Import actions",
-            "cancel": "Cancel",
-            "chooseFile": "Choose file",
-            "description": "Upload a JSON file containing actions to add to the proposal.",
-            "fileInputHelpText": "Must contain actions formatted: [{\"to\":\"\",\"value\": 0,\"data\": \"\"}]",
-            "fileInputLabel": "Select JSON file",
-            "noFileChosen": "No file chosen",
-            "successMessage": "Successfully imported {count} action(s)",
-            "title": "Import actions"
-          },
-          "importButton": "Upload"
+          "uploadLoading": "Decoding actions, please wait."
         },
         "metadata": {
           "actions": {
@@ -2183,7 +2179,7 @@
         "finalStep": "Publish proposal",
         "steps": {
           "ACTIONS": {
-            "description": "Add actions to govern the DAO, interact with smart contracts, or connect to other applications. They will execute in the order listed on this page.",
+            "description": "Add actions to the proposal that can be executed only if the proposal passes. They will execute in the order listed on this page.",
             "name": "Add actions",
             "title": "Add actions"
           },
@@ -2556,7 +2552,6 @@
         "error": "There was an error simulating the actions. Please try again later.",
         "limitReached": "Simulation limit reached for now. Try again later or continue without it.",
         "simulate": "Simulate actions",
-        "skipSimulation": "Skip simulation",
         "title": "Simulate actions",
         "unavailable": "Simulation is not available right now. Try again later or continue without it."
       },
@@ -4092,9 +4087,10 @@
           "ACTIONS": {
             "name": "Add actions",
             "title": "Add actions",
-            "description": "Add the actions the Safe executes. They run in the order listed on this page, batched into one Safe transaction when there is more than one."
+            "description": "Add actions to the transaction that can be executed only once enough owners approve it. They will execute in the order listed on this page."
           }
         },
+        "simulate": "Simulate transaction",
         "submitLabel": "Create transaction"
       },
       "safeCreateTransactionDialog": {
@@ -4692,21 +4688,7 @@
           "total": "of {{total}}"
         },
         "step": {
-          "back": "Back",
-          "error": {
-            "invalid": {
-              "description": "Some values are invalid. Review and fix them to proceed.",
-              "title": "Invalid data"
-            },
-            "invalid-required": {
-              "description": "Some inputs are missing or invalid. Fix them to proceed.",
-              "title": "Missing and invalid data"
-            },
-            "required": {
-              "description": "Some inputs are missing. Fill out all mandatory fields to proceed.",
-              "title": "Missing data"
-            }
-          }
+          "back": "Back"
         }
       }
     },
@@ -4992,6 +4974,7 @@
       },
       "workspaceSelectAccountDialogItem": {
         "notEligible": "Not eligible",
+        "tvl": "TVL {{value}}",
         "type": {
           "dao": "OSx",
           "safe": "Safe"
@@ -5163,6 +5146,29 @@
             "heading": "No names yet",
             "description": "Add a name to see it instead of an address."
           }
+        },
+        "delete": {
+          "title": "Delete workspace",
+          "description": "Deletes this workspace from this browser, including its account list and contact list. The accounts themselves aren’t affected.",
+          "action": "Delete workspace"
+        }
+      },
+      "workspaceDeleteExportDialog": {
+        "title": "Export before deleting?",
+        "description": "This workspace exists only in this browser. Exporting it gives you a copy you can import later or send to another device.",
+        "error": "Could not export. Try again.",
+        "action": {
+          "export": "Export and continue",
+          "skip": "Skip"
+        }
+      },
+      "workspaceDeleteConfirmDialog": {
+        "title": "Delete {{name}}?",
+        "description": "This workspace will be deleted from this browser. This action cannot be undone.",
+        "error": "Could not delete. Try again.",
+        "action": {
+          "delete": "Delete workspace",
+          "cancel": "Cancel"
         }
       },
       "workspaceEditDetailsDialog": {
@@ -5350,6 +5356,9 @@
         }
       },
       "addressBook": {
+        "addressPicker": {
+          "currentWorkspace": "Current workspace"
+        },
         "allNetworks": "All networks",
         "unknownNetwork": "Unknown network",
         "nameError": {

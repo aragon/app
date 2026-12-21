@@ -25,9 +25,11 @@ import type {
     IPluginActionsParams,
 } from '../../types';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
+import { transferActionUtils } from '../../utils/transferActionUtils';
 import type { IActionComposerInputItem } from './actionComposerInput';
 import {
     ActionItemId,
+    type IBuildDefaultActionTransferParams,
     type IBuildUnverifiedAllowedActionParams,
     type IGetActionItemsParams,
     type IGetAllowedActionBaseParams,
@@ -43,9 +45,8 @@ const setMetadataPermissionId = permissionNameUtils.getPermissionId(
 );
 
 class ActionComposerUtils {
-    // The TransferActionLocked is a UI-only variant of the TransferAction which locks the token field to the one set as
-    // the "to" attribute of the action. It is used to display the native transfer UI on ERC-20 transfer actions.
-    transferActionLocked = 'TransferActionLocked';
+    // A transfer locked to one token (its `lockedToken`): the token field shows it and can't be changed.
+    transferActionLocked = transferActionUtils.lockedTransferType;
 
     private transferSelector = '0xa9059cbb';
 
@@ -283,9 +284,17 @@ class ActionComposerUtils {
             (action, actionIndex) => {
                 const { selector, target, decoded } = action;
 
-                // Return transfer item for native or erc-20 transfers
-                if (selector === null || selector === this.transferSelector) {
-                    return this.buildTransferNativeAction(t, target);
+                // A call with no selector sends the native currency to the target; an ERC-20 transfer sends the target
+                // token. The permission sets the token, so both are locked to it.
+                if (selector === null) {
+                    return this.buildTransferNativeAction(t, {
+                        token: zeroAddress,
+                        receiver: target,
+                    });
+                }
+
+                if (selector === this.transferSelector) {
+                    return this.buildTransferNativeAction(t, { token: target });
                 }
 
                 // Use native item if available to enable proper basic view
@@ -369,10 +378,11 @@ class ActionComposerUtils {
             nativeItems,
             excludeActionTypes,
             accountAddress,
+            entryItems = [],
         } = params;
 
         // Show items in the following order:
-        // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, transfer)
+        // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, the entry items, transfer)
         // 2. CUSTOM ACTIONS: second, show imported custom contracts with its actions, but only contracts which are unique, i.e. there is no collision with some of the native contracts.
         // 3. NATIVE ACTIONS: finally, show native contracts with its actions, but merge them with custom actions if they have the same groupId (i.e. DAO address).
         const completeCustomItems = this.getCustomActionItems({ t, abis }).map(
@@ -396,6 +406,8 @@ class ActionComposerUtils {
 
         const allNonGroupItems = [
             ...nonGroupCustomItems,
+            ...this.getTransferToAddressItems(t, nativeNonGroupItems),
+            ...entryItems,
             ...nativeNonGroupItems,
         ];
         const finalCustomItems = this.getFinalCustomItems(
@@ -575,7 +587,9 @@ class ActionComposerUtils {
                     `app.governance.actionComposer.customItem.${ActionItemId.ADD_CONTRACT}`,
                 ),
                 icon: IconType.PLUS,
-                alwaysVisible: true,
+                isVisible: () => true,
+                // It opens the dialog that imports the contract.
+                closesMenu: true,
             },
             ...customActionItems.flat(),
         ];
@@ -610,11 +624,9 @@ class ActionComposerUtils {
             return accountAddress == null
                 ? nativeItems
                 : [
-                      this.buildTransferNativeAction(
-                          t,
-                          undefined,
-                          accountAddress,
-                      ),
+                      this.buildTransferNativeAction(t, {
+                          from: accountAddress,
+                      }),
                       ...nativeItems,
                   ];
         }
@@ -633,19 +645,50 @@ class ActionComposerUtils {
         return [transferAction, metadataUpdateAction, ...nativeItems];
     };
 
+    // A transfer to the address typed or pasted in the search, shown only then: the composer fills its recipient.
+    private getTransferToAddressItems = (
+        t: TranslationFunction,
+        nonGroupItems: IActionComposerInputItem[],
+    ): IActionComposerInputItem[] => {
+        const transferItem = nonGroupItems.find(
+            (item) => item.id === ProposalActionType.TRANSFER,
+        );
+
+        return transferItem == null
+            ? []
+            : [
+                  {
+                      ...transferItem,
+                      id: ActionItemId.TRANSFER_TO_ADDRESS,
+                      name: t(
+                          `app.governance.actionComposer.customItem.${ActionItemId.TRANSFER_TO_ADDRESS}`,
+                      ),
+                      // Strict: a mixed-case address with a wrong checksum, a typo, is never offered.
+                      isVisible: (query) =>
+                          addressUtils.isAddress(query.trim(), {
+                              strict: true,
+                          }),
+                  },
+              ];
+    };
+
     private buildTransferNativeAction = (
         t: TranslationFunction,
-        token?: string,
-        from?: string,
+        params: IBuildDefaultActionTransferParams = {},
     ) => ({
         id: ProposalActionType.TRANSFER,
         name: t(
             `app.governance.actionComposer.nativeItem.${ProposalActionType.TRANSFER}`,
         ),
         icon: IconType.APP_TRANSACTIONS,
-        defaultValue: this.buildDefaultActionTransfer(token, from),
-        groupId: token,
-        info: token != null ? this.transferSelector : undefined,
+        defaultValue: this.buildDefaultActionTransfer(params),
+        // In the group of the target its permission names: the recipient of an allowed native send, else the token of
+        // an allowed ERC-20 transfer. Only an ERC-20 transfer calls `transfer`, so only it shows the selector.
+        groupId: params.receiver ?? params.token,
+        info:
+            params.token != null && !addressUtils.isNativeToken(params.token)
+                ? this.transferSelector
+                : undefined,
     });
 
     private buildDefaultActionPluginMetadata = (
@@ -773,25 +816,31 @@ class ActionComposerUtils {
     });
 
     /**
-     * Builds the default transfer action.
-     * @param token - Token to lock the transfer to, any asset can be picked when omitted.
-     * @param from - Account the transfer is sent from. Left empty in DAO context, where the DAO of the action sends it.
+     * Builds the default transfer action. Its call (`to`, `value`, `data`) is built at commit from what the user picks,
+     * see `transferActionUtils.buildTransferCall`: the values set here are never read.
      */
     buildDefaultActionTransfer = (
-        token?: string,
-        from?: string,
-    ): IProposalAction => ({
-        type:
-            token != null
-                ? this.transferActionLocked
-                : ProposalActionType.TRANSFER,
-        from: from ?? '',
-        to: token ?? zeroAddress,
-        data: '0x',
-        value: '0',
-        // The transfer view names the asset once mounted: the picked token, or the native currency of the network.
-        inputData: { function: 'transfer', contract: '', parameters: [] },
-    });
+        params: IBuildDefaultActionTransferParams,
+    ): IProposalAction => {
+        const { token, receiver, from } = params;
+
+        return {
+            type:
+                token != null
+                    ? this.transferActionLocked
+                    : ProposalActionType.TRANSFER,
+            from: from ?? '',
+            to: zeroAddress,
+            data: '0x',
+            value: '0',
+            inputData: { function: 'transfer', contract: '', parameters: [] },
+            ...(token != null && { lockedToken: token }),
+            ...(receiver != null && {
+                receiver: { address: receiver },
+                lockedReceiver: receiver,
+            }),
+        } as IProposalAction;
+    };
 
     private buildDefaultActionMetadata = (dao: IDao) => {
         const { avatar, address, name, description, links: resources } = dao;

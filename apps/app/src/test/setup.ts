@@ -41,6 +41,15 @@ if (typeof Blob !== 'undefined' && Blob.prototype.arrayBuffer == null) {
     };
 }
 
+// jsdom does not implement scrollIntoView, which the wizards call to bring the first field with an error into view.
+// A test that checks the scroll sets its own mock.
+if (
+    typeof Element !== 'undefined' &&
+    typeof Element.prototype.scrollIntoView !== 'function'
+) {
+    Element.prototype.scrollIntoView = () => undefined;
+}
+
 // Mock ResizeObserver functionality
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
     observe: jest.fn(),

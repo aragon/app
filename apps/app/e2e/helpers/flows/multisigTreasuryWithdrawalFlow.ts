@@ -28,36 +28,12 @@ import {
 const CREATE_PROPOSAL_FORM = '#createProposalWizard';
 
 /**
- * Advance past the Actions step by choosing "Skip simulation" from the split-button menu.
- * Scoped to the menu containing that item to avoid ambiguity with other open menus.
+ * Advance past the Actions step with its plain "Next" submit: simulating is a separate button, never a step of Next.
  */
-async function advanceFromActionsStepSkippingSimulation(
-    page: Page,
-): Promise<void> {
-    // The Actions step footer renders a Dropdown.Container whose trigger button
-    // has the label "Next" (submitLabel when hasNext=true). Radix also sets
-    // data-state on the trigger, so we can combine both to stay stable.
-    const dropdownTrigger = page
+async function advanceFromActionsStep(page: Page): Promise<void> {
+    await page
         .locator(CREATE_PROPOSAL_FORM)
         .getByRole('button', { name: 'Next', exact: true })
-        .and(page.locator('[data-state]'));
-    await dropdownTrigger.click();
-    const actionsFooterMenu = page
-        .getByRole('menu')
-        .filter({
-            has: page.getByRole('menuitem', {
-                name: 'Skip simulation',
-                exact: true,
-            }),
-        })
-        .last();
-    await actionsFooterMenu.waitFor({
-        state: 'visible',
-        timeout: UI_STEP_TIMEOUT,
-    });
-    await page
-        .locator('button[type="submit"][form="createProposalWizard"]')
-        .filter({ hasText: 'Skip simulation' })
         .click();
     await expect(
         page
@@ -181,7 +157,7 @@ export async function fillMultisigNativeWithdrawProposal(
     await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     const addActionBtn = wizardForm.getByRole('button', {
-        name: 'Action',
+        name: 'Add action',
         exact: true,
     });
     await expect(addActionBtn).toBeVisible({
@@ -249,7 +225,7 @@ export async function fillMultisigNativeWithdrawProposal(
         .getByRole('heading', { name: 'Add actions', exact: true })
         .click();
 
-    await advanceFromActionsStepSkippingSimulation(page);
+    await advanceFromActionsStep(page);
 
     const publishDialog = page.getByRole('dialog', {
         name: 'Publish proposal',

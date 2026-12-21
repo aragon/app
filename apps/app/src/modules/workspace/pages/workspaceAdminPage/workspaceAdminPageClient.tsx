@@ -12,13 +12,13 @@ import { Page } from '@/shared/components/page';
 import { ResourceLink } from '@/shared/components/resourceLink';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
-import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
-import { useWorkspace, workspaceService } from '../../api/workspaceService';
+import { useExportWorkspace, useWorkspace } from '../../api/workspaceService';
 import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceEditDetailsDialogParams } from '../../dialogs/workspaceEditDetailsDialog';
 import { workspaceUtils } from '../../utils/workspaceUtils';
 import { WorkspaceAdminAccounts } from './workspaceAdminAccounts';
 import { WorkspaceAdminAddressBook } from './workspaceAdminAddressBook';
+import { WorkspaceAdminDelete } from './workspaceAdminDelete';
 
 export interface IWorkspaceAdminPageClientProps {
     /**
@@ -34,6 +34,8 @@ export const WorkspaceAdminPageClient: React.FC<
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const { mutate: exportWorkspace, isPending: isExporting } =
+        useExportWorkspace();
 
     const { data: workspace } = useWorkspace({
         urlParams: { id: workspaceId },
@@ -51,23 +53,7 @@ export const WorkspaceAdminPageClient: React.FC<
         open(WorkspaceDialogId.EDIT_DETAILS, { params });
     };
 
-    const handleExport = async () => {
-        const rawExport = await workspaceService.exportWorkspace({
-            urlParams: { id },
-        });
-        const url = URL.createObjectURL(
-            new Blob([rawExport], { type: 'application/json' }),
-        );
-
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${id}.json`;
-        link.click();
-        plausibleAnalyticsUtils.track('workspace_export');
-
-        // Revoked later, as some browsers start the download after `click` returns.
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
+    const handleExport = () => exportWorkspace({ urlParams: { id } });
 
     return (
         <>
@@ -141,6 +127,7 @@ export const WorkspaceAdminPageClient: React.FC<
                 </Page.MainSection>
                 <WorkspaceAdminAccounts workspace={workspace} />
                 <WorkspaceAdminAddressBook workspace={workspace} />
+                <WorkspaceAdminDelete workspace={workspace} />
             </Page.Main>
             <Page.Aside>
                 <Page.AsideCard
@@ -175,6 +162,7 @@ export const WorkspaceAdminPageClient: React.FC<
                         <Button
                             className="w-full"
                             iconLeft={IconType.WITHDRAW}
+                            isLoading={isExporting}
                             onClick={handleExport}
                             variant="tertiary"
                         >

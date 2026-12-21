@@ -1,9 +1,6 @@
 import type { ComponentProps, FormEvent } from 'react';
-import {
-    type FieldErrors,
-    type FieldValues,
-    useFormContext,
-} from 'react-hook-form';
+import type { FieldErrors, FieldValues } from 'react-hook-form';
+import { useRunIfValid } from '@/shared/hooks/useRunIfValid';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { useWizardContext } from '../wizardProvider';
 
@@ -22,7 +19,7 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
 
     const { activeStep, activeStepIndex, analytics, hasNext, nextStep } =
         useWizardContext();
-    const { handleSubmit } = useFormContext<TFormData>();
+    const runIfValid = useRunIfValid<TFormData>();
 
     const handleInvalidSubmit = (errors: FieldErrors<TFormData>) => {
         if (analytics == null || activeStep == null) {
@@ -46,8 +43,11 @@ export const WizardForm = <TFormData extends FieldValues = FieldValues>(
     const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         event.stopPropagation();
-        const submitCallback = hasNext ? nextStep : onSubmit;
-        void handleSubmit(submitCallback, handleInvalidSubmit)(event);
+        void runIfValid({
+            onValid: hasNext ? nextStep : onSubmit,
+            onInvalid: handleInvalidSubmit,
+            container: event.currentTarget,
+        });
     };
 
     return (

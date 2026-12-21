@@ -117,7 +117,6 @@
         "statCard.tsx"
     ],
     "caption--input-hint": [
-        "keyboardShortcut.tsx",
         "numberProgressInput.tsx"
     ],
     "caption--list-date": [
@@ -159,6 +158,7 @@
         "breadcrumbs.tsx"
     ],
     "control--tall-line": [
+        "addressInputPicker.tsx",
         "autocompleteInputItem.tsx",
         "landingPage.tsx",
         "siteHeader.tsx",
@@ -392,6 +392,7 @@
     ],
     "gap-related--8-12": [
         "accordionContainer.tsx",
+        "actionComposer.tsx",
         "actionSimulation.tsx",
         "alertCard.tsx",
         "aragonDemoPageHeader.tsx",
@@ -422,6 +423,7 @@
         "transactionListDefault.tsx",
         "transactionStatusContainer.tsx",
         "transactionStatusStep.tsx",
+        "transferAssetAction.tsx",
         "walletConnectActionDialogListener.tsx",
         "workspaceCreateAccountDialogNetwork.tsx",
         "workspaceTransactionListItem.tsx"
@@ -442,9 +444,9 @@
         "valuePopover.tsx"
     ],
     "gap-related--fixed-8": [
-        "actionComposer.tsx",
         "actionSimulation.tsx",
         "addressInput.tsx",
+        "addressInputPicker.tsx",
         "addressOutput.tsx",
         "addressesInputItem.tsx",
         "advancedDateInput.tsx",
@@ -535,6 +537,7 @@
         "alertCard.tsx"
     ],
     "gap-section--24-32": [
+        "actionFormFieldGroup.tsx",
         "landingPage.tsx",
         "permissionsListRow.tsx",
         "proposalActionsItem.tsx",
@@ -712,12 +715,14 @@
         "workspaceAccountItem.tsx"
     ],
     "inset-item-flat--fixed-12": [
+        "addressInputPicker.tsx",
         "autocompleteInputGroup.tsx",
         "autocompleteInputItem.tsx",
         "dataListFilterStatus.tsx"
     ],
     "inset-item-flat--fixed-16": [
         "actionSimulation.tsx",
+        "addressInputPicker.tsx",
         "gaugeVoterVoteDialogItem.tsx",
         "permissionsListHeader.tsx",
         "smartContractFunctionDataListItemSkeleton.tsx",
@@ -927,10 +932,13 @@
     ],
     "inset-tight--fixed-4": [
         "accordionItemContent.tsx",
+        "actionComposer.tsx",
         "actionSimulation.tsx",
+        "addressInputPicker.tsx",
         "autocompleteInputMenu.tsx",
         "dataListFilter.tsx",
         "inputFileAvatar.tsx",
+        "listboxFooter.tsx",
         "markdownText.tsx",
         "navigationDaoHome.tsx",
         "navigationTodoCount.tsx",
@@ -950,6 +958,8 @@
         "wizardDialogContainer.tsx"
     ],
     "inset-tight--fixed-8": [
+        "addressInput.tsx",
+        "addressInputPicker.tsx",
         "attachment.tsx",
         "dropdownContainer.tsx",
         "gaugeVoterVoteDialogContent.tsx",
@@ -999,6 +1009,7 @@
         "routerSelectorDialog.tsx",
         "userDialog.tsx",
         "workspaceAdminAddressBook.tsx",
+        "workspaceDeleteConfirmDialog.tsx",
         "workspaceRemoveAliasDialog.tsx"
     ],
     "supporting--chat-markdown": [
@@ -1008,6 +1019,7 @@
         "gaugeVoterGaugeListHeading.tsx"
     ],
     "supporting--compact-detail": [
+        "actionComposer.tsx",
         "adminOnboarding.tsx",
         "autocompleteInputGroup.tsx",
         "autocompleteInputItem.tsx",
@@ -1043,6 +1055,7 @@
         "workspaceMenuItem.tsx"
     ],
     "supporting--compact-meta": [
+        "addressInputPicker.tsx",
         "addressOutput.tsx",
         "alchemixSubmitVote.tsx",
         "capitalDistributorClaimDialogDetailsInfo.tsx",
@@ -1215,6 +1228,7 @@
         "dispatchDialog.tsx",
         "gaugeRegistrarGaugeListItem.tsx",
         "gaugeVoterGaugeListItem.tsx",
+        "proposalActionsItem.tsx",
         "routerSelectorDialog.tsx",
         "smartContractFunctionDataListItemStructure.tsx"
     ],

@@ -1,0 +1,182 @@
+# The "App Nightly" workflow runs the smoke suite against production (app.aragon.org) and OCC
+# (new.app.aragon.org), and the BV suite against production, every night. Each suite runs the tests
+# of the commit deployed to its environment, so it checks what changed around the app since the
+# deploy (backend, indexer, RPC, third parties), not code that is not released yet. Nobody watches a
+# scheduled run: only a problem goes to the Slack alerts channel, that is a suite that failed, was
+# flaky or could not run, or a run that could not find what is deployed.
+
+name: App Nightly
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or SHA whose tests run; empty = the commit deployed to each environment"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  # The deployed commit is the latest successful deployment of the environment. App, assistant and
+  # docs share the `production` environment, so only app tags count there; OCC is app-only and also
+  # takes deploys of main between releases (app-occ.yml).
+  deployed:
+    runs-on: ubuntu-latest
+    outputs:
+      production: ${{ steps.sha.outputs.production }}
+      occ: ${{ steps.sha.outputs.occ }}
+    steps:
+      - name: Resolve the deployed commits
+        id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          deployed() {
+            local id
+            for id in $(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=$1&per_page=100" \
+              --jq ".[] | select(.ref | startswith(\"$2\")) | .id"); do
+              if [ "$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses?per_page=1" --jq '.[0].state')" = success ]; then
+                gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq .sha
+                return
+              fi
+            done
+            echo "::error::no successful $1 deployment found" >&2
+            return 1
+          }
+          if [ -n "$REF" ]; then
+            production="$REF"
+            occ="$REF"
+          else
+            production=$(deployed production @aragon/app@)
+            occ=$(deployed occ "")
+          fi
+          echo "production=$production" >> "$GITHUB_OUTPUT"
+          echo "occ=$occ" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: deployed
+    uses: aragon/github-templates/.github/workflows/e2e.yml@v1
+    with:
+      deployment-url: https://app.aragon.org
+      environment: production
+      ref: ${{ needs.deployed.outputs.production }}
+      working-directory: apps/app
+      env-secret-refs: |
+        E2E_BYPASS_TOKEN=op://kv_app_infra/E2E_BYPASS_TOKEN/credential
+      artifact-viewer-host: gh-artifact-viewer.aragonservices.in
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  smoke-occ:
+    needs: deployed
+    uses: aragon/github-templates/.github/workflows/e2e.yml@v1
+    with:
+      deployment-url: https://new.app.aragon.org
+      environment: occ
+      ref: ${{ needs.deployed.outputs.occ }}
+      working-directory: apps/app
+      env-secret-refs: |
+        E2E_BYPASS_TOKEN=op://kv_app_infra/E2E_BYPASS_TOKEN/credential
+      artifact-viewer-host: gh-artifact-viewer.aragonservices.in
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  # Every BV job shares the test wallet and its DAO on Sepolia, so they queue on one group
+  # (app-release.yml, app-staging.yml): two at once would race on the wallet nonce.
+  bv:
+    needs: deployed
+    concurrency:
+      group: bv-wallet
+      cancel-in-progress: false
+    uses: aragon/github-templates/.github/workflows/e2e.yml@v1
+    with:
+      deployment-url: https://app.aragon.org
+      environment: production
+      ref: ${{ needs.deployed.outputs.production }}
+      mode: bv
+      working-directory: apps/app
+      timeout-minutes: 30
+      use-xvfb: true
+      env-secret-refs: |
+        E2E_FE_MM_WALLET_PASSWORD=op://kv_app_infra/E2E_FE_MM_WALLET/password
+        E2E_FE_MM_WALLET_SECRET_RECOVERY_PHRASE=op://kv_app_infra/E2E_FE_MM_WALLET/secret recovery phrase
+        E2E_BYPASS_TOKEN=op://kv_app_infra/E2E_BYPASS_TOKEN/credential
+      extra-cache-path: apps/app/.cache-synpress
+      extra-cache-key-files: |
+        apps/app/e2e/setup/wallet.setup.ts
+        apps/app/package.json
+      pre-test-command: '[ "$EXTRA_CACHE_HIT" = "true" ] || pnpm e2e:bv:wallet-cache'
+      artifact-viewer-host: gh-artifact-viewer.aragonservices.in
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  # One alert per suite that did not pass. A suite that could not run reports `failed` with no
+  # counts; a job cancelled before its tests (a newer BV run took its place in the queue) reports
+  # `cancelled`.
+  alert-smoke:
+    needs: smoke
+    if: ${{ !cancelled() && needs.smoke.result != 'skipped' && needs.smoke.outputs.result != 'passed' }}
+    uses: aragon/github-templates/.github/workflows/notify.yml@v1
+    with:
+      kind: tests
+      suite: Nightly smoke tests
+      env: production
+      result: ${{ needs.smoke.outputs.result || (needs.smoke.result == 'cancelled' && 'cancelled' || 'failed') }}
+      summary: ${{ needs.smoke.outputs.summary }}
+      report-url: ${{ needs.smoke.outputs.report_artifact_id != '' && format('https://gh-artifact-viewer.aragonservices.in/{0}/{1}/index.html', github.repository, needs.smoke.outputs.report_artifact_id) || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      op-slack-bot-token-path: op://kv_app_infra/SLACK_BOT_TOKEN/credential
+      op-slack-channel-id-path: op://kv_app_infra/SLACK_ALERTS_CHANNEL_ID/credential
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  alert-smoke-occ:
+    needs: smoke-occ
+    if: ${{ !cancelled() && needs.smoke-occ.result != 'skipped' && needs.smoke-occ.outputs.result != 'passed' }}
+    uses: aragon/github-templates/.github/workflows/notify.yml@v1
+    with:
+      kind: tests
+      suite: Nightly smoke tests
+      env: occ
+      result: ${{ needs.smoke-occ.outputs.result || (needs.smoke-occ.result == 'cancelled' && 'cancelled' || 'failed') }}
+      summary: ${{ needs.smoke-occ.outputs.summary }}
+      report-url: ${{ needs.smoke-occ.outputs.report_artifact_id != '' && format('https://gh-artifact-viewer.aragonservices.in/{0}/{1}/index.html', github.repository, needs.smoke-occ.outputs.report_artifact_id) || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      op-slack-bot-token-path: op://kv_app_infra/SLACK_BOT_TOKEN/credential
+      op-slack-channel-id-path: op://kv_app_infra/SLACK_ALERTS_CHANNEL_ID/credential
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  alert-bv:
+    needs: bv
+    if: ${{ !cancelled() && needs.bv.result != 'skipped' && needs.bv.outputs.result != 'passed' }}
+    uses: aragon/github-templates/.github/workflows/notify.yml@v1
+    with:
+      kind: tests
+      suite: Nightly BV tests
+      env: production
+      result: ${{ needs.bv.outputs.result || (needs.bv.result == 'cancelled' && 'cancelled' || 'failed') }}
+      summary: ${{ needs.bv.outputs.summary }}
+      report-url: ${{ needs.bv.outputs.report_artifact_id != '' && format('https://gh-artifact-viewer.aragonservices.in/{0}/{1}/index.html', github.repository, needs.bv.outputs.report_artifact_id) || format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+      op-slack-bot-token-path: op://kv_app_infra/SLACK_BOT_TOKEN/credential
+      op-slack-channel-id-path: op://kv_app_infra/SLACK_ALERTS_CHANNEL_ID/credential
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+
+  notify-failure:
+    needs: deployed
+    if: ${{ failure() }}
+    uses: aragon/github-templates/.github/workflows/notify.yml@v1
+    with:
+      kind: failure
+      subject: "App nightly e2e"
+      op-slack-bot-token-path: op://kv_app_infra/SLACK_BOT_TOKEN/credential
+      op-slack-channel-id-path: op://kv_app_infra/SLACK_ALERTS_CHANNEL_ID/credential
+    secrets:
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}

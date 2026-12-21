@@ -50,6 +50,7 @@ export const AlertCard: React.FC<IAlertCardProps> = (props) => {
                 alertVariantToContainerClassNames[variant],
                 className,
             )}
+            data-variant={variant}
             role="alert"
             {...otherProps}
         >

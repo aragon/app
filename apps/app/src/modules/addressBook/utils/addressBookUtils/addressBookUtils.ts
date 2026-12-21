@@ -1,6 +1,7 @@
 import {
     addressEntryKey,
     type IAddressEntry,
+    type IAddressPickerGroup,
     validateName,
 } from '@aragon/gov-ui-kit';
 import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
@@ -121,6 +122,43 @@ class AddressBookUtils {
         }
 
         return entries;
+    };
+
+    /**
+     * The groups an address field offers to pick from: the names of the current workspace, then those of each other
+     * workspace, one group per workspace in the order of the registry, each A–Z. Names are read as for the entries:
+     * a name that fails the rules, a sentinel or an unknown network is left out. A name for all networks has network 0.
+     * Every name is given: the field filters them by network and by what is typed, then shows a bounded number.
+     */
+    buildPickerGroups = (
+        workspaces: IWorkspace[],
+        currentWorkspaceId?: string,
+    ): IAddressPickerGroup[] => {
+        const current = this.getCurrentWorkspace(
+            workspaces,
+            currentWorkspaceId,
+        );
+        const ordered =
+            current == null
+                ? []
+                : [
+                      current,
+                      ...workspaces.filter(
+                          (workspace) => workspace !== current,
+                      ),
+                  ];
+
+        return ordered.map((workspace) => ({
+            id: workspace.id,
+            label: workspace.name,
+            isCurrent: workspace === current,
+            rows: this.readAliases(workspace)
+                .sort((x, y) => x.name.localeCompare(y.name))
+                .map((alias) => ({
+                    address: alias.address,
+                    chainId: this.getChainId(alias.network) ?? 0,
+                })),
+        }));
     };
 
     /**

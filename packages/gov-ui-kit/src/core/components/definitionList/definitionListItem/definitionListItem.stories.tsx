@@ -61,6 +61,22 @@ export const WithLink: Story = {
 };
 
 /**
+ * A link longer than its cell, such as an ENS name, wraps onto more lines instead of running out of the card.
+ */
+export const WithLongLink: Story = {
+    args: {
+        term: 'ENS',
+        link: { href: 'https://etherscan.io/address/0x0000000000000000000000000000000000000001' },
+        children: 'polygoncommunitytreasurywithaverylongname.dao.eth',
+    },
+    render: (props: IDefinitionListItemProps) => (
+        <div className="w-80">
+            <DefinitionList.Item {...props} />
+        </div>
+    ),
+};
+
+/**
  * Usage of the DefinitionList.Item component with a truncated long string.
  */
 export const TruncateDefinition: Story = {

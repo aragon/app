@@ -1,7 +1,13 @@
 'use client';
 
-import { AddressInput, Button, Card, InputContainer } from '@aragon/gov-ui-kit';
+import {
+    AddressOutput,
+    Button,
+    Card,
+    InputContainer,
+} from '@aragon/gov-ui-kit';
 import { useId } from 'react';
+import { useFormContext } from 'react-hook-form';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
@@ -73,6 +79,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const { trigger } = useFormContext();
     const containerId = useId();
 
     const { value, onChange, alert } = useFormField<
@@ -99,11 +106,18 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
         },
     });
 
+    // The form only validates on change once the field was touched, which a pick in a dialog never does: validate
+    // again so an error of the previous owner does not stay on the new one.
+    const handleOwnerSelected = (owner: string) => {
+        onChange(owner);
+        void trigger(`${fieldPrefix}.${name}`);
+    };
+
     const handleOpenDialog = () => {
         const params: ISafeSelectOwnerDialogParams = {
             title: dialogTitle,
             owners,
-            onOwnerSelected: onChange,
+            onOwnerSelected: handleOwnerSelected,
         };
 
         open(SafeActionDialogId.SELECT_OWNER, { params, stack: true });
@@ -117,14 +131,13 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
             label={label}
             useCustomWrapper={true}
         >
-            <Card className="w-full p-inset-surface shadow-raised">
+            <Card className="flex min-h-control-lg w-full items-center pr-control-sm pl-control-md shadow-raised">
                 {value ? (
                     <div className="flex w-full min-w-0 items-center gap-related--8-12">
-                        <AddressInput
+                        <AddressOutput
+                            address={value}
                             chainId={chainId}
-                            disabled={true}
-                            onChange={() => undefined}
-                            value={value}
+                            className="min-w-0 flex-1"
                         />
                         <Button
                             className="shrink-0"
@@ -139,7 +152,7 @@ export const SafeOwnerSelectField: React.FC<ISafeOwnerSelectFieldProps> = (
                     <Button
                         className="w-fit"
                         onClick={handleOpenDialog}
-                        size="md"
+                        size="sm"
                         variant="secondary"
                     >
                         {t(`${translationKey}.select`)}

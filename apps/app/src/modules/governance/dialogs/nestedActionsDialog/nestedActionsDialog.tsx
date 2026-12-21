@@ -1,12 +1,20 @@
 'use client';
 
 import { AlertInline, Dialog, invariant } from '@aragon/gov-ui-kit';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    type MouseEvent,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { type Network, useDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { useAllAllowedActions } from '../../api/executeSelectorsService';
 import type { IProposalActionData } from '../../components/createProposalForm';
@@ -101,9 +109,8 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
     });
     const {
         reset,
-        trigger,
-        getValues,
-        formState: { isDirty, isValid },
+        handleSubmit,
+        formState: { isDirty },
     } = methods;
 
     const requiresDecoding =
@@ -182,25 +189,19 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
     ]);
 
     const isLoadingActions = isDecoding || isLoadingAllowedActions;
-    const isSaveDisabled =
-        isLoadingActions || isPreparing || !isDirty || !isValid;
+    // Not disabled by invalid actions: Save is a submit, which shows their errors and scrolls to the first.
+    const isSaveDisabled = isLoadingActions || isPreparing || !isDirty;
 
     const handleClose = () => close(location.id);
 
-    const handleSave = async () => {
-        const isFormValid = await trigger();
-
-        if (!isFormValid) {
-            return;
-        }
-
+    const saveActions = async ({ actions }: INestedActionsFormData) => {
         setHasPrepareError(false);
         setIsPreparing(true);
 
         try {
             const preparedActions =
                 await proposalActionPreparationUtils.prepareActions({
-                    actions: getValues('actions'),
+                    actions,
                     prepareActions,
                 });
 
@@ -218,6 +219,16 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
         } finally {
             setIsPreparing(false);
         }
+    };
+
+    // A submit: with invalid actions it shows their errors and scrolls to the first, inside this dialog only (the page
+    // under it has actions named the same).
+    const handleSave = (event: MouseEvent<HTMLButtonElement>) => {
+        const dialog =
+            event.currentTarget.closest('[role="dialog"]') ?? document;
+        void handleSubmit(saveActions, (errors) =>
+            formErrorUtils.focusFirstError(errors, dialog),
+        )();
     };
 
     return (

@@ -67,6 +67,8 @@ export const ExistingConditionCard: React.FC<IExistingConditionCardProps> = (
                 <AddressInput
                     chainId={chainId}
                     className="w-full min-w-0"
+                    // A condition contract, never an account: no address book.
+                    hidePicker={true}
                     onAccept={handleAddressAccept}
                     onChange={setAddressInput}
                     value={addressInput}

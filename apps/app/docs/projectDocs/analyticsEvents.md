@@ -497,6 +497,7 @@ Never send raw error messages, stacks, revert reasons, provider payloads, callda
 | `safe_transaction_execute_failed` | The execution failed or settled with another outcome | as the start, plus either `errorClass` or `status`: `wallet_rejected`, `authority_changed`, `rejected`, `effect_missing`, `outer_revert` or `execution_failure` | Account, `safeTxHash`, `transactionHash` when there is one |
 | `address_book_contact_add`, `_edit`, `_remove` | The name is saved or removed | `network`, `all` for a name saved for all networks | |
 | `workspace_export` | The export is downloaded | | |
+| `workspace_delete` | A workspace is deleted from this browser | | |
 
 The `safe_transaction_sign_*` and `safe_transaction_execute_*` events come from both dialogs that act on a Safe transaction: `SafeTransactionDialog` (the Safe queue) and `SafeProposalTransactionDialog` (a Safe that is a body of a DAO process). The second also keeps its `transaction_*` events.
 
@@ -550,7 +551,8 @@ Each row names the component, dialog, hook or util that fires the events and the
 | `safe_transaction_create_*` | `useSafeTransactionAnalytics` | `SafeCreateTransactionDialog` |
 | `safe_transaction_sign_*`, `safe_transaction_execute_*` | `useSafeTransactionAnalytics` | `SafeTransactionDialog`, `SafeProposalTransactionDialog` |
 | `address_book_contact_*` | Dialog | `WorkspaceAliasDialog`, `WorkspaceRemoveAliasDialog` |
-| `workspace_export` | Page client | `workspaceAdminPageClient` |
+| `workspace_export` | Hook | `useExportWorkspace` |
+| `workspace_delete` | Dialog | `WorkspaceDeleteConfirmDialog` |
 
 ## Plausible dashboard declarations
 

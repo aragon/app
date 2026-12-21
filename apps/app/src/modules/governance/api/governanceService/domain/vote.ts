@@ -21,7 +21,21 @@ export interface IVote {
     /**
      * Extra information about the proposal if includeInfo is true on the query.
      */
-    proposal?: IProposal;
+    proposal?: Pick<
+        IProposal,
+        | 'id'
+        | 'transactionHash'
+        | 'proposalIndex'
+        | 'pluginAddress'
+        | 'network'
+        | 'daoAddress'
+        | 'title'
+        | 'description'
+        | 'summary'
+        | 'metadataUri'
+        | 'incrementalId'
+        | 'resources'
+    >;
     /**
      * Extra information about the parent proposal of the vote if includeInfo is true on the query.
      */

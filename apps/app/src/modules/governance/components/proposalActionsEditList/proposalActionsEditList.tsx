@@ -5,6 +5,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
+import { transferActionUtils } from '../../utils/transferActionUtils';
 import type { IProposalActionData } from '../createProposalForm';
 
 export interface IProposalActionsEditListProps {
@@ -35,13 +36,18 @@ const noOpActionsChange = () => undefined;
 
 /**
  * Renders the editable list of proposal actions shared by the proposal and
- * direct-execute action editors.
+ * direct-execute action editors. With no actions it renders nothing: the
+ * composer's "Add action" zone stands in its place.
  */
 export const ProposalActionsEditList: React.FC<
     IProposalActionsEditListProps
 > = (props) => {
     const { actionsMerged, customActionComponents, chainId, getArrayControls } =
         props;
+
+    if (actionsMerged.length === 0) {
+        return null;
+    }
 
     const expandedActions = actionsMerged
         .map((action) => action.fieldId)
@@ -54,7 +60,13 @@ export const ProposalActionsEditList: React.FC<
             onExpandedActionsChange={noOpActionsChange}
         >
             <ProposalActions.Container emptyStateDescription="">
-                {actionsMerged.map((action, index) => {
+                {actionsMerged.map((formAction, index) => {
+                    // A transfer is shown with the call it commits to, derived here and never written to the form.
+                    const action = transferActionUtils.isTransferAction(
+                        formAction,
+                    )
+                        ? transferActionUtils.withTransferCall(formAction)
+                        : formAction;
                     const functionSelector =
                         proposalActionUtils.actionToFunctionSelector(action);
 
@@ -62,7 +74,6 @@ export const ProposalActionsEditList: React.FC<
                         <ProposalActions.Item<IProposalActionData>
                             action={action}
                             actionCount={actionsMerged.length}
-                            actionFunctionSelector={functionSelector}
                             arrayControls={getArrayControls(index)}
                             CustomComponent={
                                 customActionComponents[action.type] ??
