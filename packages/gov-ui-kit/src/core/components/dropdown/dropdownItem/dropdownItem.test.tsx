@@ -24,6 +24,18 @@ describe('<Dropdown.Item /> component', () => {
         expect(screen.getByRole('menuitem')).toBeInTheDocument();
     });
 
+    it('keeps the colours of a selected item on hover', () => {
+        render(createTestComponent({ selected: true }));
+        const item = screen.getByRole('menuitem');
+        expect(item).toHaveClass('bg-surface-selected');
+        expect(item).not.toHaveClass('hover:bg-surface-hover', 'data-highlighted:bg-surface-hover');
+    });
+
+    it('gives an unselected item the hover colours', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('menuitem')).toHaveClass('hover:bg-surface-hover', 'data-highlighted:bg-surface-hover');
+    });
+
     it('renders the item icon when defined', () => {
         const icon = IconType.BLOCKCHAIN_BLOCKCHAIN;
         render(createTestComponent({ icon }));
