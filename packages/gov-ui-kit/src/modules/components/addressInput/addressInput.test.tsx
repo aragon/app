@@ -447,6 +447,18 @@ describe('<AddressInput /> component', () => {
             expect(optionTexts()).toEqual([expect.stringContaining('Audit desk')]);
         });
 
+        it('keeps the room of the Enter hint on every row and shows it on the active one only', async () => {
+            const user = userEvent.setup();
+            renderField();
+            await user.click(screen.getByRole('combobox'));
+
+            const [first] = screen.getAllByRole('option');
+            expect(within(first!).getByText('↵')).toHaveClass('invisible');
+
+            await user.keyboard('{ArrowDown}');
+            expect(within(first!).getByText('↵')).not.toHaveClass('invisible');
+        });
+
         it('moves with the arrow keys and picks with Enter, through onChange only', async () => {
             const user = userEvent.setup();
             const onChange = jest.fn();

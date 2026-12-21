@@ -140,7 +140,9 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
                             />
                         </button>
                     ) : (
-                        isActive && <KeyHint>↵</KeyHint>
+                        // On every row, shown on the active one only: its room stays, so the address never moves and
+                        // lines up with the recent rows, whose remove button holds the same room.
+                        <KeyHint className={classNames({ invisible: !isActive })}>↵</KeyHint>
                     )}
                 </span>
             </div>

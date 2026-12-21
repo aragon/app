@@ -47,4 +47,12 @@ describe('<AutocompleteInputItem /> component', () => {
             screen.getByRole('option').getAttribute('aria-selected'),
         ).toBeTruthy();
     });
+
+    it('keeps the room of the enter hint on every row and shows it on the active one only', () => {
+        const { rerender } = render(createTestComponent({ isActive: false }));
+        expect(screen.getByText('↵')).toHaveClass('invisible');
+
+        rerender(createTestComponent({ isActive: true }));
+        expect(screen.getByText('↵')).not.toHaveClass('invisible');
+    });
 });
