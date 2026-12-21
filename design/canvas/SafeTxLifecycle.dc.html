@@ -17,6 +17,8 @@
 <style>
 body{margin:0}
 .ws-sum-host{flex:1 1 0;min-width:0}
+/* a definition-list value while it loads, as the kit's ActionSimulation shows "Simulating" */
+.ws-loading-value{display:flex;align-items:center;gap:8px;color:var(--guk-text-accent-primary)}
 .ws-sum-host>*{display:block;width:100%}
 /* the panel sits above the dialog's blurred overlay (z 20) and the dialog (z 30), so it stays readable while a dialog is open */
 .lc-shell{display:flex;align-items:stretch;min-height:100vh;background:var(--guk-color-neutral-50, #f7f8fa)}
@@ -817,7 +819,7 @@ class Component extends DCLogic {
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       statusLabel: t.exec ? 'Executed' : signers.length >= w.threshold ? 'Executable' : 'Active', statusVariant: t.exec ? 'success' : 'info',
       // the card reads the transaction from the queue and renders nothing once it is gone: executed, cancelled, or deleted and re-read
-      pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection && !unrecorded, actionsError: unrecorded && !PROPOSED, actionsLoading: unrecorded && PROPOSED, totalActions: unrecorded ? null : 1, hasSimulation: !rejection,
+      pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection && !unrecorded, actionsError: unrecorded && !PROPOSED, actionsLoading: unrecorded && PROPOSED, totalActions: unrecorded ? (PROPOSED && window.React ? window.React.createElement('span', { className: 'ws-loading-value' }, window.React.createElement(kit.Spinner, { size: 'md', variant: 'primary' }), 'Loading') : null) : 1, hasSimulation: !rejection,
       progress: (signers.length / n) * 100, threshold: (w.threshold / n) * 100, showStatus: signers.length < w.threshold,
       progressDescription: { value: signers.length, text: 'of ' + n + ' members' },
       tab: t.id === this.sit().focus ? this.sit().tab || 'BREAKDOWN' : 'BREAKDOWN',
