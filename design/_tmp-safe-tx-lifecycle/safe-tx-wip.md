@@ -8,7 +8,7 @@ The recommendations live in `safe-tx-lifecycle-recommendations.md`, the analysis
 1. **By surface** (in progress). Go through the brief's surfaces S1–S12 and design each one.
    - Done: S9 Safe transaction stepper, S7 actions area
    - Temporary solution: S8 Transaction details (Settings tab)
-   - Not started, sections below: S3 approval card, S4 card buttons, S5 status line, S10 create flow
+   - Not started, sections below: entry points (#2, #12), S3 approval card, S4 card buttons, S5 status line, S10 create flow
    - Not started: S1 list structure, S2 row header, S6 simulation, S11 eligibility, S12 executed row
 2. **By flow.** Walk F1–F7 end to end on the proposed page and fix what breaks between surfaces.
 3. **Contradictions.** Go through the brief's section 6, plus "Recommendations we went back on" below.
@@ -96,6 +96,22 @@ Moved out of this section, because they are not about the array or its actions:
 - [ ] **#26, the proper place.** The Settings tab is not the right home (it describes the Safe, not one transaction, and an executed transaction has no approval card). Not designed.
 - [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
 
+## Entry points (create and execute, approve and execute): not started
+
+What the owner clicks when their own signature is the last one the transaction needs, so that signing can also execute it. Two cases, #2 and #12. The dialog for both is built: the stepper's transaction variant has an "approve and execute" mode. Nothing on the page opens it yet.
+
+**Create and execute (#2)**
+
+- [ ] **#2, the wizard.** On a Safe that needs one approval, the wizard says your approval is the only one needed. The copy is not written.
+- [ ] **#2, the button.** Offer to execute as part of creating. Today "Create transaction" only queues it ("Queue transaction", ending on "Executable" and "Done"), and the owner executes from the Transactions list as a second step.
+
+**Approve and execute (#12)**
+
+- [ ] **#12, the button.** When your approval is the last one needed, the card offers "Approve and execute" as one wallet transaction instead of approving and then executing.
+- [ ] **#12, the line under the card.** "Your approval is the last one needed."
+
+#2 and #12 answer the same situation in two ways (a second step after creating, or one merged wallet transaction). See "Contradictions to look through at the end".
+
 ## Approval card (S3, S4, S5): not started
 
 The card inside the expanded transaction: the approval count, the Breakdown, Votes and Settings tabs, the Approve, Reject and Execute buttons, and the line under the card. Built so far: the yellow buttons, the eligibility check behind the buttons, and the temporary rows in the Settings tab.
@@ -120,12 +136,10 @@ The card inside the expanded transaction: the approval count, the Breakdown, Vot
 - [x] **#44.** When a rejection is already queued, Reject adds your approval to it. Same as #44 in the stepper checklist.
 - [ ] **#13.** A connected wallet that is not an owner keeps the buttons, and Approve opens the eligibility dialog built for #32. Today that wallet sees no buttons, so nothing opens.
 - [ ] **#37.** Once the approvals are in, Execute is offered to any connected wallet, owner or not. Today a non-owner sees no Execute button.
-- [ ] **#12.** When your approval is the last one needed, the card offers "Approve and execute" as one wallet transaction instead of approving and then executing. The stepper has this mode, but no button on the card opens it.
 
 **Under the card**
 
 - [ ] **#11.** After you approved, a line says how many more are needed and who can give them: "Waiting for 2 more approvals, from kofi-mensah.eth, lenaweber.eth, tomas-ruiz.eth or yuki-sato.eth".
-- [ ] **#12.** "Your approval is the last one needed."
 - [ ] **#34.** Do not add "You have not approved". Explore whether #33 shows "You approved" instead. The audit log it also asks for is the #34, #49 line under Transaction details.
 - [ ] **#35.** A warning, "NCS-12 must run first.", linking the transaction the Safe runs next (not the one directly in front). The recommendation does not say where it sits. Its "Blocked" tag belongs to the row header (S2) and the Queue and History split to the list (S1).
 - [ ] **#36.** Same as #35, reading "Transaction 12 must run first" with no link.
@@ -139,7 +153,6 @@ The "Create transaction" wizard page, the dialog it opens, and what the owner se
 
 - [x] **#1.** Keep as is: the page with the actions filled in and its "Create transaction" button.
 - [x] **#14, #32.** "New transaction" connects a wallet if there is none, then checks eligibility; a non-owner gets "Not eligible to create a transaction" and the wizard's dialog never opens. Same as #32 in the stepper checklist.
-- [ ] **#2.** On a Safe that needs one approval, the wizard says your approval is the only one needed. The copy is not written.
 - [ ] **#3.** "kofi-mensah.eth already approved this transaction on chain (1 of 3)." was written for the review dialog, which is gone. Decide whether the wizard shows it or nothing does.
 - [ ] **#46.** Once people can choose a number, the create flow shows when a number is already taken and warns before skipping one (#36). Choosing a number is not designed.
 
@@ -150,7 +163,6 @@ The "Create transaction" wizard page, the dialog it opens, and what the owner se
 
 **Right after creating**
 
-- [ ] **#2.** On a Safe that needs one approval, offer to execute right after creating. Today nothing offers it and the owner executes from the Transactions list as a second step. Creating and executing in one step is not designed yet.
 - [ ] **The new row.** The list shows the new transaction at once. Same as the List (S2) line under "Found while building the stepper".
 
 ## Recommendations we went back on
