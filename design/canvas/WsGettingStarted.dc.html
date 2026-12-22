@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Getting started</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -18,7 +21,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider">
 <div class="app-page">
   <dc-import name="WizardNav" wizard-name="Getting started" exit-href="Landing.dc.html" hint-size="100%,91px"></dc-import>
   <main class="gs-main">
@@ -44,6 +47,7 @@ body{margin:0}
   </main>
   <a id="gs-open-workspace" href="Workspace.dc.html?wallet=connected&welcome=1" class="gs-hidden-link" tabindex="-1" aria-hidden="true">Open workspace</a>
 </div>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
@@ -63,7 +67,11 @@ class Component extends DCLogic {
     if (this.state.busy) return;
     this.setState({ busy: kind });
     // Leaves through a link (as Landing does), so the canvas treats it as a prototype link, not the document navigating itself.
-    this.t2 = setTimeout(() => { const a = document.getElementById('gs-open-workspace'); if (a) a.click(); }, 800);
+    // Right after the click, as Landing and Explore do: a canvas did not follow the link when it came 800 ms later, and the
+    // frame sat on its spinner. A canvas outside Play shows the workspace in its own frame and leaves this one open, so the
+    // buttons come back.
+    setTimeout(() => { const a = document.getElementById('gs-open-workspace'); if (a) a.click(); }, 0);
+    this.t2 = setTimeout(() => this.setState({ busy: '' }), 1500);
   }
   renderVals() {
     const s = this.state, n = s.picked.length;

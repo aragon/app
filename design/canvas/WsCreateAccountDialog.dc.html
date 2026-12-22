@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Create account dialog</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -61,8 +63,8 @@
           <div class="ca-signers">
             <x-import component-from-global-scope="GovUiKit.InputContainer" id="ca-signers" label="Signers" help-text="Wallets that can approve the transactions of this account." use-custom-wrapper="{{yes}}"></x-import>
             <sc-for list="{{members}}" as="m" hint-placeholder-count="1">
-              <x-import component-from-global-scope="GovUiKit.Card" class-name="ca-signer">
-                <x-import component-from-global-scope="GovUiKit.AddressInput" class-name="w-full min-w-0" placeholder="ENS or 0x…" value="{{m.address}}" alert="{{m.alert}}" on-change="{{m.change}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Card" class-name="ca-signer shadow-raised">
+                <x-import component-from-global-scope="GovUiKit.AddressInput" class-name="w-full min-w-0" placeholder="ENS or 0x…" chain-id="{{chainId}}" value="{{m.address}}" alert="{{m.alert}}" on-change="{{m.change}}" on-accept="{{m.accept}}"></x-import>
                 <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="CLOSE" class-name="ca-signer__remove" disabled="{{m.onlyOne}}" on-click="{{m.remove}}" aria-label="Remove signer"></x-import>
               </x-import>
             </sc-for>
@@ -208,18 +210,21 @@ class Component extends DCLogic {
         onAdd: () => this.setState((st) => ({ resources: st.resources.concat([{ url: '', name: '', touched: false }]) }))
       },
       // signers
+      chainId: window.AddressBook ? AddressBook.chainIdOf(net.name) : 1,
       members: s.members.map((m, i) => {
         const err = this.memberError(i);
         return {
           address: m.address, onlyOne: total <= 1,
           alert: err ? { message: err, variant: 'critical' } : undefined,
           change: (v) => this.setState((st) => ({ members: st.members.map((x) => (x.id === m.id ? { ...x, address: v || '' } : x)) })),
+          // A name still being looked up when its field was left: its address replaces it once known.
+          accept: (v) => { if (v && v.address && !this.isAddr(m.address) && (document.activeElement || {}).tagName !== 'TEXTAREA') this.setState((st) => ({ members: st.members.map((x) => (x.id === m.id ? { ...x, address: v.address } : x)) })); },
           remove: () => this.setState((st) => { const next = st.members.filter((x) => x.id !== m.id); return { members: next, threshold: Math.min(st.threshold, next.length) }; })
         };
       }),
       addMember: () => this.setState((st) => ({ members: st.members.concat([{ id: this.uid++, address: '' }]) })),
       approvalsVm: {
-        id: 'ca-approvals', label: 'Approvals', helpText: 'How many signers must approve a transaction before it can be executed.',
+        id: 'ca-approvals', label: 'Approvals', hideInputLabel: true, helpText: 'How many signers must approve a transaction before it can be executed.',
         value: threshold, min: 1, total, valueLabel: String(threshold), totalLabel: threshold + ' of ' + total + ' must approve',
         onChange: (v) => this.setState({ threshold: Math.max(1, Math.min(total, Number(v) || 1)) })
       },

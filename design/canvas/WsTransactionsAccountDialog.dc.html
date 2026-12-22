@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Select account dialog</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -15,6 +17,7 @@
 <x-dc>
 <helmet><style>body{margin:0}</style></helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<sc-if value="{{pickAccount}}" hint-placeholder-val="{{true}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Select an account" hidden-description="{{description}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select an account" description="{{description}}" on-close="{{close}}"></x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Content">
@@ -26,7 +29,7 @@
       <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" badge="{{netBadge}}"></x-import>
       <div class="ws-acc-item__text">
         <span class="ws-acc-item__name">{{a.name}}</span>
-        <span class="ws-acc-item__meta"><span class="ws-acc-item__net">Ethereum</span><span class="ws-acc-item__addr">{{a.address}}</span></span>
+        <span class="ws-acc-item__meta"><span class="ws-acc-item__net">Ethereum</span><span class="ws-acc-item__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.full}}" chain-id="{{one}}" mode="address" name="{{a.given}}"></x-import></span></span>
       </div>
       <x-import component-from-global-scope="GovUiKit.Tag" label="{{a.type}}" variant="{{a.tagVariant}}" class-name="shrink-0"></x-import>
     </div>
@@ -38,57 +41,64 @@
 </x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
 </x-import>
+</sc-if>
+<sc-if value="{{pickProcess}}" hint-placeholder-val="{{false}}">
+<dc-import name="WsSelectProcessDialog" account="{{selected}}" flow="{{processFlow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-back="{{back}}" on-close="{{close}}" hint-size="0px,0px"></dc-import>
+</sc-if>
 </x-import>
-<a id="wstx-create-link" class="cdf-hidden-link" href="SafeTransactionFlow.dc.html" tabindex="-1" aria-hidden="true">Create transaction</a>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onSelect":{"editor":null},"variant":{"editor":"text","default":"transaction"},"$preview":{"width":1440,"height":900}}'>
-// Select-account dialog of "New transaction" on the workspace transactions page (apps/app: modules/workspace/dialogs/workspaceSelectAccountDialog +
-// workspaceSelectAccountDialogItem, variant 'transaction'). PART of WsTransactions and WsAssets. Props: onClose(), variant ('transaction', or 'receive' from the
-// Assets page's Receive: every account can be picked and "Next" calls onSelect(accountId), which opens the Deposit dialog in place of this one).
-// Rows: every account of the workspace, those the connected wallet cannot execute on dimmed, sorted last, with "Not eligible". The mock wallet
-// owns the Northstar Council Safe and holds no execute permission on a DAO, so only the Safe can be picked. "Next" goes to
-// SafeTransactionFlow.dc.html (the app routes a Safe to create/transaction; a DAO would go to create/execute), through a hidden real link.
+<script type="text/x-dc" data-dc-script data-props='{"wallet":{"editor":null},"onConnect":{"editor":null},"page":{"editor":null},"preset":{"editor":null},"onClose":{"editor":null},"onSelect":{"editor":null},"variant":{"editor":"text","default":"transaction"},"$preview":{"width":1440,"height":900}}'>
+// Select-account dialog of "New transaction" and "Send" (apps/app: modules/workspace/dialogs/workspaceSelectAccountDialog +
+// workspaceSelectAccountDialogItem, hooks/useWorkspaceCreateProposalFlow). PART of WsTransactions and WsAssets.
+// Props: onClose(), wallet, onConnect(), page ('transactions' | 'assets', the page to come back to), preset ('transfer' from Send: the flow opens
+//   with a Transfer added), variant ('transaction', or 'receive' from the Assets page's Receive: every account can be picked and "Next" calls
+//   onSelect(accountId), which opens the Deposit dialog in place of this one).
+// Rows: every account of the workspace; those that cannot be picked are dimmed, sorted last, with "Not eligible". A DAO can always be picked, as
+// what it creates is a proposal. The Safe can be picked only by one of its owners, which the mock wallet (nadia.eth) is once connected.
+// "Next": the Safe goes to SafeTransactionFlow.dc.html; a DAO opens WsSelectProcessDialog in place of this one, whose "Back" returns here
+// with the account still picked. Not drawn: the direct execute flow of a wallet with execute permission on a DAO (the mock wallet has none).
 const ACCOUNTS = [
-  { id: 'safe', name: 'Northstar Council Safe', avatar: 'assets/safeWallet.png', type: 'Safe', address: '0x515f…02e2', eligible: true },
-  { id: 'meridian', name: 'Meridian DAO', avatar: 'assets/mock/avatar/meridian.svg', type: 'DAO', address: '0xc8c3…bcde', eligible: false },
-  { id: 'atlas', name: 'Atlas Grants Council', avatar: 'assets/mock/avatar/atlas.svg', type: 'DAO', address: '0x3115…d368', eligible: false },
-  { id: 'northstar', name: 'Northstar Protocol', avatar: 'assets/mock/avatar/northstar.svg', type: 'DAO', address: '0xa767…a063', eligible: false },
+  { id: 'meridian', name: 'Meridian DAO', avatar: 'assets/mock/avatar/meridian.svg', type: 'OSx', full: '0xc8c322384903ee8f11f511b71d0504237886bcde' },
+  { id: 'atlas', name: 'Atlas Grants Council', avatar: 'assets/mock/avatar/atlas.svg', type: 'OSx', full: '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368' },
+  { id: 'northstar', name: 'Northstar Protocol', avatar: 'assets/mock/avatar/northstar.svg', type: 'OSx', full: '0xa767846912853e30403f3efb946a5250e8e6a063' },
+  { id: 'safe', name: 'Northstar Council Safe', avatar: 'assets/safeWallet.png', type: 'Safe', full: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2' },
 ];
 class Component extends DCLogic {
-  state = { selected: '' };
+  state = { selected: '', process: false };
   close = () => { if (typeof this.props.onClose === 'function') this.props.onClose(); };
   next = () => {
-    if (this.props.variant === 'receive') {
-      // Receiving opens the Deposit dialog of the account picked, in place of this one.
-      if (this.state.selected !== '' && typeof this.props.onSelect === 'function') this.props.onSelect(this.state.selected);
-      return;
-    }
-    if (this.state.selected !== 'safe') return;
-    const a = document.getElementById('wstx-create-link');
-    if (a) a.click();
+    if (this.state.selected === '') return;
+    if (this.props.variant !== 'receive') { this.setState({ process: true }); return; }
+    // Receiving opens the Deposit dialog of the account picked, in place of this one.
+    if (typeof this.props.onSelect === 'function') this.props.onSelect(this.state.selected);
   };
+  back = () => this.setState({ process: false });
   renderVals() {
-    const sel = this.state.selected;
-    // Variant 'receive' (the Assets page's Receive): every account can be picked, as a deposit needs no permission.
-    const receive = this.props.variant === 'receive';
+    const p = this.props, sel = this.state.selected;
+    const receive = p.variant === 'receive';
+    // What the flow gets on its link: where to come back to, and the action to start with.
+    const flow = 'scope=all&page=' + (p.page || 'transactions') + (p.preset ? '&actions=' + p.preset : '');
     // The network logo is the Avatar's `badge` prop, which takes an element, so it is built here.
     const netBadge = window.React.createElement('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
+    const rows = ACCOUNTS.map((a) => ({ ...a, eligible: receive || a.id !== 'safe' || p.wallet === 'connected' }));
     return {
-      yes: true, netBadge,
-      description: receive ? 'Select the account you want to receive assets on.' : 'Select the account you want to create a transaction for.',
-      accounts: ACCOUNTS.map((a0) => ({ ...a0, eligible: receive || a0.eligible })).map((a) => ({
-        ...a,
+      yes: true, one: 1, netBadge,
+      description: receive ? 'Select the account you want to receive assets on.' : 'Select the account you want to create a transaction for. For a DAO, it is created as a proposal.',
+      accounts: rows.filter((a) => a.eligible).concat(rows.filter((a) => !a.eligible)).map((a) => ({
+        ...a, name: window.AddressBook.accountName(a.full, 1, a.name, 'meridian'), given: window.GovUiKit.addressName(a.name, 'osx'),
         disabled: !a.eligible,
-        tagVariant: a.type === 'DAO' ? 'primary' : 'neutral',
+        tagVariant: a.type === 'OSx' ? 'primary' : 'neutral',
         itemClass: 'ws-acc-row ' + (!a.eligible ? 'ws-acc-item--disabled' : sel === a.id ? 'ws-acc-item--active' : ''),
         leadClass: a.eligible ? 'ws-acc-item__lead' : 'ws-acc-item__lead ws-acc-item__lead--dimmed',
         pick: () => { if (a.eligible) this.setState({ selected: a.id }); },
       })),
-      primary: { label: 'Next', onClick: this.next, disabled: sel === '' },
+      primary: sel === 'safe' && !receive ? { label: 'Next', href: 'SafeTransactionFlow.dc.html?from=workspace&account=safe&' + flow } : { label: 'Next', onClick: this.next, disabled: sel === '' },
       secondary: { label: 'Cancel', onClick: this.close },
       close: this.close,
       openChange: (o) => { if (!o) this.close(); },
       rootProps: { onOpenAutoFocus: (e) => e.preventDefault() },
+      pickAccount: !this.state.process, pickProcess: this.state.process,
+      selected: sel, processFlow: flow + '&start=actions', wallet: p.wallet, connect: p.onConnect, back: this.back,
     };
   }
 }

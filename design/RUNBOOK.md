@@ -390,11 +390,13 @@ account avatars the kit's new `badge` prop; with the canvas's kit, zero badges r
 (`values`, for `environment`, with `except` overriding). Read the current values from `feature-flags.json` in
 `aragon/app-cms` (`main`): interactively from
 `https://raw.githubusercontent.com/aragon/app-cms/main/feature-flags.json`, in CI from
-`design/.runtime/feature-flags.json`, which the job fetches. A flag's value is its value for `environment`, else its
-`production` value, else `defaultValue` in `apps/app/src/shared/featureFlags/featureFlags.constants.ts`; then apply
-`except`. For every flag whose value differs from `values`, find what it gates
+`design/.runtime/feature-flags.json`, which the job fetches. A flag's value is resolved as the app does
+(`resolveFlagValue.ts`): the CMS value for `environment`, else the `environments` value for it in
+`apps/app/src/shared/featureFlags/featureFlags.constants.ts`, else the CMS `production` value, else the code's, else
+`defaultValue`; then apply `except`. *Do not skip the code's own value: the Sio flags are on for OCC only there, and
+the December catch-up missed them.* For every flag whose value differs from `values`, find what it gates
 (`grep -rn "isEnabled('<flag>')\|'<flag>'" apps/app/src`) and add ledger rows for each part that draws it. Update
-`values` once the parts match. *A flag change is not in any app diff: on 25 November the Automation section and the
+`values`, and the same values in `canvas/flags.js`, once the parts match. *A flag change is not in any app diff: on 25 November the Automation section and the
 existing-conditions option were only found because the designer pointed at `app-cms`.*
 
 ### 6. Report to the person

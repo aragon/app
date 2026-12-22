@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>DAO governance process</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -18,6 +19,10 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<sc-if value="{{isCouncil}}" hint-placeholder-val="{{no}}">
+<dc-import name="DaoCouncilProcess" account-crumb="{{councilCrumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" hint-size="100%,900px"></dc-import>
+</sc-if>
+<sc-if value="{{isOwn}}" hint-placeholder-val="{{yes}}">
       <div class="page-container" onClick="{{click}}">
         <header class="page-header">
           <div class="app-container page-header__inner">
@@ -111,7 +116,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               </div>
@@ -123,7 +128,7 @@ body{margin:0}
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="October 2025"></x-import>
                 </x-import>
                 <div class="process-details__uninstall">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" href="#">Uninstall process</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{open.uninstall}}">Uninstall process</x-import>
                   <p class="process-details__info">Proposals of this type can't be executed once this process is uninstalled.</p>
                 </div>
               </div>
@@ -131,13 +136,18 @@ body{margin:0}
           </aside>
         </div>
       </div>
+</sc-if>
+<dc-import name="DaoSettingsDialogs" account="meridian" process="mgp" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"process":{"editor":"text","default":"mgp"},"on-nav":{"editor":null},"wallet":{"editor":null},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"account-crumb":{"editor":null},"process":{"editor":"text","default":"mgp"},"on-nav":{"editor":null},"wallet":{"editor":null},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
 // DAO governance process details (apps/app: modules/settings/pages/daoProcessDetailsPage/daoProcessDetailsPageClient.tsx).
 // Lifted from SettingsProcess. Prop `process` is the slug; Meridian has one process (mgp), so any slug shows it, with the
-// slug upper-cased as the breadcrumb and Process key. The Uninstall button leads nowhere (href="#"): flow not built.
+// slug upper-cased as the breadcrumb and Process key. The Uninstall button opens DaoSettingsDialogs.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
+  state = { flow: '' };
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;
@@ -149,8 +159,12 @@ class Component extends DCLogic {
     const day = 24 * 60 * 60 * 1000;
     const rel = GovUiKit.formatterUtils.formatDate(Date.now() - 2 * day, { format: GovUiKit.DateFormat.RELATIVE }) || '';
     const [lastValue, unit] = rel.split(' ');
-    const key = String(this.props.process || 'mgp').toUpperCase();
+    const council = String(this.props.process || '').toLowerCase() === 'mcm', key = 'MGP';
     return {
+      isCouncil: council, isOwn: !council, councilCrumb: this.props.accountCrumb,
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); },
       click: this.click,
       yes: true,
       no: false,
@@ -159,7 +173,7 @@ class Component extends DCLogic {
       lastValue,
       lastUnit: unit ? unit + ' ago' : '',
       openBodies: ['mgp'],
-      breadcrumbs: [{ href: '#nav:settings', label: 'Settings' }, { label: key }],
+      breadcrumbs: [...accountCrumb(this), { href: '#nav:settings', label: 'Settings' }, { label: key }],
       pluginLink: { href: 'https://etherscan.io/address/0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', isExternal: true, isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412' },
       tokenLink: { href: 'https://etherscan.io/token/0xc6cf3058f8fd5eb7074109b3b531364a4af59dae', isOnchainEntity: true },

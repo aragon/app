@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas DAO governance process page</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -94,7 +95,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               </div>
@@ -106,7 +107,7 @@
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="March 2026"></x-import>
                 </x-import>
                 <div class="process-details__uninstall">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md">Uninstall process</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{open.uninstall}}">Uninstall process</x-import>
                   <p class="process-details__info">Proposals of this type can't be executed once this process is uninstalled.</p>
                 </div>
               </div>
@@ -114,9 +115,10 @@
           </aside>
         </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="atlas" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"account-crumb":{"editor":null},"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
 // PART of the Atlas Grants Council prototype (AtlasDao.dc.html). Props: onNav(target), wallet, onConnect. Lifted from MsSettingsProcess (process agc; the process prop is ignored, the DAO has one process).
 // Governance process details (apps/app: modules/settings/pages/daoProcessDetailsPage/daoProcessDetailsPageClient.tsx).
 // Governance process: createProcessForm GovernanceBodyField (readOnly, open accordion) with GovernanceBodyInfo in the
@@ -124,7 +126,10 @@
 // The app gives ItemContent open-state flex/gap classes the kit stylesheet lacks; with one child they change nothing, so
 // they are left out. DaoProcessAllowedActions (no condition = unrestricted empty state); aside: DaoProcessDetailsInfo.
 // Mock data: design/baseline-check/data.cjs (Atlas Grants Council, plugin AGC).
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
+  state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -136,7 +141,7 @@ class Component extends DCLogic {
   baseVals() {
     const day = 24 * 60 * 60 * 1000;
     // The last proposal is two days old (stat "2 days ago", formatted like the app: value + unit suffix).
-    const rel = GovUiKit.formatterUtils.formatDate(Date.now() + 23.3 * 3600 * 1000, { format: GovUiKit.DateFormat.RELATIVE }) || '';
+    const rel = GovUiKit.formatterUtils.formatDate(Date.now() - 2 * 24 * 3600 * 1000, { format: GovUiKit.DateFormat.RELATIVE }) || '';
     const [lastValue, unit] = rel.split(' ');
     return {
       yes: true,
@@ -145,7 +150,7 @@ class Component extends DCLogic {
       lastValue,
       lastUnit: unit ? unit + ' ago' : '',
       openBodies: ['agc'],
-      breadcrumbs: [{ href: '#nav:settings', label: 'Settings' }, { label: 'AGC' }],
+      breadcrumbs: [...accountCrumb(this), { href: '#nav:settings', label: 'Settings' }, { label: 'AGC' }],
       pluginLink: { href: 'https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae', isExternal: true, isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x145a7ae04cba403de6e76cd3eb13de56deb884cdfb97af3e9de4f224aa7952c3' },
       tokenLink: { href: 'https://etherscan.io/token/0xc6cf3058f8fd5eb7074109b3b531364a4af59dae', isOnchainEntity: true },
@@ -153,7 +158,14 @@ class Component extends DCLogic {
       settingsIllustration: { object: 'SETTINGS' }
     };
   }
-  renderVals() { return Object.assign({ click: this.click }, this.baseVals()); }
+  renderVals() {
+    return Object.assign({
+      click: this.click,
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); }
+    }, this.baseVals());
+  }
 }
 </script>
 </body>

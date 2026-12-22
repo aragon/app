@@ -15,11 +15,17 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 
 | Path | What it is |
 | --- | --- |
-| `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (114 files) |
+| `canvas/*.dc.html` | Seventeen prototypes and the parts they are built from (128 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
+| `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
+| `canvas/address-book.js` | The address book every prototype shares: saved names, DAO and ENS names, recent addresses. Feeds the kit's address popover and address field |
+| `canvas/action-views.js` | The app's own view of an action in a read-only action card: a transfer opens on the basic view (`AssetTransfer`), with Decoded and Raw under "View action as" |
+| `canvas/form-errors.js` | Goes to the first error of a form on a failed submit. Loaded by the wizards |
+| `canvas/links.js` | Carries the details of a link between two prototypes (`X.dc.html?account=atlas`), which a canvas drops. Loaded by every prototype |
+| `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. It also loads Inter, the Sio typeface, from the kit. Loaded by every prototype |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |
-| `canvas-layout.json` | The source of the layout: the prototypes, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
+| `canvas-layout.json` | The source of the layout: the pages, and the prototypes on each, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
 | `canvas/assets/mock/` | Mock DAO avatars and token logos |
 | `app-assets.json` | Images the prototypes show that belong to the app (chain logos), by path in the repo |
 | `canvases/prototypes.json` | Which canvas these files are published to, each image's upload on it, the kit version, and the app commit the prototypes were built from |
@@ -42,8 +48,8 @@ The prototypes:
 - `CreateDaoFlow.dc.html`: the create DAO wizard, with validation and a simulated publish transaction.
 - `WsGettingStarted.dc.html`: Getting started, the first-time path after connecting with no workspace: picking the
   accounts to start with, or creating one.
-- `CreateProposalFlow.dc.html`: the create proposal wizard for the token-voting DAO: describe, add a transfer action,
-  simulate, settings, publish.
+- `CreateProposalFlow.dc.html`: the create proposal wizard for the token-voting DAO: describe, add actions
+  with the action composer, simulate, settings, publish.
 - `SafeFlow.dc.html`: a Safe account page: balances, owners, pending transactions, review, approve and execute.
 - `AtlasDao.dc.html`: the multisig mock DAO (Atlas Grants Council): all its pages, approving and executing a proposal.
 - `NorthstarDao.dc.html`: the multi-stage mock DAO (Northstar Protocol): all its pages, body tabs on members, proposal
@@ -53,8 +59,8 @@ The prototypes:
 - `Workspace.dc.html`: a workspace holding the three mock DAOs and a Safe. All-accounts overview, to-dos, proposals,
   members, assets and transactions; the account selector; each account's pages, which are the same part files the
   DAO prototypes use; the Safe's dashboard and pending transactions.
-- `SafeTransactionFlow.dc.html`: creating a Safe transaction from the workspace: add a contract, add an action,
-  review, sign.
+- `SafeTransactionFlow.dc.html`: creating a Safe transaction from the workspace: add actions with the
+  action composer (transfers, contract calls, the Safe's owner actions), simulate, review, sign.
 - `WrapFlow.dc.html`: wrapping and unwrapping a governance token, on the members page of a sample DAO.
 - `LockFlow.dc.html`: lock-to-vote on a sample DAO: locking, unlocking, voting, and the dialogs between them.
 
@@ -73,16 +79,15 @@ feature flags of the OCC environment** (new.app.aragon.org), not what users of a
   "Catch up with main", has the procedure.
 - **Feature flags:** OCC's values, with one exception: `gateAdvancedGovernance` is off (OCC has it on), so the
   governance designer's Advanced option is not gated; its tweak `advancedGated` shows the gated version. The values
-  come from `feature-flags.json` in the `aragon/app-cms` repository (`main`), where OCC takes production's value for
-  any flag it does not set. As of 25 November that means:
+  come from `feature-flags.json` in the `aragon/app-cms` repository (`main`) and from the app's own flag definitions,
+  resolved as `RUNBOOK.md` step 5b says. `canvas/flags.js`, which every prototype loads, holds the same values and
+  turns on the Sio colour, typography and spacing. As of 22 December that means:
 
   | | Flags |
   | --- | --- |
-  | On | `workspaces`, `linkedAccount`, `governanceDesigner`, `osxUpdates`, `aragonProfiles`, `supportChat`, `supportChatDocs`, `helpCenter`, `telegramSubscription` |
-  | Off | `capitalFlowAutomation` (no Automation section in DAO settings), `existingProposalCreationCondition` (no existing conditions in the governance designer), `safeAccountPage`, `domainMemberList`, `gateAdvancedGovernance` (the exception), and the developer-only `debugPanel`, `useMocks` |
+  | On | `workspaces`, `linkedAccount`, `governanceDesigner`, `osxUpdates`, `aragonProfiles`, `supportChat`, `supportChatDocs`, `helpCenter`, `telegramSubscription`, `sioColour`, `sioTypography`, `sioSpacing` |
+  | Off | `capitalFlowAutomation` (no Automation section in DAO settings), `existingProposalCreationCondition` (no existing conditions in the governance designer), `domainMemberList`, `gateAdvancedGovernance` (the exception), and the developer-only `debugPanel`, `useMocks` |
 
-  `safeAccountPage` being off means the standalone Safe account page (`SafeFlow.dc.html`) is not reachable in that
-  build. The frame is kept because the page is real code behind a flag; the Safe inside the workspace is reachable.
   The flag values are read when a catch-up runs, not continuously: check `app-cms` when in doubt.
 - **Data:** mock data written for this, not any real DAO.
 
@@ -101,8 +106,10 @@ transaction: three agents. Create proposal and voting were ported from older pro
 
 ## Layout of the canvas
 
-The first page, Prototypes, has one frame per prototype in five rows: Start here, A DAO (one per governance type),
-Workspace and Safe, Creating things, Token mechanics. The second page, Parts, holds the files the prototypes are
+The first page, Flows, has one flow per frame, in five rows: Setup (the landing page, getting started, Explore),
+Workspace Setup, Accounts (the three DAOs and the Safe), Creation, Token Panel. The landing page sits with the frames
+it leads to, so following its links does not change page. The second, Reference, has the three sheets of states (`AddressStates`,
+`WorkspaceStates`, `FormStates`), which are not screens of the app. The last page, Parts, holds the files the prototypes are
 built from, in a titled row per group of prototypes with the shared parts first. The canvas shows every file as a
 frame, so the parts have to sit somewhere; they are also where a page or dialog is edited. After adding or removing a canvas file, run `node design/publish/layout-canvas.cjs`: it rewrites
 `canvas/canvas.json` and fails if a file is mounted by no prototype.
@@ -151,19 +158,55 @@ on a canvas", says what to do when a canvas's copy falls behind.
   in the local check; whether the canvas keeps it when following a link between frames is not confirmed. If it does
   not, the wizard exits to the DAO as before. The "+ Proposal" buttons on an account's own pages inside the
   workspace still exit to the DAO.
-- **Not drawn after the 16 December catch-up (listed, not built):** the Safe owner actions of "New transaction" (add,
-  remove and swap an owner, change the threshold, and their owner-select dialog); the workspace admin page's account
-  rows with "Edit name" and the address book rows, and the name dialog (`workspaceAliasDialog`); the kit's
-  `AddressPair` (the sender and recipient of a transfer, which replaced the two bordered From/To cards), which the
-  canvases get only with the next design sync.
-- **Workspace Assets: Send and Receive** open the Safe transaction flow without the transfer preset (the app opens it
-  with a Transfer action added), and Receive on one account opens the Deposit dialog, as in the app.
+- **Address book** (`canvas/address-book.js`, `WsAddressNameDialogs`, `AddressStates`): saved names, the popover, its pencil
+  and the list of an address field work in every frame and carry from one to the next until the tab closes. Built from
+  source; no screenshot was compared. ENS is made up: a few sample names, any other `.eth` name gets an address, and one
+  starting with "unknown" has none. A Safe body's name in Northstar's filters and headings is the name saved for it,
+  else its short address, as in the app.
+- **Create proposal from Send and New transaction** (`WsSelectProcessDialog`, `WsTransactionsAccountDialog`) always
+  opens Meridian's wizard, whichever DAO was picked: no wizard is drawn for the other two processes. Not drawn: a
+  process the wallet is not eligible for, and the direct execute flow of a wallet with execute permission on a DAO.
+- **Workspace admin** (`WsWorkspaceAdmin`, `WsEditDetailsDialog`, `WsDeleteWorkspaceDialogs`, from "Workspace settings" in the
+  workspace menu) is built from source; no screenshot was compared. Everything on it works. Not drawn: the errors of
+  saving, exporting, removing and deleting. Changes to a workspace are undone by a reload; saved names are not.
+- **DAO transactions** (`DaoTransactionDialog`) are plain rows; an execution opens its detail dialog, as in the app.
+  Built from source; no screenshot was compared.
+- **DAO settings** (`DaoSettingsDialogs`): "+ Process", "Upgrade contracts" and "Uninstall process" open the app's
+  dialogs. Atlas and Northstar have one process, so uninstalling there says another process is needed first.
+  Meridian's OSx is shown one version behind so that the upgrade list has two entries. Built from source; no
+  screenshot was compared.
+- **Meridian's second process** (`DaoCouncilProcess`, `DaoCouncilProposal`): Meridian has a token voting process (MGP)
+  and a council multisig (MCM), so its pages show what the app shows with several processes: the toggles on the
+  proposals, members, dashboard and member pages, the dialog that asks which process a new proposal is for, and the
+  full "Uninstall process" path. The uninstall dialog lists only the other process; the app lists both (it excludes
+  by slug where the dialog compares ids). Not updated: the transactions page has no execution of the council, and the
+  council's two proposals are not in the workspace's lists. Built from source; no screenshot was compared.
+- **Permissions graph** (`PermissionsGraph`) pans, zooms, goes full screen and opens a panel for a node or an edge.
+  The layout is fixed by hand, where the app computes it. The panel covers the zoom buttons on a phone, as in the app.
+- **Workspace states** (`WorkspaceStates`): a workspace or account that does not open, the banner of an account
+  outside the workspace, and the empty and failed lists are gathered on one reference frame. They are not reachable
+  inside the workspace prototype itself, whose sample data always loads.
+- **Form states** (`FormStates`): the alert of an "Add actions" step whose actions could not be prepared (uploaded to
+  IPFS), an imported transfer whose token could not be read, and the bar a Safe shows in the account list while its
+  value loads, on one reference frame. Each is a prop of the part the flows use (`ActionsEditor`, `WizardActions`,
+  `WsAccountPicker`) that no flow sets: preparing never fails here, a file's transfer of an unknown token is imported
+  as a plain contract call, and the sample values are there at once. Built from source; no screenshot was compared.
+- **Forwarded actions.** The nested dialog of the cross-chain "Forward message" action is not drawn: the action
+  composer has no such action.
+- **First error on a failed submit** (`canvas/form-errors.js`): the wizards and the process dialogs scroll to the first
+  field with an error and focus it. The app finds the field by the form library; the prototypes find it by its message.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in
   the Breakdown tab; the mismatch comes from the mock data.
 - **The vote list is drawn by script.** `DaoProposal.dc.html` defines a small component in code for the Votes tab, so
   that list cannot be selected or edited on the canvas like the rest.
-- **Create proposal:** only the Transfer action can be added; the other action types are listed and do nothing.
-  Simulation always succeeds. "View proposal" lands on the DAO's dashboard, not on the new proposal.
+- **Action composer and actions footer** (`ActionComposer`, `ActionsEditor`, `WizardActions`, with `canvas/actions.js`)
+  are built from the app's source; no screenshot was compared. Made up for lack of a backend: any contract verifies as
+  USD Coin with three functions, any WalletConnect link (`wc:…`) connects to one sample dApp that sends two requests, a
+  metadata action's calldata is a placeholder. Not drawn: the logo field of the metadata forms, the "Only show allowed
+  actions" switch (no mock process has an allowlist), "Change threshold" of a Safe (the app's search does not offer it),
+  and the error states of verifying, connecting and simulating. On a phone "More" and the simulate button stand on a row
+  above Back and Next; the app keeps the four in one row, which its classes make wider than a phone.
+- **Create proposal:** simulation always succeeds. "View proposal" lands on the DAO's dashboard, not on the new proposal.
 - **Permissions:** the graph view is a still picture. "Uninstall process" does nothing.
 - **Delegation:** the signing dialog does not show the delegate's row. "Add delegate statement" does nothing.
 - **Proposals, members and assets have no filters, search or sort,** because the app shows none for a DAO with one
@@ -181,11 +224,11 @@ on a canvas", says what to do when a canvas's copy falls behind.
 - **"+ Proposal" in the multisig and multi-stage DAOs opens the token-voting wizard.** It is the only one built.
 - **Governance designer:** the import-token, lock-to-vote and external-address body variants, the inner states of
   steps 3 and 4, and "Remove stage" were carried over from an older prototype and only checked to render.
-- **Create proposal draws part of its form by script** (`CreateProposalFlowActions.dc.html`), as the vote list does.
+- **Create proposal draws part of its form by script** (the action forms in `ActionsEditor.dc.html`), as the vote
+  list does. Create a Safe transaction uses the same part.
 - **Workspace:** "Add account", "Workspace admin" and "Import workspace" do nothing. "New proposal" skips the app's pick-a-process step and always opens
   the token-voting wizard. A member's "other DAOs" rows leave the workspace for the standalone DAO prototype.
 - **Create a Safe transaction** was built from the app's source alone (it merged days before and has no screenshot).
-  Only a token `transfer` on one sample contract can be added.
 - **Not built, from the 25 November catch-up** (app pages and dialogs that merged with no prototype): Getting
   started as the `/workspace` page for a connected wallet with no workspace (it replaced the old wizard route); the
   Add accounts dialog with its account select and suggested accounts; the four-step Create account dialog (network,
@@ -194,14 +237,12 @@ on a canvas", says what to do when a canvas's copy falls behind.
   here. The edit workspace wizard was removed from the app. The governance designer inside a workspace is still
   only an open pull request.
 - **Create a Safe transaction, since the 30 November catch-up:** Transfer lists the Safe's balances and simulation always
-  succeeds; its failure and error states are not drawn. Connect (WalletConnect, now offered for a Safe) does nothing. The
+  succeeds; its failure and error states are not drawn. The
   review names an ETH-only transfer "Transfer", which is assumed, not compared with the app.
-- **Tokens.** Since 30 November the prototypes use the kit's semantic roles (colour, type, spacing), as the app does,
-  and render exactly as before in the default theme. Left on primitives, because no role has the value: 65 spacing
-  values (gaps of 36 to 80 px, wide paddings), 28 font sizes (10 to 48 px), 12
-  palette references (shades such as `neutral-25` and `neutral-700` that no role points at, and CSS fallbacks),
-  `shadow-primary-lg`, and the 14 shadows written in `app.css` (`--shadow-neutral-sm` …, which the role classes read
-  too). The canvas's kit has only the Light theme: the Next and Dark previews are not synced to it.
+- **Tokens.** Since 22 December the layout in `app.css` and `proto.css` takes the same kit and app roles as the app's
+  own classes (colour, type, spacing, radius, shadow), so it follows the Sio modes `canvas/flags.js` turns on. Raw
+  values are left where the app has them too (the Explore hero offsets, the landing title, the graph's React Flow
+  controls), in the connect-wallet window, which copies a third party's, and in a few avatar and badge sizes.
 - **Landing page:** the app's page opens the wallet SDK modal directly; the prototype opens the Aragon connect dialog
   first. The app's demo activates a demo workspace ("aragon-demo"); the prototype links to the workspace prototype.
   Connecting leaves the landing through a real link to `Workspace.dc.html`, which opens on its own signed-out state.
@@ -221,7 +262,7 @@ on a canvas", says what to do when a canvas's copy falls behind.
 - **Governance designer at phone width:** in the stage settings dialog the value label of the approval threshold bar
   hangs about 15 px past the window's edge.
 - **Deliberately inert controls** (they exist in the app and do nothing here): Copy buttons, "Download as JSON",
-  "Ask Aragon", "Open support chat", "+ Policy", "Upgrade contracts", file upload, and the wizard's wallet button.
+  "Ask Aragon", "Open support chat", "+ Policy", "Upgrade contracts", logo and avatar file upload, and the wizard's wallet button.
 - **Checks.** On 19 November a "break-it" pass tested ten kinds of failure on every prototype (unwired handlers,
   dead links, dialogs that lock the page, dialogs at phone width, typing and Enter, the part wrapper, a later clock,
   list counts, widths between phone and desktop, state that should carry between pages) and fixed about fifty

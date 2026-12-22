@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meridian Council proposal page</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
+<script src="action-views.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<sc-if value="{{is1}}" hint-placeholder-val="{{false}}">
+      <div class="page-container" onClick="{{onClick}}">
+        <header class="page-header">
+          <div class="app-container page-header__inner">
+            <x-import component-from-global-scope="GovUiKit.Breadcrumbs" links="{{p1.breadcrumbs}}" tag="{{p1.statusTag}}"></x-import>
+            <div class="page-header__row">
+              <div class="page-header__text">
+                <div class="page-header__title">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Pay the Q4 smart contract audit invoice</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{p1.two}}" class-name="type-body--framework-leading text-surface-secondary">Pay 40,000 USDC to the auditors of the routing contracts, as budgeted in MGP-2.</x-import>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-container page-content">
+          <main class="page-main">
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Proposal</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.CardCollapsible" button-label-closed="Read more" button-label-opened="Read less">
+                <x-import component-from-global-scope="GovUiKit.DocumentParser" document="{{p1.description}}" immediately-render="{{p1.no}}"></x-import>
+              </x-import>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="Meridian Council" status="{{p1.votingStatus}}" end-date="{{p1.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="{{p1.votingStatus}}">
+                  <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownMultisig" approvals-amount="{{p1.approvals}}" min-approvals="{{p1.three}}" members-count="{{p1.five}}"></x-import>
+                  <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
+                    <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{p1.approvals}}" page-size="{{p1.pageSize}}" state="idle">
+                      <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{p1.emptyState}}">
+<sc-if value="{{p1.a0}}" hint-placeholder-val="{{p1.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p1.v0}}" vote-indicator="approve" href="{{p1.h0}}"></x-import></sc-if>
+<sc-if value="{{p1.a1}}" hint-placeholder-val="{{p1.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p1.v1}}" vote-indicator="approve" href="{{p1.h1}}"></x-import></sc-if>
+<sc-if value="{{p1.a2}}" hint-placeholder-val="{{p1.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p1.v2}}" vote-indicator="approve" href="{{p1.h2}}"></x-import></sc-if>
+<sc-if value="{{p1.a3}}" hint-placeholder-val="{{p1.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p1.v3}}" vote-indicator="approve" href="{{p1.h3}}"></x-import></sc-if>
+<sc-if value="{{p1.a4}}" hint-placeholder-val="{{p1.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p1.v4}}" vote-indicator="approve" href="{{p1.h4}}"></x-import></sc-if>
+</x-import>
+                      <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+                    </x-import>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.ProposalVoting.Details" settings="{{p1.settings}}"></x-import>
+                </x-import>
+              </x-import>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Actions</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p1.one}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
+<x-import component-from-global-scope="ActionViews.Item" action="{{p1.action}}" chain-id="{{p1.one}}" index="{{p1.zero}}" read-only="{{p1.yes}}"></x-import>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p1.dropdownItems}}">
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p1.executedLink}}" target="_blank">Executed</x-import>
+                </x-import>
+              </x-import>
+            </div>
+          </main>
+
+          <aside class="page-aside">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="0"><p class="truncate text-surface-secondary">0</p></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MCM-1</p></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" href="{{p1.creatorLink.href}}"></x-import></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p1.publishedLink}}" children="{{p1.published}}"></x-import></div>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Executed" variant="success" class-name="w-fit"></x-import></x-import>
+              </x-import>
+            </x-import>
+
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
+              <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
+                <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/q4-audit-invoice" is-external="{{p1.yes}}" show-url="{{p1.yes}}">Forum post</x-import>
+              </div>
+            </x-import>
+          </aside>
+        </div>
+      </div>
+</sc-if>
+<sc-if value="{{is5}}" hint-placeholder-val="{{true}}">
+      <div class="page-container" onClick="{{onClick}}">
+        <header class="page-header">
+          <div class="app-container page-header__inner">
+            <x-import component-from-global-scope="GovUiKit.Breadcrumbs" links="{{p5.breadcrumbs}}" tag="{{p5.statusTag}}"></x-import>
+            <div class="page-header__row">
+              <div class="page-header__text">
+                <div class="page-header__title">
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Renew the RPC infrastructure subscription</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{p5.two}}" class-name="type-body--framework-leading text-surface-secondary">Renew the yearly RPC and indexing subscription for 18,500 USDC.</x-import>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-container page-content">
+          <main class="page-main">
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Proposal</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.CardCollapsible" button-label-closed="Read more" button-label-opened="Read less">
+                <x-import component-from-global-scope="GovUiKit.DocumentParser" document="{{p5.description}}" immediately-render="{{p5.no}}"></x-import>
+              </x-import>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="Meridian Council" status="{{p5.votingStatus}}" end-date="{{p5.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="{{p5.votingStatus}}">
+                  <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownMultisig" approvals-amount="{{p5.approvals}}" min-approvals="{{p5.three}}" members-count="{{p5.five}}">
+                    <sc-if value="{{p5.canApprove}}" hint-placeholder-val="{{p5.true}}">
+                    <div style="padding-top: var(--guk-space-gap-section--fixed-32);">
+                      <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="w-fit" on-click="{{p5.onApprove}}">Approve proposal</x-import>
+                    </div>
+                    </sc-if>
+                    <sc-if value="{{p5.hasApproved}}" hint-placeholder-val="{{p5.false}}">
+                    <div style="padding-top: var(--guk-space-gap-section--fixed-32);">
+                      <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="w-fit" href="{{p5.approveTx}}" target="_blank">Approved</x-import>
+                    </div>
+                    </sc-if>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
+                    <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{p5.approvals}}" page-size="{{p5.pageSize}}" state="idle">
+                      <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{p5.emptyState}}">
+<sc-if value="{{p5.a0}}" hint-placeholder-val="{{p5.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p5.v0}}" vote-indicator="approve" href="{{p5.h0}}"></x-import></sc-if>
+<sc-if value="{{p5.a1}}" hint-placeholder-val="{{p5.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p5.v1}}" vote-indicator="approve" href="{{p5.h1}}"></x-import></sc-if>
+<sc-if value="{{p5.a2}}" hint-placeholder-val="{{p5.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p5.v2}}" vote-indicator="approve" href="{{p5.h2}}"></x-import></sc-if>
+<sc-if value="{{p5.a3}}" hint-placeholder-val="{{p5.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p5.v3}}" vote-indicator="approve" href="{{p5.h3}}"></x-import></sc-if>
+<sc-if value="{{p5.a4}}" hint-placeholder-val="{{p5.false}}"><x-import component-from-global-scope="GovUiKit.VoteDataListItem.Structure" voter="{{p5.v4}}" vote-indicator="approve" href="{{p5.h4}}"></x-import></sc-if>
+</x-import>
+                      <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+                    </x-import>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.ProposalVoting.Details" settings="{{p5.settings}}"></x-import>
+                </x-import>
+              </x-import>
+            </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Actions</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p5.one}}" is-enabled="{{p5.yes}}" is-loading="{{p5.simLoading}}" last-simulation="{{p5.simLast}}" on-simulate="{{p5.onSimulate}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p5.one}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
+<x-import component-from-global-scope="ActionViews.Item" action="{{p5.action}}" chain-id="{{p5.one}}" index="{{p5.zero}}" read-only="{{p5.yes}}"></x-import>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p5.dropdownItems}}">
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
+                </x-import>
+              </x-import>
+            </div>
+          </main>
+
+          <aside class="page-aside">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="4"><p class="truncate text-surface-secondary">1</p></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MCM-2</p></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xb8616ba616766bd8fbdc69ded1b02e41b482b98e" href="{{p5.creatorLink.href}}"></x-import></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p5.publishedLink}}" children="{{p5.published}}"></x-import></div>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Active" variant="info" class-name="w-fit"></x-import></x-import>
+              </x-import>
+            </x-import>
+
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
+              <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
+                <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/rpc-renewal-2027" is-external="{{p5.yes}}" show-url="{{p5.yes}}">Forum post</x-import>
+              </div>
+            </x-import>
+          </aside>
+        </div>
+      </div>
+</sc-if>
+<dc-import name="TxFlowDialog" open="{{txOpen}}" title="{{tx.title}}" description="{{tx.description}}" steps="{{tx.steps}}" submit-label="{{tx.submitLabel}}" success-label="View proposal" summary="{{tx.summary}}" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,0px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"proposal":{"editor":"text","default":"MCM-2"},"onNav":{"editor":null},"wallet":{"editor":"text","default":""},"onConnect":{"editor":null}}'>// Shared state of the prototype (parts remount when you navigate): the mock user nadia.eth approved MCM-2, AGC-4 was executed.
+// "Published" dates are fixed text in the reference (relative to 2026-11-16); shift them with the clock so they stay before the end date on any day.
+const shiftDay = (text) => {
+  const m = /^([A-Za-z]+) (\d+), (\d{4})$/.exec(String(text || ''));
+  if (!m) return text;
+  const ref = Date.UTC(2026, 10, 16);
+  const then = Date.parse(m[1] + ' ' + m[2] + ', ' + m[3] + ' 00:00:00 GMT');
+  if (isNaN(then)) return text;
+  const d = new Date(Date.now() - Math.round((ref - then) / 86400000) * 86400000);
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+};
+const councilState = () => (window.__meridianCouncil = window.__meridianCouncil || { approved2: false });
+
+// PART of the Meridian DAO prototype (Dao.dc.html): a proposal of its second process, Meridian Council (multisig, 3 of 5), by slug
+// (MCM-1 executed, MCM-2 active; anything else shows MCM-2). Generated from two screens of AtlasDaoProposal, so the markup is the
+// app's multisig proposal page (apps/app: modules/governance/pages/daoProposalDetailsPage + plugins/multisigPlugin). Props: proposal,
+// onNav, wallet, onConnect. Live: MCM-2 "Approve proposal" -> TxFlowDialog -> the count rises and the button becomes "Approved",
+// remembered in window.__meridianCouncil.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { txOpen: false, txKind: '', pendingApprove: false, sim: {}, tick: 0 };
+    this.timers = [];
+  }
+  componentDidUpdate(prev) {
+    // "Approve proposal" clicked while disconnected: once the wallet connects, continue to the transaction (as the app's guard does).
+    if (this.state.pendingApprove && prev.wallet !== 'connected' && this.props.wallet === 'connected') {
+      this.setState({ pendingApprove: false, txOpen: true, txKind: 'approve' });
+    } else if (this.state.pendingApprove && prev.connectOpen && !this.props.connectOpen) {
+      // the connect dialog was dismissed without connecting: forget the click, a later connect must not open the transaction
+      this.setState({ pendingApprove: false });
+    }
+  }
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+  simulate(k) {
+    const cur = Object.assign({}, this.state.sim);
+    cur[k] = Object.assign({}, cur[k], { loading: true });
+    this.setState({ sim: cur });
+    this.timers.push(setTimeout(() => {
+      const nxt = Object.assign({}, this.state.sim);
+      nxt[k] = { loading: false, last: { timestamp: Date.now(), url: 'https://dashboard.tenderly.co/explorer', status: 'success' } };
+      this.setState({ sim: nxt });
+    }, 1600));
+  }
+  renderVals() {
+    const nav = (t) => { if (this.props.onNav) this.props.onNav(t); };
+    // MCM-1 is the executed screen (1), MCM-2 the active one (5): the numbers are those of the screens lifted from AtlasDaoProposal.
+    const n = /^MCM-1$/i.test(String(this.props.proposal || '').trim()) ? 1 : 5;
+    const st = this.state;
+    const A = councilState();
+    const connected = this.props.wallet === 'connected';
+    const MEMBERS = [['0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', 'nadia.eth'], ['0x826e7eb63d237333d9063dc74e7ce8e222b0fc05', 'lenaweber.eth'], ['0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a', 'sofiaruiz.eth'], ['0xb8616ba616766bd8fbdc69ded1b02e41b482b98e', 'tomas.eth'], ['0x8a25faabbd80f71248328cf3a5867d3168210a46', 'chenwei.eth']];
+    const BASE = { 1: [0, 1, 2], 5: [4] };
+    const VSTATUS = { 1: 'EXECUTED', 5: 'ACTIVE' };
+    const settings = [
+      { term: 'Plugin address', definition: window.AddressBook.definition('0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41'), description: 'Multisig v1.3' },
+      { term: 'Launched', definition: 'March 2026', link: { href: 'https://etherscan.io/tx/0x145a7ae04cba403de6e76cd3eb13de56deb884cdfb97af3e9de4f224aa7952c3' } },
+      { term: 'Minimum approval', definition: '3 of 5 members' },
+      { term: 'Proposal creation', definition: 'Multisig members' }
+    ];
+    const p = { p1: this.v1(), p5: this.v5() };
+    [1, 5].forEach((k) => {
+      const list = BASE[k].slice();
+      if (k === 5 && A.approved2) list.unshift(0);
+      const q = p['p' + k];
+      q.approvals = list.length;
+      q.pageSize = 6;
+      q.votingStatus = VSTATUS[k];
+      q.settings = settings;
+      q.emptyState = { heading: 'No approvals found', description: 'No council member has approved this proposal yet.' };
+      MEMBERS.forEach((mm, i) => {
+        q['a' + i] = list.indexOf(i) >= 0;
+        q['v' + i] = { address: mm[0], name: mm[1] };
+        q['h' + i] = '#nav:member:' + mm[0];
+      });
+      const x = (st.sim || {})[k] || {};
+      Object.assign(q, { simLoading: !!x.loading, simLast: x.last, onSimulate: () => this.simulate(k) });
+    });
+    // MCM-2: approve
+    Object.assign(p.p5, {
+      canApprove: !A.approved2, hasApproved: !!A.approved2,
+      approveTx: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
+      onApprove: () => {
+        if (!connected) { this.setState({ pendingApprove: true }); if (this.props.onConnect) this.props.onConnect(); return; }
+        this.setState({ txOpen: true, txKind: 'approve' });
+      }
+    });
+    const isApprove = st.txKind === 'approve';
+    const tx = isApprove ? {
+      title: 'Approve proposal', description: 'To approve the proposal, confirm the onchain transaction in your wallet.',
+      submitLabel: 'Approve proposal', steps: [],
+      summary: { type: 'vote', proposalId: 'MCM-2', proposalTitle: 'Renew the RPC infrastructure subscription', voteIndicator: 'approve' }
+    } : {
+      title: 'Execute proposal', description: 'To execute the proposal, confirm the onchain transaction in your wallet.',
+      submitLabel: 'Execute proposal', steps: [], summary: null
+    };
+    return Object.assign({
+      onClick: (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a') : null;
+        const h = a && a.getAttribute('href');
+        if (h && h.indexOf('#nav:') === 0) { e.preventDefault(); nav(h.slice(5)); }
+      },
+      is1: n === 1, is5: n === 5,
+      tx, txOpen: st.txOpen,
+      closeTx: () => this.setState({ txOpen: false }),
+      txDone: () => {
+        councilState().approved2 = true;
+        this.setState({ txOpen: false, tick: this.state.tick + 1 });
+      }
+    }, p);
+  }
+
+  v1() {
+    const hour = 3600000;
+    const day = 24 * hour;
+    const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
+    const plugin = '0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41';
+    return {
+      yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MCM-1' }],
+      statusTag: { label: 'Executed', variant: 'success' },
+      description: "<h2>Summary</h2><p>Pay 40,000 USDC to the auditors of the routing contracts, as budgeted in MGP-2.</p><h2>Why the council</h2><p>The budget was approved by MRD holders in MGP-2. Paying an invoice inside that budget is routine upkeep, which the council handles so that token holders are not asked to vote on every payment.</p>",
+      endDate: Date.now() - 2 * day,
+      settings: undefined,
+      action: {"type": "Transfer", "from": "0xc8c322384903ee8f11f511b71d0504237886bcde", "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "data": "0xa9059cbb000000000000000000000000cb4003064c1bf62be86062f29f4efc2196d328c300000000000000000000000000000000000000000000000000000009502f9000", "value": "0", "inputData": {"function": "transfer", "contract": "USD Coin", "parameters": [{"name": "to", "type": "address", "value": "0xcb4003064c1bf62be86062f29f4efc2196d328c3"}, {"name": "value", "type": "uint256", "value": "40000000000"}]}},
+      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
+      executedLink: 'https://etherscan.io/tx/0x5f2cd08d93a483f7ad67d1652b2197ea6cc8cbac0d8ee52801216a7a96d563a2',
+      creatorLink: { href: '#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', isOnchainEntity: true },
+      published: shiftDay("October 7, 2026"),
+      publishedLink: { href: 'https://etherscan.io/tx/0x16b51fe60d97a8e2ab8ac0372a49a691985bd4d0ab73aba3bf5d8347b24be966' }
+    };
+  }
+
+  v5() {
+    const hour = 3600000;
+    const day = 24 * hour;
+    const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
+    const plugin = '0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41';
+    return {
+      yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MCM-2' }],
+      statusTag: { label: 'Active', variant: 'info' },
+      description: "<h2>Summary</h2><p>Renew the yearly RPC and indexing subscription for 18,500 USDC.</p><h2>Why the council</h2><p>The subscription runs out in two weeks and the amount is inside the infrastructure budget. The council renews it so the app and the indexer keep running.</p>",
+      endDate: Date.now() + 6 * day + hour,
+      settings: undefined,
+      action: {"type": "Transfer", "from": "0xc8c322384903ee8f11f511b71d0504237886bcde", "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "data": "0xa9059cbb000000000000000000000000d35945d0b4d4a6f6f4d2f902cf0cf3e970e8e551000000000000000000000000000000000000000000000000000000044eaf9900", "value": "0", "inputData": {"function": "transfer", "contract": "USD Coin", "parameters": [{"name": "to", "type": "address", "value": "0xd35945d0b4d4a6f6f4d2f902cf0cf3e970e8e551"}, {"name": "value", "type": "uint256", "value": "18500000000"}]}},
+      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
+      executedLink: 'https://etherscan.io/tx/0x',
+      creatorLink: { href: '#nav:member:0xb8616ba616766bd8fbdc69ded1b02e41b482b98e', isOnchainEntity: true },
+      published: (() => { const t = GovUiKit.formatterUtils.formatDate(Date.now() - 20 * hour, { format: GovUiKit.DateFormat.YEAR_MONTH_DAY }); return t.charAt(0).toUpperCase() + t.slice(1); })(),
+      publishedLink: { href: 'https://etherscan.io/tx/0x428c6416f66eb40ab00640318b6966819040e987ab2ac7342e7daa3f3e159745' }
+    };
+  }
+}
+</script>
+</body>
+</html>

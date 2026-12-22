@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Select owner dialog</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" size="lg" hidden-title="{{title}}" hidden-description="The current owners of the Safe.">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pt-inset-surface-flat--fixed-16 pb-inset-surface-wide">
+    <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Owners" items-count="{{count}}" page-size="{{count}}">
+      <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="owner-dialog__list">
+        <sc-for list="{{owners}}" as="owner" hint-placeholder-count="4">
+          <x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="{{owner.address}}" ens-name="{{owner.ens}}" class-name="min-w-0" on-click="{{owner.select}}"></x-import>
+        </sc-for>
+      </x-import>
+    </x-import>
+  </x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":null},"owners":{"editor":null},"onClose":{"editor":null},"onSelect":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// Pick one of the Safe's owners, for its Remove owner and Swap owner actions (apps/app: actions/safe/dialogs/safeSelectOwnerDialog).
+// Props: title, owners [{ address, ens }] (as they are once the actions before this one have run), onClose(), onSelect(owner).
+class Component extends DCLogic {
+  close = () => { if (this.props.onClose) this.props.onClose(); };
+  renderVals() {
+    const owners = this.props.owners || [];
+    return {
+      yes: true, title: this.props.title || 'Select owner to remove', count: owners.length,
+      owners: owners.map((owner) => ({ ...owner, select: () => this.props.onSelect && this.props.onSelect(owner) })),
+      close: this.close, openChange: (open) => { if (!open) this.close(); },
+    };
+  }
+}
+</script>
+</body>
+</html>
