@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
+import { ProposalActionType } from '@/modules/governance/api/governanceService';
 import * as proposalActionsEditor from '@/modules/governance/components/proposalActionsEditor';
 import * as useProposalActionsEditor from '@/modules/governance/hooks/useProposalActionsEditor';
 import * as useProposalActionsPreset from '@/modules/governance/hooks/useProposalActionsPreset';
@@ -143,8 +144,10 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         expect(screen.getByText('actions editor')).toBeInTheDocument();
         expect(proposalActionsEditorSpy).toHaveBeenCalledWith(
             expect.objectContaining({
-                network,
-                accountAddress: safeAddress,
+                account: expect.objectContaining({
+                    network,
+                    address: safeAddress,
+                }),
                 showMoreMenu: false,
             }),
             undefined,
@@ -154,13 +157,16 @@ describe('<SafeCreateTransactionWizard /> component', () => {
     it('offers the actions of the Safe itself', () => {
         render(createTestComponent());
 
-        const { accountActions } = proposalActionsEditorSpy.mock.calls[0][0];
-        expect(accountActions?.groups).toEqual([
+        const { account } = proposalActionsEditorSpy.mock.calls[0][0];
+        expect(account?.actions.groups).toEqual([
             expect.objectContaining({ id: safeAddress, address: safeAddress }),
         ]);
         expect(
-            accountActions?.items.map(({ defaultValue }) => defaultValue?.type),
+            account?.actions.items.map(
+                ({ defaultValue }) => defaultValue?.type,
+            ),
         ).toEqual([
+            ProposalActionType.TRANSFER,
             SafeActionType.ADD_OWNER,
             SafeActionType.REMOVE_OWNER,
             SafeActionType.SWAP_OWNER,

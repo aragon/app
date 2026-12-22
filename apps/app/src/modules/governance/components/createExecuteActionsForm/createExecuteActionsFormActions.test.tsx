@@ -29,7 +29,10 @@ import {
 } from '@/shared/testUtils';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
 import { useProposalActionsEditor } from '../../hooks/useProposalActionsEditor';
-import { CreateProposalFormProvider } from '../createProposalForm';
+import {
+    CreateProposalFormProvider,
+    coreCustomActionComponents,
+} from '../createProposalForm';
 import { ImportedContractAbisProvider } from '../importedContractAbisProvider';
 import * as editListModule from '../proposalActionsEditList';
 import { CreateExecuteActionsFormActions } from './createExecuteActionsFormActions';
@@ -236,7 +239,11 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
 
     it('has a form for every type of action offered', async () => {
         await renderMenu();
-        const { customActionComponents } = editListSpy.mock.lastCall![0];
+        const { account } = editListSpy.mock.lastCall![0];
+        const customActionComponents = {
+            ...coreCustomActionComponents,
+            ...account.actions.components,
+        };
         expect(Object.keys(customActionComponents).sort()).toEqual([
             'ActivateGauge',
             'CreateCampaign',

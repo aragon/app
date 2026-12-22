@@ -21,7 +21,6 @@ import { safeProtocolKitUtils } from '@/modules/safe/utils/safeProtocolKitUtils'
 import type { IGauge } from '@/plugins/gaugeVoterPlugin/api/gaugeVoterService';
 import * as daoService from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
-import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useTokenModule from '@/shared/hooks/useToken/useToken';
 import {
     generateDao,
@@ -44,7 +43,6 @@ import {
     CreateProposalFormProvider,
     type IProposalActionData,
 } from '../createProposalForm';
-import { coreCustomActionComponents } from '../createProposalForm/createProposalFormActions/coreCustomActionComponents';
 import { ProposalActionsEditList } from './proposalActionsEditList';
 
 // The actions list with its real transfer views, driven the way the composer drives it: transfers are added, filled,
@@ -132,10 +130,12 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
         trackSpy.mockReset();
     });
 
-    // Who sends the transfers: a DAO, or a Safe outside DAO context (its address in `from`, the network as `chainId`).
+    // Who sends the transfers: a DAO, or a Safe outside DAO context (its address in `from`, the network of the account).
     const safeAddress = '0x3333333333333333333333333333333333333333';
-    const safeChainId =
-        networkDefinitions[daoService.Network.ETHEREUM_MAINNET].id;
+    const account = {
+        network: daoService.Network.ETHEREUM_MAINNET,
+        actions: { items: [], groups: [], components: {} },
+    };
     let isSafe = false;
 
     let form: UseFormReturn<{ actions: IProposalActionData[] }>;
@@ -146,9 +146,8 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
 
         return (
             <ProposalActionsEditList
+                account={account}
                 actionsMerged={list.actionsMerged}
-                chainId={isSafe ? safeChainId : undefined}
-                customActionComponents={coreCustomActionComponents}
                 getArrayControls={list.getArrayControls}
             />
         );

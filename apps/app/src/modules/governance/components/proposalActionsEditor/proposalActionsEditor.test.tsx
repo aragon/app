@@ -5,13 +5,14 @@ import {
 } from '@aragon/gov-ui-kit';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { useWatch } from 'react-hook-form';
 import { toFunctionSelector } from 'viem';
 import * as wagmi from 'wagmi';
 import { initPermissionManagerActionViews } from '@/actions/core/permissionManager';
 import { permissionActionAbis } from '@/actions/core/permissionManager/constants/permissionActionSelectors';
+import { useSafeComposerAccount } from '@/actions/safe/hooks/useSafeComposerAccount';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
-import { safeActionComposerUtils } from '@/actions/safe/utils/safeActionComposerUtils';
 import * as financeService from '@/modules/finance/api/financeService';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
@@ -208,15 +209,12 @@ describe('<ProposalActionsEditor /> component', () => {
         return null;
     };
 
-    const createTestComponent = (
-        props: IProposalActionsEditorProps,
-        actions: unknown[] = [],
-    ) => (
+    const wrapEditor = (editor: ReactNode, actions: unknown[] = []) => (
         <GukModulesProvider>
             <FormWrapper defaultValues={{ actions }}>
                 <ImportedContractAbisProvider>
                     <CreateProposalFormProvider value={formContext}>
-                        <ProposalActionsEditor {...props} />
+                        {editor}
                     </CreateProposalFormProvider>
                     <FormActionsProbe />
                 </ImportedContractAbisProvider>
@@ -224,33 +222,34 @@ describe('<ProposalActionsEditor /> component', () => {
         </GukModulesProvider>
     );
 
+    const createTestComponent = (
+        props: IProposalActionsEditorProps,
+        actions?: unknown[],
+    ) => wrapEditor(<ProposalActionsEditor {...props} />, actions);
+
     const renderDao = (props?: Partial<IProposalActionsEditorProps>) =>
         render(createTestComponent({ daoId, ...props }));
 
     const renderCrossChain = (props?: Partial<IProposalActionsEditorProps>) =>
         render(createTestComponent({ network, ...props }));
 
-    // The items of the Safe as they are, with the form of the add-owner action replaced.
-    const renderSafe = () => {
-        const actions = safeActionComposerUtils.getActions({
-            safeAddress,
-            t: (key) => key,
-        });
-        const accountActions = {
-            ...actions,
-            components: {
-                ...actions.components,
-                [SafeActionType.ADD_OWNER]: OwnerActionForm,
-            },
+    // The account of the Safe as it is, with the form of the add-owner action replaced.
+    const SafeEditor = () => {
+        const account = useSafeComposerAccount({ network, safeAddress });
+        const { actions } = account;
+        const components = {
+            ...actions.components,
+            [SafeActionType.ADD_OWNER]: OwnerActionForm,
         };
-        return render(
-            createTestComponent({
-                network,
-                accountAddress: safeAddress,
-                accountActions,
-            }),
+
+        return (
+            <ProposalActionsEditor
+                account={{ ...account, actions: { ...actions, components } }}
+            />
         );
     };
+
+    const renderSafe = () => render(wrapEditor(<SafeEditor />));
 
     const openSearch = () =>
         userEvent.click(
@@ -304,10 +303,10 @@ describe('<ProposalActionsEditor /> component', () => {
         },
     });
 
-    it('needs either a DAO or a network', () => {
+    it('needs an account, a DAO or a network', () => {
         const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
         expect(() => render(createTestComponent({}))).toThrow(
-            /either daoId or network must be set/,
+            /either account, daoId or network must be set/,
         );
         consoleSpy.mockRestore();
     });
@@ -548,6 +547,15 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(formActions[0].daoId).toBeUndefined();
         });
 
+        it('shows an imported action whose form needs a DAO decoded', async () => {
+            const { container } = renderSafe();
+            await importAction(container, daoRegistryAction);
+
+            expect(
+                screen.queryByText('DAO registry form'),
+            ).not.toBeInTheDocument();
+        });
+
         it('sends an imported transfer from the Safe', async () => {
             const { container } = renderSafe();
             await importAction(container, nativeSend);
@@ -579,6 +587,30 @@ describe('<ProposalActionsEditor /> component', () => {
 
             expect(formActions[0].type).toEqual('Unknown');
             expect(formActions[0].daoId).toBeUndefined();
+        });
+
+        it('shows an imported action whose form needs a DAO decoded', async () => {
+            const { container } = renderCrossChain();
+            await importAction(container, daoRegistryAction);
+
+            expect(
+                screen.queryByText('DAO registry form'),
+            ).not.toBeInTheDocument();
+        });
+
+        it('offers no authorized transfer, as nothing tells who sends it', async () => {
+            renderCrossChain({
+                allowedActions: [
+                    generateAllowedAction({ selector: null, target: receiver }),
+                    generateAllowedAction({
+                        selector: '0xa9059cbb',
+                        target: receiver,
+                    }),
+                ],
+            });
+            await openSearch();
+
+            expect(queryItem(transferItem)).not.toBeInTheDocument();
         });
 
         it.each(Object.values(permissionActionAbis))(

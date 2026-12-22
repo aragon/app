@@ -6,6 +6,10 @@ import { safeActionTypeAbi } from './constants/safeActionTypeAbi';
 import { SafeActionType } from './types/enum/safeActionType';
 
 export {
+    type IUseSafeComposerAccountParams,
+    useSafeComposerAccount,
+} from './hooks/useSafeComposerAccount';
+export {
     type IGetSafeActionsParams,
     safeActionComposerUtils,
 } from './utils/safeActionComposerUtils';
