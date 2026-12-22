@@ -328,6 +328,8 @@
 @container app (min-width: 48rem) { .ws-sv-actions { gap: var(--guk-space-md-gap-related); padding-top: var(--guk-space-md-gap-section); } }
 @media (min-width: 48rem) { .ws-sv-actions:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); padding-top: var(--guk-space-md-gap-section); } }
 .ws-sv-btn { width: 100%; }
+/* the Approve button as a menu (the approval is the last one needed): its trigger fills the wrapper like a button does */
+.ws-sv-btn button { width: 100%; }
 /* NorthstarDaoProposal voting terminal (proposalVotingTerminal / sppVotingTerminalBodyContent) */
 .ns-vt-pt { padding-top: var(--guk-space-gap-section--24-32); }
 @container app (min-width: 48rem) { .ns-vt-pt { padding-top: var(--guk-space-md-gap-section--24-32); } }

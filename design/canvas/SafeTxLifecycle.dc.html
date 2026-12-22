@@ -72,7 +72,7 @@ body{margin:0}
 <div class="wizard-step wizard-step--compact">
 <dc-import name="SafeTransactionFlowActions" actions="{{wizardActions}}" contract="{{no}}" open-request="{{zero}}" callbacks="{{wizardCallbacks}}" hint-size="100%,500px"></dc-import>
 <div class="wizard-step__footer">
-<dc-import name="WizardActions" is-last="{{yes}}" is-invalid="{{no}}" disabled="{{no}}" submit-label="Create transaction" has-actions="{{yes}}" simulate-label="Simulate transaction" on-simulate="{{wizardNext}}" on-download="{{noop}}" on-remove-all="{{noop}}" on-next="{{wizardNext}}" hint-size="100%,48px"></dc-import>
+<dc-import name="WizardActions" is-last="{{yes}}" is-invalid="{{no}}" disabled="{{no}}" submit-label="Create transaction" submit-items="{{createItems}}" menu-open="{{createMenuOpen}}" has-actions="{{yes}}" simulate-label="Simulate transaction" on-simulate="{{wizardNext}}" on-download="{{noop}}" on-remove-all="{{noop}}" on-next="{{wizardNext}}" hint-size="100%,48px"></dc-import>
 </div>
 </div>
 </div>
@@ -513,7 +513,7 @@ const dimValues = (w, t) => {
 };
 const CODE_ALERTS = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall'];
 class Component extends DCLogic {
-  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false, gate: null, gateKind: 'approve' };
+  state = { sid: null, w: null, sel: null, signId: '', signMode: 'approve', signOpen: false, createOpen: false, createExec: false, createKind: 'draft', createNonce: 0, createId: '', wizard: false, createdOk: false, autoRun: false, gate: null, gateKind: 'approve' };
   componentDidMount() { this.reset(); }
   componentDidUpdate(prev) {
     if (prev.situation !== this.props.situation) this.reset();
@@ -594,6 +594,11 @@ class Component extends DCLogic {
     }, 1200);
   };
   gateClose = () => this.setState({ gate: null });
+  // PROPOSED (#2, #12): your own approval is the last one the transaction needs and it is the next one the Safe runs, so one wallet
+  // transaction can approve (or create) and execute it. The button that would open the dialog opens a menu of the two choices instead.
+  lastApproval(w, t) { return PROPOSED && !t.exec && t.nonce === w.nonce && svcSigners(w, t).filter((x) => x !== w.you.who).length === w.threshold - 1 && !svcSigners(w, t).includes(w.you.who); }
+  canCreateExecute(w, nonce) { return PROPOSED && w.threshold === 1 && nonce === w.nonce && !w.txs.some((x) => x.inService && !x.exec); }
+  openSignExecute = (id) => () => this.guard('approve', id, () => this.setState({ signId: id, signMode: 'approveExecute', signAsReject: false, signOpen: true, sel: id, autoRun: false }));
   openSign = (id) => () => {
     const w = this.world();
     const t = this.tx(w, id);
@@ -622,7 +627,7 @@ class Component extends DCLogic {
     // your approval to it; the app today proposes it a second time
     const queued = PROPOSED ? this.world().txs.find((x) => x.kind === 'rejection' && x.nonce === t.nonce && x.inService && !x.exec) : null;
     if (queued) { this.setState({ signId: queued.id, signMode: 'approve', signAsReject: true, signOpen: true, sel: id, autoRun: false }); return; }
-    this.setState({ wizard: false, createdOk: false, createOpen: true, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
+    this.setState({ wizard: false, createdOk: false, createOpen: true, createExec: false, createKind: 'reject', createNonce: t.nonce, createId: id, sel: id });
   };
   openCreate = () => this.guard('create', this.sit().focus, () => this.doCreate());
   doCreate = () => {
@@ -630,19 +635,21 @@ class Component extends DCLogic {
     const t = this.tx(w, this.sit().focus);
     const fst = modelState(w, t);
     if (!t.stale && ['DRAFT', 'HASH_APPROVED_ONCHAIN', 'REMOVED_FROM_SERVICE'].includes(fst)) {
-      this.setState({ wizard: true, createdOk: false, createOpen: true, createKind: 'draft', createNonce: t.nonce, createId: t.id, sel: t.id });
+      // with a choice to make (create, or create and execute) the wizard shows first; otherwise the dialog opens over it, as before
+      this.setState({ wizard: true, createdOk: false, createOpen: !this.canCreateExecute(w, t.nonce), createExec: false, createKind: 'draft', createNonce: t.nonce, createId: t.id, sel: t.id });
       return;
     }
     // nothing of this frame to propose: the app builds an unrelated transaction on the service's next nonce
     const queued = w.txs.filter((x) => x.inService && !x.exec).map((x) => x.nonce);
     const next = Math.max(w.nonce, ...queued.map((n) => n + 1));
-    this.setState({ wizard: true, createdOk: false, createOpen: true, createKind: 'new', createNonce: next, createId: '', sel: t.id });
+    this.setState({ wizard: true, createdOk: false, createOpen: !this.canCreateExecute(w, next), createExec: false, createKind: 'new', createNonce: next, createId: '', sel: t.id });
   };
   createClose = () => this.setState({ createOpen: false, autoRun: false });
   // Done after the transaction was created: the app leaves New transaction for the Transactions list; after an error it stays
   createDone = () => this.setState(this.state.createdOk ? { createOpen: false, wizard: false, autoRun: false } : { createOpen: false, autoRun: false });
   // New transaction page (the create dialog opens over it, as in the app): its last step reopens the dialog, the X leaves it
-  wizardNext = () => this.setState({ createOpen: true });
+  wizardNext = () => this.setState({ createOpen: true, createExec: false });
+  wizardNextExecute = () => this.setState({ createOpen: true, createExec: true });
   wizardExit = (e) => {
     if (!e || !e.target || !e.target.closest || !e.target.closest('.wizard-nav__close')) return;
     e.preventDefault();
@@ -665,6 +672,16 @@ class Component extends DCLogic {
       return;
     }
     const shift = (info && info.nonceShift) || 0;
+    if (info && info.execute) {
+      // one transaction from your wallet: the Safe runs it with you, the sender, as its one approval; it never waits in the queue
+      this.change((w) => {
+        let t = createKind === 'new' ? null : this.tx(w, createId);
+        if (!t) { t = T({ id: 'n' + w.txs.length, kind: 'other', nonce: createNonce, confs: [], proposer: you, queuedDays: 0 }); w.txs.push(t); }
+        t.inService = true; t.removed = false; t.stale = false; t.confs = [sig(you)]; t.proposer = you; t.proposedBy = null; t.queuedDays = 0;
+        this.mine(w, t, true, you);
+      }, nm(you) + ' creates and executes in the app: one transaction, execute with the sender as the approval → SUCCESS');
+      return;
+    }
     if (createKind === 'new') {
       this.change((w) => { w.txs.push(T({ id: 'n' + w.txs.length, kind: 'other', nonce: createNonce + shift, confs: [sig(you)], proposer: you, queuedDays: 0 })); },
         nm(you) + ' creates another transaction in the app: propose_signed on nonce ' + (createNonce + shift) + ' (a different slot)');
@@ -882,6 +899,8 @@ class Component extends DCLogic {
       canExecute: execState && canAct, executeDisabled: rd === 'WAITING_FOR_NONCE',
       canReject: canAct && !rejection && live && !rejected, rejected: canAct && !rejection && live && rejected,
       approve: this.openSign(t.id), execute: this.openSign(t.id), reject: this.openReject(t.id),
+      // #12: Approve opens a menu of "Approve and execute" and "Approve only"; drawn open on the frame that is about it
+      approveMenu: awaiting && !youConfirmed && canAct && this.lastApproval(w, t), approveExecute: this.openSignExecute(t.id), menuOpen: this.sit().id === 'acLast' && t.id === this.sit().focus,
       voteCount: signers.length,
       settings: [
         { term: 'Safe address', definition: '0x515f…02e2', description: 'Safe 1.4.1', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } },
@@ -928,7 +947,8 @@ class Component extends DCLogic {
     const h = hashes(t);
     let row = { description: t.kind === 'rejection' ? 'Onchain rejection' : '', statusLabel: 'Draft', statusVariant: 'neutral',
       // once created it is the row it becomes: its date, and the status its creator's approval gives it
-      created: { description: (t.kind === 'rejection' ? 'Onchain rejection, ' : '') + window.GovUiKit.formatterUtils.formatDate(Date.now(), { format: window.GovUiKit.DateFormat.YEAR_MONTH_DAY_TIME }), statusLabel: this.world().threshold <= 1 ? 'Executable' : 'Active', statusVariant: 'info' } };
+      created: { description: (t.kind === 'rejection' ? 'Onchain rejection, ' : '') + window.GovUiKit.formatterUtils.formatDate(Date.now(), { format: window.GovUiKit.DateFormat.YEAR_MONTH_DAY_TIME }), statusLabel: this.world().threshold <= 1 ? 'Executable' : 'Active', statusVariant: 'info' },
+      executed: { description: window.GovUiKit.formatterUtils.formatDate(Date.now(), { format: window.GovUiKit.DateFormat.YEAR_MONTH_DAY_TIME }), statusLabel: 'Executed', statusVariant: 'success' } };
     if (!draft) { const r = this.appRow(this.world(), t); row = { description: r.description, statusLabel: r.statusLabel, statusVariant: r.statusVariant, ...(r.warning ? { icon: r.icon, iconVariant: r.iconVariant, iconTooltip: r.iconTooltip } : {}) }; }
     return { row, nonceText: String(t.nonce), kind: t.kind, fn: c.fn, to: c.to, value: '0', data: c.data, domainHash: DOMAIN, messageHash: h.messageHash, safeTxHash: h.safeTxHash };
   }
@@ -1048,10 +1068,12 @@ class Component extends DCLogic {
       signAsReject: !!this.state.signAsReject, signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       gateOpen: !!this.state.gate, gateLoading: this.state.gate === 'loading', gateKind: this.state.gateKind, gateClose: this.gateClose,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
-      createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? 'reject' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
+      createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? 'reject' : this.state.createExec ? 'createExecute' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,
-      wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext, wizardCallbacks: this.wizardCallbacks,
+      wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext,
+      // #2: "Create transaction" opens a menu of "Create and execute" and "Create only"
+      createItems: this.state.wizard && !isRej && this.canCreateExecute(w, cn) ? [{ label: 'Create and execute', onClick: this.wizardNextExecute }, { label: 'Create only', onClick: this.wizardNext }] : null, createMenuOpen: this.sit().id === 'draftThreshold1' && !this.state.createOpen && !this.state.createdOk, wizardCallbacks: this.wizardCallbacks,
       noop: () => {},
       wizardActions: !this.state.wizard ? [] : this.state.createKind === 'new' ? this.wizardView('400', NAME.ines, ADDR.ines) : this.wizardView('2500', NAME.lena, ADDR.lena),
     });

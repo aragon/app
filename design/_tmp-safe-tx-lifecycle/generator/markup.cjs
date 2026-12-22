@@ -102,7 +102,7 @@ body{margin:0}
 <div class="wizard-step wizard-step--compact">
 <dc-import name="SafeTransactionFlowActions" actions="{{wizardActions}}" contract="{{no}}" open-request="{{zero}}" callbacks="{{wizardCallbacks}}" hint-size="100%,500px"></dc-import>
 <div class="wizard-step__footer">
-<dc-import name="WizardActions" is-last="{{yes}}" is-invalid="{{no}}" disabled="{{no}}" submit-label="Create transaction" has-actions="{{yes}}" simulate-label="Simulate transaction" on-simulate="{{wizardNext}}" on-download="{{noop}}" on-remove-all="{{noop}}" on-next="{{wizardNext}}" hint-size="100%,48px"></dc-import>
+<dc-import name="WizardActions" is-last="{{yes}}" is-invalid="{{no}}" disabled="{{no}}" submit-label="Create transaction" submit-items="{{createItems}}" menu-open="{{createMenuOpen}}" has-actions="{{yes}}" simulate-label="Simulate transaction" on-simulate="{{wizardNext}}" on-download="{{noop}}" on-remove-all="{{noop}}" on-next="{{wizardNext}}" hint-size="100%,48px"></dc-import>
 </div>
 </div>
 </div>

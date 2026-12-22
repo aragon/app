@@ -4,7 +4,7 @@
   "differs": "Built in your browser, not yet in the Safe queue; no approvals (0 of 3)."
  },
  "draftThreshold1": {
-  "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\".",
+  "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• \"Create transaction\" opens a menu: \"Create and execute\" (one wallet transaction) or \"Create only\".",
   "differs": "The Safe needs only 1 approval of its 5 owners instead of 3."
  },
  "hashApproved": {
@@ -120,7 +120,7 @@
   "differs": "The competitor on number 12 is another transfer (1,800 USDC to ines-alvarez.eth, 1 of 3) created by lenaweber.eth, not a rejection."
  },
  "acLast": {
-  "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• Offer \"Approve and execute\" as one wallet transaction, instead of approving and then executing separately. The Safe counts the owner who executes as approving.\n• Under the approval card: \"Your approval is the last one needed.\"",
+  "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• \"Approve transaction\" opens a menu: \"Approve and execute\" (one wallet transaction) or \"Approve only\". The Safe counts the owner who executes as approving.\n• Under the approval card: \"Your approval is the last one needed.\"",
   "differs": "lenaweber.eth has also approved: 2 of 3, so your approval is the last one needed."
  },
  "apWalletReject": {

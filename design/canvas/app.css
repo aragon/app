@@ -2347,7 +2347,8 @@
 @container app (min-width: 48rem) { .tx-step__main { gap: var(--guk-space-md-gap-related--8-12); } }
 @media (min-width: 48rem) { .tx-step__main:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related--8-12); } }
 /* Spinner wrapper */
-.tx-step__spinner { padding: var(--guk-space-y-inset-tight) var(--guk-space-x-inset-tight) var(--guk-space-y-inset-tight) var(--guk-space-x-inset-tight); }
+/* the app's p-0.5: a 2px frame that gives the spinner the icon's size, so the labels line up (transactionStatusStep.tsx). Not the inset-tight role. */
+.tx-step__spinner { padding: 2px; }
 /* p: + state colour */
 .tx-step__label { margin: 0; font-family: var(--guk-type-font-family-supporting--detail-value); font-size: var(--guk-type-font-size-supporting--detail-value); line-height: var(--guk-type-line-height-supporting--detail-value); font-weight: var(--guk-type-font-weight-supporting--detail-value); letter-spacing: var(--guk-type-letter-spacing-supporting--detail-value); }
 @container app (min-width: 48rem) { .tx-step__label { font-size: var(--guk-type-md-font-size-supporting--detail-value); line-height: var(--guk-type-md-line-height-supporting--detail-value); letter-spacing: var(--guk-type-md-letter-spacing-supporting--detail-value); } }

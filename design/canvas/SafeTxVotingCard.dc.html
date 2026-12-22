@@ -28,7 +28,8 @@ body{margin:0}
 <sc-if value="{{v.rejQueued}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="A rejection of this transaction is queued." variant="warning"><p>{{v.rejQueuedText}}</p></x-import></div></sc-if>
 <sc-if value="{{showActions}}" hint-placeholder-val="{{true}}">
 <div class="ws-sv-actions">
-<sc-if value="{{v.canApprove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{approveButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
+<sc-if value="{{approveMenu}}" hint-placeholder-val="{{false}}"><div class="ws-sv-btn"><x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Approve transaction" size="md" variant="{{mainVariant}}" align="start" default-open="{{menuOpen}}"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.approveExecute}}">Approve and execute</x-import><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.approve}}">Approve only</x-import></x-import></div></sc-if>
 <sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
 <sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
 <sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
@@ -57,7 +58,8 @@ body{margin:0}
 //   progress, threshold, progressDescription, showStatus (the Approval bar); waiting + waitingTitle/Text (queued behind a lower nonce);
 //   rejQueued + rejQueuedText (a rejection of this nonce is queued); canApprove / isApproved (awaiting approvals); canExecute +
 //   executeDisabled (ready, or waiting for its nonce); superseded (another transaction used the nonce); canReject / rejected (the
-//   rejection action, only beside a main action, as in the app); approve, execute, reject (handlers); a0..a4 + v0..v4 (confirmations,
+//   rejection action, only beside a main action, as in the app); approve, execute, reject (handlers); approveMenu + approveExecute
+//   (the approval is the last one needed: Approve is a menu of "Approve and execute" and "Approve only"; menuOpen draws it open); a0..a4 + v0..v4 (confirmations,
 //   written out one per line for the list's count); voteCount; settings (the Settings tab); tab (the tab it opens on, default BREAKDOWN).
 // The action row is drawn only when there is a main action, as the app's renderActions() != null.
 class Component extends DCLogic {
@@ -67,6 +69,8 @@ class Component extends DCLogic {
     return {
       v, yes: true, six: 6, tab: v.tab || 'BREAKDOWN',
       showActions: main,
+      // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only
+      approveButton: !!v.canApprove && !v.approveMenu, approveMenu: !!v.canApprove && !!v.approveMenu, menuOpen: !!v.menuOpen,
       // v.warning: the actions shown are not the whole of what the transaction does (the kit's warning button)
       mainVariant: v.warning ? 'warning' : 'primary',
       emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },

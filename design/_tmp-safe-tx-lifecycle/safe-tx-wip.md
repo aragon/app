@@ -8,7 +8,8 @@ The recommendations live in `safe-tx-lifecycle-recommendations.md`, the analysis
 1. **By surface** (in progress). Go through the brief's surfaces S1–S12 and design each one.
    - Done: S9 Safe transaction stepper, S7 actions area
    - Temporary solution: S8 Transaction details (Settings tab)
-   - Not started, sections below: entry points (#2, #12), S3 approval card, S4 card buttons, S5 status line, S10 create flow
+   - Built: entry points (#2, #12)
+   - Not started, sections below: S3 approval card, S4 card buttons, S5 status line, S10 create flow
    - Not started: S1 list structure, S2 row header, S6 simulation, S11 eligibility, S12 executed row
 2. **By flow.** Walk F1–F7 end to end on the proposed page and fix what breaks between surfaces.
 3. **Contradictions.** Go through the brief's section 6, plus "Recommendations we went back on" below.
@@ -96,21 +97,23 @@ Moved out of this section, because they are not about the array or its actions:
 - [ ] **#26, the proper place.** The Settings tab is not the right home (it describes the Safe, not one transaction, and an executed transaction has no approval card). Not designed.
 - [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
 
-## Entry points (create and execute, approve and execute): not started
+## Entry points (create and execute, approve and execute): built, two lines open
 
-What the owner clicks when their own signature is the last one the transaction needs, so that signing can also execute it. Two cases, #2 and #12. The dialog for both is built: the stepper's transaction variant has an "approve and execute" mode. Nothing on the page opens it yet.
+When the owner's own signature is the last one the transaction needs, the button that would open the dialog opens a menu instead, so the owner chooses between signing and executing in one wallet transaction, or signing only. The button keeps its label and gains a dropdown arrow. It keeps its color too: a yellow button opens the same menu and stays yellow. In every other case the button has no arrow and opens the dialog directly.
 
 **Create and execute (#2)**
 
+- [x] **#2, the button.** In the wizard, "Create transaction" opens a menu: "Create and execute" and "Create only". Shown when the Safe needs one approval and nothing else waits in its queue (Safe's own condition). "Create and execute" opens the transaction dialog titled "Create and execute" ("To create and execute the transaction, confirm the onchain transaction in your wallet."), which ends on "Executed". "Create only" opens "Queue transaction" as before.
 - [ ] **#2, the wizard.** On a Safe that needs one approval, the wizard says your approval is the only one needed. The copy is not written.
-- [ ] **#2, the button.** Offer to execute as part of creating. Today "Create transaction" only queues it ("Queue transaction", ending on "Executable" and "Done"), and the owner executes from the Transactions list as a second step.
 
 **Approve and execute (#12)**
 
-- [ ] **#12, the button.** When your approval is the last one needed, the card offers "Approve and execute" as one wallet transaction instead of approving and then executing.
+- [x] **#12, the button.** On the card, "Approve transaction" opens a menu: "Approve and execute" and "Approve only". Shown when your approval is the last one needed and the transaction is the next one the Safe runs. It applies to any transaction that meets the condition (#12, #16 and #17 on the page). "Approve and execute" opens the transaction dialog of that name; "Approve only" opens the signing dialog as before.
 - [ ] **#12, the line under the card.** "Your approval is the last one needed."
 
-#2 and #12 answer the same situation in two ways (a second step after creating, or one merged wallet transaction). See "Contradictions to look through at the end".
+New strings, not in the app: the four menu labels, and the title and sentence of the "Create and execute" dialog.
+
+Not covered: "Reject transaction" when your signature is the last one a rejection needs. It still only signs.
 
 ## Approval card (S3, S4, S5): not started
 
@@ -185,7 +188,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 
 Recommendations that contradict each other or a decision above. Not resolved here.
 
-- **#2 and #12** answer the same situation, your approval is the last one needed, in two ways: #2 offers to execute as a second step right after creating, and #12 merges approving and executing into one wallet transaction.
+- **#2 and #12**: settled. Both are one wallet transaction, chosen from a menu on the button, with signing only as the other choice.
 - **#13 and #32** name the same dialog differently: #13 says Approve opens the "Not eligible to vote" dialog, and #32 titles it "Not eligible to approve", which is what is built.
 - **#39 and #34** pull apart: #39 stops showing an approval that no longer counts, and the audit log #34 asks to explore lists each approval in order.
 

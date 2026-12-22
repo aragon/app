@@ -31,7 +31,14 @@ body{margin:0}
         <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="lg" on-click="{{simulate}}">{{simulateLabel}}</x-import>
         </div>
       </sc-if>
+      <sc-if value="{{submitButton}}" hint-placeholder-val="{{yes}}">
       <x-import component-from-global-scope="GovUiKit.Button" variant="{{variant}}" size="lg" type="submit" dc-props="{{nextProps}}" class-name="{{submitClass}}">{{label}}</x-import>
+      </sc-if>
+      <sc-if value="{{submitMenu}}" hint-placeholder-val="{{no}}">
+      <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{label}}" size="lg" variant="{{variant}}" align="end" default-open="{{menuOpen}}">
+        <sc-for list="{{submitItems}}" as="it"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{it.onClick}}">{{it.label}}</x-import></sc-for>
+      </x-import>
+      </sc-if>
     </div>
   </div>
   <sc-if value="{{hasHelp}}" hint-placeholder-val="{{no}}">
@@ -39,7 +46,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"hasBack":{"editor":"boolean","default":false},"isLast":{"editor":"boolean","default":false},"submitLabel":{"editor":null},"helpText":{"editor":null},"backHref":{"editor":null},"nextHref":{"editor":null},"onNext":{"editor":null},"onBack":{"editor":null},"isInvalid":{"editor":"boolean","default":false},"disabled":{"editor":"boolean","default":false},"hasActions":{"editor":"boolean","default":false},"simulateLabel":{"editor":null},"onSimulate":{"editor":null},"onDownload":{"editor":null},"downloadLabel":{"editor":null},"onRemoveAll":{"editor":null},"hover":{"editor":"boolean","default":false},"$preview":{"width":800,"height":48}}'>
+<script type="text/x-dc" data-dc-script data-props='{"hasBack":{"editor":"boolean","default":false},"isLast":{"editor":"boolean","default":false},"submitLabel":{"editor":null},"submitItems":{"editor":null},"menuOpen":{"editor":"boolean","default":false},"helpText":{"editor":null},"backHref":{"editor":null},"nextHref":{"editor":null},"onNext":{"editor":null},"onBack":{"editor":null},"isInvalid":{"editor":"boolean","default":false},"disabled":{"editor":"boolean","default":false},"hasActions":{"editor":"boolean","default":false},"simulateLabel":{"editor":null},"onSimulate":{"editor":null},"onDownload":{"editor":null},"downloadLabel":{"editor":null},"onRemoveAll":{"editor":null},"hover":{"editor":"boolean","default":false},"$preview":{"width":800,"height":48}}'>
 // Back / Next buttons at the bottom of a full-page wizard step (apps/app: shared/components/wizards/wizardPage/
 // wizardPageStep/wizardPageStep.tsx footer, labels and variant from wizard/useWizardFooter.ts). Last child of
 // `.wizard-step`:
@@ -70,7 +77,9 @@ class Component extends DCLogic {
     const variant = p.isInvalid ? 'critical' : isLast ? 'primary' : 'secondary';
     const call = (fn) => () => (fn ? fn() : undefined);
     return {
-      no: false,
+      no: false, yes: true,
+      // submitItems: the submit button opens a menu of these ({ label, onClick }) instead of submitting; menuOpen draws it open
+      submitButton: !(isLast && p.submitItems && p.submitItems.length), submitMenu: !!(isLast && p.submitItems && p.submitItems.length), submitItems: p.submitItems || [], menuOpen: !!p.menuOpen,
       // href only when given: an <a> without a target renders differently from the <button>.
       backProps: p.onBack ? { onClick: p.onBack } : p.backHref ? { href: p.backHref } : {},
       // The arrow leads to the next step: the final submit has none (wizardPageStep.tsx, hasNext).
