@@ -118,7 +118,7 @@
 <dc-import name="DaoSettingsDialogs" account="atlas" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"account-crumb":{"editor":null},"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
 // PART of the Atlas Grants Council prototype (AtlasDao.dc.html). Props: onNav(target), wallet, onConnect. Lifted from MsSettingsProcess (process agc; the process prop is ignored, the DAO has one process).
 // Governance process details (apps/app: modules/settings/pages/daoProcessDetailsPage/daoProcessDetailsPageClient.tsx).
 // Governance process: createProcessForm GovernanceBodyField (readOnly, open accordion) with GovernanceBodyInfo in the
@@ -126,6 +126,8 @@
 // The app gives ItemContent open-state flex/gap classes the kit stylesheet lacks; with one child they change nothing, so
 // they are left out. DaoProcessAllowedActions (no condition = unrestricted empty state); aside: DaoProcessDetailsInfo.
 // Mock data: design/baseline-check/data.cjs (Atlas Grants Council, plugin AGC).
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
@@ -148,7 +150,7 @@ class Component extends DCLogic {
       lastValue,
       lastUnit: unit ? unit + ' ago' : '',
       openBodies: ['agc'],
-      breadcrumbs: [{ href: '#nav:settings', label: 'Settings' }, { label: 'AGC' }],
+      breadcrumbs: [...accountCrumb(this), { href: '#nav:settings', label: 'Settings' }, { label: 'AGC' }],
       pluginLink: { href: 'https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae', isExternal: true, isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x145a7ae04cba403de6e76cd3eb13de56deb884cdfb97af3e9de4f224aa7952c3' },
       tokenLink: { href: 'https://etherscan.io/token/0xc6cf3058f8fd5eb7074109b3b531364a4af59dae', isOnchainEntity: true },

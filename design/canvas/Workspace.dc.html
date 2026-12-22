@@ -51,13 +51,13 @@
           <dc-import name="DaoProposals"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_proposal}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoProposal" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="DaoProposal" proposal="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_members}}" hint-placeholder-val="{{false}}">
           <dc-import name="DaoMembers"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="DaoMember" member="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="DaoPermissions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -66,19 +66,19 @@
           <dc-import name="DaoSettings"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.meridian_process}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoProcess" process="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="DaoProcess" process="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_proposals}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoProposals"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_proposal}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoProposal" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AtlasDaoProposal" proposal="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_members}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoMembers"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AtlasDaoMember" member="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoPermissions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -87,19 +87,19 @@
           <dc-import name="AtlasDaoSettings"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_process}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoProcess" process="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="AtlasDaoProcess" process="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_proposals}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoProposals"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_proposal}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoProposal" proposal="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="NorthstarDaoProposal" proposal="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_members}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoMembers"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_member}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="NorthstarDaoMember" member="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoPermissions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -108,7 +108,7 @@
           <dc-import name="NorthstarDaoSettings"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.northstar_process}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoProcess" process="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="NorthstarDaoProcess" process="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.acct_transactions}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsTransactions"  todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -167,10 +167,13 @@
 //   'account:<id>:<target>'         page of one account; <target> = overview | todos | proposals | proposal:<slug> | members | member:<address> | assets |
 //                                   transactions | permissions | settings | process:<slug>
 //   'workspace:settings'            the open workspace's admin page (page 'admin', WsWorkspaceAdmin), from which it can be deleted (deleteWorkspace)
-//   '<target>' (no prefix)          the same scope: inside an account it stays in that account ('dashboard' = overview). Bare proposal:/member: targets
-//                                   from the all-accounts scope (and from the Safe, which has none) open in the account the slug belongs to (MGP- Meridian,
-//                                   AGC- Atlas, NSP- Northstar; members: Meridian). A Safe has no proposals, permissions or process pages (workspaceSectionScopes):
-//                                   those targets open its overview, as WorkspaceSectionGuard does.
+//                                   A section or the overview scopes the selector to the account. A proposal:, member: or process: target does
+//                                   not: it opens that object with the selector as it was (state acct = the account the page belongs to), and
+//                                   on "All accounts" the page starts its breadcrumbs with the account (prop accountCrumb of the page parts).
+//   '<target>' (no prefix)          the same scope ('dashboard' = overview). A bare proposal: target opens in the account its slug belongs to (MGP-
+//                                   and MCM- Meridian, AGC- Atlas, NSP- Northstar); other bare account pages stay in the account of the open
+//                                   page. A Safe has no proposals, permissions or process pages (workspaceSectionScopes): those targets open
+//                                   its overview, as WorkspaceSectionGuard does.
 // Every page part also gets wallet, onConnect() and scope. Pages by account: DAOs use the Dao* / AtlasDao* / NorthstarDao* parts, the overview and to-dos
 // use WsAccountOverview / WsAccountTodos. Transactions and Assets are WsTransactions and WsAssets for every account (scope = its id), as in the app. The Safe (id 'safe') shows:
 // Members = WsMembers (scope safe: its owners + the Safe settings card), Settings = WsAccountSafe (workspaceSafeSettingsPageClient).
@@ -314,27 +317,35 @@ class Component extends DCLogic {
       this.setState({ scope: 'all', page, param: '' }, this.scrollTop);
       return;
     }
-    let scope = this.state.scope;
+    // The routing rule of the app (docs/projectDocs/workspaceRoutingV2.md): opening an account page (a proposal, a member, a process,
+    // its settings or permissions) never changes the scope, and changing the scope never changes the page account. So the state
+    // keeps both: scope (the selector) and acct (the account the open page belongs to).
+    const ENTITY = ['proposal', 'member', 'process'], ACCOUNT_PAGES = ENTITY.concat(['permissions', 'settings']);
+    const s0 = this.state;
+    let scope = s0.scope, explicit = '', scoped = false;
     if (t.indexOf('all:') === 0) { scope = 'all'; t = t.slice(4); }
     else if (t.indexOf('account:') === 0) {
       const rest = t.slice(8);
       const i = rest.indexOf(':');
-      scope = i < 0 ? rest : rest.slice(0, i);
+      explicit = i < 0 ? rest : rest.slice(0, i);
       t = i < 0 ? 'overview' : rest.slice(i + 1);
+      if (ACCOUNTS.indexOf(explicit) < 0) explicit = 'meridian';
+      // an account card, the selector or a section link scopes the selector; a link to one object of the account does not
+      if (ENTITY.indexOf(t.split(':')[0]) < 0) { scope = explicit; scoped = true; }
     }
     const i = t.indexOf(':');
     let page = i < 0 ? t : t.slice(0, i);
     const param = i < 0 ? '' : t.slice(i + 1);
     if (page === 'dashboard' || page === '') page = 'overview';
-    const byParam = () => (page === 'proposal' && /^AGC-/.test(param) ? 'atlas' : page === 'proposal' && /^NSP-/.test(param) ? 'northstar' : 'meridian');
-    if (scope === 'all' && (page === 'proposal' || page === 'member' || page === 'process' || page === 'permissions' || page === 'settings')) scope = byParam();
     if (scope !== 'all' && ACCOUNTS.indexOf(scope) < 0) scope = 'meridian';
-    if (scope === 'safe') {
-      // only DAO accounts have proposals, member pages, processes and permissions
-      if (page === 'proposal' || page === 'member') scope = byParam();
-      else if (page === 'proposals' || page === 'permissions' || page === 'process') page = 'overview';
-    }
-    this.setState({ scope, page, param }, this.scrollTop);
+    // A Safe has no proposals, permissions or process pages: its overview opens instead.
+    if (scope === 'safe' && (page === 'proposals' || page === 'permissions' || page === 'process')) page = 'overview';
+    // The page account: the one the link names, else the one the slug belongs to, else the account of the open page or of the scope.
+    const bySlug = /^AGC-/i.test(param) ? 'atlas' : /^NSP-/i.test(param) ? 'northstar' : 'meridian';
+    const open = ACCOUNT_PAGES.indexOf(s0.page) >= 0 ? s0.acct : '';
+    let acct = explicit || (scoped ? scope : page === 'proposal' ? bySlug : open || (scope !== 'all' ? scope : 'meridian'));
+    if (acct === 'safe' && ENTITY.indexOf(page) >= 0) acct = bySlug;
+    this.setState({ scope, acct, page, param }, this.scrollTop);
   };
   safeView() {
     const s = this.state;
@@ -387,9 +398,16 @@ class Component extends DCLogic {
     ['overview', 'todos', 'proposals', 'members', 'assets', 'transactions'].forEach((p) => { show['all_' + p] = scope === 'all' && page === p; });
     show.acct_overview = scope !== 'all' && page === 'overview';
     show.acct_todos = scope !== 'all' && page === 'todos';
+    // Lists follow the scope; the page of one object, and an account's settings and permissions, follow the page account (acct).
+    const acct = this.state.acct || (scope !== 'all' ? scope : 'meridian');
     ['meridian', 'atlas', 'northstar'].forEach((a) => {
-      ['proposals', 'proposal', 'members', 'member', 'permissions', 'settings', 'process'].forEach((p) => { show[a + '_' + p] = scope === a && page === p; });
+      ['proposals', 'members'].forEach((p) => { show[a + '_' + p] = scope === a && page === p; });
+      ['proposal', 'member', 'permissions', 'settings', 'process'].forEach((p) => { show[a + '_' + p] = acct === a && page === p && !(scope === 'safe' && page === 'settings'); });
     });
+    // On "All accounts" the page of an object starts its breadcrumbs with the account it belongs to (useWorkspaceAccountBreadcrumb);
+    // following that crumb scopes the selector to the account.
+    const crumbAccount = scope === 'all' ? MERIDIAN_ACCOUNTS.map(this.named).find((a) => a.id === acct) : null;
+    const crumb = crumbAccount ? { label: crumbAccount.name, href: '#nav:account:' + crumbAccount.id + ':overview', avatar: React.createElement(GovUiKit.DaoAvatar, { src: crumbAccount.avatar, name: crumbAccount.name, size: 'sm' }) } : undefined;
     ['transactions', 'assets'].forEach((p) => { show['acct_' + p] = scope !== 'all' && page === p; });
     ['members', 'settings'].forEach((p) => { show['safe_' + p] = scope === 'safe' && page === p; });
     // a new workspace (ws other than Meridian Ecosystem) shows WsNewWorkspace in place of every page
@@ -408,7 +426,7 @@ class Component extends DCLogic {
     const active = page === 'proposal' ? 'proposals' : page === 'member' ? 'members' : page === 'process' ? 'settings' : page;
     const safe = this.safeView();
     return {
-      yes: true, nav: this.nav, show, scope, active, param: this.state.param,
+      yes: true, nav: this.nav, show, scope, active, crumb, param: this.state.param,
       safe, safeApply: this.safeApply, todoRows: this.state.wallet === 'connected' && !openWs ? this.todoRows(safe) : [],
       wallet: this.state.wallet, connect: this.connect, openUser: this.openUser,
       dialog: { connect: this.state.dialog === 'connect', user: this.state.dialog === 'user', welcome: this.state.dialog === 'welcome', addAccounts: this.state.dialog === 'addAccounts', createAccount: this.state.dialog === 'createAccount' },

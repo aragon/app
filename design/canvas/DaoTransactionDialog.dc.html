@@ -5,6 +5,7 @@
 <title>Transaction detail dialog</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -23,7 +24,7 @@
       <x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{t.date}}" executed-by="{{t.executedBy}}" proposal-href="{{t.proposalHref}}" proposal-id="{{t.proposalId}}" total-actions="{{one}}" transaction-hash="{{t.hash}}"></x-import>
       <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}">
         <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-          <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{t.action}}" action-function-selector="{{t.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
+          <x-import component-from-global-scope="ActionViews.Item" action="{{t.action}}" action-function-selector="{{t.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
         </x-import>
         <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import>
       </x-import>

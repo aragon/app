@@ -160,7 +160,7 @@ body{margin:0}
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"member":{"editor":"text","default":"0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a"},"on-nav":{"editor":null},"wallet":{"editor":"text","default":""},"on-connect":{"editor":null},"$preview":{"width":1440,"height":2400}}'>
+<script type="text/x-dc" data-dc-script data-props='{"account-crumb":{"editor":null},"member":{"editor":"text","default":"0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a"},"on-nav":{"editor":null},"wallet":{"editor":"text","default":""},"on-connect":{"editor":null},"$preview":{"width":1440,"height":2400}}'>
 // Page part of Dao.dc.html. Props: member (address, lowercase), on-nav (function(target)), wallet ("connected" or ""), on-connect.
 // The Delegate button opens DaoDelegateDialog prefilled with this member, then TxFlowDialog (simulated); success stores the
 // delegate on window.__daoDelegate (shared with DaoMembers). Wallet connected + member nadia.eth = the "self" variant
@@ -171,6 +171,8 @@ body{margin:0}
 // explore/daoList). Mock data: design/baseline-check/data.cjs (Meridian DAO, nadia.eth).
 // The list items are written out one by one at the start of the line, not looped or indented: the kit's pagination
 // counts the list's direct children, and the canvas runtime counts a loop as one child and indentation as another.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
@@ -230,7 +232,7 @@ class Component extends DCLogic {
       ctab, setCtab: (v) => { if (v) this.setState({ ctab: v }); }, cc, createdCount: (cc.mgp ? 2 : 0) + (cc.m1 ? 1 : 0) + (cc.m2 ? 1 : 0),
       emptyVotes: { heading: 'No votes found', description: 'No votes found.', objectIllustration: { object: 'MAGNIFYING_GLASS' }, isStacked: false },
       emptyCreated: { heading: 'No proposals found', description: 'This will show relevant proposals when available.', objectIllustration: { object: 'MAGNIFYING_GLASS' }, isStacked: false },
-      breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: title }],
+      breadcrumbs: [...accountCrumb(this), { href: '#nav:members', label: 'Members' }, { label: title }],
       tomas: { address: '0xb8616ba616766bd8fbdc69ded1b02e41b482b98e', name: 'tomas.eth', link: '#nav:member:0xb8616ba616766bd8fbdc69ded1b02e41b482b98e' },
       nadia: { address: '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', name: self ? 'You' : 'nadia.eth', link: '#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a' },
       dates: {

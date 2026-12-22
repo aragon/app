@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -128,8 +129,8 @@ body{margin:0}
               <sc-if value="{{p.showSim}}" hint-placeholder-val="{{yes}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p.actionCount}}" is-enabled="{{yes}}" is-loading="{{simLoading}}" last-simulation="{{simLast}}" on-simulate="{{onSimulate}}"></x-import></sc-if>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p.actionCount}}">
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p.action0}}" action-function-selector="{{p.selector0}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
-<sc-if value="{{p.hasAction1}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p.action1}}" action-function-selector="{{p.selector1}}" chain-id="{{one}}" index="{{one}}" read-only="{{yes}}"></x-import></sc-if>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p.action0}}" action-function-selector="{{p.selector0}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
+<sc-if value="{{p.hasAction1}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="ActionViews.Item" action="{{p.action1}}" action-function-selector="{{p.selector1}}" chain-id="{{one}}" index="{{one}}" read-only="{{yes}}"></x-import></sc-if>
 </x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}">
 <sc-if value="{{p.footHint}}" hint-placeholder-val="{{yes}}"><p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p></sc-if>
@@ -156,7 +157,7 @@ body{margin:0}
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"proposal":{"editor":"text","default":"NSP-8"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"proposal":{"editor":"text","default":"NSP-8"}}'>
 // PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: proposal (slug NSP-1 ... NSP-8; unknown slugs show NSP-8), onNav(target),
 // wallet ('connected' | ''), onConnect() opens the connect dialog. One template, driven by the data of the eight proposals (data-spp.cjs), draws the staged voting
 // terminal of apps/app (plugins/sppPlugin/components/sppVotingTerminal): ProposalVoting.StageContainer (accordion, one stage open) > Stage > BodySummary
@@ -206,6 +207,8 @@ const NSPP_SAFE = (addr, short) => [
   { term: 'ENS name', definition: short === '0x515f…02e2' ? 'council.northstar.eth' : 'guardian.northstar.eth', link: { href: 'https://etherscan.io/address/' + addr } },
   { term: 'Address', definition: addr, link: NSPP_LINK(addr) }
 ];
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
@@ -405,7 +408,7 @@ class Component extends DCLogic {
     return {
       click: this.click,
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5, six: 6, fifty: 50, supply: 100000000, noSteps: [],
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'NSP-' + n }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'NSP-' + n }],
       p, s0: s0o, s1: s1o, council, guardian, core, tv, cv: rowsOf(cvList, 3), tvv: rowsOf(tvList, 7),
       hideVotes: ['VOTES'],
       safeBrand: { logo: 'assets/safeWallet.png', label: 'Safe{Wallet}' },

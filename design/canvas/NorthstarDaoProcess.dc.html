@@ -241,7 +241,7 @@ body{margin:0}
 <dc-import name="DaoSettingsDialogs" account="northstar" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"process":{"editor":"text","default":"nsp"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"process":{"editor":"text","default":"nsp"}}'>
 // PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: onNav(target), wallet, onConnect. Process detail page (process = slug, nsp is the only process). The stage and body accordions are the kit's own and open and close.
 // Governance process details (apps/app: modules/settings/pages/daoProcessDetailsPage/daoProcessDetailsPageClient.tsx).
 // Governance process: createProcessForm GovernanceBodyField (readOnly, open accordion) with GovernanceBodyInfo in the
@@ -249,6 +249,8 @@ body{margin:0}
 // The app gives ItemContent open-state flex/gap classes the kit stylesheet lacks; with one child they change nothing, so
 // they are left out. DaoProcessAllowedActions (no condition = unrestricted empty state); aside: DaoProcessDetailsInfo.
 // Mock data: design/baseline-check/data.cjs (Northstar Protocol, SPP DAO: data-spp.cjs, process NSP). Staged process: createProcessForm GovernanceStagesField (readOnly) > GovernanceStagesFieldItem > GovernanceStageBodiesField / GovernanceStageSettingsField; eligibility: PermissionsDefinitionList with two groups.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
@@ -275,7 +277,7 @@ class Component extends DCLogic {
       lastValue,
       lastUnit: unit ? unit + ' ago' : '',
       open_council: ['council'], open_core: ['core'], open_nsp: ['nsp'], open_guardian: ['guardian'],
-      breadcrumbs: [{ href: '#nav:settings', label: 'Settings' }, { label: 'NSP' }],
+      breadcrumbs: [...accountCrumb(this), { href: '#nav:settings', label: 'Settings' }, { label: 'NSP' }],
       pluginLink: { href: 'https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', isExternal: true, isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x55153e28947691aed34cd9da03038caa9540dcdb4960ae559d4339ffe15d9784' },
       tvLink: { href: 'https://etherscan.io/address/0x65bcf0e7d2a74d45fe702135d19f954d59658f36', isExternal: true, isOnchainEntity: true },

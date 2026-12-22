@@ -20,6 +20,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
 | `canvas/address-book.js` | The address book every prototype shares: saved names, DAO and ENS names, recent addresses. Feeds the kit's address popover and address field |
+| `canvas/action-views.js` | The app's own view of an action in a read-only action card: a transfer opens on the basic view (`AssetTransfer`), with Decoded and Raw under "View action as" |
 | `canvas/form-errors.js` | Goes to the first error of a form on a failed submit. Loaded by the wizards |
 | `canvas/links.js` | Carries the details of a link between two prototypes (`X.dc.html?account=atlas`), which a canvas drops. Loaded by every prototype |
 | `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. It also loads Inter, the Sio typeface, from the kit. Loaded by every prototype |

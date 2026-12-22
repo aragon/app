@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -72,7 +73,7 @@
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p1.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p1.action}}" chain-id="{{p1.one}}" index="{{p1.zero}}" read-only="{{p1.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p1.action}}" chain-id="{{p1.one}}" index="{{p1.zero}}" read-only="{{p1.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p1.dropdownItems}}">
                   <x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p1.executedLink}}" target="_blank">Executed</x-import>
@@ -172,7 +173,7 @@
               <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p5.one}}" is-enabled="{{p5.yes}}" is-loading="{{p5.simLoading}}" last-simulation="{{p5.simLast}}" on-simulate="{{p5.onSimulate}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p5.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p5.action}}" chain-id="{{p5.one}}" index="{{p5.zero}}" read-only="{{p5.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p5.action}}" chain-id="{{p5.one}}" index="{{p5.zero}}" read-only="{{p5.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p5.dropdownItems}}">
                   <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
@@ -206,7 +207,7 @@
 <dc-import name="TxFlowDialog" open="{{txOpen}}" title="{{tx.title}}" description="{{tx.description}}" steps="{{tx.steps}}" submit-label="{{tx.submitLabel}}" success-label="View proposal" summary="{{tx.summary}}" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,0px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"proposal":{"editor":"text","default":"MCM-2"},"onNav":{"editor":null},"wallet":{"editor":"text","default":""},"onConnect":{"editor":null}}'>// Shared state of the prototype (parts remount when you navigate): the mock user nadia.eth approved MCM-2, AGC-4 was executed.
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"proposal":{"editor":"text","default":"MCM-2"},"onNav":{"editor":null},"wallet":{"editor":"text","default":""},"onConnect":{"editor":null}}'>// Shared state of the prototype (parts remount when you navigate): the mock user nadia.eth approved MCM-2, AGC-4 was executed.
 // "Published" dates are fixed text in the reference (relative to 2026-11-16); shift them with the clock so they stay before the end date on any day.
 const shiftDay = (text) => {
   const m = /^([A-Za-z]+) (\d+), (\d{4})$/.exec(String(text || ''));
@@ -224,6 +225,8 @@ const councilState = () => (window.__meridianCouncil = window.__meridianCouncil 
 // app's multisig proposal page (apps/app: modules/governance/pages/daoProposalDetailsPage + plugins/multisigPlugin). Props: proposal,
 // onNav, wallet, onConnect. Live: MCM-2 "Approve proposal" -> TxFlowDialog -> the count rises and the button becomes "Approved",
 // remembered in window.__meridianCouncil.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -325,7 +328,7 @@ class Component extends DCLogic {
     const plugin = '0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MCM-1' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MCM-1' }],
       statusTag: { label: 'Executed', variant: 'success' },
       description: "<h2>Summary</h2><p>Pay 40,000 USDC to the auditors of the routing contracts, as budgeted in MGP-2.</p><h2>Why the council</h2><p>The budget was approved by MRD holders in MGP-2. Paying an invoice inside that budget is routine upkeep, which the council handles so that token holders are not asked to vote on every payment.</p>",
       endDate: Date.now() - 2 * day,
@@ -346,7 +349,7 @@ class Component extends DCLogic {
     const plugin = '0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MCM-2' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MCM-2' }],
       statusTag: { label: 'Active', variant: 'info' },
       description: "<h2>Summary</h2><p>Renew the yearly RPC and indexing subscription for 18,500 USDC.</p><h2>Why the council</h2><p>The subscription runs out in two weeks and the amount is inside the infrastructure budget. The council renews it so the app and the indexer keep running.</p>",
       endDate: Date.now() + 6 * day + hour,

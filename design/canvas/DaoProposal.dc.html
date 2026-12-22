@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -17,7 +18,7 @@
 <x-dc>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <sc-if value="{{isCouncil}}" hint-placeholder-val="{{false}}">
-<dc-import name="DaoCouncilProposal" proposal="{{councilProposal}}" on-nav="{{councilNav}}" wallet="{{councilWallet}}" on-connect="{{councilConnect}}" hint-size="100%,900px"></dc-import>
+<dc-import name="DaoCouncilProposal" account-crumb="{{councilCrumb}}" proposal="{{councilProposal}}" on-nav="{{councilNav}}" wallet="{{councilWallet}}" on-connect="{{councilConnect}}" hint-size="100%,900px"></dc-import>
 </sc-if>
 <sc-if value="{{is8}}" hint-placeholder-val="{{true}}">
       <div class="page-container" onClick="{{onClick}}">
@@ -72,8 +73,8 @@
               <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p8.two}}" is-enabled="{{p8.yes}}" is-loading="{{p8.simLoading}}" last-simulation="{{p8.simLast}}" on-simulate="{{p8.onSimulate}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p8.two}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.usdc}}" chain-id="{{p8.one}}" index="{{p8.zero}}" read-only="{{p8.yes}}"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.mrd}}" chain-id="{{p8.one}}" index="{{p8.one}}" read-only="{{p8.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p8.actions.usdc}}" chain-id="{{p8.one}}" index="{{p8.zero}}" read-only="{{p8.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p8.actions.mrd}}" chain-id="{{p8.one}}" index="{{p8.one}}" read-only="{{p8.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p8.dropdownItems}}">
                   <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
@@ -154,7 +155,7 @@
               <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p7.one}}" is-enabled="{{p7.yes}}" is-loading="{{p7.simLoading}}" last-simulation="{{p7.simLast}}" on-simulate="{{p7.onSimulate}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p7.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p7.action}}" chain-id="{{p7.one}}" index="{{p7.zero}}" read-only="{{p7.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p7.action}}" chain-id="{{p7.one}}" index="{{p7.zero}}" read-only="{{p7.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p7.dropdownItems}}">
                   <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
@@ -235,7 +236,7 @@
               <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p6.one}}" is-enabled="{{p6.yes}}" is-loading="{{p6.simLoading}}" last-simulation="{{p6.simLast}}" on-simulate="{{p6.onSimulate}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p6.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p6.action}}" chain-id="{{p6.one}}" index="{{p6.zero}}" read-only="{{p6.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p6.action}}" chain-id="{{p6.one}}" index="{{p6.zero}}" read-only="{{p6.yes}}"></x-import>
                 </x-import>
                 <sc-if value="{{p6.canExecute}}" hint-placeholder-val="{{true}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p6.dropdownItems}}">
@@ -474,7 +475,7 @@
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p3.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p3.action}}" chain-id="{{p3.one}}" index="{{p3.zero}}" read-only="{{p3.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p3.action}}" chain-id="{{p3.one}}" index="{{p3.zero}}" read-only="{{p3.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p3.dropdownItems}}">
                   <x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p3.executedLink}}" target="_blank">Executed</x-import>
@@ -554,7 +555,7 @@
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p2.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p2.action}}" chain-id="{{p2.one}}" index="{{p2.zero}}" read-only="{{p2.yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p2.action}}" chain-id="{{p2.one}}" index="{{p2.zero}}" read-only="{{p2.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p2.dropdownItems}}">
                   <x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p2.executedLink}}" target="_blank">Executed</x-import>
@@ -589,7 +590,7 @@
 <dc-import name="TxFlowDialog" open="{{txOpen}}" title="{{tx.title}}" description="{{tx.description}}" steps="{{tx.steps}}" submit-label="{{tx.submitLabel}}" success-label="View proposal" summary="{{tx.summary}}" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,0px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"proposal":{"editor":"text","default":"MGP-8"},"onNav":{"editor":null},"wallet":{"editor":"text","default":""},"onConnect":{"editor":null}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"proposal":{"editor":"text","default":"MGP-8"},"onNav":{"editor":null},"wallet":{"editor":"text","default":""},"onConnect":{"editor":null}}'>
 // Global kit component for the Votes tab: the token plugin's vote list (apps/app: plugins/tokenPlugin/components/tokenVoteList)
 // is a DataList of VoteDataListItem rows. Built with createElement so the pagination counts real children (page size 6).
 window.DaoVoteList = (props) => {
@@ -638,6 +639,8 @@ const pubDate = (y, m, d) => {
 // onNav(target) - navigation only. The seven Meridian proposal screens (Proposal / ProposalMGP2..7) are lifted in, one
 // <sc-if> each; every hole is prefixed p<N>. (v<N>() below = that screen's renderVals). MGP-1 shows MGP-4 (the only
 // rejected-proposal screen). Links carry href="#nav:<target>"; one delegated click handler on each root calls onNav.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -728,7 +731,7 @@ class Component extends DCLogic {
         if (h && h.indexOf('#nav:') === 0) { e.preventDefault(); nav(h.slice(5)); }
       },
       // A proposal of the second process (Meridian Council, multisig) is another page: DaoCouncilProposal draws it.
-      isCouncil: council, councilProposal: this.props.proposal, councilNav: this.props.onNav, councilWallet: this.props.wallet, councilConnect: this.props.onConnect,
+      isCouncil: council, councilCrumb: this.props.accountCrumb, councilProposal: this.props.proposal, councilNav: this.props.onNav, councilWallet: this.props.wallet, councilConnect: this.props.onConnect,
       is8: !council && n === 8, is7: !council && n === 7, is6: !council && n === 6, is5: !council && n === 5, is4: !council && n === 4, is3: !council && n === 3, is2: !council && n === 2,
       settings, tx, txOpen: st.txOpen,
       closeTx: () => this.setState({ txOpen: false }),
@@ -765,7 +768,7 @@ class Component extends DCLogic {
     });
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-8' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-8' }],
       published: pubDate(2026, 10, 14),
       statusTag: { label: 'Active', variant: 'info' },
       description: '<h2>Summary</h2><p>Allocate 250,000 USDC and 400,000 MRD to the Ecosystem Grants Program to fund integrations, tooling and research during Q1 2027.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>',
@@ -790,7 +793,7 @@ class Component extends DCLogic {
     const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-7' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-7' }],
       statusTag: { label: 'Pending', variant: 'neutral' },
       description: "<h2>Summary</h2><p>Ratify the revised constitution that formalises working groups, conflict-of-interest disclosures and emergency procedures.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>",
       endDate: Date.now() + 5 * day + 4 * hour,
@@ -821,7 +824,7 @@ class Component extends DCLogic {
     const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-6' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-6' }],
       statusTag: { label: 'Executable', variant: 'info' },
       description: "<h2>Summary</h2><p>Move 120 ETH from the treasury to the Liquidity Operations Safe to seed the MRD/ETH v4 pool with a dynamic-fee hook.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>",
       endDate: Date.now() - 2 * day,
@@ -843,7 +846,7 @@ class Component extends DCLogic {
     const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-5' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-5' }],
       statusTag: { label: 'Accepted', variant: 'success' },
       description: "<h2>Summary</h2><p>Non-binding signal to expand delegate compensation to the top 30 delegates by voting power, funded from the community budget.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>",
       endDate: Date.now() - 2 * day,
@@ -865,7 +868,7 @@ class Component extends DCLogic {
     const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-4' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-4' }],
       statusTag: { label: 'Rejected', variant: 'critical' },
       description: "<h2>Summary</h2><p>Lower the minimum voting power required to submit a proposal from 100,000 MRD to 25,000 MRD to broaden participation.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>",
       endDate: Date.now() - 2 * day,
@@ -887,7 +890,7 @@ class Component extends DCLogic {
     const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-3' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-3' }],
       statusTag: { label: 'Executed', variant: 'success' },
       description: "<h2>Summary</h2><p>Refresh the DAO description to reflect the cross-chain routing roadmap and add the new Discord and forum links.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>",
       endDate: Date.now() - 2 * day,
@@ -909,7 +912,7 @@ class Component extends DCLogic {
     const dao = '0xc8c322384903ee8f11f511b71d0504237886bcde';
     return {
       yes: true, no: false, zero: 0, one: 1, two: 2,
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-2' }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'MGP-2' }],
       statusTag: { label: 'Executed', variant: 'success' },
       description: "<h2>Summary</h2><p>Approve the Q4 2026 compensation budget of 180,000 USDC for the core contributor team, paid to the Contributors Safe.</p><h2>Motivation</h2><p>Over the last two quarters Meridian has grown routed volume by 38% while the number of active contributors has stayed flat. This proposal is part of the community roadmap ratified in MGP-3 and has been discussed on the forum for two weeks, with feedback from delegates incorporated into the final version.</p><h2>Specification</h2><ul><li>Funds are transferred directly from the DAO treasury upon execution.</li><li>Recipients report progress publicly on the forum every month.</li><li>Any unspent funds are returned to the treasury at the end of the period.</li></ul><h2>Risks</h2><p>Execution risk is limited to the amounts listed in the actions. The Security Council retains its existing veto rights and no protocol parameters are changed by this proposal.</p>",
       endDate: Date.now() - 2 * day,

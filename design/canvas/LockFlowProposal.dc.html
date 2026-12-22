@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -109,7 +110,7 @@ body{margin:0}
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{action}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
+<x-import component-from-global-scope="ActionViews.Item" action="{{action}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}">
                   <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
