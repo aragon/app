@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Workspace To do, all accounts</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -40,7 +41,7 @@
 
           <aside class="page-aside">
             <sc-if value="{{connected}}" hint-placeholder-val="{{true}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">All accounts</x-import>
               </div>

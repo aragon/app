@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>DAO Proposal</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -71,14 +72,14 @@
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.mrd}}" action-function-selector="0xa9059cbb" chain-id="{{p8.one}}" index="{{p8.one}}" read-only="{{p8.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p8.dropdownItems}}">
-                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p>
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
                 </x-import>
               </x-import>
             </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="7"><p class="truncate text-surface-secondary">7</p></x-import></div>
@@ -89,7 +90,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-8" is-external="{{p8.yes}}" show-url="{{p8.yes}}">Forum discussion</x-import>
@@ -152,14 +153,14 @@
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p7.action}}" action-function-selector="0xee57e36f" chain-id="{{p7.one}}" index="{{p7.zero}}" read-only="{{p7.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p7.dropdownItems}}">
-                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p>
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
                 </x-import>
               </x-import>
             </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="6"><p class="truncate text-surface-secondary">6</p></x-import></div>
@@ -170,7 +171,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-7" is-external="{{p7.yes}}" show-url="{{p7.yes}}">Forum discussion</x-import>
@@ -247,7 +248,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="5"><p class="truncate text-surface-secondary">5</p></x-import></div>
@@ -258,7 +259,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-6" is-external="{{p6.yes}}" show-url="{{p6.yes}}">Forum discussion</x-import>
@@ -323,7 +324,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="4"><p class="truncate text-surface-secondary">4</p></x-import></div>
@@ -334,7 +335,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-5" is-external="{{p5.yes}}" show-url="{{p5.yes}}">Forum discussion</x-import>
@@ -399,7 +400,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="3"><p class="truncate text-surface-secondary">3</p></x-import></div>
@@ -410,7 +411,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-4" is-external="{{p4.yes}}" show-url="{{p4.yes}}">Forum discussion</x-import>
@@ -479,7 +480,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="2"><p class="truncate text-surface-secondary">2</p></x-import></div>
@@ -490,7 +491,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-3" is-external="{{p3.yes}}" show-url="{{p3.yes}}">Forum discussion</x-import>
@@ -559,7 +560,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="1"><p class="truncate text-surface-secondary">1</p></x-import></div>
@@ -570,7 +571,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://forum.meridian.xyz/t/mgp-2" is-external="{{p2.yes}}" show-url="{{p2.yes}}">Forum discussion</x-import>

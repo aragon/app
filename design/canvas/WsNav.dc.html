@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Workspace navigation</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -25,7 +26,7 @@ body{margin:0}
     <div class="ws-menu-wrap">
       <button class="ws-selector" type="button" onClick="{{toggleWs}}">
         <span class="ws-selector__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md"></x-import></span>
-        <span class="ws-selector__text"><span class="ws-selector__title" style="line-height:20px">{{wsName}}</span></span>
+        <span class="ws-selector__text"><span class="ws-selector__title">{{wsName}}</span></span>
         <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="sm" class-name="{{chevronWsClass}}"></x-import>
       </button>
       <sc-if value="{{menuWs}}" hint-placeholder-val="{{false}}">
@@ -59,7 +60,7 @@ body{margin:0}
           </sc-if>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{current.name}}" src="{{current.avatar}}" size="md"></x-import></sc-if>
         </span>
-        <span class="ws-selector__text ws-selector__text--stacked">
+        <span class="ws-selector__text">
           <span class="ws-selector__title">{{current.name}}</span>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><span class="ws-selector__subtitle">{{current.meta}}</span></sc-if>
         </span>
@@ -206,7 +207,7 @@ body{margin:0}
     <div class="ws-menu-wrap">
       <button class="ws-selector" type="button" onClick="{{toggleWs}}">
         <span class="ws-selector__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md"></x-import></span>
-        <span class="ws-selector__text"><span class="ws-selector__title" style="line-height:20px">{{wsName}}</span></span>
+        <span class="ws-selector__text"><span class="ws-selector__title">{{wsName}}</span></span>
         <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="sm" class-name="{{chevronWsClass}}"></x-import>
       </button>
       <sc-if value="{{menuWs}}" hint-placeholder-val="{{false}}">
@@ -240,7 +241,7 @@ body{margin:0}
           </sc-if>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{current.name}}" src="{{current.avatar}}" size="md"></x-import></sc-if>
         </span>
-        <span class="ws-selector__text ws-selector__text--stacked">
+        <span class="ws-selector__text">
           <span class="ws-selector__title">{{current.name}}</span>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><span class="ws-selector__subtitle">{{current.meta}}</span></sc-if>
         </span>

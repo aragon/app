@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Workspace account overview</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -264,7 +265,7 @@ body{margin:0}
     </main>
 
     <aside class="page-aside">
-      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
         <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Northstar Council Safe</x-import>
         <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}">The 3-of-5 council Safe of Northstar. It holds the ecosystem treasury and executes the transactions the council approves.</x-import>
         <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
@@ -273,7 +274,7 @@ body{margin:0}
         </x-import>
         <div class="flex flex-col items-center gap-y-related pt-group">
           <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="LINK_EXTERNAL" href="https://pro.octav.fi/?addresses=0x515feC2E8F6553948b1D57C14c1243a1405C02e2" target="_blank" class-name="w-full">View on Octav</x-import>
-          <p class="type-supporting--compact-detail text-surface-secondary" style="margin:0;line-height:20px">Octav provides advanced treasury analytics.</p>
+          <p class="type-supporting--compact-detail text-surface-secondary" style="margin:0">Octav provides advanced treasury analytics.</p>
         </div>
       </x-import>
     </aside>

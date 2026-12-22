@@ -18,6 +18,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 | `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (114 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
+| `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. Loaded by every prototype |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |
 | `canvas-layout.json` | The source of the layout: the prototypes, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
 | `canvas/assets/mock/` | Mock DAO avatars and token logos |
@@ -73,16 +74,15 @@ feature flags of the OCC environment** (new.app.aragon.org), not what users of a
   "Catch up with main", has the procedure.
 - **Feature flags:** OCC's values, with one exception: `gateAdvancedGovernance` is off (OCC has it on), so the
   governance designer's Advanced option is not gated; its tweak `advancedGated` shows the gated version. The values
-  come from `feature-flags.json` in the `aragon/app-cms` repository (`main`), where OCC takes production's value for
-  any flag it does not set. As of 25 November that means:
+  come from `feature-flags.json` in the `aragon/app-cms` repository (`main`) and from the app's own flag definitions,
+  resolved as `RUNBOOK.md` step 5b says. `canvas/flags.js`, which every prototype loads, holds the same values and
+  turns on the Sio colour, typography and spacing. As of 22 December that means:
 
   | | Flags |
   | --- | --- |
-  | On | `workspaces`, `linkedAccount`, `governanceDesigner`, `osxUpdates`, `aragonProfiles`, `supportChat`, `supportChatDocs`, `helpCenter`, `telegramSubscription` |
-  | Off | `capitalFlowAutomation` (no Automation section in DAO settings), `existingProposalCreationCondition` (no existing conditions in the governance designer), `safeAccountPage`, `domainMemberList`, `gateAdvancedGovernance` (the exception), and the developer-only `debugPanel`, `useMocks` |
+  | On | `workspaces`, `linkedAccount`, `governanceDesigner`, `osxUpdates`, `aragonProfiles`, `supportChat`, `supportChatDocs`, `helpCenter`, `telegramSubscription`, `sioColour`, `sioTypography`, `sioSpacing` |
+  | Off | `capitalFlowAutomation` (no Automation section in DAO settings), `existingProposalCreationCondition` (no existing conditions in the governance designer), `domainMemberList`, `gateAdvancedGovernance` (the exception), and the developer-only `debugPanel`, `useMocks` |
 
-  `safeAccountPage` being off means the standalone Safe account page (`SafeFlow.dc.html`) is not reachable in that
-  build. The frame is kept because the page is real code behind a flag; the Safe inside the workspace is reachable.
   The flag values are read when a catch-up runs, not continuously: check `app-cms` when in doubt.
 - **Data:** mock data written for this, not any real DAO.
 
@@ -163,8 +163,7 @@ on a canvas", says what to do when a canvas's copy falls behind.
   "{name} added" notice) and the actions footer (More menu and a "Simulate actions" button left of Next, replacing the
   Next dropdown with "Skip simulation"); "Create proposal" started from Send or New transaction on a DAO (the wizard
   opens on the actions step, and "New transaction" lets a wallet without execute permission pick a DAO and go on as a
-  proposal); scroll-to-first-error on a failed submit; the Sio colour, typography and spacing themes, which OCC
-  (new.app.aragon.org) turns on by default and which need a design sync first.
+  proposal); scroll-to-first-error on a failed submit.
 - **Workspace Assets: Send and Receive** open the Safe transaction flow without the transfer preset (the app opens it
   with a Transfer action added), and Receive on one account opens the Deposit dialog, as in the app.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in
@@ -205,12 +204,10 @@ on a canvas", says what to do when a canvas's copy falls behind.
 - **Create a Safe transaction, since the 30 November catch-up:** Transfer lists the Safe's balances and simulation always
   succeeds; its failure and error states are not drawn. Connect (WalletConnect, now offered for a Safe) does nothing. The
   review names an ETH-only transfer "Transfer", which is assumed, not compared with the app.
-- **Tokens.** Since 30 November the prototypes use the kit's semantic roles (colour, type, spacing), as the app does,
-  and render exactly as before in the default theme. Left on primitives, because no role has the value: 65 spacing
-  values (gaps of 36 to 80 px, wide paddings), 28 font sizes (10 to 48 px), 12
-  palette references (shades such as `neutral-25` and `neutral-700` that no role points at, and CSS fallbacks),
-  `shadow-primary-lg`, and the 14 shadows written in `app.css` (`--shadow-neutral-sm` …, which the role classes read
-  too). The canvas's kit has only the Light theme: the Next and Dark previews are not synced to it.
+- **Tokens.** Since 22 December the layout in `app.css` and `proto.css` takes the same kit and app roles as the app's
+  own classes (colour, type, spacing, radius, shadow), so it follows the Sio modes `canvas/flags.js` turns on. Raw
+  values are left where the app has them too (the Explore hero offsets, the landing title, the graph's React Flow
+  controls), in the connect-wallet window, which copies a third party's, and in a few avatar and badge sizes.
 - **Landing page:** the app's page opens the wallet SDK modal directly; the prototype opens the Aragon connect dialog
   first. The app's demo activates a demo workspace ("aragon-demo"); the prototype links to the workspace prototype.
   Connecting leaves the landing through a real link to `Workspace.dc.html`, which opens on its own signed-out state.

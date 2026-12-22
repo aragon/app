@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas DAO members page</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -33,7 +34,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Grants Council Multisig</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <p class="page-aside__text">Five elected council members approve grant disbursements. Three approvals are required to execute.</p>

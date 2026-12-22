@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>DAO members</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -44,7 +45,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Token Voting</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
@@ -59,7 +60,7 @@ body{margin:0}
               </div>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Delegation</x-import>
               <dc-import name="DaoDelegateForm" mode="panel" wallet="{{wallet}}" current="{{current}}" on-submit="{{startTx}}" on-connect="{{connect}}" hint-size="100%,400px"></dc-import>
             </x-import>
@@ -160,7 +161,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Token Voting</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
@@ -175,7 +176,7 @@ body{margin:0}
               </div>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Delegation</x-import>
               <dc-import name="DaoDelegateForm" mode="panel" wallet="{{wallet}}" current="{{current}}" on-submit="{{startTx}}" on-connect="{{connect}}" hint-size="100%,400px"></dc-import>
             </x-import>

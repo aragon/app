@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Members with wrap panel</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -44,7 +45,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Harbor Token Voting</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <p class="page-aside__text">Token-weighted governance for all wHBR holders and their delegates. HBR holders wrap their tokens to vote. Proposals pass with a simple majority and 10% quorum.</p>
@@ -55,7 +56,7 @@ body{margin:0}
               </div>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Harbor (HBR)</x-import>
               <x-import component-from-global-scope="GovUiKit.Tabs.Root" value="{{tab}}" on-value-change="{{setTab}}">
                 <x-import component-from-global-scope="GovUiKit.Tabs.List" class-name="pb-group">

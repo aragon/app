@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas DAO proposal page</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -80,7 +81,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="0"><p class="truncate text-surface-secondary">0</p></x-import></div>
@@ -91,7 +92,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://atlasgrants.org/applications/1" is-external="{{p1.yes}}" show-url="{{p1.yes}}">Grant application</x-import>
@@ -161,14 +162,14 @@
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p2.action}}" action-function-selector="0xa9059cbb" chain-id="{{p2.one}}" index="{{p2.zero}}" read-only="{{p2.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p2.dropdownItems}}">
-                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p>
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
                 </x-import>
               </x-import>
             </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="1"><p class="truncate text-surface-secondary">1</p></x-import></div>
@@ -179,7 +180,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://atlasgrants.org/applications/2" is-external="{{p2.yes}}" show-url="{{p2.yes}}">Grant application</x-import>
@@ -249,14 +250,14 @@
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p3.action}}" action-function-selector="0xa9059cbb" chain-id="{{p3.one}}" index="{{p3.zero}}" read-only="{{p3.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p3.dropdownItems}}">
-                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p>
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
                 </x-import>
               </x-import>
             </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="2"><p class="truncate text-surface-secondary">2</p></x-import></div>
@@ -267,7 +268,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://atlasgrants.org/applications/3" is-external="{{p3.yes}}" show-url="{{p3.yes}}">Grant application</x-import>
@@ -346,7 +347,7 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="3"><p class="truncate text-surface-secondary">3</p></x-import></div>
@@ -357,7 +358,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://atlasgrants.org/applications/4" is-external="{{p4.yes}}" show-url="{{p4.yes}}">Grant application</x-import>
@@ -439,14 +440,14 @@
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p5.action}}" action-function-selector="0xa9059cbb" chain-id="{{p5.one}}" index="{{p5.zero}}" read-only="{{p5.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p5.dropdownItems}}">
-                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p>
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
                 </x-import>
               </x-import>
             </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="4"><p class="truncate text-surface-secondary">4</p></x-import></div>
@@ -457,7 +458,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://atlasgrants.org/applications/5" is-external="{{p5.yes}}" show-url="{{p5.yes}}">Grant application</x-import>
@@ -528,14 +529,14 @@
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p6.action}}" action-function-selector="0xa9059cbb" chain-id="{{p6.one}}" index="{{p6.zero}}" read-only="{{p6.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p6.dropdownItems}}">
-                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p>
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
                 </x-import>
               </x-import>
             </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="5"><p class="truncate text-surface-secondary">5</p></x-import></div>
@@ -546,7 +547,7 @@
               </x-import>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import>
               <div style="display: flex; flex-direction: column; gap: var(--guk-space-gap-group);">
                 <x-import component-from-global-scope="GovUiKit.Link" href="https://atlasgrants.org/applications/6" is-external="{{p6.yes}}" show-url="{{p6.yes}}">Grant application</x-import>

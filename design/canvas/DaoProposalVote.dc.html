@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>DAO Proposal Vote</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -57,9 +58,9 @@ class Component extends DCLogic {
     const mode = p.mode || 'start';
     const selected = p.selected || '';
     const cfg = {
-      yes: { label: 'Yes', desc: ', I approve', icon: 'CHECKMARK', variant: 'success', on: 'vote-toggle--on', shadow: 'shadow-success-sm' },
-      abstain: { label: 'Abstain', desc: '', icon: 'RADIO', variant: 'primary', on: 'vote-toggle--on-neutral', shadow: 'shadow-accent-sm' },
-      no: { label: 'No', desc: ', I don’t approve', icon: 'CLOSE', variant: 'critical', on: 'vote-toggle--on-critical', shadow: 'shadow-critical-sm' }
+      yes: { label: 'Yes', desc: ', I approve', icon: 'CHECKMARK', variant: 'success', on: 'vote-toggle--on', shadow: 'shadow-raised-success' },
+      abstain: { label: 'Abstain', desc: '', icon: 'RADIO', variant: 'primary', on: 'vote-toggle--on-neutral', shadow: 'shadow-raised-accent' },
+      no: { label: 'No', desc: ', I don’t approve', icon: 'CLOSE', variant: 'critical', on: 'vote-toggle--on-critical', shadow: 'shadow-raised-critical' }
     };
     const call = (f, a) => () => { if (typeof f === 'function') f(a); };
     const as = p.votedAs || 'yes';
@@ -72,7 +73,7 @@ class Component extends DCLogic {
       toggles: ['yes', 'abstain', 'no'].map((k) => {
         const c = cfg[k]; const on = selected === k;
         return { label: c.label, desc: c.desc, checked: on, icon: c.icon, iconVariant: on ? c.variant : 'neutral',
-          on: on ? c.on : '', shadow: on ? c.shadow : 'shadow-surface-sm', pick: call(p.onSelect, on ? '' : k) };
+          on: on ? c.on : '', shadow: on ? c.shadow : 'shadow-raised', pick: call(p.onSelect, on ? '' : k) };
       }),
       onOpen: call(p.onOpen), onSubmit: call(p.onSubmit), onCancel: call(p.onCancel),
       voteTxHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c'
