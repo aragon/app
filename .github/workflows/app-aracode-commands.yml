@@ -1,0 +1,50 @@
+# The "App aracode Commands" workflow passes a pull request comment that mentions `@aracodebot` to the
+# control repository aragon/aracode. That repository reads the comment through the API, checks that its
+# author is on the app team and parses the command, so only the pull request's number and the comment's
+# id leave here. Who may command is decided there, where a token can read the team. The job runs from
+# main, checks out nothing, and its token comes from the aracode-intake GitHub App, which can only start
+# workflows in aragon/aracode. The App's key is a secret of the environment aracode-intake, which allows
+# only main, so a workflow changed on another branch cannot load it. The repository variable
+# ARACODE_COMMANDS turns the workflow on (`true`) and off.
+# Comments on the diff (pull_request_review_comment) are not commands: that event runs the workflow of
+# the pull request's merge ref, not main's.
+
+name: App aracode Commands
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  forward:
+    if: >
+      vars.ARACODE_COMMANDS == 'true'
+      && github.event.issue.pull_request
+      && github.event.comment.user.type != 'Bot'
+      && contains(github.event.comment.body, '@aracodebot')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: aracode-intake
+    steps:
+      - name: Create the intake token
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.ARACODE_INTAKE_CLIENT_ID }}
+          private-key: ${{ secrets.ARACODE_INTAKE_PRIVATE_KEY }}
+          owner: aragon
+          repositories: aracode
+          permission-actions: write
+
+      - name: Forward the comment
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: >
+          gh api --method POST repos/aragon/aracode/actions/workflows/pr-command.yml/dispatches
+          -f ref=main -f "inputs[repository]=$REPOSITORY" -f "inputs[pr]=$PR"
+          -f "inputs[comment-id]=$COMMENT_ID"
