@@ -335,6 +335,7 @@
 @container app (min-width: 48rem) { .ns-vt-pt { padding-top: var(--guk-space-md-gap-section--24-32); } }
 @media (min-width: 48rem) { .ns-vt-pt:where(:not(.app-column *)) { padding-top: var(--guk-space-md-gap-section--24-32); } }
 @container app (min-width: 48rem) { .ws-sv-actions { flex-direction: row; align-items: center; } .ws-sv-btn { width: fit-content; } }
+@media (min-width: 48rem) { .ws-sv-actions:where(:not(.app-column *)) { flex-direction: row; align-items: center; } .ws-sv-btn:where(:not(.app-column *)) { width: fit-content; } }
 
 /* Landing (landingPage.tsx): window breakpoints, the page has no app column. md = 768px, xl = 1280px. */
 .ld { display: grid; grid-template-rows: auto auto; min-height: 100dvh; overflow-x: hidden; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); font-family: inherit; }
