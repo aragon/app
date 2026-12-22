@@ -259,7 +259,7 @@ console.log(sits.length, 'frames');
     '- Transactions row header: its icon can be the warning icon and can carry a tooltip. Used by #22, #23, #24, #25.',
     '- Safe approval card: Approve and Execute can take the warning style. Used by #22, #23, #24, #25.',
     '- The app keeps what it read of an incomplete action, to show it as an item. Today it discards it. Used by #22.',
-    '- TEMPORARY, Safe approval card: its Settings tab takes the transaction\'s fields and hashes from the removed review dialog. This is a stopgap and the wrong home: the tab describes the Safe, these describe one transaction, and an executed transaction has no approval card, so it loses them. Dropped from the dialog and not carried over: the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line and the hash tool tip. Used by #26 and every transaction with an approval card.',
+    '- TEMPORARY, Safe approval card: its Settings tab takes the transaction\'s fields and hashes from the removed review dialog. This is a stopgap and the wrong home: the tab describes the Safe, these describe one transaction, and an executed transaction has no approval card, so it loses them. The hashes use the kit\'s `HashOutput` and the two addresses `AddressOutput`: short, with the full value and its copy button in the popover. Dropped on purpose, not to be carried over: the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line and the hash tool tip. Used by #26 and every transaction with an approval card.',
     '',
     '### Canvas parts',
     '',
