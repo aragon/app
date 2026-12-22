@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { encodeFunctionData } from 'viem';
-import { CreateProcessForm } from '@/modules/createDao/components/createProcessForm';
+// Imported from its own folder: the index of the form also loads its permissions step, which loads this component.
+import { CreateProcessFormMetadata } from '@/modules/createDao/components/createProcessForm/createProcessFormMetadata';
 import { ProposalActionType } from '@/modules/governance/api/governanceService/domain';
 import { setMetadataAbi } from '@/modules/governance/constants/setMetadataAbi';
 import { usePinJson } from '@/shared/api/ipfsService/mutations';
@@ -74,7 +75,7 @@ export const UpdatePluginMetadataAction: React.FC<
     }, [addPrepareAction, prepareAction]);
 
     return (
-        <CreateProcessForm.Metadata
+        <CreateProcessFormMetadata
             displayProcessKey={displayProcessKey}
             fieldPrefix={`${actionFieldName}.proposedMetadata`}
             pluginType={displayProcessKey ? 'process' : 'plugin'}

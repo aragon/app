@@ -7,10 +7,17 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { useWatch } from 'react-hook-form';
-import { toFunctionSelector } from 'viem';
+import {
+    encodeFunctionData,
+    erc20Abi,
+    type Hex,
+    toFunctionSelector,
+} from 'viem';
 import * as wagmi from 'wagmi';
 import { initPermissionManagerActionViews } from '@/actions/core/permissionManager';
 import { permissionActionAbis } from '@/actions/core/permissionManager/constants/permissionActionSelectors';
+import { initGaugeVoterActionViews } from '@/actions/gaugeVoter';
+import { activateGaugeAbi } from '@/actions/gaugeVoter/constants/addressGaugeVoterAbi';
 import { useSafeComposerAccount } from '@/actions/safe/hooks/useSafeComposerAccount';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
 import * as financeService from '@/modules/finance/api/financeService';
@@ -37,6 +44,7 @@ import { smartContractService } from '../../api/smartContractService';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import type { IVerifySmartContractDialogParams } from '../../dialogs/verifySmartContractDialog';
+import type { IWalletConnectActionDialogParams } from '../../dialogs/walletConnectActionDialog';
 import {
     generateAllowedAction,
     generateProposalAction,
@@ -92,7 +100,6 @@ describe('<ProposalActionsEditor /> component', () => {
 
     const PluginActionForm = () => <p>plugin action form</p>;
     const GatedActionForm = () => <p>gated action form</p>;
-    const DaoRegistryForm = () => <p>DAO registry form</p>;
     const OwnerActionForm = () => <p>owner action form</p>;
 
     const buildPluginItem = (
@@ -115,14 +122,7 @@ describe('<ProposalActionsEditor /> component', () => {
     beforeAll(() => {
         Element.prototype.scrollIntoView = jest.fn();
         initPermissionManagerActionViews();
-        // As the gauge and capital distributor forms: from the registry, and needing a DAO.
-        actionViewRegistry.register({
-            actionType: 'DaoRegistryAction',
-            functionSelector: toFunctionSelector(
-                'function daoRegistryAction()',
-            ),
-            componentCreate: DaoRegistryForm,
-        });
+        initGaugeVoterActionViews();
         pluginRegistryUtils.registerSlotFunction({
             slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
             pluginId,
@@ -291,17 +291,35 @@ describe('<ProposalActionsEditor /> component', () => {
         inputData: null,
     });
 
-    const daoRegistryAction = generateProposalAction({
+    // A call whose registered form reads the DAO of the action, and throws without one.
+    const gaugeAddress = '0x5555555555555555555555555555555555555555';
+    const gaugeForm = /gaugeVoterActivateGaugeActionCreate.emptyCard.heading/;
+    const buildActivateGaugeData = (gauge: Hex) =>
+        encodeFunctionData({ abi: [activateGaugeAbi], args: [gauge] });
+    const activateGauge = generateProposalAction({
         type: 'Unknown',
         to: receiver,
-        data: '0x12345678',
+        data: buildActivateGaugeData(gaugeAddress),
         value: '0',
         inputData: {
-            function: 'daoRegistryAction',
-            contract: 'Contract',
-            parameters: [],
+            function: activateGaugeAbi.name,
+            contract: 'GaugeVoter',
+            parameters: [
+                { name: '_gauge', type: 'address', value: gaugeAddress },
+            ],
         },
     });
+
+    const expectDecodedGaugeAction = async () => {
+        expect(screen.queryByText(gaugeForm)).not.toBeInTheDocument();
+        const gaugeField = screen.getByRole('textbox', { name: /^_gauge/ });
+        expect(gaugeField).toHaveValue(gaugeAddress);
+        expect(formActions[0].data).toEqual(activateGauge.data);
+
+        await userEvent.clear(gaugeField);
+        await userEvent.type(gaugeField, receiver);
+        expect(formActions[0].data).toEqual(buildActivateGaugeData(receiver));
+    };
 
     it('needs an account, a DAO or a network', () => {
         const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
@@ -404,15 +422,12 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(screen.getByText('gated action form')).toBeInTheDocument();
         });
 
-        it('leaves an imported action whose form prepares the calldata to its decoded view', async () => {
+        it('edits an imported action with its registered form, even one needing the DAO', async () => {
             const { container } = renderDao();
-            await importAction(container, daoRegistryAction);
+            await importAction(container, activateGauge);
 
             expect(formActions[0].daoId).toEqual(daoId);
-            expect(
-                screen.queryByText('DAO registry form'),
-            ).not.toBeInTheDocument();
-            expect(screen.getByText('daoRegistryAction')).toBeInTheDocument();
+            expect(screen.getByText(gaugeForm)).toBeInTheDocument();
         });
 
         describe('with authorized actions', () => {
@@ -547,13 +562,67 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(formActions[0].daoId).toBeUndefined();
         });
 
-        it('shows an imported action whose form needs a DAO decoded', async () => {
+        it('edits an imported action whose form needs a DAO in its decoded view, keeping its calldata until then', async () => {
             const { container } = renderSafe();
-            await importAction(container, daoRegistryAction);
+            await importAction(container, activateGauge);
+            await expectDecodedGaugeAction();
+        });
 
-            expect(
-                screen.queryByText('DAO registry form'),
-            ).not.toBeInTheDocument();
+        it('sends a token transfer requested through WalletConnect from the Safe, as requested', async () => {
+            const open = jest.fn();
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+            renderSafe();
+            await pickItem(connectItem);
+            const [id, { params }] = open.mock.lastCall as [
+                string,
+                { params: IWalletConnectActionDialogParams },
+            ];
+            expect(id).toEqual(GovernanceDialogId.WALLET_CONNECT_ACTION);
+            expect(params.address).toEqual(safeAddress);
+
+            const tokenAddress = '0x6666666666666666666666666666666666666666';
+            const rawAmount = '2500000';
+            const data = encodeFunctionData({
+                abi: erc20Abi,
+                functionName: 'transfer',
+                args: [receiver, BigInt(rawAmount)],
+            });
+            const request = generateProposalAction({
+                type: ProposalActionType.TRANSFER,
+                from: receiver,
+                to: tokenAddress,
+                value: '0',
+                data,
+                inputData: {
+                    function: 'transfer',
+                    contract: 'USDC',
+                    parameters: [
+                        { name: '_to', type: 'address', value: receiver },
+                        { name: '_value', type: 'uint256', value: rawAmount },
+                    ],
+                },
+            });
+            act(() => params.onAddActionsClick([request]));
+
+            expect(formActions).toEqual([
+                expect.objectContaining({
+                    type: ProposalActionType.TRANSFER,
+                    from: safeAddress,
+                    to: tokenAddress,
+                    data,
+                    receiver: expect.objectContaining({ address: receiver }),
+                    rawAmount,
+                    asset: expect.objectContaining({
+                        token: expect.objectContaining({
+                            address: tokenAddress,
+                            network,
+                        }),
+                    }),
+                }),
+            ]);
+            expect(formActions[0].daoId).toBeUndefined();
         });
 
         it('sends an imported transfer from the Safe', async () => {
@@ -589,13 +658,10 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(formActions[0].daoId).toBeUndefined();
         });
 
-        it('shows an imported action whose form needs a DAO decoded', async () => {
+        it('edits an imported action whose form needs a DAO in its decoded view, keeping its calldata until then', async () => {
             const { container } = renderCrossChain();
-            await importAction(container, daoRegistryAction);
-
-            expect(
-                screen.queryByText('DAO registry form'),
-            ).not.toBeInTheDocument();
+            await importAction(container, activateGauge);
+            await expectDecodedGaugeAction();
         });
 
         it('offers no authorized transfer, as nothing tells who sends it', async () => {

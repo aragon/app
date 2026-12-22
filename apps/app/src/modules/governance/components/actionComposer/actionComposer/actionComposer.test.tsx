@@ -31,7 +31,6 @@ import {
     generateProposalAction,
 } from '../../../testUtils';
 import { daoActionComposerUtils } from '../../../utils/daoActionComposerUtils';
-import { proposalActionsImportExportUtils } from '../../../utils/proposalActionsImportExportUtils';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
 import type { IActionComposerAccount } from '../actionComposerAccount.api';
 import type { IActionComposerProps } from './actionComposer';
@@ -181,15 +180,13 @@ describe('ActionComposer', () => {
             },
         });
 
-        const addThroughWalletConnect = async (
-            props?: Partial<IActionComposerProps>,
-        ) => {
+        const addThroughWalletConnect = async () => {
             const openMock = jest.fn();
             useDialogContextSpy.mockReturnValue(
                 generateDialogContext({ open: openMock }),
             );
             const onAddAction = jest.fn();
-            render(createTestComponent({ ...props, onAddAction }));
+            render(createTestComponent({ onAddAction }));
 
             await pickEntry(connectEntry);
             const { params } = openMock.mock.calls[0][1] as {
@@ -199,36 +196,6 @@ describe('ActionComposer', () => {
 
             return onAddAction;
         };
-
-        it('shapes a transfer for the transfer view outside DAO context, sent from the account', async () => {
-            const accountAddress = '0x0000000000000000000000000000000000000003';
-
-            const onAddAction = await addThroughWalletConnect({
-                account: createAccount({
-                    address: accountAddress,
-                    normalizeDecodedActions: (actions) =>
-                        proposalActionsImportExportUtils.normalizeDecodedActions(
-                            actions,
-                            undefined,
-                            {
-                                network: Network.ETHEREUM_SEPOLIA,
-                                address: accountAddress,
-                            },
-                        ),
-                }),
-            });
-
-            expect(onAddAction).toHaveBeenCalledWith([
-                expect.objectContaining({
-                    type: ProposalActionType.TRANSFER,
-                    from: accountAddress,
-                    receiver: { address: receiver },
-                    rawAmount,
-                    data: decodedTransfer.data,
-                }),
-            ]);
-            expect(onAddAction.mock.calls[0][0][0].daoId).toBeUndefined();
-        });
 
         it('shapes a transfer for the transfer view in DAO context, its raw amount kept to format once decimals are known', async () => {
             const onAddAction = await addThroughWalletConnect();

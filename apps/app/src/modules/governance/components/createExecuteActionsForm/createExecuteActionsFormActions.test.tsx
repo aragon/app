@@ -1,4 +1,4 @@
-import { GukModulesProvider } from '@aragon/gov-ui-kit';
+import { GukModulesProvider, ProposalActions } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { initCapitalDistributorActionViews } from '@/actions/capitalDistributor';
@@ -28,13 +28,11 @@ import {
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
+import type { IProposalAction } from '../../api/governanceService';
 import { useProposalActionsEditor } from '../../hooks/useProposalActionsEditor';
-import {
-    CreateProposalFormProvider,
-    coreCustomActionComponents,
-} from '../createProposalForm';
+import { generateProposalAction } from '../../testUtils';
+import { CreateProposalFormProvider } from '../createProposalForm';
 import { ImportedContractAbisProvider } from '../importedContractAbisProvider';
-import * as editListModule from '../proposalActionsEditList';
 import { CreateExecuteActionsFormActions } from './createExecuteActionsFormActions';
 
 // The whole menu of a DAO with the real plugins: every action, in order, each with a form of its own.
@@ -45,7 +43,8 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
         'useAllDaoPermissions',
     );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
-    const editListSpy = jest.spyOn(editListModule, 'ProposalActionsEditList');
+    // What GovKit is given to render each action.
+    const actionItemSpy = jest.spyOn(ProposalActions, 'Item');
 
     const network = Network.ETHEREUM_SEPOLIA;
     const daoAddress = '0x1111111111111111111111111111111111111111';
@@ -156,7 +155,7 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
             }),
         );
         useDialogContextSpy.mockReturnValue(generateDialogContext());
-        editListSpy.mockReturnValue(null);
+        actionItemSpy.mockReturnValue(null as never);
         mockPermissions(permissions);
     });
 
@@ -164,7 +163,7 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
         useDaoSpy.mockReset();
         useAllDaoPermissionsSpy.mockReset();
         useDialogContextSpy.mockReset();
-        editListSpy.mockReset();
+        actionItemSpy.mockReset();
     });
 
     const mockPermissions = (data: daoService.IDaoPermission[]) =>
@@ -179,10 +178,10 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
         />
     );
 
-    const renderMenu = async () => {
+    const renderActions = (actions: IProposalAction[] = []) =>
         render(
             <GukModulesProvider>
-                <FormWrapper defaultValues={{ actions: [] }}>
+                <FormWrapper defaultValues={{ actions }}>
                     <CreateProposalFormProvider
                         value={{
                             prepareActions: {},
@@ -196,6 +195,9 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
                 </FormWrapper>
             </GukModulesProvider>,
         );
+
+    const renderMenu = async () => {
+        renderActions();
         await userEvent.click(
             screen.getByRole('button', {
                 name: 'app.governance.actionComposer.addAction',
@@ -237,36 +239,40 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
         ]);
     });
 
-    it('has a form for every type of action offered', async () => {
-        await renderMenu();
-        const { account } = editListSpy.mock.lastCall![0];
-        const customActionComponents = {
-            ...coreCustomActionComponents,
-            ...account.actions.components,
-        };
-        expect(Object.keys(customActionComponents).sort()).toEqual([
-            'ActivateGauge',
-            'CreateCampaign',
-            'CreateGauge',
-            'CrossChainControllerForwardMessage',
-            'DeactivateGauge',
-            'EndCampaign',
-            'MetadataPluginUpdate',
-            'MetadataUpdate',
-            'Mint',
-            'MultisigAddMembers',
-            'MultisigRemoveMembers',
-            'PauseCampaign',
-            'RegisterGauge',
-            'ResumeCampaign',
-            'Transfer',
-            'TransferActionLocked',
-            'UnregisterGauge',
-            'UpdateGaugeMetadata',
-            'UpdateLockToVoteVoteSettings',
-            'UpdateMultiSigSettings',
-            'UpdateTokenVoteSettings',
+    it.each([
+        'ActivateGauge',
+        'CreateCampaign',
+        'CreateGauge',
+        'CrossChainControllerForwardMessage',
+        'DeactivateGauge',
+        'EndCampaign',
+        'MetadataPluginUpdate',
+        'MetadataUpdate',
+        'Mint',
+        'MultisigAddMembers',
+        'MultisigRemoveMembers',
+        'PauseCampaign',
+        'RegisterGauge',
+        'ResumeCampaign',
+        'Transfer',
+        'TransferActionLocked',
+        'UnregisterGauge',
+        'UpdateGaugeMetadata',
+        'UpdateLockToVoteVoteSettings',
+        'UpdateMultiSigSettings',
+        'UpdateTokenVoteSettings',
+    ])('edits a %s action with its form', (type) => {
+        // With no decoded function, so that only its type can give the action a form.
+        renderActions([generateProposalAction({ type, inputData: null })]);
+
+        expect(actionItemSpy.mock.lastCall![0].CustomComponent).toBeDefined();
+    });
+
+    it('leaves an action of an unknown type without a form', () => {
+        renderActions([
+            generateProposalAction({ type: 'Unknown', inputData: null }),
         ]);
-        expect(Object.values(customActionComponents)).not.toContain(undefined);
+
+        expect(actionItemSpy.mock.lastCall![0].CustomComponent).toBeUndefined();
     });
 });
