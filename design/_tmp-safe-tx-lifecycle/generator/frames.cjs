@@ -242,7 +242,7 @@ console.log(sits.length, 'frames');
     '',
     '- Step labels: "Sign message", "Submit signature".',
     '- Step states: "Rejected by Safe queue", "No longer executable".',
-    '- Create dialog: its title and its main button read "Queue transaction". The wizard button that opens it stays "Create transaction".',
+    '- Create dialog: its title reads "Queue transaction". The wizard button that opens it stays "Create transaction".',
     '- Dialog descriptions: "To queue the transaction, sign the message in your wallet." for create, and "To reject the transaction, sign the message in your wallet." with the same sentence for approve; "To approve the transaction, confirm the onchain transaction in your wallet." and the same sentence for execute and for approve and execute.',
     '- Eligibility dialog: "Not eligible to approve", "Not eligible to reject", "Not eligible to create a transaction", each with "You don’t meet the approval requirements." (or rejection, or transaction creation). The app\'s existing strings with "vote" replaced.',
     '- #22: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend."; in the dialog, "This transaction has an incomplete action" / "Some of an action’s data is missing, so its effects may not be what you or whoever created it intend."',
