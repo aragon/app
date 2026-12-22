@@ -6,16 +6,6 @@
  * Each rule names the app source it mirrors. Breakpoints follow the app: 48rem (md), 64rem (lg), 80rem (xl).
  * Inside the page column (.app-column) the app uses container queries, so rules there do the same.
  */
-/* The Sio type roles ask for "Inter Variable". The kit artifact ships the file but declares no face for it (nextTypographyFonts.css
-   in the kit), and without one the text falls back to whatever Inter the machine has, or to Manrope. */
-@font-face {
-    font-family: "Inter Variable";
-    font-style: normal;
-    font-weight: 100 900;
-    font-display: swap;
-    src: url("ds/aragon-gov-ui-kit/fonts/InterVariable.woff2") format("woff2");
-}
-
 /* ---- Spacing and typography roles (kit main@608faf7) ----
    The canvas markup uses the same role classes as the app (gap-group, p-inset-surface, type-supporting…). The kit stylesheet
    only ships the roles its own components use, so the values it leaves out and the role classes it does not ship are

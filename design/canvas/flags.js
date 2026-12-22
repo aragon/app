@@ -38,3 +38,29 @@ window.AppFlags = {
         }
     }
 })();
+/*
+ * The Sio type roles ask for "Inter Variable". The kit ships the file but declares no face for it, and a face declared
+ * in app.css finds nothing on a canvas: the canvas puts app.css inline, where a relative path no longer reaches the
+ * kit. So the face is added here, from the address the kit's own tokens.css was loaded from.
+ */
+(() => {
+    const addInter = () => {
+        const tokens = [...document.styleSheets].find((sheet) =>
+            /\/ds\/[^/]+\/tokens\.css(\?|$)/.test(sheet.href ?? ''),
+        );
+        if (!tokens) {
+            return;
+        }
+        document.removeEventListener('load', addInter, true);
+        const file = new URL('fonts/InterVariable.woff2', tokens.href);
+        document.fonts.add(
+            new FontFace('Inter Variable', `url("${file}") format("woff2")`, {
+                display: 'swap',
+                weight: '100 900',
+            }),
+        );
+    };
+    // A stylesheet's load event does not bubble, but it can be caught on the way down.
+    document.addEventListener('load', addInter, true);
+    addInter();
+})();
