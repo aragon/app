@@ -24,7 +24,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 | `canvas/links.js` | Carries the details of a link between two prototypes (`X.dc.html?account=atlas`), which a canvas drops. Loaded by every prototype |
 | `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. It also loads Inter, the Sio typeface, from the kit. Loaded by every prototype |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |
-| `canvas-layout.json` | The source of the layout: the prototypes, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
+| `canvas-layout.json` | The source of the layout: the pages, and the prototypes on each, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
 | `canvas/assets/mock/` | Mock DAO avatars and token logos |
 | `app-assets.json` | Images the prototypes show that belong to the app (chain logos), by path in the repo |
 | `canvases/prototypes.json` | Which canvas these files are published to, each image's upload on it, the kit version, and the app commit the prototypes were built from |
@@ -105,8 +105,10 @@ transaction: three agents. Create proposal and voting were ported from older pro
 
 ## Layout of the canvas
 
-The first page, Prototypes, has one frame per prototype in five rows: Start here, A DAO (one per governance type),
-Workspace and Safe, Creating things, Token mechanics. The second page, Parts, holds the files the prototypes are
+The first page, Start here, has one frame: the landing page, from which the whole app can be walked through. The
+second, Flows, opens the same app at one flow per frame, in five rows: Setup, Workspace Setup, Accounts (the three
+DAOs and the Safe), Creation, Token Panel. The third, Reference, has the two sheets of states (`AddressStates`,
+`WorkspaceStates`), which are not screens of the app. The last page, Parts, holds the files the prototypes are
 built from, in a titled row per group of prototypes with the shared parts first. The canvas shows every file as a
 frame, so the parts have to sit somewhere; they are also where a page or dialog is edited. After adding or removing a canvas file, run `node design/publish/layout-canvas.cjs`: it rewrites
 `canvas/canvas.json` and fails if a file is mounted by no prototype.

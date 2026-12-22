@@ -515,6 +515,7 @@
 @media (min-width: 64rem) { .ws-banner__inner { flex-direction: row; } .ws-banner__message { align-items: center; } .ws-banner__icon { margin-top: 0; } .ws-banner__actions { margin-left: 0; justify-content: flex-end; } }
 .states-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--guk-space-gap-group); }
 .states-grid__cell { display: flex; min-width: 0; flex-direction: column; gap: var(--guk-space-gap-related--fixed-8); }
-.states-grid__cell > p { margin: 0; }
+.states-grid__cell > p { margin: 0; min-height: 2lh; }
+.states-grid__cell > :last-child { flex-grow: 1; }
 .states-grid__page { display: flex; flex-grow: 1; align-items: center; justify-content: center; border: 1px dashed var(--guk-border-surface-secondary); border-radius: var(--radius-surface); padding-block: var(--guk-space-y-inset-surface-wide); }
 .states-card { padding-block: var(--guk-space-y-inset-surface-wide--fixed-40); }

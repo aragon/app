@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Address popover and address field: every state</title>
+<title>How an address shows its name</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="address-book.js"></script>
@@ -20,8 +20,8 @@
 <div class="app-shell states-page">
   <div class="app-container states-page__inner">
     <header class="states-page__head">
-      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Address popover and address field</x-import>
-      <p class="type-body text-surface-secondary">Hover an address, or tab to it, to open its popover. The pencil gives or changes a name. Names you save here show in every frame.</p>
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">How an address shows its name</x-import>
+      <p class="type-body text-surface-secondary">A reference sheet, not a screen of the app. Wherever the app shows an address, it shows a name instead when it knows one. Each row is one case: on the left when it happens, on the right what the app shows. Hover the address to see what its popover says, and use the pencil to save a name. Names you save here show in every frame.</p>
       <div><x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" on-click="{{reset}}">Reset the address book</x-import></div>
     </header>
     <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Workspace and settings states</title>
+<title>Empty and error states</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
@@ -20,8 +20,8 @@
 <div class="app-shell states-page">
   <div class="app-container states-page__inner">
     <header class="states-page__head">
-      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Workspace and settings: states the samples never reach</x-import>
-      <p class="type-body text-surface-secondary">What the app shows when a workspace or an account can't be opened, when a list is empty or fails, and when a DAO has a second process to uninstall with. The sample workspace and DAOs always load, so these are gathered here. A reference, not a screen of the app.</p>
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Empty and error states</x-import>
+      <p class="type-body text-surface-secondary">A reference sheet, not a screen of the app. These are the messages the app shows when something is missing or fails to load. The sample data in the other frames always loads, so none of them can be reached by clicking. Each one is drawn as the app draws it, with a line above it that says when it appears.</p>
     </header>
     <section class="states-page__group">
       <x-import component-from-global-scope="GovUiKit.Heading" size="h2">An account that is not in the workspace</x-import>
@@ -67,7 +67,7 @@
       </section>
     </sc-for>
     <section class="states-page__group">
-      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Uninstall a process with another one</x-import>
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">One flow the sample DAOs cannot reach: uninstalling a process</x-import>
       <p class="type-body text-surface-secondary">Each sample DAO has one process, so "Uninstall process" there says another is needed first. With a second process that can execute anything, the app asks to confirm, to select that process, and then for two transactions.</p>
       <div><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" on-click="{{openUninstall}}">Uninstall process</x-import></div>
     </section>
@@ -78,7 +78,8 @@
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
-// States of the workspace and the DAO settings that the sample data never reaches, side by side: a reference, not a screen of the app.
+// The empty and error states of the workspace, and one flow of the DAO settings, that the sample data never reaches: a reference sheet,
+// not a screen of the app.
 // Sources (apps/app): modules/workspace/components/{workspaceGate,workspaceAccountStateCard,workspaceExternalAccountBanner} with
 // shared/components/banner, the empty and error states of the workspace lists (workspaceAssetList, workspaceMemberList,
 // workspaceTransactionList, workspaceProposalList, workspaceTodoList), pages/workspaceEntryPage, and

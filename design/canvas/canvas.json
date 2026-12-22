@@ -7,13 +7,13 @@
       "y": 300,
       "w": 1440,
       "h": 900,
-      "title": "Landing",
-      "page": "prototypes",
+      "title": "The whole app, from the landing page",
+      "page": "start",
       "expand": "fill",
       "is_interactive": true
     },
     "WsGettingStarted.dc.html": {
-      "x": 1520,
+      "x": 0,
       "y": 300,
       "w": 1440,
       "h": 900,
@@ -23,7 +23,7 @@
       "is_interactive": true
     },
     "Explore.dc.html": {
-      "x": 3040,
+      "x": 1520,
       "y": 300,
       "w": 1440,
       "h": 900,
@@ -32,9 +32,19 @@
       "expand": "fill",
       "is_interactive": true
     },
-    "Dao.dc.html": {
+    "Workspace.dc.html": {
       "x": 0,
       "y": 1700,
+      "w": 1440,
+      "h": 900,
+      "title": "Workspace: three DAOs and a Safe",
+      "page": "prototypes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Dao.dc.html": {
+      "x": 0,
+      "y": 3100,
       "w": 1440,
       "h": 900,
       "title": "Meridian DAO: token voting",
@@ -44,7 +54,7 @@
     },
     "AtlasDao.dc.html": {
       "x": 1520,
-      "y": 1700,
+      "y": 3100,
       "w": 1440,
       "h": 900,
       "title": "Atlas Grants Council: multisig",
@@ -54,7 +64,7 @@
     },
     "NorthstarDao.dc.html": {
       "x": 3040,
-      "y": 1700,
+      "y": 3100,
       "w": 1440,
       "h": 900,
       "title": "Northstar Protocol: multi-stage",
@@ -62,52 +72,12 @@
       "expand": "fill",
       "is_interactive": true
     },
-    "Workspace.dc.html": {
-      "x": 0,
-      "y": 3100,
-      "w": 1440,
-      "h": 900,
-      "title": "Workspace: three DAOs and a Safe",
-      "page": "prototypes",
-      "expand": "fill",
-      "is_interactive": true
-    },
     "SafeFlow.dc.html": {
-      "x": 1520,
-      "y": 3100,
-      "w": 1440,
-      "h": 900,
-      "title": "Safe account",
-      "page": "prototypes",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "SafeTransactionFlow.dc.html": {
-      "x": 3040,
-      "y": 3100,
-      "w": 1440,
-      "h": 900,
-      "title": "Create a Safe transaction",
-      "page": "prototypes",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AddressStates.dc.html": {
       "x": 4560,
       "y": 3100,
       "w": 1440,
       "h": 900,
-      "title": "Address popover and address field: every state",
-      "page": "prototypes",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "WorkspaceStates.dc.html": {
-      "x": 6080,
-      "y": 3100,
-      "w": 1440,
-      "h": 900,
-      "title": "Workspace and settings: states the samples never reach",
+      "title": "Safe: owners and a threshold",
       "page": "prototypes",
       "expand": "fill",
       "is_interactive": true
@@ -142,6 +112,16 @@
       "expand": "fill",
       "is_interactive": true
     },
+    "SafeTransactionFlow.dc.html": {
+      "x": 4560,
+      "y": 4500,
+      "w": 1440,
+      "h": 900,
+      "title": "Create a Safe transaction",
+      "page": "prototypes",
+      "expand": "fill",
+      "is_interactive": true
+    },
     "WrapFlow.dc.html": {
       "x": 0,
       "y": 5900,
@@ -159,6 +139,26 @@
       "h": 900,
       "title": "Lock to vote",
       "page": "prototypes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "AddressStates.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 1440,
+      "h": 900,
+      "title": "Reference: how an address shows its name",
+      "page": "states",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "WorkspaceStates.dc.html": {
+      "x": 1520,
+      "y": 300,
+      "w": 1440,
+      "h": 900,
+      "title": "Reference: empty and error states",
+      "page": "states",
       "expand": "fill",
       "is_interactive": true
     },
@@ -1050,15 +1050,19 @@
   ],
   "launch": {
     "view": "canvas",
-    "page": "prototypes"
+    "page": "start"
   },
   "noteOrder": [
-    "proto-start-here",
-    "proto-a-dao-one-per-governance-type",
-    "proto-workspace-and-safe",
-    "proto-creating-things",
-    "proto-token-mechanics",
-    "proto-how-to",
+    "start-start-here",
+    "start-how-to",
+    "prototypes-setup",
+    "prototypes-workspace-setup",
+    "prototypes-accounts",
+    "prototypes-creation",
+    "prototypes-token-panel",
+    "prototypes-how-to",
+    "states-reference-sheets",
+    "states-how-to",
     "parts-shared-by-several-prototypes",
     "parts-meridian-dao",
     "parts-atlas-multisig",
@@ -1071,52 +1075,82 @@
     "parts-wrap-and-lock"
   ],
   "notes": {
-    "proto-start-here": {
+    "start-start-here": {
       "x": 0,
       "y": 0,
       "text": "Start here",
       "kind": "title1",
-      "maxW": 4480,
-      "page": "prototypes"
+      "maxW": 1440,
+      "page": "start"
     },
-    "proto-a-dao-one-per-governance-type": {
-      "x": 0,
-      "y": 1400,
-      "text": "A DAO, one per governance type",
-      "kind": "title1",
-      "maxW": 4480,
-      "page": "prototypes"
+    "start-how-to": {
+      "x": -560,
+      "y": 300,
+      "w": 440,
+      "text": "Press Play on this frame to walk through the whole app from the landing page. Narrow the window to see the phone layout. The Flows page opens the same app at one flow each.",
+      "page": "start"
     },
-    "proto-workspace-and-safe": {
+    "prototypes-setup": {
       "x": 0,
-      "y": 2800,
-      "text": "Workspace and Safe",
-      "kind": "title1",
-      "maxW": 7520,
-      "page": "prototypes"
-    },
-    "proto-creating-things": {
-      "x": 0,
-      "y": 4200,
-      "text": "Creating things",
-      "kind": "title1",
-      "maxW": 4480,
-      "page": "prototypes"
-    },
-    "proto-token-mechanics": {
-      "x": 0,
-      "y": 5600,
-      "text": "Token mechanics",
+      "y": 0,
+      "text": "Setup",
       "kind": "title1",
       "maxW": 2960,
       "page": "prototypes"
     },
-    "proto-how-to": {
+    "prototypes-workspace-setup": {
+      "x": 0,
+      "y": 1400,
+      "text": "Workspace Setup",
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "prototypes"
+    },
+    "prototypes-accounts": {
+      "x": 0,
+      "y": 2800,
+      "text": "Accounts",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "prototypes"
+    },
+    "prototypes-creation": {
+      "x": 0,
+      "y": 4200,
+      "text": "Creation",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "prototypes"
+    },
+    "prototypes-token-panel": {
+      "x": 0,
+      "y": 5600,
+      "text": "Token Panel",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "prototypes"
+    },
+    "prototypes-how-to": {
       "x": -560,
       "y": 300,
       "w": 440,
-      "text": "Press Play on a frame to use it full screen. Each frame is a whole flow, not one screen. Narrow the window to see its phone layout. Start with Landing: it leads to the workspace and to Explore, which links to the DAO and the two creation wizards.",
+      "text": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen.",
       "page": "prototypes"
+    },
+    "states-reference-sheets": {
+      "x": 0,
+      "y": 0,
+      "text": "Reference sheets",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "states"
+    },
+    "states-how-to": {
+      "x": -560,
+      "y": 300,
+      "w": 440,
+      "text": "These are not screens of the app. Each sheet lines up states that are hard or impossible to reach by clicking through the flows, so they can be reviewed side by side.",
+      "page": "states"
     },
     "parts-shared-by-several-prototypes": {
       "x": 0,
@@ -1203,19 +1237,19 @@
     "Landing.dc.html",
     "WsGettingStarted.dc.html",
     "Explore.dc.html",
+    "Workspace.dc.html",
     "Dao.dc.html",
     "AtlasDao.dc.html",
     "NorthstarDao.dc.html",
-    "Workspace.dc.html",
     "SafeFlow.dc.html",
-    "SafeTransactionFlow.dc.html",
-    "AddressStates.dc.html",
-    "WorkspaceStates.dc.html",
     "CreateDaoFlow.dc.html",
     "CreateProposalFlow.dc.html",
     "CreateProcessFlow.dc.html",
+    "SafeTransactionFlow.dc.html",
     "WrapFlow.dc.html",
     "LockFlow.dc.html",
+    "AddressStates.dc.html",
+    "WorkspaceStates.dc.html",
     "ActionComposer.dc.html",
     "AragonLogo.dc.html",
     "ContentFooter.dc.html",
@@ -1328,8 +1362,16 @@
   ],
   "pages": [
     {
+      "id": "start",
+      "name": "Start here"
+    },
+    {
       "id": "prototypes",
-      "name": "Prototypes"
+      "name": "Flows"
+    },
+    {
+      "id": "states",
+      "name": "Reference"
     },
     {
       "id": "parts",

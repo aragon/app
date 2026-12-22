@@ -1,92 +1,122 @@
 {
-    "note": "Press Play on a frame to use it full screen. Each frame is a whole flow, not one screen. Narrow the window to see its phone layout. Start with Landing: it leads to the workspace and to Explore, which links to the DAO and the two creation wizards.",
-    "rows": [
+    "pages": [
         {
-            "title": "Start here",
-            "artboards": [
+            "id": "start",
+            "name": "Start here",
+            "note": "Press Play on this frame to walk through the whole app from the landing page. Narrow the window to see the phone layout. The Flows page opens the same app at one flow each.",
+            "rows": [
                 {
-                    "file": "Landing.dc.html",
-                    "title": "Landing"
-                },
-                {
-                    "file": "WsGettingStarted.dc.html",
-                    "title": "Getting started"
-                },
-                {
-                    "file": "Explore.dc.html",
-                    "title": "Explore"
+                    "title": "Start here",
+                    "artboards": [
+                        {
+                            "file": "Landing.dc.html",
+                            "title": "The whole app, from the landing page"
+                        }
+                    ]
                 }
             ]
         },
         {
-            "title": "A DAO, one per governance type",
-            "artboards": [
+            "id": "prototypes",
+            "name": "Flows",
+            "note": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen.",
+            "rows": [
                 {
-                    "file": "Dao.dc.html",
-                    "title": "Meridian DAO: token voting"
+                    "title": "Setup",
+                    "artboards": [
+                        {
+                            "file": "WsGettingStarted.dc.html",
+                            "title": "Getting started"
+                        },
+                        {
+                            "file": "Explore.dc.html",
+                            "title": "Explore"
+                        }
+                    ]
                 },
                 {
-                    "file": "AtlasDao.dc.html",
-                    "title": "Atlas Grants Council: multisig"
+                    "title": "Workspace Setup",
+                    "artboards": [
+                        {
+                            "file": "Workspace.dc.html",
+                            "title": "Workspace: three DAOs and a Safe"
+                        }
+                    ]
                 },
                 {
-                    "file": "NorthstarDao.dc.html",
-                    "title": "Northstar Protocol: multi-stage"
+                    "title": "Accounts",
+                    "artboards": [
+                        {
+                            "file": "Dao.dc.html",
+                            "title": "Meridian DAO: token voting"
+                        },
+                        {
+                            "file": "AtlasDao.dc.html",
+                            "title": "Atlas Grants Council: multisig"
+                        },
+                        {
+                            "file": "NorthstarDao.dc.html",
+                            "title": "Northstar Protocol: multi-stage"
+                        },
+                        {
+                            "file": "SafeFlow.dc.html",
+                            "title": "Safe: owners and a threshold"
+                        }
+                    ]
+                },
+                {
+                    "title": "Creation",
+                    "artboards": [
+                        {
+                            "file": "CreateDaoFlow.dc.html",
+                            "title": "Create a DAO"
+                        },
+                        {
+                            "file": "CreateProposalFlow.dc.html",
+                            "title": "Create a proposal"
+                        },
+                        {
+                            "file": "CreateProcessFlow.dc.html",
+                            "title": "Create a governance process"
+                        },
+                        {
+                            "file": "SafeTransactionFlow.dc.html",
+                            "title": "Create a Safe transaction"
+                        }
+                    ]
+                },
+                {
+                    "title": "Token Panel",
+                    "artboards": [
+                        {
+                            "file": "WrapFlow.dc.html",
+                            "title": "Wrap tokens"
+                        },
+                        {
+                            "file": "LockFlow.dc.html",
+                            "title": "Lock to vote"
+                        }
+                    ]
                 }
             ]
         },
         {
-            "title": "Workspace and Safe",
-            "artboards": [
+            "id": "states",
+            "name": "Reference",
+            "note": "These are not screens of the app. Each sheet lines up states that are hard or impossible to reach by clicking through the flows, so they can be reviewed side by side.",
+            "rows": [
                 {
-                    "file": "Workspace.dc.html",
-                    "title": "Workspace: three DAOs and a Safe"
-                },
-                {
-                    "file": "SafeFlow.dc.html",
-                    "title": "Safe account"
-                },
-                {
-                    "file": "SafeTransactionFlow.dc.html",
-                    "title": "Create a Safe transaction"
-                },
-                {
-                    "file": "AddressStates.dc.html",
-                    "title": "Address popover and address field: every state"
-                },
-                {
-                    "file": "WorkspaceStates.dc.html",
-                    "title": "Workspace and settings: states the samples never reach"
-                }
-            ]
-        },
-        {
-            "title": "Creating things",
-            "artboards": [
-                {
-                    "file": "CreateDaoFlow.dc.html",
-                    "title": "Create a DAO"
-                },
-                {
-                    "file": "CreateProposalFlow.dc.html",
-                    "title": "Create a proposal"
-                },
-                {
-                    "file": "CreateProcessFlow.dc.html",
-                    "title": "Create a governance process"
-                }
-            ]
-        },
-        {
-            "title": "Token mechanics",
-            "artboards": [
-                {
-                    "file": "WrapFlow.dc.html",
-                    "title": "Wrap tokens"
-                },
-                {
-                    "file": "LockFlow.dc.html",
-                    "title": "Lock to vote"
+                    "title": "Reference sheets",
+                    "artboards": [
+                        {
+                            "file": "AddressStates.dc.html",
+                            "title": "Reference: how an address shows its name"
+                        },
+                        {
+                            "file": "WorkspaceStates.dc.html",
+                            "title": "Reference: empty and error states"
+                        }
+                    ]
                 }
             ]
         }
