@@ -56,7 +56,7 @@ body{margin:0}
       <div class="page-section">
         <div class="ws-section__heading"><div class="page-section__header">
           <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Queued transactions</x-import>
-          <sc-if value="{{hasPending}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="SafeTransactionFlow.dc.html">New transaction</x-import></sc-if>
+          <sc-if value="{{hasPending}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="SafeTransactionFlow.dc.html?from=workspace&amp;account=safe&amp;page=overview">New transaction</x-import></sc-if>
         </div></div>
         <sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
           <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Transactions" items-count="{{zero}}" page-size="{{six}}" state="idle"><x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyPending}}"></x-import></x-import>
@@ -469,7 +469,7 @@ class Component extends DCLogic {
       signOpen: this.state.signOpen, signMode: this.state.signMode, signClose: this.signClose, signApplied: this.signApplied,
       signTx: safeTxs.find((x) => x.id === this.state.signId) || safeTxs[0] || {},
       // empty states (from the Alex feedback pass): kit small variant, action-first help, the create action in the secondary slot
-      emptyPending: { heading: 'No queued transactions', description: 'Create a transaction to send tokens or run actions from this Safe.', objectIllustration: { object: 'ACTION' }, isStacked: false, secondaryButton: { label: 'New transaction', iconLeft: 'PLUS', href: 'SafeTransactionFlow.dc.html' } },
+      emptyPending: { heading: 'No queued transactions', description: 'Create a transaction to send tokens or run actions from this Safe.', objectIllustration: { object: 'ACTION' }, isStacked: false, secondaryButton: { label: 'New transaction', iconLeft: 'PLUS', href: 'SafeTransactionFlow.dc.html?from=workspace&account=safe&page=overview' } },
       emptyAssets: { heading: 'No assets found', description: 'Send tokens to the account’s address to fund it.', objectIllustration: { object: 'WALLET' }, isStacked: false, secondaryButton: { label: 'Deposit', iconLeft: 'DEPOSIT', onClick: () => this.setState({ deposit: true }) } },
       depositOpen: this.state.deposit, openDeposit: () => this.setState({ deposit: true }), closeDeposit: () => this.setState({ deposit: false }),
       // the Safe's balances, the same figures as WsAssets (scope safe); the overview lists them all (three)

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace admin</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="page-container">
+  <div class="app-container page-content">
+    <main class="page-main page-main--titled">
+      <header class="page-main__header">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Workspace admin</x-import>
+      </header>
+
+      <div class="page-section">
+        <div class="page-section__header">
+          <div class="page-section__title"><x-import component-from-global-scope="GovUiKit.Heading" size="h2">Details</x-import></div>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PEN">Edit details</x-import>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface-wide">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Name">
+              <div class="flex items-center gap-related--fixed-8">
+                <p class="text-surface-secondary">{{wsName}}</p>
+                <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md"></x-import>
+              </div>
+            </x-import></div>
+            <div class="{{descriptionClass}}"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Description"><p class="text-surface-secondary">{{description}}</p></x-import></div>
+            <sc-if value="{{hasLinks}}" hint-placeholder-val="{{false}}">
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Links">
+                <div class="ws-admin-links">
+                  <sc-for list="{{links}}" as="l">
+                    <x-import component-from-global-scope="GovUiKit.Link" href="{{l.href}}" is-external="{{yes}}">{{l.name}}</x-import>
+                  </sc-for>
+                </div>
+              </x-import>
+            </sc-if>
+          </x-import>
+        </x-import>
+      </div>
+
+      <div class="page-section ws-admin-accounts">
+        <div class="page-section__header">
+          <div class="page-section__title"><x-import component-from-global-scope="GovUiKit.Heading" size="h2">Accounts</x-import></div>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{addAccounts}}">Add account</x-import>
+        </div>
+        <sc-if value="{{noAccounts}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No accounts yet" description="Add a Safe or Aragon DAO to bring its assets, transactions and members into this workspace." object-illustration="{{walletIllustration}}" is-stacked="{{no}}"></x-import>
+        </sc-if>
+        <sc-for list="{{rows}}" as="a" hint-placeholder-count="4">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex items-center gap-related p-inset-surface">
+            <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0" badge="{{a.badge}}"></x-import>
+            <div class="ws-account-item__text ws-admin-row__text">
+              <span class="ws-account-item__name">{{a.name}}</span>
+              <span class="ws-account-item__meta">
+                <span class="ws-account-item__network">{{a.network}}</span>
+                <sc-if value="{{a.full}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.full}}" chain-id="{{a.chainId}}" mode="address" name="{{a.addressName}}"></x-import></sc-if>
+                <sc-if value="{{a.short}}" hint-placeholder-val="{{false}}"><span>{{a.short}}</span></sc-if>
+              </span>
+            </div>
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{a.trigger}}" constrain-content-width="{{no}}" size="md">
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Edit name</x-import>
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Item">Remove from workspace</x-import>
+            </x-import>
+          </x-import>
+        </sc-for>
+      </div>
+
+      <div class="page-section page-section--compact">
+        <div class="ws-section__heading">
+          <div class="page-section__header">
+            <div class="page-section__title"><x-import component-from-global-scope="GovUiKit.Heading" size="h2">Address book</x-import></div>
+            <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS">Add address</x-import>
+          </div>
+          <p class="page-aside__text">Names are saved in this browser only. They are not shared with other devices or people.</p>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.CardEmptyState" heading="No names yet" description="Add a name to see it instead of an address." object-illustration="{{walletIllustration}}" is-stacked="{{no}}" primary-button="{{addAddress}}"></x-import>
+      </div>
+
+      <div class="page-section">
+        <div class="ws-section__heading">
+          <div class="page-section__header">
+            <div class="page-section__title"><x-import component-from-global-scope="GovUiKit.Heading" size="h2">Delete workspace</x-import></div>
+          </div>
+          <p class="page-aside__text">Deletes this workspace from this browser, including its account list and contact list. The accounts themselves aren’t affected.</p>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="w-fit" on-click="{{askDelete}}">Delete workspace</x-import>
+      </div>
+    </main>
+
+    <aside class="page-aside">
+      <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+        <div class="aside-card__header">
+          <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Storage</x-import>
+        </div>
+        <div class="ws-admin-storage">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published"><p class="text-surface-secondary">None</p></x-import></div>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Sync"><p class="text-surface-secondary">Local only</p></x-import>
+          </x-import>
+          <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="WITHDRAW" class-name="w-full" on-click="{{exportWorkspace}}">Export workspace</x-import>
+        </div>
+      </x-import>
+    </aside>
+  </div>
+</div>
+<dc-import name="WsDeleteWorkspaceDialogs" step="{{step}}" ws-name="{{wsName}}" on-export="{{exportWorkspace}}" on-continue="{{confirmDelete}}" on-close="{{cancelDelete}}" on-delete="{{remove}}" hint-size="0px,0px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"wsName":{"editor":"text","default":"Meridian Ecosystem"},"wsDescription":{"editor":"text","default":""},"wsLinks":{"editor":null},"accounts":{"editor":null},"onAddAccounts":{"editor":null},"onDelete":{"editor":null},"$preview":{"width":1100,"height":1500}}'>
+// Workspace admin page (apps/app: modules/workspace/pages/workspaceAdminPage, route /workspace/<id>/settings; components/workspaceAddressRow,
+// workspaceAccountItem). PART of the workspace prototype, opened from "Workspace settings" in the workspace menu (WsNav).
+// Props: wsName, wsDescription, wsLinks [{ name, url }], accounts [{ id, name, avatar, network (name), type: 'dao' | 'safe', address (short), fullAddress }],
+//   onAddAccounts() (the Add accounts dialog), onDelete() (the shell drops the workspace and opens the next one).
+// "Delete workspace" goes through WsDeleteWorkspaceDialogs: the export offer, then the confirmation. "Export workspace" and "Export and continue"
+// download a file that "Import existing workspace" (WsAddWorkspaceDialog) reads back.
+// Drawn, not working: "Edit details", the rows' "Edit name" and "Remove from workspace", "Add address" (their dialogs are not built). The address book
+// is always empty. Not drawn: the error states of exporting and deleting.
+const NETWORK_IDS = {
+  Ethereum: 'ethereum-mainnet', 'Ethereum Sepolia': 'ethereum-sepolia', 'Ethereum Hoodi': 'ethereum-hoodi', Polygon: 'polygon-mainnet', Base: 'base-mainnet',
+  Arbitrum: 'arbitrum-mainnet', Optimism: 'optimism-mainnet', Avalanche: 'avax-mainnet', Katana: 'katana-mainnet', zkSync: 'zksync-mainnet', 'BNB Smart Chain': 'bnb-mainnet'
+};
+const NETWORK_LOGOS = { Ethereum: 'assets/networks/ethereum.svg' };
+const CHAIN_IDS = { Ethereum: 1, 'Ethereum Sepolia': 11155111, Polygon: 137, Base: 8453, Arbitrum: 42161, Optimism: 10 };
+class Component extends DCLogic {
+  state = { step: '' };
+  list() { return Array.isArray(this.props.accounts) ? this.props.accounts : []; }
+  exportWorkspace = () => {
+    const p = this.props, name = p.wsName || 'Workspace';
+    const file = {
+      version: 1,
+      workspace: {
+        name, description: p.wsDescription || '', links: Array.isArray(p.wsLinks) ? p.wsLinks : [],
+        accounts: this.list().map((a) => ({ address: a.fullAddress || a.address, network: NETWORK_IDS[a.network] || 'ethereum-mainnet', type: String(a.type).toLowerCase() === 'safe' ? 'SAFE' : 'DAO', metadata: { name: a.name } }))
+      }
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aragon-workspace-' + name.replace(/[\\/:*?"<>|]+/g, '-').trim() + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  renderVals() {
+    const p = this.props, K = window.GovUiKit, h = window.React.createElement;
+    const call = (fn) => { if (typeof fn === 'function') fn(); };
+    const links = Array.isArray(p.wsLinks) ? p.wsLinks : [];
+    return {
+      yes: true, no: false, walletIllustration: { object: 'WALLET' },
+      wsName: p.wsName || 'Workspace', description: p.wsDescription || 'No description', descriptionClass: links.length ? 'dl-row' : '',
+      hasLinks: links.length > 0, links: links.map((l) => ({ name: l.name || l.url, href: /^https?:\/\//.test(l.url || '') ? l.url : 'https://' + (l.url || '') })),
+      noAccounts: this.list().length === 0,
+      rows: this.list().map((a) => {
+        const network = a.network || 'Ethereum', logo = NETWORK_LOGOS[network];
+        const full = /^0x[0-9a-fA-F]{40}$/.test(a.fullAddress || '') ? K.addressUtils.getChecksum(a.fullAddress) : '';
+        return {
+          name: a.name, avatar: String(a.type).toLowerCase() === 'safe' ? a.avatar || 'assets/safeWallet.png' : a.avatar, network,
+          full, short: full ? '' : a.address, chainId: CHAIN_IDS[network], addressName: K.addressName(a.name, 'osx'),
+          // The network logo and the menu button are props that take elements.
+          badge: logo ? h('img', { src: logo, alt: network, title: network, className: 'object-cover' }) : undefined,
+          trigger: h(K.Button, { iconLeft: 'DOTS_VERTICAL', size: 'md', variant: 'tertiary', 'aria-label': 'More' })
+        };
+      }),
+      addAccounts: () => call(p.onAddAccounts),
+      addAddress: { label: 'Add address' },
+      exportWorkspace: this.exportWorkspace,
+      step: this.state.step,
+      askDelete: () => this.setState({ step: 'export' }),
+      confirmDelete: () => this.setState({ step: 'confirm' }),
+      cancelDelete: () => this.setState({ step: '' }),
+      remove: () => { this.setState({ step: '' }); call(p.onDelete); }
+    };
+  }
+}
+</script>
+</body>
+</html>

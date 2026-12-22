@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Select process dialog</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" hidden-title="Select process" hidden-description="Select the governance process to use for creating the proposal.">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select process" description="Select the governance process to use for creating the proposal." on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="wsy-pick-list">
+      <sc-for list="{{processes}}" as="p" hint-placeholder-count="1">
+        <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="{{p.cls}}" on-click="{{p.pick}}">
+          <div class="process-item">
+            <div class="process-item__title">
+              <p class="process-item__name">{{p.name}}</p>
+              <p class="process-item__key">{{p.key}}</p>
+            </div>
+            <p class="process-item__description">{{p.description}}</p>
+          </div>
+        </x-import>
+      </sc-for>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"account":{"editor":"enum","options":["meridian","atlas","northstar"],"default":"meridian"},"flow":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"onBack":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// Select-process dialog of a DAO (apps/app: modules/governance/dialogs/selectPluginDialog, variant 'process', with
+// shared/components/processDataListItem). PART of WsProposals ("New proposal"), WsTransactions ("New transaction") and WsAssets ("Send").
+// Props: account (meridian | atlas | northstar), flow (what CreateProposalFlow.dc.html gets on its link:
+//   'scope=…&page=…' to come back to, plus start=actions / actions=transfer), wallet, onConnect(), onClose().
+//   onBack(): given when the dialog follows the select-account dialog; the secondary button is then "Back", else "Cancel".
+// Each mock DAO has one process and the mock wallet can create proposals on it, so the row for a process the wallet is not eligible for
+// (dimmed, "Not eligible, View requirements") is not drawn. Without a wallet "Create proposal" asks to connect one, as the app's guard does.
+// "Create proposal" always opens Meridian's wizard: no wizard is drawn for the processes of the other two DAOs.
+const PROCESSES = {
+  meridian: [{ id: 'mgp', name: 'Meridian Token Voting', key: 'mgp', description: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.' }],
+  atlas: [{ id: 'agc', name: 'Grants Council Multisig', key: 'agc', description: 'Five elected council members approve grant disbursements. Three approvals are required to execute.' }],
+  northstar: [{ id: 'nsp', name: 'Northstar Staged Governance', key: 'nsp', description: 'Proposals are approved by the Council Safe or the Core Team, then pass a 7-day community veto window in which NSP holders or the Security Guardian can block them.' }],
+};
+class Component extends DCLogic {
+  state = { selected: '' };
+  close = () => { if (typeof this.props.onClose === 'function') this.props.onClose(); };
+  renderVals() {
+    const p = this.props, sel = this.state.selected, account = PROCESSES[p.account] ? p.account : 'meridian';
+    const canBack = typeof p.onBack === 'function';
+    const primary = { label: 'Create proposal', disabled: sel === '' };
+    if (p.wallet === 'connected') primary.href = 'CreateProposalFlow.dc.html?from=workspace&account=' + account + (p.flow ? '&' + p.flow : '');
+    else primary.onClick = () => { if (typeof p.onConnect === 'function') p.onConnect(); };
+    return {
+      yes: true, noFocus: (e) => e.preventDefault(),
+      processes: PROCESSES[account].map((x) => ({ ...x, cls: 'wsy-pick wsy-pick--process' + (sel === x.id ? ' wsy-pick--active' : ''), pick: () => this.setState({ selected: x.id }) })),
+      primary, secondary: { label: canBack ? 'Back' : 'Cancel', onClick: canBack ? p.onBack : this.close },
+      // The wallet window opens on top of this dialog and is not a kit dialog: using it must not close this one.
+      outside: (e) => { if (document.querySelector('.wc-scrim')) e.preventDefault(); },
+      close: this.close, openChange: (o) => { if (!o) this.close(); },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -26,7 +26,7 @@ body{margin:0}
           <header class="page-main__header">
             <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Transactions</x-import>
             <sc-if value="{{createLink}}" hint-placeholder-val="{{false}}">
-              <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" href="SafeTransactionFlow.dc.html">New transaction</x-import>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" href="{{createHref}}">New transaction</x-import>
             </sc-if>
             <sc-if value="{{createDialog}}" hint-placeholder-val="{{false}}">
               <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openDialog}}">New transaction</x-import>
@@ -327,7 +327,10 @@ body{margin:0}
         <dc-import name="SafeTransactionFlowDialog" tx="{{rejTx}}" rejection="{{rejInfo}}" on-cancel="{{rejClose}}" on-done="{{rejDone}}" hint-size="0px,0px"></dc-import>
       </sc-if>
       <sc-if value="{{accountDialogOpen}}" hint-placeholder-val="{{false}}">
-        <dc-import name="WsTransactionsAccountDialog" on-close="{{closeDialog}}" hint-size="0px,0px"></dc-import>
+        <dc-import name="WsTransactionsAccountDialog" page="transactions" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeDialog}}" hint-size="0px,0px"></dc-import>
+      </sc-if>
+      <sc-if value="{{processDialogOpen}}" hint-placeholder-val="{{false}}">
+        <dc-import name="WsSelectProcessDialog" account="{{scopeId}}" flow="{{processFlow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeProcess}}" hint-size="0px,0px"></dc-import>
       </sc-if>
       </div>
 </x-import>
@@ -360,10 +363,10 @@ body{margin:0}
 // rejection state), so they survive leaving the page. A transaction whose nonce the Safe already used (an executed transaction's rejection) shows the superseded text
 // in place of the buttons. Not drawn: the loading skeleton, the load-error card, executing a rejection (the one connected owner is the only signer the prototype
 // has, so a rejection never reaches the Safe's threshold of 3), a second owner approving an existing rejection. Mock data: data.cjs, data-spp.cjs, SafeFlow.dc.html (queue nonce 5-7).
-// "New transaction" (Page.Main action) is shown as the app shows it: only when the connected wallet can execute on an account. The mock
-// wallet (nadia.eth) owns the Safe and holds no execute permission on a DAO, so: all accounts -> opens the select-account dialog
-// (WsTransactionsAccountDialog, only the Safe is eligible); the Safe's own scope -> a link to SafeTransactionFlow.dc.html; a DAO's scope or
-// no wallet -> no button.
+// "New transaction" (Page.Main action, useWorkspaceCreateTransactionAction) is shown when an account in view can be picked: a DAO always (what it
+// creates is a proposal), a Safe only for an owner. All accounts -> the select-account dialog (WsTransactionsAccountDialog); a DAO's scope -> its
+// process selection (WsSelectProcessDialog), then CreateProposalFlow.dc.html starting on the actions step; the Safe's scope with the owner's
+// wallet -> a link to SafeTransactionFlow.dc.html, without it no button.
 const ROWS = [
   // id, account, kind (exec | received | sent), days ago (for "Last activity")
   ['t0', 'safe', 'exec', 4], ['t1', 'safe', 'exec', 2], ['t2', 'safe', 'exec', 1],
@@ -537,7 +540,8 @@ class Component extends DCLogic {
     if (this.props.onNav) this.props.onNav(a.getAttribute('href').slice(5));
   };
   setFilter = (v) => { if (typeof v === 'string' && v) this.setState({ filter: v }); };
-  openDialog = () => this.setState({ accountDialog: true });
+  openDialog = () => this.setState(ACCOUNTS[this.props.scope] ? { processDialog: true } : { accountDialog: true });
+  closeProcess = () => this.setState({ processDialog: false });
   closeDialog = () => this.setState({ accountDialog: false });
   closeTx = () => this.setState({ openTx: '' });
   openTxFn = (id) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ openTx: id }); };
@@ -615,7 +619,10 @@ class Component extends DCLogic {
       signTx: safeTxs.find((t) => t.id === this.state.signId) || safeTxs[0] || {},
       showToggles, hasExecutions: has('exec'), hasReceived: has('received'), hasSent: has('sent'),
       createLink: wallet && scope === 'safe',
-      createDialog: wallet && scope === 'all',
+      createDialog: scope !== 'safe',
+      createHref: 'SafeTransactionFlow.dc.html?from=workspace&account=safe&scope=safe&page=transactions',
+      processDialogOpen: !!this.state.processDialog, closeProcess: this.closeProcess, scopeId: scope,
+      processFlow: 'scope=' + scope + '&page=transactions&start=actions', wallet: this.props.wallet, connect: this.props.onConnect,
       openDialog: this.openDialog, closeDialog: this.closeDialog,
       accountDialogOpen: this.state.accountDialog,
       isAll: scope === 'all', isDao: !!acc && scope !== 'safe', isSafe: scope === 'safe',

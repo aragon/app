@@ -935,6 +935,11 @@
                 "apps/app/src/modules/createDao/dialogs/publishDaoDialog/**"
             ]
         },
+        "WsDeleteWorkspaceDialogs": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceDelete*Dialog/**"
+            ]
+        },
         "WsGettingStarted": {
             "route": "/workspace",
             "sources": [
@@ -986,6 +991,13 @@
                 "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/**"
             ]
         },
+        "WsSelectProcessDialog": {
+            "sources": [
+                "apps/app/src/modules/governance/dialogs/selectPluginDialog/**",
+                "apps/app/src/shared/components/processDataListItem/**",
+                "apps/app/src/modules/workspace/hooks/useWorkspaceCreate*/**"
+            ]
+        },
         "WsTodos": {
             "route": "/workspace/[workspaceId]/all/todos",
             "sources": [
@@ -1011,6 +1023,14 @@
         "WsWelcomeDialog": {
             "sources": [
                 "apps/app/src/modules/workspace/dialogs/workspaceWelcomeDialog/**"
+            ]
+        },
+        "WsWorkspaceAdmin": {
+            "route": "/workspace/[workspaceId]/settings",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceAdminPage/**",
+                "apps/app/src/modules/workspace/components/workspaceAddressRow/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountItem/**"
             ]
         },
         "XeDepositDialog": {

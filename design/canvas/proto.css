@@ -34,7 +34,7 @@
 .app-sidebar { height: 100dvh; }
 
 /* Agent D: DAO shell + wallet. Connect-wallet SDK modal (Reown AppKit look, third-party markup). */
-.wc-scrim { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-item-flat) var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-item-flat); background: rgba(235,235,235,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.wc-scrim { pointer-events: auto; position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-item-flat) var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-item-flat); background: rgba(235,235,235,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .wc-modal { width: 100%; max-width: 368px; box-sizing: border-box; padding: 20px 14px 18px; background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 4px 20px rgba(0,0,0,.08); color: #141414; font-family: var(--font-sans), sans-serif; }
 .wc-modal__head { position: relative; display: flex; align-items: center; justify-content: center; height: 32px; margin-bottom: 14px; }
 .wc-modal__title { font-size: var(--guk-type-font-size-body--unstepped); line-height: 24px; letter-spacing: -.2px; }
@@ -277,6 +277,9 @@
 .wsy-pick { text-align: left; padding-inline: var(--guk-space-x-inset-item); padding-block: var(--guk-space-y-inset-item--12-16); }
 @container app (min-width: 48rem) { .wsy-pick { padding-inline: var(--guk-space-md-x-inset-item); padding-block: var(--guk-space-md-y-inset-item--12-16); } }
 @media (min-width: 48rem) { .wsy-pick:where(:not(.app-column *)) { padding-inline: var(--guk-space-md-x-inset-item); padding-block: var(--guk-space-md-y-inset-item--12-16); } }
+/* processDataListItem.tsx: px-inset-item py-inset-item--12-24 */
+.wsy-pick--process { padding-block: var(--guk-space-y-inset-item--12-24); }
+@media (min-width: 48rem) { .wsy-pick--process { padding-block: var(--guk-space-md-y-inset-item--12-24); } }
 .wsy-pick--active { border-color: var(--guk-border-surface-selected) !important; box-shadow: var(--shadow-raised-accent-strong) !important; }
 .wsy-pick--active:hover { border-color: var(--guk-border-surface-selected) !important; box-shadow: var(--shadow-raised-accent-strong) !important; }
 
@@ -414,3 +417,20 @@
 .xe-address-box__row { display: flex; align-items: center; justify-content: space-between; gap: var(--guk-space-gap-related); }
 .xe-address-box .xe-address { font-family: var(--guk-type-font-family-supporting--compact-detail); font-size: var(--guk-type-font-size-supporting--compact-detail); line-height: var(--guk-type-line-height-supporting--compact-detail); font-weight: var(--guk-type-font-weight-supporting--compact-detail); color: var(--guk-text-surface-primary); }
 
+/* Workspace admin page (WsWorkspaceAdmin) and its delete dialogs (WsDeleteWorkspaceDialogs) */
+/* workspaceAdminAccounts.tsx: gap-group--fixed-12; workspaceAdminPageClient.tsx: links, storage; workspaceAddressRow.tsx: gap-y-tight--2-4 */
+.ws-admin-accounts { gap: var(--guk-space-gap-group--fixed-12); }
+@container app (min-width: 48rem) { .ws-admin-accounts { gap: var(--guk-space-md-gap-group--fixed-12); } }
+@media (min-width: 48rem) { .ws-admin-accounts:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group--fixed-12); } }
+.ws-admin-links { display: flex; flex-direction: column; align-items: flex-start; }
+.ws-admin-links { gap: var(--guk-space-gap-group--fixed-12); }
+@container app (min-width: 48rem) { .ws-admin-links { gap: var(--guk-space-md-gap-group--fixed-12); } }
+@media (min-width: 48rem) { .ws-admin-links:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group--fixed-12); } }
+.ws-admin-storage { display: flex; width: 100%; flex-direction: column; }
+.ws-admin-storage { row-gap: var(--guk-space-gap-group-stepped); }
+@container app (min-width: 48rem) { .ws-admin-storage { row-gap: var(--guk-space-md-gap-group-stepped); } }
+@media (min-width: 48rem) { .ws-admin-storage:where(:not(.app-column *)) { row-gap: var(--guk-space-md-gap-group-stepped); } }
+.ws-admin-row__text { row-gap: var(--guk-space-gap-tight--2-4); }
+@container app (min-width: 48rem) { .ws-admin-row__text { row-gap: var(--guk-space-md-gap-tight--2-4); } }
+@media (min-width: 48rem) { .ws-admin-row__text:where(:not(.app-column *)) { row-gap: var(--guk-space-md-gap-tight--2-4); } }
+.ws-delete__text { margin: 0; color: var(--guk-text-surface-secondary); }

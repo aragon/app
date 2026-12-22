@@ -12,6 +12,7 @@
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
 <script src="actions.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -22,7 +23,7 @@ body{margin:0}
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="app-page">
-  <dc-import name="WizardNav" exit-href="Workspace.dc.html" wizard-name="Create transaction" hint-size="100%,91px"></dc-import>
+  <dc-import name="WizardNav" exit-href="{{exitHref}}" wizard-name="Create transaction" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
     <form class="wizard-form" onSubmit="{{submitForm}}">
       <dc-import name="WizardProgress" step="{{one}}" total="{{one}}" hint-size="100%,36px"></dc-import>
@@ -35,7 +36,7 @@ body{margin:0}
     </form>
   </main>
   <dc-import name="Footer" hint-size="100%,65px"></dc-import>
-  <a id="stf-home-link" class="cdf-hidden-link" href="Workspace.dc.html" tabindex="-1" aria-hidden="true">Back to the workspace</a>
+  <a id="stf-home-link" class="cdf-hidden-link" href="{{doneHref}}" tabindex="-1" aria-hidden="true">Back to the workspace</a>
 </div>
 </x-import>
 <sc-if value="{{dlgContract}}" hint-placeholder-val="{{no}}">
@@ -70,14 +71,16 @@ body{margin:0}
 // actions. The footer has More and "Simulate transaction" beside "Create transaction" (actionsFooterTools): simulating opens
 // CreateProposalFlowSimulateDialog (about 2 s, then success; no backend), and Continue goes on to the create dialog.
 // The simulated owner (nadia.eth, an owner of the Safe) signs; no backend, always succeeds.
-// Exit (X), and Done / Close after the transaction is created, go to Workspace.dc.html (the app returns to the account's transactions page).
+// Exit (X) goes back to the workspace page the flow was opened from; Done / Close after the transaction is created goes to the Safe's
+// transactions. Opened from Send (?actions=transfer) a Transfer is already added. A failed submit goes to the first error (form-errors.js).
 // Not built: the wallet and network switch steps, and the simulation's failure and error states.
 const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
 const hex = (seed, n) => { let h = 2166136261 >>> 0, o = ''; for (let i = 0; o.length < n; i++) { h = Math.imul(h ^ (seed.charCodeAt(i % seed.length) + i), 16777619) >>> 0; o += h.toString(16).padStart(8, '0'); } return o.slice(0, n); };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = AppActions.initialState();
+    this.start = AppActions.start();
+    this.state = { ...AppActions.initialState(), actions: this.start.actions };
     this.actions = AppActions.controller(this, 'safe');
   }
   submitForm = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); this.next(); };
@@ -88,6 +91,7 @@ class Component extends DCLogic {
     if (AppActions.isValid(this.state.actions)) { this.setState({ dlg: 'create' }); return; }
     this.setState({ submitted: true });
     AppActions.showCallErrors();
+    window.focusFirstError();
   };
   // "Continue" after a simulation submits the step, as "Create transaction" does.
   simContinue = () => { this.actions.closeDialog(); this.next(); };
@@ -113,6 +117,7 @@ class Component extends DCLogic {
     const s = this.state, empty = s.actions.length === 0;
     return {
       yes: true, no: false, one: 1,
+      exitHref: this.start.workspaceHref || 'Workspace.dc.html', doneHref: 'Workspace.dc.html?account=safe&page=transactions&wallet=connected',
       actionsView: this.actions.view(), contract: s.contract, openComposer: s.openComposer, actionCallbacks: this.actions.callbacks,
       empty, hasActions: !empty, isInvalid: s.submitted && !empty && !AppActions.isValid(s.actions),
       next: this.next, submitForm: this.submitForm, simulate: this.actions.simulate, simContinue: this.simContinue, download: this.actions.download, removeAll: this.actions.removeAll,

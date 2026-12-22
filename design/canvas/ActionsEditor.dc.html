@@ -86,7 +86,7 @@ const ActionForm = (() => {
     const { asset, errors } = a, waiting = !asset;
     const pick = () => cb.openAsset(a.id);
     const fiat = asset ? K.formatterUtils.formatNumber((Number(a.amount) || 0) * Number(asset.price), { format: K.NumberFormat.FIAT_TOTAL_SHORT }) : '$0.00';
-    const token = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: errors.asset ? 'critical' : 'tertiary', disabled: !!a.locked, onClick: a.locked ? undefined : pick, onMouseDown: (e) => e.preventDefault() },
+    const token = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: errors.asset ? 'critical' : 'tertiary', 'data-field-error': errors.asset ? '' : undefined, disabled: !!a.locked, onClick: a.locked ? undefined : pick, onMouseDown: (e) => e.preventDefault() },
       asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, name: K.addressName(asset.symbol, 'token') }))) : 'Select');
     // No token picked yet: the amount waits, its help text says so in place of its error, a click opens the token list.
     const amount = h(K.InputContainer, { id: 'amount-' + a.id, label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', helpText: waiting ? 'Select the token to transfer' : undefined, ...(waiting ? {} : alertOf(errors.amount)) },

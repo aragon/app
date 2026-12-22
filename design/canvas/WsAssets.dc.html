@@ -27,7 +27,7 @@ body{margin:0}
             <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Assets</x-import>
             <div class="page-main__actions">
               <sc-if value="{{sendLink}}" hint-placeholder-val="{{false}}">
-                <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="WITHDRAW" href="SafeTransactionFlow.dc.html">Send</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="WITHDRAW" href="{{sendHref}}">Send</x-import>
               </sc-if>
               <sc-if value="{{sendDialog}}" hint-placeholder-val="{{false}}">
                 <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="WITHDRAW" on-click="{{openSend}}">Send</x-import>
@@ -126,7 +126,10 @@ body{margin:0}
         </aside>
       </div>
       <sc-if value="{{sendDialogOpen}}" hint-placeholder-val="{{false}}">
-        <dc-import name="WsTransactionsAccountDialog" on-close="{{closeSend}}" hint-size="0px,0px"></dc-import>
+        <dc-import name="WsTransactionsAccountDialog" page="assets" preset="transfer" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeSend}}" hint-size="0px,0px"></dc-import>
+      </sc-if>
+      <sc-if value="{{processDialogOpen}}" hint-placeholder-val="{{false}}">
+        <dc-import name="WsSelectProcessDialog" account="{{scopeId}}" flow="{{processFlow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeProcess}}" hint-size="0px,0px"></dc-import>
       </sc-if>
       <sc-if value="{{receiveDialogOpen}}" hint-placeholder-val="{{false}}">
         <dc-import name="WsTransactionsAccountDialog" variant="receive" on-close="{{closeReceive}}" on-select="{{pickReceive}}" hint-size="0px,0px"></dc-import>
@@ -139,8 +142,8 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"scope":{"editor":"text","default":"all"},"$preview":{"width":1440,"height":900}}'>
 // Workspace assets (apps/app: modules/workspace/pages/workspaceAssetsPage, components workspaceAssetList, workspaceAssetsAsideCard
-// (All / DAO / Safe cards) and workspaceSafeAsideCard). PART of the workspace prototype. Props: onNav(target), wallet, onConnect (not needed
-// here), scope: 'all' or an account id (meridian | atlas | northstar | safe). The app has no filter on this page itself: the account
+// (All / DAO / Safe cards) and workspaceSafeAsideCard). PART of the workspace prototype. Props: onNav(target), wallet, onConnect(),
+// scope: 'all' or an account id (meridian | atlas | northstar | safe). The app has no filter on this page itself: the account
 // is the one the workspace's account selector set, so the list, the totals and the aside card follow `scope`.
 // Balances are the sums over the four accounts of design/baseline-check/data.cjs (Meridian DAO, Atlas Grants Council), data-spp.cjs
 // (Northstar Protocol) and the Northstar Council Safe of SafeFlowPage (42.5 ETH, 185K USDC, 750K NSP), same prices. The list is sorted by
@@ -184,11 +187,12 @@ const ACCOUNTS = {
 };
 const AVATARS = { meridian: 'assets/mock/avatar/meridian.svg', atlas: 'assets/mock/avatar/atlas.svg', northstar: 'assets/mock/avatar/northstar.svg', safe: 'assets/safeWallet.png' };
 class Component extends DCLogic {
-  // Header actions (pageMain `actions`): Send opens the create flow of the single account in view, or the select-account dialog (variant
-  // 'transaction') over several; Receive opens the Deposit dialog of the single account in view, or the select-account dialog (variant
+  // Header actions (pageMain `actions`): Send starts a transfer: over several accounts the select-account dialog (variant 'transaction'), on a DAO
+  // its process selection (WsSelectProcessDialog), on the Safe its create flow, each with a Transfer already added; Receive opens the Deposit dialog of the single account in view, or the select-account dialog (variant
   // 'receive') over several, whose pick opens the Deposit dialog in its place.
-  state = { sendDialog: false, receiveDialog: false, depositId: '' };
-  openSend = () => this.setState({ sendDialog: true });
+  state = { sendDialog: false, receiveDialog: false, processDialog: false, depositId: '' };
+  openSend = () => this.setState(ACCOUNTS[this.props.scope] ? { processDialog: true } : { sendDialog: true });
+  closeProcess = () => this.setState({ processDialog: false });
   closeSend = () => this.setState({ sendDialog: false });
   openReceive = () => {
     const scope = this.props.scope;
@@ -233,10 +237,12 @@ class Component extends DCLogic {
       s0: rows[0], s1: rows[1], s2: rows[2], s3: rows[3], s4: rows[4], s5: rows[5],
       isAll: scope === 'all', isDao: !!acc && scope !== 'safe', isSafe: scope === 'safe',
       aside,
-      // Send is shown only where the connected wallet can create a transaction: the mock wallet owns the Safe and holds no execute
-      // permission on a DAO, as on the transactions page.
+      // Send is shown as "New transaction" is on the transactions page: always for DAOs, on the Safe only for its owner.
       sendLink: this.props.wallet === 'connected' && scope === 'safe',
-      sendDialog: this.props.wallet === 'connected' && scope === 'all',
+      sendDialog: scope !== 'safe',
+      sendHref: 'SafeTransactionFlow.dc.html?from=workspace&account=safe&scope=safe&page=assets&actions=transfer',
+      processDialogOpen: this.state.processDialog, closeProcess: this.closeProcess, scopeId: scope,
+      processFlow: 'scope=' + scope + '&page=assets&start=actions&actions=transfer', wallet: this.props.wallet, connect: this.props.onConnect,
       openSend: this.openSend, closeSend: this.closeSend, openReceive: this.openReceive, closeReceive: this.closeReceive, pickReceive: this.pickReceive,
       sendDialogOpen: this.state.sendDialog, receiveDialogOpen: this.state.receiveDialog,
       depositOpen: !!ACCOUNTS[this.state.depositId], closeDeposit: this.closeDeposit,

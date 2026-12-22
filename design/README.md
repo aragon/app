@@ -19,6 +19,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
+| `canvas/form-errors.js` | Goes to the first error of a form on a failed submit. Loaded by the wizards |
 | `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. It also loads Inter, the Sio typeface, from the kit. Loaded by every prototype |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |
 | `canvas-layout.json` | The source of the layout: the prototypes, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
@@ -152,17 +153,19 @@ on a canvas", says what to do when a canvas's copy falls behind.
   in the local check; whether the canvas keeps it when following a link between frames is not confirmed. If it does
   not, the wizard exits to the DAO as before. The "+ Proposal" buttons on an account's own pages inside the
   workspace still exit to the DAO.
-- **Not drawn after the 16 December catch-up (listed, not built):** the workspace admin page's account
-  rows with "Edit name" and the address book rows, and the name dialog (`workspaceAliasDialog`); the kit's
+- **Not drawn after the 16 December catch-up (listed, not built):** the address book rows of
+  the workspace admin page and the name dialog (`workspaceAliasDialog`); the kit's
   `AddressPair` (the sender and recipient of a transfer, which replaced the two bordered From/To cards), which the
   canvases get only with the next design sync.
-- **Not drawn after the 21 December catch-up (listed, not built):** the delete-workspace flow (the "Delete workspace"
-  row of the workspace admin page and its export and confirm dialogs); "Create proposal" started from Send or New
-  transaction on a DAO (the wizard
-  opens on the actions step, and "New transaction" lets a wallet without execute permission pick a DAO and go on as a
-  proposal); scroll-to-first-error on a failed submit.
-- **Workspace Assets: Send and Receive** open the Safe transaction flow without the transfer preset (the app opens it
-  with a Transfer action added), and Receive on one account opens the Deposit dialog, as in the app.
+- **Create proposal from Send and New transaction** (`WsSelectProcessDialog`, `WsTransactionsAccountDialog`) always
+  opens Meridian's wizard, whichever DAO was picked: no wizard is drawn for the other two processes. Not drawn: a
+  process the wallet is not eligible for, and the direct execute flow of a wallet with execute permission on a DAO.
+- **Workspace admin and Delete workspace** (`WsWorkspaceAdmin`, `WsDeleteWorkspaceDialogs`, from "Workspace settings" in
+  the workspace menu) are built from source; no screenshot was compared. Deleting and exporting work. Drawn but not
+  working: "Edit details", "Add address", and the account rows' "Edit name" and "Remove from workspace". Not drawn: saved
+  names in the address book, and the errors of exporting and deleting. A deleted workspace is back after a reload.
+- **First error on a failed submit** (`canvas/form-errors.js`): the wizards and the process dialogs scroll to the first
+  field with an error and focus it. The app finds the field by the form library; the prototypes find it by its message.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in
   the Breakdown tab; the mismatch comes from the mock data.
 - **The vote list is drawn by script.** `DaoProposal.dc.html` defines a small component in code for the Votes tab, so

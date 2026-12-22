@@ -328,6 +328,22 @@ window.AppActions = (() => {
     };
 
     // ---- the state a wizard holds, and what it hands to the parts ----
+    // What a wizard was opened with (its link): start 'actions' = the actions come first; actions 'transfer' = one Transfer is already
+    // added; from=workspace with scope and page = where in the workspace to go back to.
+    const start = () => {
+        let q = new URLSearchParams();
+        try {
+            q = new URLSearchParams(window.location.search);
+        } catch {}
+        const scope = q.get('scope') || q.get('account');
+        const known = q.get('from') === 'workspace' && ['all', 'meridian', 'atlas', 'northstar', 'safe'].includes(scope) && ['overview', 'proposals', 'transactions', 'assets'].includes(q.get('page'));
+        return {
+            actionsFirst: q.get('start') === 'actions',
+            actions: q.get('actions') === 'transfer' ? [create('transfer', '', [])] : [],
+            // The wallet is connected by then: the flow asks for it before it opens.
+            workspaceHref: known ? 'Workspace.dc.html?account=' + scope + '&page=' + q.get('page') + '&wallet=connected' : null,
+        };
+    };
     const initialState = () => ({ actions: [], touched: {}, submitted: false, contract: false, contractQuery: '', openComposer: 0, dlg: null, actionId: null, assetSearch: '', simStatus: 'loading', simAt: null });
     const controller = (c, account) => {
         const key = (id, field) => 'action-' + id + '-' + field;
@@ -344,6 +360,7 @@ window.AppActions = (() => {
             }
             touch(list.flatMap((a, i) => Object.entries(errorsOf(a, list, i)).filter(([, m]) => m).map(([field]) => key(a.id, field))));
             showCallErrors();
+            window.focusFirstError();
         };
         const closeDialog = () => {
             clearTimeout(c.simTimer);
@@ -426,5 +443,5 @@ window.AppActions = (() => {
         };
     };
 
-    return { DAO, SAFE, MRD, PLUGIN, NAMES, menuGroups, isAddress, isValid, showCallErrors, encode, parseFile, dappRequests, initialState, controller };
+    return { DAO, SAFE, MRD, PLUGIN, NAMES, menuGroups, isAddress, isValid, showCallErrors, encode, parseFile, dappRequests, start, initialState, controller };
 })();

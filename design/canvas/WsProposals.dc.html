@@ -112,7 +112,7 @@
                       <span class="ws-acc-item__name">{{a.name}}</span>
                       <span class="ws-acc-item__meta"><span class="ws-acc-item__net">{{a.network}}</span><span class="ws-acc-item__addr">{{a.address}}</span></span>
                     </div>
-                    <x-import component-from-global-scope="GovUiKit.Tag" label="DAO" variant="primary" class-name="shrink-0"></x-import>
+                    <x-import component-from-global-scope="GovUiKit.Tag" label="OSx" variant="primary" class-name="shrink-0"></x-import>
                   </div>
                 </x-import>
               </sc-for>
@@ -120,21 +120,24 @@
           </x-import>
           <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
         </x-import>
+        <sc-if value="{{processOpen}}" hint-placeholder-val="{{false}}">
+          <dc-import name="WsSelectProcessDialog" account="{{chosen}}" flow="{{processFlow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-back="{{backToAccounts}}" on-close="{{closeProcess}}" hint-size="0px,0px"></dc-import>
+        </sc-if>
       </div>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"scope":{"editor":null},"$preview":{"width":1100,"height":1300}}'>
-// PART of the workspace prototype (mounted by Workspace.dc.html). Props: onNav(target), wallet, onConnect (unused), scope (unused, 'all').
+// PART of the workspace prototype (mounted by Workspace.dc.html). Props: onNav(target), wallet, onConnect(), scope (unused, 'all').
 // All-accounts proposals (apps/app: modules/workspace/pages/workspaceProposalsPage/workspaceProposalsPageClient.tsx, components
 // workspaceProposalList (PluginFilterComponent, variant "dropdown"), workspaceProposalListDefault, workspaceProposalsAsideCard, workspaceSelectAccountDialog).
 // The 22 proposals of the three DAOs (Meridian token voting, Atlas multisig, Northstar multi-stage), newest first, page size 10, each row tagged with its DAO and
 // opening account:<id>:proposal:<slug>. The filter is the app's: ONE dropdown, "All proposals" plus one entry per process ("<DAO>: <process>"); there is
 // no status or account filter besides it. A selection narrows the list and the "x of y" count, and swaps the aside to that process (the app's
 // workspaceProcessProposalsAsideCard). Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
-// "New proposal" opens the select-account dialog (DAO accounts only; Safes have no proposals); "Next" continues to CreateProposalFlow.dc.html, the only
-// create-proposal wizard built (the app's next step, selecting a process, is skipped). Statuses of AGC-4 and NSP-4/6/7/8 follow the DAO prototypes' shared state.
+// "New proposal" opens the select-account dialog (DAO accounts only; Safes have no proposals); "Next" opens WsSelectProcessDialog in its place ("Back"
+// returns), which continues to CreateProposalFlow.dc.html, the only create-proposal wizard built. Statuses of AGC-4 and NSP-4/6/7/8 follow the DAO prototypes' shared state.
 class Component extends DCLogic {
-  state = { filter: 'all', dialog: false, chosen: '' };
+  state = { filter: 'all', dialog: false, chosen: '', process: false };
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#nav:"]') : null;
     if (!a) return;
@@ -197,7 +200,10 @@ class Component extends DCLogic {
       closeDialog: () => this.setState({ dialog: false }),
       dialogChange: (o) => { if (!o) this.setState({ dialog: false }); },
       accounts: ACC.map((a) => ({ name: a[1], avatar: a[2], network: a[3], address: a[4], cls: 'wsy-pick' + (chosen === a[0] ? ' wsy-pick--active' : ''), choose: () => this.setState({ chosen: a[0] }) })),
-      primary: { label: 'Next', href: 'CreateProposalFlow.dc.html?from=workspace&account=' + chosen, disabled: !chosen },
+      primary: { label: 'Next', onClick: () => this.setState({ dialog: false, process: true }), disabled: !chosen },
+      processFlow: 'scope=all&page=proposals',
+      chosen, processOpen: this.state.process, wallet: this.props.wallet, connect: this.props.onConnect,
+      backToAccounts: () => this.setState({ dialog: true, process: false }), closeProcess: () => this.setState({ process: false }),
       secondary: { label: 'Cancel', onClick: () => this.setState({ dialog: false }) }
     };
   }

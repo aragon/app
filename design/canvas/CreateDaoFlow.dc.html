@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -114,7 +115,7 @@ class Component extends DCLogic {
       submit: (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (this.state.step === 1) { set({ step: 2 }); window.scrollTo && window.scrollTo(0, 0); return; }
-        if (missing || invalid) { set({ attempted: true }); return; }
+        if (missing || invalid) { set({ attempted: true }); window.focusFirstError(); return; }
         set({ attempted: true, txOpen: true });
       },
       txOpen: s.txOpen, txSteps: ['Pin data on IPFS'],

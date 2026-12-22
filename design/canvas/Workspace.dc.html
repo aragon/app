@@ -57,12 +57,6 @@
         <sc-if value="{{show.meridian_member}}" hint-placeholder-val="{{false}}">
           <dc-import name="DaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
-        <sc-if value="{{show.meridian_assets}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
-        </sc-if>
-        <sc-if value="{{show.meridian_transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="DaoTransactions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
-        </sc-if>
         <sc-if value="{{show.meridian_permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="DaoPermissions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
@@ -83,12 +77,6 @@
         </sc-if>
         <sc-if value="{{show.atlas_member}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
-        </sc-if>
-        <sc-if value="{{show.atlas_assets}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
-        </sc-if>
-        <sc-if value="{{show.atlas_transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="AtlasDaoTransactions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.atlas_permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="AtlasDaoPermissions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -111,12 +99,6 @@
         <sc-if value="{{show.northstar_member}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoMember" member="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
-        <sc-if value="{{show.northstar_assets}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
-        </sc-if>
-        <sc-if value="{{show.northstar_transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="NorthstarDaoTransactions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
-        </sc-if>
         <sc-if value="{{show.northstar_permissions}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoPermissions"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
@@ -126,10 +108,10 @@
         <sc-if value="{{show.northstar_process}}" hint-placeholder-val="{{false}}">
           <dc-import name="NorthstarDaoProcess" process="{{param}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
-        <sc-if value="{{show.safe_transactions}}" hint-placeholder-val="{{false}}">
+        <sc-if value="{{show.acct_transactions}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsTransactions"  todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
-        <sc-if value="{{show.safe_assets}}" hint-placeholder-val="{{false}}">
+        <sc-if value="{{show.acct_assets}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.safe_members}}" hint-placeholder-val="{{false}}">
@@ -137,6 +119,9 @@
         </sc-if>
         <sc-if value="{{show.safe_settings}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAccountSafe"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" safe="{{safe}}" hint-size="100%,900px"></dc-import>
+        </sc-if>
+        <sc-if value="{{show.admin}}" hint-placeholder-val="{{false}}">
+          <dc-import name="WsWorkspaceAdmin" ws-name="{{wsName}}" ws-description="{{wsDescription}}" ws-links="{{wsLinks}}" accounts="{{adminAccounts}}" on-add-accounts="{{openAddAccounts}}" on-delete="{{deleteWorkspace}}" hint-size="100%,1300px"></dc-import>
         </sc-if>
         <sc-if value="{{show.newws}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsNewWorkspace" ws-name="{{wsName}}" ws-description="{{wsDescription}}" ws-links="{{wsLinks}}" accounts="{{extraAccounts}}" section="{{page}}" wallet="{{wallet}}" on-connect="{{connect}}" on-add-accounts="{{openAddAccounts}}" on-create-account="{{openCreateAccount}}" hint-size="100%,900px"></dc-import>
@@ -164,6 +149,7 @@
 <sc-if value="{{dialog.user}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletUser" on-close="{{closeDialog}}" on-disconnect="{{disconnect}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<a id="ws-getting-started-link" class="cdf-hidden-link" href="WsGettingStarted.dc.html" tabindex="-1" aria-hidden="true">Getting started</a>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
@@ -177,17 +163,24 @@
 //   'all:<section>'                 all-accounts page (overview, todos, proposals, members, assets, transactions)
 //   'account:<id>:<target>'         page of one account; <target> = overview | todos | proposals | proposal:<slug> | members | member:<address> | assets |
 //                                   transactions | permissions | settings | process:<slug>
+//   'workspace:settings'            the open workspace's admin page (page 'admin', WsWorkspaceAdmin), from which it can be deleted (deleteWorkspace)
 //   '<target>' (no prefix)          the same scope: inside an account it stays in that account ('dashboard' = overview). Bare proposal:/member: targets
 //                                   from the all-accounts scope (and from the Safe, which has none) open in the account the slug belongs to (MGP- Meridian,
 //                                   AGC- Atlas, NSP- Northstar; members: Meridian). A Safe has no proposals, permissions or process pages (workspaceSectionScopes):
 //                                   those targets open its overview, as WorkspaceSectionGuard does.
 // Every page part also gets wallet, onConnect() and scope. Pages by account: DAOs use the Dao* / AtlasDao* / NorthstarDao* parts, the overview and to-dos
-// use WsAccountOverview / WsAccountTodos. The Safe (id 'safe') shows, as the app does: Transactions = WsTransactions (scope safe), Assets = WsAssets (scope safe),
+// use WsAccountOverview / WsAccountTodos. Transactions and Assets are WsTransactions and WsAssets for every account (scope = its id), as in the app. The Safe (id 'safe') shows:
 // Members = WsMembers (scope safe: its owners + the Safe settings card), Settings = WsAccountSafe (workspaceSafeSettingsPageClient).
 // Shared state kept here so every page agrees: the Safe's queue (`safe`: nonce + the three pending transactions with their signers, changed through
 // safeApply(id, 'approve' | 'execute') by the sign dialog of the Transactions list) and `todoRows` (the to-dos of the wallet, computed once for the navigation badges,
 // the all-accounts and per-account to-do pages and the overview preview; DAO votes come from the DAO prototypes' window.__nspState / window.__atlasDao, which
 // this shell polls so a badge follows a vote cast on a proposal page).
+const MERIDIAN_ACCOUNTS = [
+  { id: 'meridian', name: 'Meridian DAO', network: 'Ethereum', type: 'dao', avatar: 'assets/mock/avatar/meridian.svg', address: '0xC8C3…BCde', fullAddress: '0xC8C322384903eE8f11F511b71d0504237886BCde' },
+  { id: 'atlas', name: 'Atlas Grants Council', network: 'Ethereum', type: 'dao', avatar: 'assets/mock/avatar/atlas.svg', address: '0x3115…d368', fullAddress: '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368' },
+  { id: 'northstar', name: 'Northstar Protocol', network: 'Ethereum', type: 'dao', avatar: 'assets/mock/avatar/northstar.svg', address: '0xA767…A063', fullAddress: '0xa767846912853e30403f3efb946a5250e8e6a063' },
+  { id: 'safe', name: 'Northstar Council Safe', network: 'Ethereum', type: 'safe', avatar: 'assets/safeWallet.png', address: '0x515f…02e2', fullAddress: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2' }
+];
 const SAFE_OWNERS = [
   '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', '0xAC6399087027F972e6D2AB830dC9b33CDa035642',
   '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05', '0xCDC7d3F9b0174765aaf7be715f9C357C663A1C81',
@@ -214,8 +207,8 @@ const SAFE_TXS = [
         messageHash: '0xea00237ef11bd9615a3b6d2629f2c6259d67b19bb94947a1bd739bae3415141c' }
 ];
 class Component extends DCLogic {
-  // Opened from CreateProposalFlow.dc.html's exit: ?account=<meridian|atlas|northstar>&page=proposals lands on that account's proposals page.
-  static fromQuery() { try { const q = new URLSearchParams(window.location.search), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; if (q.get('newWorkspace') === '1') return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: 'New workspace', description: '', links: [], accounts: [], canOpen: true }] }; const imp = q.get('importedWorkspace'); if (imp) { const d = JSON.parse(imp); return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: String(d.name || ''), description: String(d.description || ''), links: Array.isArray(d.links) ? d.links : [], accounts: Array.isArray(d.accounts) ? d.accounts : [], canOpen: true }] }; } return ['meridian', 'atlas', 'northstar'].indexOf(a) >= 0 && q.get('page') === 'proposals' ? { ...w, scope: a, page: 'proposals' } : w; } catch (e) { return {}; } }
+  // Opened from the exit of a create flow (AppActions.start): ?account=<all|account id>&page=<overview|proposals|transactions|assets>&wallet=connected.
+  static fromQuery() { try { const q = new URLSearchParams(window.location.search), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; if (q.get('newWorkspace') === '1') return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: 'New workspace', description: '', links: [], accounts: [], canOpen: true }] }; const imp = q.get('importedWorkspace'); if (imp) { const d = JSON.parse(imp); return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: String(d.name || ''), description: String(d.description || ''), links: Array.isArray(d.links) ? d.links : [], accounts: Array.isArray(d.accounts) ? d.accounts : [], canOpen: true }] }; } const page = q.get('page'); return ['all', 'meridian', 'atlas', 'northstar', 'safe'].indexOf(a) >= 0 && ['overview', 'proposals', 'transactions', 'assets'].indexOf(page) >= 0 && !(a === 'safe' && page === 'proposals') ? { ...w, scope: a, page } : w; } catch (e) { return {}; } }
   state = { scope: 'all', page: 'overview', param: '', wallet: '', dialog: '', ws: 'meridian', wsSeq: 0, workspaces: [], safeNonce: 5, safeSigners: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, safeDone: {}, ...Component.fromQuery() };
   poll = null;
   sig = '';
@@ -262,6 +255,13 @@ class Component extends DCLogic {
     return { wsSeq: seq, workspaces: (s.workspaces || []).concat([entry]), ws: id, scope: 'all', page: 'overview', param: '' };
   }, this.scrollTop);
   switchWorkspace = (id) => this.setState({ ws: id, scope: 'all', page: 'overview', param: '' }, this.scrollTop);
+  // Delete workspace (WsWorkspaceAdmin): the open workspace goes, the first one left opens on its overview; with none left, Getting started.
+  deleteWorkspace = () => {
+    const s = this.state, gone = s.ws || 'meridian';
+    const workspaces = (s.workspaces || []).filter((w) => w.id !== gone), noMeridian = s.noMeridian || gone === 'meridian';
+    if (noMeridian && workspaces.length === 0) { const a = document.getElementById('ws-getting-started-link'); if (a) a.click(); return; }
+    this.setState({ workspaces, noMeridian, ws: noMeridian ? workspaces[0].id : 'meridian', scope: 'all', page: 'overview', param: '' }, this.scrollTop);
+  };
   safeApply = (id, mode) => {
     this.setState((s) => {
       if (mode === 'execute') return { safeNonce: s.safeNonce + 1, safeDone: Object.assign({}, s.safeDone, { [id]: true }) };
@@ -272,6 +272,7 @@ class Component extends DCLogic {
   nav = (target) => {
     const ACCOUNTS = ['meridian', 'atlas', 'northstar', 'safe'];
     let t = String(target || 'overview');
+    if (t === 'workspace:settings') { this.setState({ scope: 'all', page: 'admin', param: '' }, this.scrollTop); return; }
     if (this.state.ws !== 'meridian') {
       // a new workspace has only its all-accounts pages (WsNewWorkspace); anything else opens its overview
       if (t.indexOf('all:') === 0) t = t.slice(4);
@@ -354,17 +355,19 @@ class Component extends DCLogic {
     show.acct_overview = scope !== 'all' && page === 'overview';
     show.acct_todos = scope !== 'all' && page === 'todos';
     ['meridian', 'atlas', 'northstar'].forEach((a) => {
-      ['proposals', 'proposal', 'members', 'member', 'assets', 'transactions', 'permissions', 'settings', 'process'].forEach((p) => { show[a + '_' + p] = scope === a && page === p; });
+      ['proposals', 'proposal', 'members', 'member', 'permissions', 'settings', 'process'].forEach((p) => { show[a + '_' + p] = scope === a && page === p; });
     });
-    ['transactions', 'assets', 'members', 'settings'].forEach((p) => { show['safe_' + p] = scope === 'safe' && page === p; });
+    ['transactions', 'assets'].forEach((p) => { show['acct_' + p] = scope !== 'all' && page === p; });
+    ['members', 'settings'].forEach((p) => { show['safe_' + p] = scope === 'safe' && page === p; });
     // a new workspace (ws other than Meridian Ecosystem) shows WsNewWorkspace in place of every page
     const added = this.state.workspaces || [];
     const openWs = added.find((w) => w.id === this.state.ws);
     if (openWs) Object.keys(show).forEach((k) => { show[k] = false; });
-    show.newws = !!openWs;
+    show.admin = page === 'admin';
+    show.newws = !!openWs && !show.admin;
     const meridianExtra = this.state.extraAccounts || [];
     const countLabel = (n) => (n === 1 ? '1 account' : n + ' accounts');
-    const wsRows = [{ id: 'meridian', name: 'Meridian Ecosystem', meta: countLabel(4 + meridianExtra.length), canOpen: true }]
+    const wsRows = (this.state.noMeridian ? [] : [{ id: 'meridian', name: 'Meridian Ecosystem', meta: countLabel(4 + meridianExtra.length), canOpen: true }])
       .concat(added.map((w) => ({ id: w.id, name: w.name, meta: countLabel(w.accounts.length), canOpen: w.canOpen })));
     const wsAccounts = openWs ? openWs.accounts : meridianExtra;
     const active = page === 'proposal' ? 'proposals' : page === 'member' ? 'members' : page === 'process' ? 'settings' : page;
@@ -380,7 +383,8 @@ class Component extends DCLogic {
       wsAccountIds: openWs ? [] : undefined,
       page: this.state.page,
       wsId: this.state.ws || 'meridian', wsName: openWs ? openWs.name : 'Meridian Ecosystem', wsRows,
-      wsDescription: openWs ? openWs.description || '' : '', wsLinks: openWs ? openWs.links || [] : [],
+      adminAccounts: openWs ? wsAccounts : MERIDIAN_ACCOUNTS.concat(meridianExtra), deleteWorkspace: this.deleteWorkspace,
+      wsDescription: openWs ? openWs.description || '' : 'Treasury and governance of Meridian DAO, the Atlas Grants Council, Northstar Protocol and the Northstar Council Safe in one place.', wsLinks: openWs ? openWs.links || [] : [],
       switchWorkspace: this.switchWorkspace, createWorkspace: this.createWorkspace,
       closeDialog: this.closeDialog, pickWallet: this.pickWallet, disconnect: this.disconnect
     };

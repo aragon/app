@@ -12,6 +12,7 @@
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
 <script src="actions.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -28,7 +29,7 @@ body{margin:0}
       <dc-import name="WizardProgress" step="{{progressStep}}" total="{{total}}" next-step="{{nextStepName}}" hint-size="100%,36px"></dc-import>
       <div class="{{stepClass}}">
         <sc-if value="{{isStep1}}" hint-placeholder-val="{{yes}}">
-          <dc-import name="CreateProposalFlowMetadata" title="{{title}}" summary="{{summary}}" body="{{body}}" title-alert="{{titleAlert}}" resources="{{resources}}" add-actions="{{addActions}}" on-title="{{setTitle}}" on-title-blur="{{blurTitle}}" on-summary="{{setSummary}}" on-body="{{setBody}}" on-add-resource="{{addResource}}" on-resource-url="{{setResourceUrl}}" on-resource-url-blur="{{blurResourceUrl}}" on-resource-name="{{setResourceName}}" on-remove-resource="{{removeResource}}" on-add-actions="{{setAddActions}}" hint-size="100%,1400px"></dc-import>
+          <dc-import name="CreateProposalFlowMetadata" title="{{title}}" summary="{{summary}}" body="{{body}}" title-alert="{{titleAlert}}" resources="{{resources}}" add-actions="{{addActions}}" hide-add-actions="{{actionsFirst}}" on-title="{{setTitle}}" on-title-blur="{{blurTitle}}" on-summary="{{setSummary}}" on-body="{{setBody}}" on-add-resource="{{addResource}}" on-resource-url="{{setResourceUrl}}" on-resource-url-blur="{{blurResourceUrl}}" on-resource-name="{{setResourceName}}" on-remove-resource="{{removeResource}}" on-add-actions="{{setAddActions}}" hint-size="100%,1400px"></dc-import>
         </sc-if>
         <sc-if value="{{isStep2}}" hint-placeholder-val="{{no}}">
           <dc-import name="CreateProposalFlowActions" actions="{{actionsView}}" contract="{{contract}}" open-request="{{openComposer}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
@@ -37,7 +38,7 @@ body{margin:0}
           <dc-import name="CreateProposalFlowSettings" start-mode="{{startMode}}" end-mode="{{endMode}}" start="{{start}}" end="{{end}}" duration="{{duration}}" errors="{{settingsErrors}}" callbacks="{{settingsCallbacks}}" hint-size="100%,800px"></dc-import>
         </sc-if>
         <div class="wizard-step__footer">
-          <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isLast}}" is-invalid="{{isInvalid}}" submit-label="Publish proposal" has-actions="{{showTools}}" on-simulate="{{simulate}}" on-download="{{download}}" on-remove-all="{{removeAll}}" on-next="{{next}}" on-back="{{back}}" hint-size="100%,48px"></dc-import>
+          <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isLast}}" is-invalid="{{isInvalid}}" disabled="{{nextDisabled}}" submit-label="Publish proposal" has-actions="{{showTools}}" on-simulate="{{simulate}}" on-download="{{download}}" on-remove-all="{{removeAll}}" on-next="{{next}}" on-back="{{back}}" hint-size="100%,48px"></dc-import>
         </div>
       </div>
     </form>
@@ -72,7 +73,10 @@ body{margin:0}
 // The actions, their state and their validation are in actions.js; ActionsEditor and ActionComposer draw them. Simulate and Download check
 // the actions first and show what is wrong at the fields; only Next / Publish turns the button critical.
 // Not built: ENS resolution (any 0x address is accepted by the address input; atlas-grants.dao.eth resolves to a sample address).
-// Simulation always succeeds (sample data). "View proposal" goes to Dao.dc.html; Exit goes to Dao.dc.html too, unless the wizard was opened from the workspace (WsProposals link ?from=workspace&account=<id>), then it goes to Workspace.dc.html?account=<id>&page=proposals. Parts: CreateProposalFlow<Metadata|Actions|Settings|AssetDialog|SimulateDialog>, ActionsEditor, ActionComposer, ActionConnectDialog.
+// Simulation always succeeds (sample data). "View proposal" goes to Dao.dc.html; Exit goes to Dao.dc.html too, unless the wizard was opened from the workspace, then it goes back to the page it was opened from.
+// Opened on ?start=actions (workspace: New transaction or Send on a DAO, WsSelectProcessDialog) the steps are Add actions, Describe proposal (without the
+// "Add actions" switch), Proposal settings, and Next waits for an action; ?actions=transfer has a Transfer already added. AppActions.start reads the link.
+// A failed Next, Simulate or Download goes to the first error (form-errors.js). Parts: CreateProposalFlow<Metadata|Actions|Settings|AssetDialog|SimulateDialog>, ActionsEditor, ActionComposer, ActionConnectDialog.
 const URL_RE = /^(https?:\/\/)?(([\da-zA-Z-]+\.)+[a-zA-Z]{2,})(\/[^\s?#]*)?(\?[^\s#]*)?(#[^\s]*)?$/;
 const MIN_MINUTES = 5 * 24 * 60;
 const pad = (n) => String(n).padStart(2, '0');
@@ -82,10 +86,12 @@ const parseFixed = (v) => (v && v.date && v.time ? new Date(v.date + 'T' + v.tim
 class Component extends DCLogic {
   constructor(props) {
     super(props);
+    // Started from Send or New transaction (isActionsFirst): the actions come first and are not optional.
+    this.start = AppActions.start();
     this.state = {
-      step: 1,
+      step: this.start.actionsFirst ? 2 : 1,
       title: '', summary: '', body: '', resources: [], addActions: true,
-      ...AppActions.initialState(),
+      ...AppActions.initialState(), actions: this.start.actions,
       startMode: 'now', endMode: 'duration', start: null, end: null, duration: { minutes: 0, hours: 0, days: 5 },
     };
     this.actions = AppActions.controller(this, 'dao');
@@ -94,7 +100,7 @@ class Component extends DCLogic {
   set(patch) { this.setState(patch); }
   touch(key) { this.setState((s) => (s.touched[key] ? null : { touched: { ...s.touched, [key]: true } })); }
   nowFixed(plusDays) { const d = new Date(Date.now() + (plusDays || 0) * 86400000); return { date: fmtDate(d), time: fmtTime(d) }; }
-  steps(s) { return s.addActions ? [1, 2, 3] : [1, 3]; }
+  steps(s) { return this.start.actionsFirst ? [2, 1, 3] : s.addActions ? [1, 2, 3] : [1, 3]; }
 
   // ---- validation (rules and messages of the app: en.json app.shared.formField.error.*, advancedDateInput) ----
   errorsFor(s) {
@@ -137,9 +143,11 @@ class Component extends DCLogic {
   next = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
     const s = this.state, e = this.errorsFor(s);
-    if (e.status !== 'valid') { this.setState({ submitted: true }); if (s.step === 2) AppActions.showCallErrors(); return; }
+    if (this.nextDisabled()) return;
+    if (e.status !== 'valid') { this.setState({ submitted: true }); if (s.step === 2) AppActions.showCallErrors(); window.focusFirstError(); return; }
     if (s.step === 3) this.setState({ dlg: 'tx' }); else this.advance();
   };
+  nextDisabled() { return this.start.actionsFirst && this.state.step === 2 && this.state.actions.length === 0; }
   // "Continue" after a simulation submits the step, as Next does.
   simContinue = () => { this.closeDialog(); this.next(); };
   closeDialog = () => this.actions.closeDialog();
@@ -168,22 +176,18 @@ class Component extends DCLogic {
     blur: (k) => this.touch(k),
   };
 
-  exitHref() {
-    try { const q = new URLSearchParams(window.location.search), a = q.get('account'); if (q.get('from') === 'workspace' && ['meridian', 'atlas', 'northstar'].indexOf(a) >= 0) return 'Workspace.dc.html?account=' + a + '&page=proposals'; } catch (e) {}
-    return 'Dao.dc.html';
-  }
   renderVals() {
     const s = this.state, e = this.errorsFor(s), st = this.steps(s), idx = st.indexOf(s.step);
     const shown = (key) => s.submitted || !!s.touched[key];
     const alertOf = (m) => (m ? { message: m, variant: 'critical' } : undefined);
     const isLast = s.step === 3;
     const showAlert = s.submitted && e.status !== 'valid';
-    const nextNames = { 1: s.addActions ? 'Add actions' : 'Proposal settings', 2: 'Proposal settings', 3: 'Publish proposal' };
+    const names = { 1: 'Describe proposal', 2: 'Add actions', 3: 'Proposal settings' };
     const startDef = s.start || this.nowFixed(0), endDef = s.end || this.nowFixed(5);
     return {
       yes: true, no: false,
       isStep1: s.step === 1, isStep2: s.step === 2, isStep3: s.step === 3,
-      progressStep: idx + 1, total: st.length, nextStepName: nextNames[s.step],
+      progressStep: idx + 1, total: st.length, nextStepName: names[st[idx + 1]] || 'Publish proposal', actionsFirst: this.start.actionsFirst, nextDisabled: this.nextDisabled(),
       // step 1
       title: s.title, summary: s.summary, body: s.body, addActions: s.addActions,
       titleAlert: s.step === 1 && shown('title') ? alertOf(e.title) : undefined,
@@ -201,7 +205,7 @@ class Component extends DCLogic {
       // The actions step has its own tools beside Next once there are actions, and less room above the footer (compactFooter).
       stepClass: 'wizard-step' + (s.step === 2 ? ' wizard-step--compact' : ''), showTools: s.step === 2 && s.actions.length > 0,
       isInvalid: showAlert, hasBack: idx > 0, isLast,
-      exitHref: this.exitHref(), back: this.back, next: this.next, submitForm: this.submitForm, simulate: this.actions.simulate, download: this.actions.download, removeAll: this.actions.removeAll,
+      exitHref: this.start.workspaceHref || 'Dao.dc.html', back: this.back, next: this.next, submitForm: this.submitForm, simulate: this.actions.simulate, download: this.actions.download, removeAll: this.actions.removeAll,
       // dialogs
       dlgAsset: s.dlg === 'asset', dlgSim: s.dlg === 'simulate', dlgTx: s.dlg === 'tx',
       dlgContract: s.dlg === 'contract', dlgConnect: s.dlg === 'connect', contractQuery: s.contractQuery, addContract: this.actions.addContract, addFromDapp: this.actions.addFromDapp,
