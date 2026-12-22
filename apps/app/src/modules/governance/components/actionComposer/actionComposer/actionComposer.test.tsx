@@ -473,6 +473,32 @@ describe('ActionComposer', () => {
         ]);
     });
 
+    it('turns a hex value of an imported action into a decimal string', async () => {
+        const call = generateProposalAction({
+            to: '0x2222222222222222222222222222222222222222',
+            value: '0x10',
+        });
+        const decodeSpy = jest
+            .spyOn(smartContractService, 'decodeTransactionsLight')
+            .mockResolvedValue([call]);
+        const onAddAction = jest.fn();
+        const { container } = render(createTestComponent({ onAddAction }));
+
+        const exported = [{ to: call.to, value: call.value, data: call.data }];
+        const file = new File([JSON.stringify(exported)], 'actions.json', {
+            type: 'application/json',
+        });
+        const input =
+            container.querySelector<HTMLInputElement>('input[type="file"]')!;
+        await userEvent.upload(input, file);
+
+        await waitFor(() => expect(onAddAction).toHaveBeenCalled());
+        decodeSpy.mockRestore();
+        expect(onAddAction).toHaveBeenCalledWith([
+            expect.objectContaining({ value: '16' }),
+        ]);
+    });
+
     it('offers the actions of the account and adds the one selected', async () => {
         useDaoSpy.mockReturnValue(
             generateReactQueryResultLoading() as ReturnType<
