@@ -24,6 +24,7 @@ import * as financeService from '@/modules/finance/api/financeService';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useTokenModule from '@/shared/hooks/useToken/useToken';
 import {
     FormWrapper,
@@ -98,7 +99,12 @@ describe('<ProposalActionsEditor /> component', () => {
     const loadingText = 'app.governance.createProposalForm.actions.loading';
     const moreButton = /actionComposer.moreActions/;
 
-    const PluginActionForm = () => <p>plugin action form</p>;
+    const PluginActionForm = ({ chainId }: { chainId?: number }) => (
+        <>
+            <p>plugin action form</p>
+            <p>chain {chainId}</p>
+        </>
+    );
     const GatedActionForm = () => <p>gated action form</p>;
     const OwnerActionForm = () => <p>owner action form</p>;
 
@@ -291,7 +297,8 @@ describe('<ProposalActionsEditor /> component', () => {
         inputData: null,
     });
 
-    // A call whose registered form reads the DAO of the action, and throws without one.
+    // A call whose registered form is not used for an imported action: it reads the DAO of the action, and throws
+    // without one, and its calldata is only prepared for its own action type.
     const gaugeAddress = '0x5555555555555555555555555555555555555555';
     const gaugeForm = /gaugeVoterActivateGaugeActionCreate.emptyCard.heading/;
     const buildActivateGaugeData = (gauge: Hex) =>
@@ -487,6 +494,17 @@ describe('<ProposalActionsEditor /> component', () => {
                 ]);
             });
 
+            it('hides the excluded action types', async () => {
+                renderDao({
+                    allowedActions,
+                    excludeActionTypes: ['PluginAction'],
+                });
+                await openSearch();
+
+                expect(queryItem(/harvest/)).toBeInTheDocument();
+                expect(queryItem(openPluginItem)).not.toBeInTheDocument();
+            });
+
             it('offers every action once the switch is off', async () => {
                 renderDao({ allowedActions });
                 await userEvent.click(screen.getByRole('switch'));
@@ -496,6 +514,15 @@ describe('<ProposalActionsEditor /> component', () => {
                 expect(queryItem(openPluginItem)).toBeInTheDocument();
                 expect(queryItem(/harvest/)).not.toBeInTheDocument();
             });
+        });
+
+        it('edits the actions on the chain of the account', async () => {
+            renderDao();
+            await pickItem(openPluginItem);
+
+            // Not mainnet, which the actions list of the kit falls back to.
+            const { id: chainId } = networkDefinitions[network];
+            expect(screen.getByText(`chain ${chainId}`)).toBeInTheDocument();
         });
 
         it('hides the excluded action types', async () => {
@@ -521,6 +548,33 @@ describe('<ProposalActionsEditor /> component', () => {
             },
         );
     });
+
+    it.each([
+        {
+            sender: 'the DAO',
+            renderEditor: () => renderDao(),
+            from: daoAddress,
+        },
+        { sender: 'the Safe', renderEditor: renderSafe, from: safeAddress },
+        {
+            sender: 'no sender for another chain',
+            renderEditor: () => renderCrossChain(),
+            from: undefined,
+        },
+    ])(
+        'decodes an uploaded file with $sender',
+        async ({ renderEditor, from }) => {
+            const { container } = renderEditor();
+            await importAction(container, nativeSend);
+
+            expect(decodeSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    urlParams: { network },
+                    queryParams: from != null ? { from } : undefined,
+                }),
+            );
+        },
+    );
 
     describe('for a Safe', () => {
         it('offers the transfer and the owner actions of the Safe, and nothing of a DAO', async () => {
