@@ -18,19 +18,18 @@
       <div class="page-container" onClick="{{onClick}}">
         <div class="app-container page-content">
           <main class="page-main page-main--titled">
-            <header class="page-main__header">
+            <header class="page-main__header page-main__header--actions">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Proposals</x-import>
-              <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openDialog}}">New proposal</x-import>
-            </header>
-            <div class="flex flex-col gap-related--8-12">
-              <div>
-                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{filterLabel}}">
+              <div class="page-main__actions">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" size="md" label="{{filterLabel}}">
                   <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.all}}" on-select="{{pick.all}}">All proposals</x-import>
                   <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.meridian}}" on-select="{{pick.meridian}}">Meridian DAO: Meridian Token Voting</x-import>
                   <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.atlas}}" on-select="{{pick.atlas}}">Atlas Grants Council: Grants Council Multisig</x-import>
                   <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{sel.northstar}}" on-select="{{pick.northstar}}">Northstar Protocol: Northstar Staged Governance</x-import>
                 </x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openDialog}}">New proposal</x-import>
               </div>
+            </header>
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1">
 <sc-if value="{{show.r0}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="NSP-8" title="Seed NSP/ETH liquidity on Uniswap v4" summary="Move 2,000,000 NSP and 220 ETH to the Liquidity Operations Safe to seed an NSP/ETH v4 pool with a dynamic-fee hook." status="{{st.n8.status}}" status-context="{{st.n8.ctx}}" date="{{st.n8.date}}" publisher="{{people.northstar.kofi}}" tag="Northstar Protocol" href="#nav:account:northstar:proposal:NSP-8"></x-import></sc-if>
@@ -58,7 +57,6 @@
 </x-import>
                 <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
               </x-import>
-            </div>
           </main>
 
           <aside class="page-aside">
@@ -85,10 +83,20 @@
             </sc-if>
             <sc-if value="{{isOne}}" hint-placeholder-val="{{false}}">
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
-              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{process.title}}</x-import>
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{info.title}}</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
-                <p class="page-aside__text">{{process.text}}</p>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="{{process.href}}">View governance process</x-import>
+                <sc-if value="{{info.link}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
+                  <p class="page-aside__text">{{info.text}}</p>
+                  <x-import component-from-global-scope="GovUiKit.Link" href="{{info.link}}" is-external="{{yes}}" show-url="{{yes}}">{{info.linkName}}</x-import>
+                </div>
+                </sc-if>
+                <sc-if value="{{info.noLink}}" hint-placeholder-val="{{true}}"><p class="page-aside__text">{{info.text}}</p></sc-if>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="{{info.version}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{info.address}}" chain-id="{{chainId}}" href="{{info.addressHref}}" mode="address"></x-import></x-import></div>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{info.launchLink}}">{{info.launched}}</x-import>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="{{info.href}}">View governance process</x-import>
               </div>
             </x-import>
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
@@ -132,8 +140,8 @@
 // workspaceProposalList (PluginFilterComponent, variant "dropdown"), workspaceProposalListDefault, workspaceProposalsAsideCard, workspaceSelectAccountDialog).
 // The 22 proposals of the three DAOs (Meridian token voting, Atlas multisig, Northstar multi-stage), newest first, page size 10, each row tagged with its DAO and
 // opening account:<id>:proposal:<slug>. The filter is the app's: ONE dropdown, "All proposals" plus one entry per process ("<DAO>: <process>"); there is
-// no status or account filter besides it. A selection narrows the list and the "x of y" count, and swaps the aside to that process (the app's
-// workspaceProcessProposalsAsideCard). Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
+// no status or account filter besides it. It sits in the page header, left of "New proposal". A selection narrows the list and the "x of y" count, and swaps the aside to that process (the app's
+// workspaceProcessProposalsAsideCard: description and link, plugin address, launch month, "View governance process"). Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
 // "New proposal" opens the select-account dialog (DAO accounts only; Safes have no proposals); "Next" opens WsSelectProcessDialog in its place ("Back"
 // returns), which continues to CreateProposalFlow.dc.html, the only create-proposal wizard built. Statuses of AGC-4 and NSP-4/6/7/8 follow the DAO prototypes' shared state.
 class Component extends DCLogic {
@@ -172,10 +180,12 @@ class Component extends DCLogic {
     };
     const LABEL = { all: 'All proposals', meridian: 'Meridian DAO: Meridian Token Voting', atlas: 'Atlas Grants Council: Grants Council Multisig', northstar: 'Northstar Protocol: Northstar Staged Governance' };
     const PROC = {
-      meridian: { title: 'Meridian Token Voting (MGP)', text: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.', href: '#nav:account:meridian:process:mgp' },
-      atlas: { title: 'Grants Council Multisig (AGC)', text: 'Five elected council members approve grant disbursements. Three approvals are required to execute.', href: '#nav:account:atlas:process:agc' },
-      northstar: { title: 'Northstar Staged Governance (NSP)', text: 'Proposals are approved by the Council Safe or the Core Team, then pass a 7-day community veto window in which NSP holders or the Security Guardian can block them.', href: '#nav:account:northstar:process:nsp' }
+      meridian: { title: 'Meridian Token Voting (MGP)', text: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.', link: 'https://docs.meridian.xyz/governance', linkName: 'Governance docs', address: '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', version: 'Token Voting v1.3', launched: 'October 2025', tx: '0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412', href: '#nav:account:meridian:process:mgp' },
+      atlas: { title: 'Grants Council Multisig (AGC)', text: 'Five elected council members approve grant disbursements. Three approvals are required to execute.', address: '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae', version: 'Multisig v1.3', launched: 'March 2026', tx: '0x145a7ae04cba403de6e76cd3eb13de56deb884cdfb97af3e9de4f224aa7952c3', href: '#nav:account:atlas:process:agc' },
+      northstar: { title: 'Northstar Staged Governance (NSP)', text: 'Proposals are approved by the Council Safe or the Core Team, then pass a 7-day community veto window in which NSP holders or the Security Guardian can block them.', link: 'https://docs.northstar.fi/governance/framework', linkName: 'Governance framework', address: '0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', version: 'Spp v1.3', launched: 'January 2026', tx: '0x55153e28947691aed34cd9da03038caa9540dcdb4960ae559d4339ffe15d9784', href: '#nav:account:northstar:process:nsp' }
     };
+    const proc = PROC[f] || PROC.meridian;
+    const info = Object.assign({}, proc, { noLink: !proc.link, addressHref: 'https://etherscan.io/address/' + proc.address, launchLink: { href: 'https://etherscan.io/tx/' + proc.tx } });
     const setFilter = (k) => () => this.setState({ filter: k });
     // The network logo is the Avatar's `badge` prop, which takes an element, so it is built here.
     const netBadge = window.React.createElement('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
@@ -193,7 +203,7 @@ class Component extends DCLogic {
       filterLabel: LABEL[f],
       sel: { all: f === 'all', meridian: f === 'meridian', atlas: f === 'atlas', northstar: f === 'northstar' },
       pick: { all: setFilter('all'), meridian: setFilter('meridian'), atlas: setFilter('atlas'), northstar: setFilter('northstar') },
-      isAll: f === 'all', isOne: f !== 'all', process: PROC[f] || PROC.meridian,
+      isAll: f === 'all', isOne: f !== 'all', info, chainId: 1,
       recentValue: recent[0] || '1', recentUnit: ' ' + recent.slice(1).join(' '),
       dialogOpen: this.state.dialog,
       openDialog: () => this.setState({ dialog: true, chosen: '' }),

@@ -28,7 +28,7 @@ body{margin:0}
   <div class="wizard-fields">
     <x-import component-from-global-scope="GovUiKit.InputText" label="DAO name" max-length="{{d128}}" value="{{name}}" alert="{{nameAlert}}" on-change="{{changeName}}" on-blur="{{blurName}}"></x-import>
     <sc-if value="{{showEns}}" hint-placeholder-val="{{no}}">
-      <x-import component-from-global-scope="GovUiKit.InputText" label="ENS subname" help-text="This is a custom onchain identifier for your DAO. It can be used in URLs to access your DAO as well as send assets." is-optional="{{yes}}" addon=".dao.eth" addon-position="right" max-length="{{d18}}" wrapper-class-name="cdf-ens" value="{{ens}}" alert="{{ensAlert}}" on-change="{{changeEns}}"></x-import>
+      <x-import component-from-global-scope="GovUiKit.InputText" label="ENS subname" help-text="This is a custom onchain identifier for your DAO. It can be used in URLs to access your DAO as well as send assets." is-optional="{{yes}}" addon=".dao.eth" addon-position="right" max-length="{{d18}}" wrapper-class-name="cdf-ens" value="{{ens}}" alert="{{ensAlert}}" on-change="{{changeEns}}" on-blur="{{blurEns}}"></x-import>
     </sc-if>
     <x-import component-from-global-scope="GovUiKit.InputFileAvatar" label="Logo" help-text="JPG, PNG, GIF, or WebP of no more than 1 MB and less than 1024x1024px." accepted-file-types="{{acceptedFileTypes}}" is-optional="{{yes}}" max-file-size="{{d1mb}}" max-dimension="{{d1024}}" value="{{avatar}}" alert="{{avatarAlert}}" on-change="{{changeAvatar}}"></x-import>
     <x-import component-from-global-scope="GovUiKit.TextArea" label="Description" help-text="This is shown on the DAO's dashboard and the Explore page so visitors can easily find you." is-optional="{{yes}}" max-length="{{d480}}" value="{{description}}" on-change="{{changeDescription}}"></x-import>
@@ -84,6 +84,7 @@ class Component extends DCLogic {
       resources, hasResources: resources.length > 0,
       changeName: (e) => call(vm.onName, e.target.value),
       blurName: () => call(vm.onNameBlur),
+      blurEns: () => call(vm.onEnsBlur),
       changeEns: (e) => call(vm.onEns, e.target.value),
       changeAvatar: (v) => call(vm.onAvatar, v),
       changeDescription: (e) => call(vm.onDescription, e.target.value),

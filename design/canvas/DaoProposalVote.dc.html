@@ -20,7 +20,6 @@
 <sc-if value="{{showVoted}}" hint-placeholder-val="{{no}}">
   <div class="flex w-full items-center gap-group" style="flex-wrap: wrap;">
     <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" href="{{voteTxHref}}" target="_blank">Vote submitted</x-import>
-    <x-import component-from-global-scope="GovUiKit.Tag" label="{{votedLabel}}" variant="{{votedVariant}}"></x-import>
   </div>
 </sc-if>
 <sc-if value="{{showOptions}}" hint-placeholder-val="{{no}}">
@@ -45,11 +44,11 @@
 </sc-if>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["start","options","voted"],"default":"start"},"selected":{"editor":"enum","options":["","yes","abstain","no"],"default":""},"votedAs":{"editor":"enum","options":["yes","abstain","no"],"default":"yes"},"onOpen":{"editor":null},"onSelect":{"editor":null},"onSubmit":{"editor":null},"onCancel":{"editor":null}}'>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["start","options","voted"],"default":"start"},"selected":{"editor":"enum","options":["","yes","abstain","no"],"default":""},"onOpen":{"editor":null},"onSelect":{"editor":null},"onSubmit":{"editor":null},"onCancel":{"editor":null}}'>
 // DaoProposalVote: the vote area of the token voting terminal (apps/app: plugins/tokenPlugin/components/tokenSubmitVote/
-// components/tokenSubmitVoteDefault.tsx + tokenVotingOptions.tsx). Own copy of the older FlowVoteOptions part, with the
-// "You voted ..." tag next to "Vote submitted". Place inside the BreakdownToken children (after a 32px padding-top wrapper).
-// Props: mode 'start' | 'options' | 'voted'; selected '' | 'yes' | 'abstain' | 'no'; votedAs (mode voted) yes | abstain | no;
+// components/tokenSubmitVoteDefault.tsx + tokenVotingOptions.tsx). Own copy of the older FlowVoteOptions part; a vote
+// cast reads "Vote submitted" only: the Votes list says what it was. Place inside the BreakdownToken children (after a 32px padding-top wrapper).
+// Props: mode 'start' | 'options' | 'voted'; selected '' | 'yes' | 'abstain' | 'no';
 // onOpen(), onSelect(key) (the selected key again passes ''), onSubmit(), onCancel().
 // "Change vote" is not drawn: the app offers it only for proposals in vote-replacement mode, Meridian uses early execution.
 class Component extends DCLogic {
@@ -63,13 +62,10 @@ class Component extends DCLogic {
       no: { label: 'No', desc: ', I don’t approve', icon: 'CLOSE', variant: 'critical', on: 'vote-toggle--on-critical', shadow: 'shadow-raised-critical' }
     };
     const call = (f, a) => () => { if (typeof f === 'function') f(a); };
-    const as = p.votedAs || 'yes';
     return {
       yes: true, no: false,
       showStart: mode === 'start', showOptions: mode === 'options', showVoted: mode === 'voted',
       noSelection: !selected,
-      votedLabel: 'You voted ' + cfg[as].label,
-      votedVariant: { yes: 'success', no: 'critical', abstain: 'neutral' }[as],
       toggles: ['yes', 'abstain', 'no'].map((k) => {
         const c = cfg[k]; const on = selected === k;
         return { label: c.label, desc: c.desc, checked: on, icon: c.icon, iconVariant: on ? c.variant : 'neutral',

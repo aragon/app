@@ -69,6 +69,7 @@ body{margin:0}
                   <div class="addr-item__inner">
                     <div class="addr-item__input"><x-import component-from-global-scope="GovUiKit.AddressInput" aria-label="{{m.ariaLabel}}" placeholder="ENS or 0x…" chain-id="{{chainId}}" value="{{m.value}}" on-change="{{m.onChange}}" on-accept="{{m.onAccept}}" on-blur="{{m.onBlur}}" alert="{{m.alert}}"></x-import></div>
                     <div class="addr-item__remove"><x-import component-from-global-scope="GovUiKit.Button" aria-label="Remove member" icon-left="CLOSE" size="sm" variant="tertiary" disabled="{{m.cannotRemove}}" on-click="{{m.onRemove}}"></x-import></div>
+                    <div class="addr-item__remove-text"><x-import component-from-global-scope="GovUiKit.Button" aria-label="Remove member" icon-left="CLOSE" size="sm" variant="tertiary" disabled="{{m.cannotRemove}}" on-click="{{m.onRemove}}">Remove member</x-import></div>
                   </div>
                 </x-import>
               </sc-for>
@@ -122,7 +123,7 @@ body{margin:0}
           <sc-if value="{{token.isImported}}" hint-placeholder-val="{{no}}">
             <div class="setup-body__fields">
             <div class="setup-body__import">
-              <x-import component-from-global-scope="GovUiKit.AddressInput" label="Token address" help-text="The address must be an ERC-20 token contract deployed on the same chain as your DAO." chain-id="{{chainId}}" value="{{token.address}}" on-change="{{token.onAddress}}" on-accept="{{token.onAccept}}" on-blur="{{token.onAddressBlur}}" alert="{{token.addressAlert}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.AddressInput" label="Token address" help-text="The address must be an ERC-20 token contract deployed on the same chain as your DAO." chain-id="{{chainId}}" hide-picker="{{yes}}" value="{{token.address}}" on-change="{{token.onAddress}}" on-accept="{{token.onAccept}}" on-blur="{{token.onAddressBlur}}" alert="{{token.addressAlert}}"></x-import>
               <sc-if value="{{token.hasChecks}}" hint-placeholder-val="{{no}}">
                 <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{token.address}}"></x-import>
                 <dc-import name="TransactionStatus" vm="{{token.checks}}" hint-size="100%,180px"></dc-import>
@@ -146,7 +147,7 @@ body{margin:0}
 
       <sc-if value="{{isLockMembership}}" hint-placeholder-val="{{no}}">
         <div class="setup-body__import">
-          <x-import component-from-global-scope="GovUiKit.AddressInput" label="Token address" help-text="The address must be an ERC-20 token contract deployed on the same chain as your DAO." chain-id="{{chainId}}" value="{{lock.address}}" on-change="{{lock.onAddress}}" on-accept="{{lock.onAccept}}" on-blur="{{lock.onAddressBlur}}" alert="{{lock.addressAlert}}"></x-import>
+          <x-import component-from-global-scope="GovUiKit.AddressInput" label="Token address" help-text="The address must be an ERC-20 token contract deployed on the same chain as your DAO." chain-id="{{chainId}}" hide-picker="{{yes}}" value="{{lock.address}}" on-change="{{lock.onAddress}}" on-accept="{{lock.onAccept}}" on-blur="{{lock.onAddressBlur}}" alert="{{lock.addressAlert}}"></x-import>
           <sc-if value="{{lock.hasChecks}}" hint-placeholder-val="{{no}}">
             <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{lock.address}}"></x-import>
             <dc-import name="TransactionStatus" vm="{{lock.checks}}" hint-size="100%,100px"></dc-import>

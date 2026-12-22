@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -22,7 +23,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider" workspace-id="meridian" chain-id="1">
 <div class="app-page">
   <dc-import name="WizardNav" exit-href="{{exitHref}}" wizard-name="Create transaction" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
@@ -39,7 +40,6 @@ body{margin:0}
   <dc-import name="Footer" hint-size="100%,65px"></dc-import>
   <a id="stf-home-link" class="cdf-hidden-link" href="{{doneHref}}" tabindex="-1" aria-hidden="true">Back to the workspace</a>
 </div>
-</x-import>
 <sc-if value="{{dlgContract}}" hint-placeholder-val="{{no}}">
   <dc-import name="SafeTransactionFlowContractDialog" initial-value="{{contractQuery}}" on-close="{{closeDialog}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
 </sc-if>
@@ -58,6 +58,8 @@ body{margin:0}
 <sc-if value="{{dlgCreate}}" hint-placeholder-val="{{no}}">
   <dc-import name="SafeTransactionFlowDialog" tx="{{tx}}" on-cancel="{{closeDialog}}" on-done="{{done}}" hint-size="1440px,900px"></dc-import>
 </sc-if>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
+</x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
 // Create Safe transaction, from the workspace transactions page of the Northstar Council Safe (3-of-5, nonce 5, queue 5-7 as in SafeFlow).

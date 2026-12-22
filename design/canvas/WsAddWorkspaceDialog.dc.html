@@ -44,6 +44,7 @@
 // Content has pt-4, as the app's title-only dialogs do (e.g. delegateStatementDialog), so the header's close button clears the first card.
 // Props: open, onClose(), onCreated(workspace) with workspace = { kind: 'empty' | 'import', name, accounts (how many it holds), and for an
 //   import also description, links [{ name, url }] and accountList [{ id, name, address (short), fullAddress, network (its name), type }] }.
+//   and aliases [{ address, name, chainId (null: all networks), updatedAt }], the names of its address book.
 //   An account's name is its stored metadata name, else its short address (the app resolves DAO names from the indexer).
 // The caller opens it, as the app does: the workspace prototype switches to it (WsNewWorkspace); Explore opens Workspace.dc.html with
 // ?newWorkspace=1 or ?importedWorkspace=<the workspace as JSON>.
@@ -85,7 +86,9 @@ class Component extends DCLogic {
         network: NETWORK_NAMES[a.network] || String(a.network || ''), type: a.type === 'SAFE' ? 'safe' : 'dao', avatar: undefined
       }));
       const links = (Array.isArray(ws.links) ? ws.links : []).filter((l) => l && typeof l.url === 'string').map((l) => ({ name: typeof l.name === 'string' ? l.name : '', url: l.url }));
-      this.created({ kind: 'import', name: ws.name, description: typeof ws.description === 'string' ? ws.description : '', links, accounts: accountList.length, accountList });
+      const aliases = (Array.isArray(ws.aliases) ? ws.aliases : []).filter((a) => a && typeof a.address === 'string' && typeof a.name === 'string')
+        .map((a) => { const net = window.AddressBook && window.AddressBook.NETWORKS.find((n) => n.fileId === a.network); return { address: a.address, name: a.name, chainId: net ? net.chainId : null, updatedAt: Number(a.updatedAt) || 0 }; });
+      this.created({ kind: 'import', name: ws.name, description: typeof ws.description === 'string' ? ws.description : '', links, accounts: accountList.length, accountList, aliases });
     } catch (err) {
       this.setState({ error: true });
     }

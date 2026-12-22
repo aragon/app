@@ -5,6 +5,7 @@
 <title>Select account dialog</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -28,7 +29,7 @@
       <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" badge="{{netBadge}}"></x-import>
       <div class="ws-acc-item__text">
         <span class="ws-acc-item__name">{{a.name}}</span>
-        <span class="ws-acc-item__meta"><span class="ws-acc-item__net">Ethereum</span><span class="ws-acc-item__addr">{{a.address}}</span></span>
+        <span class="ws-acc-item__meta"><span class="ws-acc-item__net">Ethereum</span><span class="ws-acc-item__addr"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.full}}" chain-id="{{one}}" mode="address" name="{{a.given}}"></x-import></span></span>
       </div>
       <x-import component-from-global-scope="GovUiKit.Tag" label="{{a.type}}" variant="{{a.tagVariant}}" class-name="shrink-0"></x-import>
     </div>
@@ -57,10 +58,10 @@
 // "Next": the Safe goes to SafeTransactionFlow.dc.html; a DAO opens WsSelectProcessDialog in place of this one, whose "Back" returns here
 // with the account still picked. Not drawn: the direct execute flow of a wallet with execute permission on a DAO (the mock wallet has none).
 const ACCOUNTS = [
-  { id: 'meridian', name: 'Meridian DAO', avatar: 'assets/mock/avatar/meridian.svg', type: 'OSx', address: '0xC8C3…BCde' },
-  { id: 'atlas', name: 'Atlas Grants Council', avatar: 'assets/mock/avatar/atlas.svg', type: 'OSx', address: '0x3115…d368' },
-  { id: 'northstar', name: 'Northstar Protocol', avatar: 'assets/mock/avatar/northstar.svg', type: 'OSx', address: '0xA767…A063' },
-  { id: 'safe', name: 'Northstar Council Safe', avatar: 'assets/safeWallet.png', type: 'Safe', address: '0x515f…02e2' },
+  { id: 'meridian', name: 'Meridian DAO', avatar: 'assets/mock/avatar/meridian.svg', type: 'OSx', full: '0xc8c322384903ee8f11f511b71d0504237886bcde' },
+  { id: 'atlas', name: 'Atlas Grants Council', avatar: 'assets/mock/avatar/atlas.svg', type: 'OSx', full: '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368' },
+  { id: 'northstar', name: 'Northstar Protocol', avatar: 'assets/mock/avatar/northstar.svg', type: 'OSx', full: '0xa767846912853e30403f3efb946a5250e8e6a063' },
+  { id: 'safe', name: 'Northstar Council Safe', avatar: 'assets/safeWallet.png', type: 'Safe', full: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2' },
 ];
 class Component extends DCLogic {
   state = { selected: '', process: false };
@@ -81,10 +82,10 @@ class Component extends DCLogic {
     const netBadge = window.React.createElement('img', { src: 'assets/networks/ethereum.svg', alt: 'Ethereum', title: 'Ethereum', className: 'object-cover' });
     const rows = ACCOUNTS.map((a) => ({ ...a, eligible: receive || a.id !== 'safe' || p.wallet === 'connected' }));
     return {
-      yes: true, netBadge,
+      yes: true, one: 1, netBadge,
       description: receive ? 'Select the account you want to receive assets on.' : 'Select the account you want to create a transaction for. For a DAO, it is created as a proposal.',
       accounts: rows.filter((a) => a.eligible).concat(rows.filter((a) => !a.eligible)).map((a) => ({
-        ...a,
+        ...a, name: window.AddressBook.accountName(a.full, 1, a.name, 'meridian'), given: window.GovUiKit.addressName(a.name, 'osx'),
         disabled: !a.eligible,
         tagVariant: a.type === 'OSx' ? 'primary' : 'neutral',
         itemClass: 'ws-acc-row ' + (!a.eligible ? 'ws-acc-item--disabled' : sel === a.id ? 'ws-acc-item--active' : ''),

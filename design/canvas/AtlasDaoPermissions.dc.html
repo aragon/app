@@ -73,17 +73,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">EXECUTE_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x2c50cdfa-0x31154ff5-EXECUTE_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Grants Council Multisig</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">EXECUTE_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -92,9 +92,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -107,17 +107,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">EXECUTE_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x2c50cdfa-0x31154ff5-EXECUTE_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Grants Council Multisig</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">EXECUTE_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -126,9 +126,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -137,17 +137,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">ROOT_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ROOT_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ROOT_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x31154ff5-ROOT_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">ROOT_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -156,9 +156,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ROOT_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ROOT_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -167,17 +167,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPGRADE_DAO_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_DAO_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_DAO_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x31154ff5-UPGRADE_DAO_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">UPGRADE_DAO_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -186,9 +186,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_DAO_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_DAO_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -197,17 +197,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_METADATA_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x31154ff5-SET_METADATA_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">SET_METADATA_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -216,9 +216,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -227,17 +227,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">REGISTER_STANDARD_CALLBACK_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="REGISTER_STANDARD_CALLBACK_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="REGISTER_STANDARD_CALLBACK_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x31154ff5-REGISTER_STANDARD_CALLBACK_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">REGISTER_STANDARD_CALLBACK_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -246,9 +246,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="REGISTER_STANDARD_CALLBACK_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="REGISTER_STANDARD_CALLBACK_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -257,17 +257,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_TRUSTED_FORWARDER_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TRUSTED_FORWARDER_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TRUSTED_FORWARDER_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x31154ff5-SET_TRUSTED_FORWARDER_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">SET_TRUSTED_FORWARDER_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -276,9 +276,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TRUSTED_FORWARDER_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TRUSTED_FORWARDER_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -287,17 +287,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPDATE_MULTISIG_SETTINGS_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPDATE_MULTISIG_SETTINGS_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_MULTISIG_SETTINGS_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x2c50cdfa-UPDATE_MULTISIG_SETTINGS_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Grants Council Multisig</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">UPDATE_MULTISIG_SETTINGS_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -306,9 +306,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPDATE_MULTISIG_SETTINGS_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_MULTISIG_SETTINGS_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -317,17 +317,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPGRADE_PLUGIN_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_PLUGIN_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_PLUGIN_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x2c50cdfa-UPGRADE_PLUGIN_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Grants Council Multisig</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">UPGRADE_PLUGIN_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -336,9 +336,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_PLUGIN_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_PLUGIN_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -347,17 +347,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_TARGET_CONFIG_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TARGET_CONFIG_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TARGET_CONFIG_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x2c50cdfa-SET_TARGET_CONFIG_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Grants Council Multisig</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">SET_TARGET_CONFIG_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -366,9 +366,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TARGET_CONFIG_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TARGET_CONFIG_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -377,17 +377,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_METADATA_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x31154ff5-0x2c50cdfa-SET_METADATA_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Grants Council Multisig</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">SET_METADATA_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -396,9 +396,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" children="Grants Council Multisig"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Atlas Grants Council"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="https://etherscan.io/address/0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" href="https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -426,13 +426,13 @@ body{margin:0}
                   <div class="pg-stack" style="left:637.5px;top:361.8px"><button type="button" class="pg-stack__item" title="EXECUTE_PERMISSION"><span>Execute</span></button></div>
                   <div class="pg-node" style="left:567.5px;top:136px">
                     <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" label="Atlas Grants Council" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Primary DAO</span></div>
+                      <div class="pg-node__text"><span class="truncate text-surface-primary">Atlas Grants Council</span><span class="pg-node__subtitle">Primary DAO</span></div>
                       <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Atlas Grants Council" size="sm" src="assets/mock/avatar/atlas.svg"></x-import>
                     </div>
                   </div>
                   <div class="pg-node" style="left:567.5px;top:566.5px">
                     <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae" label="Grants Council Multisig" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Multisig v1.3</span></div>
+                      <div class="pg-node__text"><span class="truncate text-surface-primary">Grants Council Multisig</span><span class="pg-node__subtitle">Multisig v1.3</span></div>
                       <x-import component-from-global-scope="GovUiKit.Tag" label="OSx" variant="primary" class-name="self-start"></x-import>
                     </div>
                   </div>

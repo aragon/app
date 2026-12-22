@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -22,7 +23,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider" chain-id="1">
 <div class="app-page">
   <dc-import name="WizardNav" exit-href="{{exitHref}}" wizard-name="Create proposal" dao-name="Meridian DAO" dao-address="0xC8C322384903eE8f11F511b71d0504237886BCde" dao-avatar="assets/mock/avatar/meridian.svg" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
@@ -47,7 +48,6 @@ body{margin:0}
   <dc-import name="Footer" hint-size="100%,65px"></dc-import>
   <a id="cpf-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View proposal</a>
 </div>
-</x-import>
 <sc-if value="{{dlgContract}}" hint-placeholder-val="{{no}}">
   <dc-import name="SafeTransactionFlowContractDialog" initial-value="{{contractQuery}}" on-close="{{closeDialog}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
 </sc-if>
@@ -63,6 +63,8 @@ body{margin:0}
 <sc-if value="{{dlgTx}}" hint-placeholder-val="{{no}}">
   <dc-import name="TxFlowDialog" open="{{yes}}" title="Publish proposal" description="To publish your proposal, confirm the onchain transaction in your wallet." steps="{{txSteps}}" submit-label="Publish proposal" summary="{{txSummary}}" success-label="View proposal" on-close="{{closeDialog}}" on-success="{{txDone}}" hint-size="100%,0px"></dc-import>
 </sc-if>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
+</x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1630}}'>
 // Flow F3: create proposal, token voting (Meridian). apps/app: modules/governance/pages/createProposalPage/createProposalPageClientSteps.tsx
@@ -73,7 +75,7 @@ body{margin:0}
 // Source-only (no screenshot): validation errors, resources, asset search, simulation, fixed dates, remove / move / remove all.
 // The actions, their state and their validation are in actions.js; ActionsEditor and ActionComposer draw them. Simulate and Download check
 // the actions first and show what is wrong at the fields; only Next / Publish turns the button critical.
-// Not built: ENS resolution (any 0x address is accepted by the address input; atlas-grants.dao.eth resolves to a sample address).
+// Address fields offer the names and recent addresses of address-book.js, which also answers ENS.
 // Simulation always succeeds (sample data). "View proposal" goes to Dao.dc.html; Exit goes to Dao.dc.html too, unless the wizard was opened from the workspace, then it goes back to the page it was opened from.
 // Opened on ?start=actions (workspace: New transaction or Send on a DAO, WsSelectProcessDialog) the steps are Add actions, Describe proposal (without the
 // "Add actions" switch), Proposal settings, and Next waits for an action; ?actions=transfer has a Transfer already added. AppActions.start reads the link.

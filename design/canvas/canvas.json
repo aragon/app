@@ -92,6 +92,16 @@
       "expand": "fill",
       "is_interactive": true
     },
+    "AddressStates.dc.html": {
+      "x": 4560,
+      "y": 3100,
+      "w": 1440,
+      "h": 900,
+      "title": "Address popover and address field: every state",
+      "page": "prototypes",
+      "expand": "fill",
+      "is_interactive": true
+    },
     "CreateDaoFlow.dc.html": {
       "x": 0,
       "y": 4500,
@@ -190,8 +200,16 @@
       "title": "Footer",
       "page": "parts"
     },
-    "WizardActions.dc.html": {
+    "TransactionStatus.dc.html": {
       "x": 5310,
+      "y": 300,
+      "w": 1440,
+      "h": 900,
+      "title": "TransactionStatus",
+      "page": "parts"
+    },
+    "WizardActions.dc.html": {
+      "x": 6830,
       "y": 300,
       "w": 800,
       "h": 48,
@@ -199,15 +217,15 @@
       "page": "parts"
     },
     "WizardNav.dc.html": {
-      "x": 6190,
-      "y": 300,
+      "x": 0,
+      "y": 1320,
       "w": 1440,
       "h": 91,
       "title": "WizardNav",
       "page": "parts"
     },
     "WizardProgress.dc.html": {
-      "x": 0,
+      "x": 1520,
       "y": 1320,
       "w": 800,
       "h": 40,
@@ -215,7 +233,7 @@
       "page": "parts"
     },
     "DaoWalletConnect.dc.html": {
-      "x": 880,
+      "x": 2400,
       "y": 1320,
       "w": 480,
       "h": 400,
@@ -223,7 +241,7 @@
       "page": "parts"
     },
     "DaoWalletUser.dc.html": {
-      "x": 1440,
+      "x": 2960,
       "y": 1320,
       "w": 480,
       "h": 400,
@@ -231,7 +249,7 @@
       "page": "parts"
     },
     "SafeTransactionFlowContractDialog.dc.html": {
-      "x": 2000,
+      "x": 3520,
       "y": 1320,
       "w": 1440,
       "h": 900,
@@ -239,15 +257,23 @@
       "page": "parts"
     },
     "TxFlowDialog.dc.html": {
-      "x": 3520,
+      "x": 5040,
       "y": 1320,
       "w": 1440,
       "h": 900,
       "title": "TxFlowDialog",
       "page": "parts"
     },
+    "WsAddressNameDialogs.dc.html": {
+      "x": 6560,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "WsAddressNameDialogs",
+      "page": "parts"
+    },
     "XeDepositDialog.dc.html": {
-      "x": 5040,
+      "x": 8080,
       "y": 1320,
       "w": 1280,
       "h": 800,
@@ -678,8 +704,16 @@
       "title": "WsDeleteWorkspaceDialogs",
       "page": "parts"
     },
-    "WsSelectProcessDialog.dc.html": {
+    "WsEditDetailsDialog.dc.html": {
       "x": 0,
+      "y": 18847,
+      "w": 1440,
+      "h": 900,
+      "title": "WsEditDetailsDialog",
+      "page": "parts"
+    },
+    "WsSelectProcessDialog.dc.html": {
+      "x": 1520,
       "y": 18847,
       "w": 1440,
       "h": 900,
@@ -687,7 +721,7 @@
       "page": "parts"
     },
     "WsTransactionsAccountDialog.dc.html": {
-      "x": 1520,
+      "x": 3040,
       "y": 18847,
       "w": 1440,
       "h": 900,
@@ -695,7 +729,7 @@
       "page": "parts"
     },
     "WsWelcomeDialog.dc.html": {
-      "x": 3040,
+      "x": 4560,
       "y": 18847,
       "w": 1024,
       "h": 760,
@@ -854,16 +888,8 @@
       "title": "ResourcesInput",
       "page": "parts"
     },
-    "TransactionStatus.dc.html": {
-      "x": 0,
-      "y": 27247,
-      "w": 1440,
-      "h": 900,
-      "title": "TransactionStatus",
-      "page": "parts"
-    },
     "CreateProcessFlowBodyDialog.dc.html": {
-      "x": 1520,
+      "x": 0,
       "y": 27247,
       "w": 1440,
       "h": 900,
@@ -871,7 +897,7 @@
       "page": "parts"
     },
     "CreateProcessFlowStageDialog.dc.html": {
-      "x": 3040,
+      "x": 1520,
       "y": 27247,
       "w": 1440,
       "h": 900,
@@ -1032,7 +1058,7 @@
       "y": 2800,
       "text": "Workspace and Safe",
       "kind": "title1",
-      "maxW": 4480,
+      "maxW": 6000,
       "page": "prototypes"
     },
     "proto-creating-things": {
@@ -1149,6 +1175,7 @@
     "Workspace.dc.html",
     "SafeFlow.dc.html",
     "SafeTransactionFlow.dc.html",
+    "AddressStates.dc.html",
     "CreateDaoFlow.dc.html",
     "CreateProposalFlow.dc.html",
     "CreateProcessFlow.dc.html",
@@ -1160,6 +1187,7 @@
     "DaoDelegateForm.dc.html",
     "DaoNav.dc.html",
     "Footer.dc.html",
+    "TransactionStatus.dc.html",
     "WizardActions.dc.html",
     "WizardNav.dc.html",
     "WizardProgress.dc.html",
@@ -1167,6 +1195,7 @@
     "DaoWalletUser.dc.html",
     "SafeTransactionFlowContractDialog.dc.html",
     "TxFlowDialog.dc.html",
+    "WsAddressNameDialogs.dc.html",
     "XeDepositDialog.dc.html",
     "DaoAssets.dc.html",
     "DaoDashboard.dc.html",
@@ -1221,6 +1250,7 @@
     "WsAddAccountsDialog.dc.html",
     "WsCreateAccountDialog.dc.html",
     "WsDeleteWorkspaceDialogs.dc.html",
+    "WsEditDetailsDialog.dc.html",
     "WsSelectProcessDialog.dc.html",
     "WsTransactionsAccountDialog.dc.html",
     "WsWelcomeDialog.dc.html",
@@ -1243,7 +1273,6 @@
     "CreateProcessFlowPermissions.dc.html",
     "CreateProcessFlowProposalCreation.dc.html",
     "ResourcesInput.dc.html",
-    "TransactionStatus.dc.html",
     "CreateProcessFlowBodyDialog.dc.html",
     "CreateProcessFlowStageDialog.dc.html",
     "LockFlowAmountField.dc.html",

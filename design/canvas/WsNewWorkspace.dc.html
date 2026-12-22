@@ -5,6 +5,7 @@
 <title>New workspace</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -42,7 +43,7 @@ body{margin:0}
                 </div>
               </div>
               <div class="page-header__avatar">
-                <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="2xl"></x-import>
+                <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="2xl"></x-import>
               </div>
             </div>
           </div>
@@ -73,18 +74,18 @@ body{margin:0}
                 </div>
               </div>
               <sc-if value="{{noAccounts}}" hint-placeholder-val="{{true}}">
-                <x-import component-from-global-scope="GovUiKit.Card" class-name="py-section-wide">
+                <x-import component-from-global-scope="GovUiKit.Card" class-name="ws-empty-card">
                   <x-import component-from-global-scope="GovUiKit.EmptyState" heading="Add a Safe or an Aragon account" object-illustration="{{buildIllustration}}" primary-button="{{addButton}}" secondary-button="{{createButton}}"></x-import>
                 </x-import>
               </sc-if>
               <div class="ws-account-list">
                 <sc-for list="{{accounts}}" as="a" hint-placeholder-count="0">
-                  <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-related p-inset-surface">
+                  <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="flex items-center gap-related--12-16 px-inset-item py-inset-item--16-24">
                     <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0"></x-import></sc-if>
                     <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0"></x-import></sc-if>
                     <div class="ws-account-item__text">
                       <span class="ws-account-item__name">{{a.name}}</span>
-                      <span class="ws-account-item__meta"><span class="ws-account-item__network">{{a.network}}</span><span>{{a.address}}</span></span>
+                      <span class="ws-account-item__meta"><span class="ws-account-item__network">{{a.network}}</span><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.full}}" chain-id="{{a.chainId}}" mode="address" name="{{a.given}}"></x-import></span>
                     </div>
                     <x-import component-from-global-scope="GovUiKit.Tag" label="{{a.tag}}" variant="{{a.tagVariant}}" class-name="shrink-0"></x-import>
                   </x-import>
@@ -137,13 +138,13 @@ body{margin:0}
 // - overview (apps/app: workspaceDetailsPage/workspaceDetailsPageClient.tsx): the header (the name, the description if any, the spec's
 //   stats All balances, Accounts), the To do section only once the workspace has an account (as in the app), the accounts, the
 //   Resources card when there are links; with no accounts, the
-//   Accounts section's empty state: a Card (py-10) around the kit EmptyState with the BUILD illustration, "Add a Safe or an Aragon account"
+//   Accounts section's empty state: a Card (py-inset-surface-wide--fixed-40) around the kit EmptyState with the BUILD illustration, "Add a Safe or an Aragon account"
 //   (en.json workspaceDetailsPage.emptyAccounts.heading; the app passes no description), primary "Add an existing account" (the Add accounts
 //   dialog: onAddAccounts) and secondary "Create a new account" (here the create account flow: onCreateAccount).
 // - todos, proposals, transactions, assets, members: the page title and the list's empty state (en.json workspaceProposalList /
 //   workspaceTransactionList / workspaceAssetList / workspaceMemberList .emptyState; the kit DataList draws it with its default ERROR
 //   illustration). To do uses the spec's "No wallet connected" / "You’re all caught up" states, as WsTodos does.
-// Props: wsName, wsDescription, wsLinks ([{ name, url }]), accounts ([{ id, name, address, fullAddress?, avatar, network, type: 'dao' | 'safe' }]:
+// Props: wsName, wsAvatar, wsDescription, wsLinks ([{ name, url }]), accounts ([{ id, name, address, fullAddress?, avatar, network, type: 'dao' | 'safe' }]:
 //   imported or added in the session), section, wallet, onConnect(), onAddAccounts(), onCreateAccount().
 // The accounts are listed on the overview and counted in its stats; All balances adds up the prototype's four accounts (the same figures as
 // WsAssets, matched by id or address), any other account counts as 0. Not built: the accounts' data on the other pages (to-dos, proposals,
@@ -169,7 +170,7 @@ const SECTIONS = {
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
-    const kit = window.GovUiKit;
+    const kit = window.GovUiKit, AB = window.AddressBook;
     const section = SECTIONS[p.section] ? p.section : 'overview';
     const connected = p.wallet === 'connected';
     const list = Array.isArray(p.accounts) ? p.accounts : [];
@@ -182,7 +183,7 @@ class Component extends DCLogic {
     const info = SECTIONS[section] || {};
     return {
       yes: true, no: false, two: 2,
-      wsName: p.wsName || 'New workspace',
+      wsAvatar: p.wsAvatar, wsName: p.wsName || 'New workspace',
       description, hasDescription: description !== '', links, hasLinks: links.length > 0,
       is: { overview: section === 'overview', section: section !== 'overview' },
       title: info.title || '',
@@ -195,7 +196,8 @@ class Component extends DCLogic {
       hasAccounts: list.length > 0, noAccounts: list.length === 0,
       connected, disconnected: !connected,
       accounts: list.map((a) => ({
-        name: a.name, address: a.address, avatar: a.avatar, network: a.network,
+        name: a.name, avatar: a.avatar, network: a.network,
+        full: a.fullAddress || AB.fullAddress(a.address), chainId: AB.chainIdOf(a.network), given: kit.addressName(a.name, 'osx'),
         isDao: a.type !== 'safe', isSafe: a.type === 'safe',
         tag: a.type === 'safe' ? 'Safe' : 'DAO', tagVariant: a.type === 'safe' ? 'neutral' : 'primary'
       })),

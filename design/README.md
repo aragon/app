@@ -19,6 +19,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
+| `canvas/address-book.js` | The address book every prototype shares: saved names, DAO and ENS names, recent addresses. Feeds the kit's address popover and address field |
 | `canvas/form-errors.js` | Goes to the first error of a form on a failed submit. Loaded by the wizards |
 | `canvas/links.js` | Carries the details of a link between two prototypes (`X.dc.html?account=atlas`), which a canvas drops. Loaded by every prototype |
 | `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. It also loads Inter, the Sio typeface, from the kit. Loaded by every prototype |
@@ -154,17 +155,19 @@ on a canvas", says what to do when a canvas's copy falls behind.
   in the local check; whether the canvas keeps it when following a link between frames is not confirmed. If it does
   not, the wizard exits to the DAO as before. The "+ Proposal" buttons on an account's own pages inside the
   workspace still exit to the DAO.
-- **Not drawn after the 16 December catch-up (listed, not built):** the address book rows of
-  the workspace admin page and the name dialog (`workspaceAliasDialog`); the kit's
-  `AddressPair` (the sender and recipient of a transfer, which replaced the two bordered From/To cards), which the
-  canvases get only with the next design sync.
+- **Address book** (`canvas/address-book.js`, `WsAddressNameDialogs`, `AddressStates`): saved names, the popover, its pencil
+  and the list of an address field work in every frame and carry from one to the next until the tab closes. Built from
+  source; no screenshot was compared. ENS is made up: a few sample names, any other `.eth` name gets an address, and one
+  starting with "unknown" has none. A Safe body's name in filters and headings stays its short address, where the app
+  puts a saved name.
 - **Create proposal from Send and New transaction** (`WsSelectProcessDialog`, `WsTransactionsAccountDialog`) always
   opens Meridian's wizard, whichever DAO was picked: no wizard is drawn for the other two processes. Not drawn: a
   process the wallet is not eligible for, and the direct execute flow of a wallet with execute permission on a DAO.
-- **Workspace admin and Delete workspace** (`WsWorkspaceAdmin`, `WsDeleteWorkspaceDialogs`, from "Workspace settings" in
-  the workspace menu) are built from source; no screenshot was compared. Deleting and exporting work. Drawn but not
-  working: "Edit details", "Add address", and the account rows' "Edit name" and "Remove from workspace". Not drawn: saved
-  names in the address book, and the errors of exporting and deleting. A deleted workspace is back after a reload.
+- **Workspace admin** (`WsWorkspaceAdmin`, `WsEditDetailsDialog`, `WsDeleteWorkspaceDialogs`, from "Workspace settings" in the
+  workspace menu) is built from source; no screenshot was compared. Everything on it works. Not drawn: the errors of
+  saving, exporting, removing and deleting. Changes to a workspace are undone by a reload; saved names are not.
+- **DAO transactions** still expand in place. The app lists them as plain rows that open `TransactionDetailDialog`.
+- **DAO settings:** the "Upgrade contracts", "Uninstall process" and "+ Process" dialogs are not drawn.
 - **First error on a failed submit** (`canvas/form-errors.js`): the wizards and the process dialogs scroll to the first
   field with an error and focus it. The app finds the field by the form library; the prototypes find it by its message.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in

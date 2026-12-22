@@ -18,7 +18,7 @@
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{open}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Select an asset" hidden-description="Select the asset from the list below">
 <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select an asset" on-close="{{close}}"></x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Content">
-<div class="flex flex-col gap-section py-section">
+<div class="flex flex-col gap-section py-inset-surface-wide--fixed-28">
 <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Assets" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
 <x-import component-from-global-scope="GovUiKit.DataList.Filter" placeholder="Search assets..." search-value="{{search}}" on-search-value-change="{{changeSearch}}"></x-import>
 <sc-if value="{{hasAssets}}" hint-placeholder-val="{{yes}}">

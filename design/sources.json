@@ -1065,6 +1065,28 @@
             "sources": [
                 "apps/app/src/actions/safe/dialogs/**"
             ]
+        },
+        "WsAddressNameDialogs": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceAliasDialog/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceRemoveAliasDialog/**",
+                "apps/app/src/shared/components/forms/networkInput/**",
+                "apps/app/src/modules/addressBook/**"
+            ]
+        },
+        "WsEditDetailsDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceEditDetailsDialog/**",
+                "apps/app/src/modules/workspace/components/createWorkspaceForm/**"
+            ]
+        },
+        "AddressStates": {
+            "sources": [
+                "packages/gov-ui-kit/src/core/components/addressOutput/**",
+                "packages/gov-ui-kit/src/core/components/addressResolution/**",
+                "packages/gov-ui-kit/src/modules/components/addressInput/**",
+                "apps/app/src/modules/addressBook/**"
+            ]
         }
     }
 }

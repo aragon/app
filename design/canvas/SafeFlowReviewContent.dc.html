@@ -58,7 +58,8 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Tag" label="Call" variant="info"></x-import>
               <span class="sf-call__name">{{tx.fn}}</span>
             </div>
-            <span class="sf-muted">To {{toShort}}, {{tx.value}} wei</span>
+            <span class="sf-muted">Call with {{tx.value}} wei to</span>
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{tx.to}}" chain-id="{{chainId}}"></x-import>
             <span class="sf-mono">{{tx.data}}</span>
           </li>
         </ol>
@@ -79,10 +80,8 @@ class Component extends DCLogic {
   toggle = (o) => this.setState({ open: typeof o === 'boolean' ? o : !this.state.open });
   renderVals() {
     const tx = this.props.tx || {};
-    const to = tx.to || '';
     return {
-      yes: true, no: false, zero: 0, tx, open: this.state.open, toggle: this.toggle,
-      toShort: to ? to.slice(0, 6) + '…' + to.slice(-4) : ''
+      yes: true, no: false, zero: 0, tx, open: this.state.open, toggle: this.toggle, chainId: 1
     };
   }
 }

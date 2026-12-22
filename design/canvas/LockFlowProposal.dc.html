@@ -5,6 +5,7 @@
 <title>Lock-to-vote proposal</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -49,8 +50,8 @@ body{margin:0}
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="ACTIVE" end-date="{{endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0x5d3f…c7e3" status="ACTIVE">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0x5d3f…c7e3" status="ACTIVE" end-date="{{endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="ACTIVE">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="{{totalYes}}" total-no="{{totalNo}}" total-abstain="{{totalAbstain}}" support-threshold="{{supportThreshold}}" min-participation="{{minParticipation}}" token-symbol="ORB" token-total-supply="10000000">
                     <div style="padding-top: var(--guk-space-gap-section--fixed-32);">
                       <div class="l2v-vote-area">
@@ -101,6 +102,20 @@ body{margin:0}
                 </x-import>
               </x-import>
             </div>
+
+            <div class="page-section">
+              <div class="page-section__header">
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Actions</x-import>
+              </div>
+              <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{action}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}">
+                  <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
+                </x-import>
+              </x-import>
+            </div>
           </main>
 
           <aside class="page-aside">
@@ -109,7 +124,7 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="3"><p class="truncate text-surface-secondary">3</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">ORB-4</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0x826e7eb63d237333d9063dc74e7ce8e222b0fc05" children="lenaweber.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x826e7eb63d237333d9063dc74e7ce8e222b0fc05" href="https://etherscan.io/address/0x826e7eb63d237333d9063dc74e7ce8e222b0fc05"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" children="{{published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Active" variant="info" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -163,7 +178,7 @@ class Component extends DCLogic {
     if (voted) votes.pop();
     if (voted) votes.unshift({ voter: { address: '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', name: 'nadia.eth' }, indicator: voted, description: voted === 'abstain' ? undefined : 'to approve', vp: String(locked) });
     const settings = [
-      { term: 'Plugin address', definition: '0x5d3f0c7a91b24e86d0a7c1f3b9e2486a0d51c7e3', description: 'Lock To Vote v1.3', link: { href: 'https://etherscan.io/address/0x5d3f0c7a91b24e86d0a7c1f3b9e2486a0d51c7e3', isExternal: true, isOnchainEntity: true } },
+      { term: 'Plugin address', definition: window.AddressBook.definition('0x5d3f0c7a91b24e86d0a7c1f3b9e2486a0d51c7e3'), description: 'Lock To Vote v1.3' },
       { term: 'Launched', definition: 'March 2026', link: { href: 'https://etherscan.io/tx/0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412' } },
       { term: 'Support threshold', definition: '> 50%' },
       { term: 'Minimum participation', definition: '≥ 15.00%  (≥ 1.5M ORB)' },
@@ -172,7 +187,10 @@ class Component extends DCLogic {
       { term: 'Proposal creation', definition: 'Members with ≥ 50,000 ORB voting power or balance' }
     ];
     return {
-      yes: true, no: false, two: 2,
+      yes: true, no: false, zero: 0, one: 1, two: 2,
+      action: { type: 'Transfer', from: '0x4b3a1f0c2d9e8a7b6c5d4e3f2a1b0c9d8e7f6a5b', to: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', value: '0', data: '0xa9059cbb000000000000000000000000dce3a01d0357efb601efac0fdd836d2e1b3bc24200000000000000000000000000000000000000000000000000000029e8d60800',
+        inputData: { function: 'transfer', contract: 'USD Coin', parameters: [{ name: 'to', type: 'address', value: '0xdce3a01d0357efb601efac0fdd836d2e1b3bc242' }, { name: 'value', type: 'uint256', value: '180000000000' }] } },
+      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
       onClick: (e) => {
         const a = e.target && e.target.closest ? e.target.closest('a') : null;
         const h = a && a.getAttribute('href');

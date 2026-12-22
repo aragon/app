@@ -35,7 +35,7 @@
                     <p class="settings-info__note">Not changeable</p>
                   </div>
                 </x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS name" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" description="Not changeable" link="{{daoLink}}" children="atlas-grants.dao.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS name" description="Not changeable" link="{{daoLink}}" children="atlas-grants.dao.eth"></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Summary">
                   <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{four}}"><p class="text-surface-secondary">The Atlas Grants Council reviews and funds open-source tooling, research and community initiatives. Grants are approved by a 3-of-5 elected council.</p></x-import>
                 </x-import></div>
@@ -50,13 +50,14 @@
             </x-import>
           </div>
 
-          <div class="page-section page-section--compact" id="governance">
+          <div class="page-section" id="governance">
             <div class="page-section__header">
               <div class="page-section__title">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Governance</x-import>
               </div>
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProcessFlow.dc.html">Process</x-import>
             </div>
+            <div class="flex flex-col gap-related">
             <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:agc" class-name="px-inset-item py-inset-item--12-24">
               <div class="process-item">
                 <div class="process-item__title">
@@ -66,6 +67,7 @@
                 <p class="process-item__description">Five elected council members approve grant disbursements. Three approvals are required to execute.</p>
               </div>
             </x-import>
+            </div>
           </div>
         </main>
 

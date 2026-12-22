@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -21,7 +22,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider" chain-id="1">
 <div class="app-page">
   <dc-import name="WizardNav" exit-href="Workspace.dc.html?wallet=connected" wizard-name="Create DAO" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
@@ -44,6 +45,7 @@ body{margin:0}
   <a id="cdf-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View DAO</a>
 </div>
 <dc-import name="TxFlowDialog" open="{{txOpen}}" title="Publish DAO" description="To publish the DAO, confirm the onchain transaction in your wallet." steps="{{txSteps}}" submit-label="Create DAO" success-label="View DAO" summary="{{txSummary}}" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,1px"></dc-import>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
@@ -58,7 +60,7 @@ body{margin:0}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 1, network: 'sepolia', showAll: false, name: '', nameTouched: false, ens: '', avatar: undefined,
+    this.state = { step: 1, network: 'sepolia', showAll: false, name: '', nameTouched: false, ens: '', ensTouched: false, avatar: undefined,
       description: '', resources: [], attempted: false, txOpen: false };
   }
   renderVals() {
@@ -87,12 +89,13 @@ class Component extends DCLogic {
 
     const metaVm = {
       name: s.name, nameAlert: (s.attempted || s.nameTouched) && nameMissing ? alert('DAO name is mandatory.') : undefined,
-      ens: s.ens, ensAlert: ensInvalid ? alert('ENS subdomain is invalid.') : undefined, showEns,
+      ens: s.ens, ensAlert: (s.attempted || s.ensTouched) && ensInvalid ? alert('ENS subdomain is invalid.') : undefined, showEns,
       avatar: s.avatar, avatarAlert: avatarErr ? alert(avatarMsgs[avatarErr] || avatarMsgs['unknown-file-error']) : undefined,
       description: s.description,
       resources: s.resources.map((r, i) => ({ url: r.url, name: r.name,
         urlAlert: (s.attempted || r.touched) && resErr[i] === 'required' ? alert('URL is mandatory.') : (s.attempted || r.touched) && resErr[i] === 'pattern' ? alert('Invalid URL format.') : undefined })),
       onName: (v) => set({ name: v }), onNameBlur: () => set({ nameTouched: true, name: this.state.name.trim() }),
+      onEnsBlur: () => set({ ensTouched: true }),
       onEns: (v) => set({ ens: v.replace(/[<>]/g, '').toLowerCase() }),
       onAvatar: (v) => set({ avatar: v }), onDescription: (v) => set({ description: v }),
       onAddResource: () => set({ resources: this.state.resources.concat([{ url: '', name: '', touched: false }]) }),

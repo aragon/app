@@ -66,27 +66,17 @@ const ActionForm = (() => {
   const alertOf = (message) => (message ? { alert: { message, variant: 'critical' }, variant: 'critical' } : {});
   const column = (...children) => h('div', { className: 'action-form' }, ...children);
 
-  const addressField = (a, cb, { label, helpText }) => {
-    if (a.known && !a.recipientEdit) {
-      // A resolved ENS name, drawn as the kit's AddressInput shows it once it is left.
-      return h(K.InputContainer, { id: 'recipient-' + a.id, label, helpText, ...alertOf(a.errors.recipient) },
-        h('div', { className: 'ml-control-md shrink-0' }, h(K.MemberAvatar, { address: a.accepted, chainId: 1 })),
-        h('textarea', { className: 'min-h-11 resize-none px-inset-surface-flat--fixed-12! size-full rounded-xl bg-transparent py-inset-surface-flat--fixed-12 address-textarea outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.patch(a.id, { recipientEdit: true }) }),
-        h('div', { className: 'gap-related--fixed-8 mr-control-sm flex flex-row' },
-          h(K.Button, { className: 'min-w-max', size: 'sm', variant: 'tertiary' }, '0x…'),
-          h(K.Button, { href: 'https://etherscan.io/address/' + a.accepted, iconLeft: 'LINK_EXTERNAL', size: 'sm', target: '_blank', variant: 'tertiary' }),
-          h(K.Clipboard, { copyValue: a.recipient, variant: 'button' })));
-    }
-    return h(K.AddressInput, { chainId: 1, helpText, label, placeholder: 'ENS or 0x…', value: a.recipient, autoFocus: !!a.recipientEdit,
+  // The kit's own field: names, recent addresses and ENS come from AddressBook.Provider around the prototype.
+  const addressField = (a, cb, { label, helpText }) =>
+    h(K.AddressInput, { chainId: 1, helpText, label, placeholder: 'ENS or 0x…', value: a.recipient,
       onChange: (v) => cb.recipient(a.id, v ?? ''), onAccept: (v) => cb.accept(a.id, v),
-      onBlur: () => { cb.touch(a.id, 'recipient'); cb.patch(a.id, { recipientEdit: false }); }, ...alertOf(a.errors.recipient) });
-  };
+      onBlur: () => cb.touch(a.id, 'recipient'), ...alertOf(a.errors.recipient) });
 
   const Transfer = ({ a, cb }) => {
     const { asset, errors } = a, waiting = !asset;
     const pick = () => cb.openAsset(a.id);
     const fiat = asset ? K.formatterUtils.formatNumber((Number(a.amount) || 0) * Number(asset.price), { format: K.NumberFormat.FIAT_TOTAL_SHORT }) : '$0.00';
-    const token = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: errors.asset ? 'critical' : 'tertiary', 'data-field-error': errors.asset ? '' : undefined, disabled: !!a.locked, onClick: a.locked ? undefined : pick, onMouseDown: (e) => e.preventDefault() },
+    const token = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: errors.asset ? 'critical' : 'tertiary', 'data-field-error': errors.asset ? '' : undefined, onClick: pick, onMouseDown: (e) => e.preventDefault() },
       asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, name: K.addressName(asset.symbol, 'token') }))) : 'Select');
     // No token picked yet: the amount waits, its help text says so in place of its error, a click opens the token list.
     const amount = h(K.InputContainer, { id: 'amount-' + a.id, label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', helpText: waiting ? 'Select the token to transfer' : undefined, ...(waiting ? {} : alertOf(errors.amount)) },
@@ -94,7 +84,7 @@ const ActionForm = (() => {
       h('input', { className: 'size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input' + (waiting ? ' cursor-pointer' : ''), readOnly: waiting, tabIndex: waiting ? -1 : undefined, placeholder: '0', type: 'number', value: waiting ? '' : a.amount, 'aria-label': 'Amount',
         onMouseDown: waiting ? (e) => e.preventDefault() : undefined, onClick: waiting ? pick : undefined, onChange: (e) => cb.patch(a.id, { amount: e.target.value }), onBlur: () => cb.touch(a.id, 'amount') }),
       h('p', null, fiat));
-    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-accent-primary hover:text-link-hover-action flex cursor-pointer gap-x-tight', onClick: () => cb.patch(a.id, { amount: String(asset.balance) }) }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
+    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-link-default hover:text-link-hover-action flex cursor-pointer', onClick: () => cb.patch(a.id, { amount: String(asset.balance) }) }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
     // The recipient first, then what is sent (transferAssetForm.tsx).
     return h('div', { className: 'transfer-form transfer-form--no-asset' }, addressField(a, cb, { label: 'Recipient', helpText: 'The address to transfer assets to.' }), h('div', { className: 'flex flex-col gap-y-related' }, amount, max));
   };
@@ -127,7 +117,7 @@ const ActionForm = (() => {
     const progress = (value * 100) / total, room = (valueLabel || '').length;
     return h(K.InputContainer, { id, label, helpText, useCustomWrapper: true }, h(K.Card, { className: 'num-progress' },
       h('div', { className: 'num-progress__row' },
-        h('div', { className: 'num-progress__input' }, h(K.InputNumber, { min, max: total, prefix, suffix, value, onChange: (v) => onChange(Math.min(Number(v) || min, total)) })),
+        h('div', { className: 'num-progress__input' }, h(K.InputNumber, { label, min, max: total, prefix, suffix, value, onChange: (v) => onChange(Math.min(Number(v) || min, total)) })),
         h('div', { className: 'num-progress__bar' + (totalLabel ? ' num-progress__bar--end' : '') },
           h('div', { className: 'num-progress__line' },
             tags ? h(K.Tag, tags[0]) : null,
@@ -139,13 +129,15 @@ const ActionForm = (() => {
       alert ? h('div', { className: 'num-progress__alert' }, h(K.AlertInline, alert)) : null));
   };
 
+  const MRD_SUPPLY = 50000000;
   const Settings = ({ a, cb }) => {
     const set = (value) => cb.patch(a.id, value), number = (field) => (v) => { set({ [field]: Number.parseInt(v, 10) || 0 }); };
     const part = (label, field, suffix, max) => h(K.InputNumber, { label, min: 0, max, placeholder: '0 ' + suffix, suffix, value: a[field], onChange: number(field), onBlur: () => cb.touch(a.id, 'duration') });
     return column(
       h(NumberProgress, { id: 'support-' + a.id, label: 'Support threshold', helpText: "The percentage of tokens that vote 'Yes' in support of a proposal, out of all tokens that have voted, must be greater than this value.", value: a.support, onChange: (v) => set({ support: v }), min: 1, total: 99, prefix: '>', suffix: '%', valueLabel: '> ' + a.support + ' %', tags: [{ label: 'Yes', variant: 'primary' }, { label: 'No', variant: 'neutral' }],
         alert: a.support >= 50 ? { message: 'Proposal will be approved by majority', variant: 'success' } : { message: 'Proposals could be approved by a minority rather than a majority.', variant: 'warning' } }),
-      h(NumberProgress, { id: 'participation-' + a.id, label: 'Minimum participation', helpText: 'The percentage of tokens that participate in a proposal, out of the total supply, must be greater than or equal to this value.', value: a.participation, onChange: (v) => set({ participation: v }), min: 0, total: 100, prefix: '≥', suffix: '%' }),
+      h(NumberProgress, { id: 'participation-' + a.id, label: 'Minimum participation', helpText: 'The percentage of tokens that participate in a proposal, out of the total supply, must be greater than or equal to this value.', value: a.participation, onChange: (v) => set({ participation: v }), min: 0, total: 100, prefix: '≥', suffix: '%',
+        valueLabel: K.formatterUtils.formatNumber((MRD_SUPPLY * a.participation) / 100, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT }) + ' MRD' }),
       h(K.InputContainer, { id: 'duration-' + a.id, label: 'Minimum duration', helpText: 'The shortest time a proposal is open for voting. Proposals can have a longer duration but not shorter.', useCustomWrapper: true },
         h(K.Card, { className: 'advanced-date-input__duration' },
           h('div', { className: 'advanced-date-input__fields' }, part('Minutes', 'minutes', 'min', 59), part('Hours', 'hours', 'h', 23), part('Days', 'days', 'd')),

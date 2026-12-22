@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Address popover and address field: every state</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="AddressBook.Provider" workspace-id="meridian" chain-id="{{one}}">
+<div class="app-shell states-page">
+  <div class="app-container states-page__inner">
+    <header class="states-page__head">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Address popover and address field</x-import>
+      <p class="type-body text-surface-secondary">Hover an address, or tab to it, to open its popover. The pencil gives or changes a name. Names you save here show in every frame.</p>
+      <div><x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" on-click="{{reset}}">Reset the address book</x-import></div>
+    </header>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+      <section class="states-page__group">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h2">{{g.title}}</x-import>
+        <x-import component-from-global-scope="GovUiKit.Card" class-name="px-inset-surface">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{r.term}}" description="{{r.note}}">{{r.element}}</x-import>
+            </sc-for>
+          </x-import>
+        </x-import>
+      </section>
+    </sc-for>
+    <section class="states-page__group">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Address field</x-import>
+      <x-import component-from-global-scope="GovUiKit.Card" class-name="p-inset-surface">
+        <div class="dlg-form">
+          <sc-for list="{{fields}}" as="f" hint-placeholder-count="8">
+            <x-import component-from-global-scope="GovUiKit.AddressInput" label="{{f.label}}" help-text="{{f.help}}" placeholder="ENS or 0x…" chain-id="{{one}}" value="{{f.value}}" hide-picker="{{f.hidePicker}}" disabled="{{f.disabled}}" variant="{{f.variant}}" alert="{{f.alert}}" on-change="{{f.change}}" on-accept="{{f.accept}}" on-blur="{{f.blur}}"></x-import>
+          </sc-for>
+        </div>
+      </x-import>
+    </section>
+  </div>
+</div>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Every state of the address popover (kit AddressOutput) and of the address field (kit AddressInput), side by side: a reference, not a screen
+// of the app. All of it is live: the names come from address-book.js, the pencil and "Add address" open WsAddressNameDialogs.
+// Sources: packages/gov-ui-kit addressOutput, addressResolution, addressInput; apps/app modules/addressBook.
+const A = {
+  safe: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2', lena: '0x826e7eb63d237333d9063dc74e7ce8e222b0fc05', payroll: '0xdce3a01d0357efb601efac0fdd836d2e1b3bc242',
+  escrow: '0xcb4003064c1bf62be86062f29f4efc2196d328c3', dao: '0xc8c322384903ee8f11f511b71d0504237886bcde', nadia: '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a',
+  ravi: '0x865f1f2c83b0ee4a9116da01bcc1e2661086e089', bare: '0x4c7e1b9d3f5a2086c4e8b0d2f4a6c8e01b3d5f79', usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+  router: '0x4b3f5d1a0c8e7d2b9a6f1e3c5d7b9a0c2e4f6a8b', gauge: '0x1f8e6d4c2b0a9f7e5d3c1b0a8f6e4d2c0b9a7f5e', twin: '0x2e9c7a5b3d1f0e8c6a4b2d0f9e7c5a3b1d0f8e6c',
+  zeroX: '0x3f5c8a1e7b2d4096c8e1a3b5d7f90214c6e8a0b2', likeAddress: '0x5e1f0b7c3a9d2e4f6b8c0d1a3e5f7b9c1d3e5f70', hidden: '0x6b2d4f8a1c3e5079b7d9f1a3c5e7092b4d6f8a1c'
+};
+// The fields' state is their text; `ok` is what the field accepted last.
+const FIELDS = { empty: '', picked: '0x981Fd5d26674Aecdb6d65D1038Cc3921eEb4619a', ens: '', missing: 'unknown.eth', wrong: '0x1234', locked: A.payroll, plain: '' };
+class Component extends DCLogic {
+  state = { text: { ...FIELDS }, ok: {}, left: { missing: true, wrong: true } };
+  componentDidMount() { window.AddressBook.addWarningSamples(); }
+  reset = () => { window.AddressBook.reset(); window.AddressBook.addWarningSamples(); this.setState({ text: { ...FIELDS }, ok: {}, left: { missing: true, wrong: true } }); };
+  renderVals() {
+    const K = window.GovUiKit, AB = window.AddressBook, h = window.React.createElement, s = this.state;
+    const out = (address, props) => h(K.AddressOutput, { address, chainId: 1, ...props });
+    const given = (label, source) => ({ name: K.addressName(label, source) });
+    const row = (term, note, element) => ({ term, note, element });
+    const url = (a) => AB.explorerUrl(a, 1);
+    const field = (key, label, help, more) => {
+      const text = s.text[key] || '', set = (group, value) => this.setState((st) => ({ [group]: { ...st[group], [key]: value } }));
+      const bad = s.left[key] && text !== '' && !s.ok[key];
+      return {
+        label, help, value: text, change: (v) => set('text', v || ''), accept: (v) => set('ok', v), blur: () => set('left', true), hidePicker: false, disabled: false,
+        variant: bad ? 'critical' : 'default', alert: bad ? { message: 'Address is not valid.', variant: 'critical' } : undefined, ...more
+      };
+    };
+    return {
+      one: 1, reset: this.reset,
+      groups: [
+        { title: 'Where the name comes from', rows: [
+          row('Your name', 'Saved in this workspace. The popover says so.', out(A.payroll)),
+          row('Several names', 'Yours titles the popover. The other workspace’s name and the ENS name follow, each with where it is from.', out(A.lena)),
+          row('DAO name', 'From OSx metadata, for a DAO the app has loaded.', out(A.dao)),
+          row('ENS name', 'Read from ENS, when nothing is saved.', out(A.nadia)),
+          row('Only in another workspace', 'Shows the ENS name or the address, never that name. The popover lists it.', out(A.ravi)),
+          row('No name', 'The pencil gives it one.', out(A.bare)),
+          row('ENS still loading', 'The address shows until the name is read.', out(AB.NEVER_ANSWERS))
+        ] },
+        { title: 'Names the page gives', rows: [
+          row('Token', 'From token metadata.', out(A.usdc, given('USDC', 'token'))),
+          row('Contract', 'From a verified contract.', out(A.router, given('HarborRouter', 'contract'))),
+          row('Gauge', 'From gauge metadata.', out(A.gauge, given('Harbor ETH pool', 'gauge'))),
+          row('Yours comes first', 'The page gives “Council”; your saved name shows and “Council” is listed.', out(A.safe, given('Council', 'profile'))),
+          row('Beside its own name', 'Inline it stays an address. The name titles the popover.', h('span', { className: 'states-page__pair' }, h('span', { className: 'text-surface-primary' }, 'Meridian DAO'), out(A.dao, { mode: 'address', ...given('Meridian DAO', 'osx') }))),
+          row('Any address', 'Stands for everyone, so it has no pencil.', out(AB.ANY_ADDRESS, { name: { label: 'Anyone' } }))
+        ] },
+        { title: 'Names with a warning', rows: [
+          row('Same name as yours', 'Another address carries a name you saved.', out(A.twin, given('Payroll Safe', 'gauge'))),
+          row('Starts with 0x', 'Easy to take for an address.', out(A.zeroX)),
+          row('ENS name like an address', 'Anyone can register one.', out(A.likeAddress)),
+          row('Hidden character', 'A given name that holds one is not used, so the address shows.', out(A.hidden, given('USD\u200bC', 'token')))
+        ] },
+        { title: 'Where it sits', rows: [
+          row('Link', 'Opens the explorer. The popover opens on hover only.', out(A.nadia, { href: url(A.nadia) })),
+          row('Full address', 'All of it, on as many lines as it needs.', out(A.bare, { showCompleteAddress: true })),
+          row('Inside a row you can click', 'Adds no button of its own. It still opens on hover.', out(A.payroll, { hasInteractiveAncestor: true })),
+          row('Inside a menu', 'Plain text, no popover.', out(A.payroll, { popover: false })),
+          row('Saved for Base, on Base', 'A name saved for one network shows there.', out(A.escrow, { chainId: 8453 })),
+          row('Saved for Base, on Ethereum', 'On any other network it is an address without a name.', out(A.escrow))
+        ] }
+      ],
+      fields: [
+        field('empty', 'Empty', 'Click it: recent addresses, then the names of your workspaces. Type to search them.'),
+        field('picked', 'Picked', 'Name, full address and × to clear it.'),
+        field('ens', 'ENS name', 'Type tomas.eth and leave the field.'),
+        field('missing', 'ENS name with no address', ''),
+        field('wrong', 'Not an address', ''),
+        field('locked', 'Disabled', '', { disabled: true }),
+        field('plain', 'Contract address', 'No list: a contract is never in your names.', { hidePicker: true })
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

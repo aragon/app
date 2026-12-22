@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -20,7 +21,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider">
 <div class="app-page">
   <nav class="explore-nav {{navState}}" aria-label="Main">
     <div class="explore-nav__inner">
@@ -46,7 +47,7 @@ body{margin:0}
 
   <section class="explore-featured">
     <div class="app-container">
-      <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h1">Featured</x-import>
+      <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-section--explore">Featured</x-import>
     </div>
     <div class="explore-featured__track">
       <div class="explore-featured__row" style="margin-left: -143px;">
@@ -87,13 +88,13 @@ body{margin:0}
   <div class="app-container">
     <main class="explore-main">
       <section class="explore-section">
-        <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h1">Getting started</x-import>
+        <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-section--explore">Getting started</x-import>
         <div class="explore-cta-grid">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface border-accent-hover shadow-raised-accent-strong">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface border-accent-primary-cta shadow-raised-accent-strong">
             <x-import component-from-global-scope="GovUiKit.Tag" label="Recommended" variant="primary" class-name="absolute top-4 right-4 md:top-6 md:right-6"></x-import>
             <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="SMART_CONTRACT" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
-              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">Work with our team</x-import>
+              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-group--cta-card-compact">Work with our team</x-import>
               <p>Let Aragon design and build custom governance and tokenomics mechanisms for your organization.</p>
             </div>
             <div class="cta-card__actions">
@@ -103,7 +104,7 @@ body{margin:0}
           <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
             <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="APP" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
-              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">No-code setup</x-import>
+              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-group--cta-card-compact">No-code setup</x-import>
               <p>Easily deploy a new DAO on Aragon OSx in minutes with our simple, no-code deployment wizard.</p>
             </div>
             <div class="cta-card__actions">
@@ -113,7 +114,7 @@ body{margin:0}
           <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
             <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="CHAIN" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
-              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">Multi-DAO workspace</x-import>
+              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-group--cta-card-compact">Multi-DAO workspace</x-import>
               <p>Group DAOs and accounts across networks into a single workspace to see their assets, transactions and members together.</p>
             </div>
             <div class="cta-card__actions">
@@ -123,7 +124,7 @@ body{margin:0}
           <x-import component-from-global-scope="GovUiKit.Card" class-name="relative flex flex-col gap-group-stepped p-inset-surface">
             <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="BOOK" class-name="size-16 rounded-full bg-surface-secondary md:size-24"></x-import>
             <div class="cta-card__text">
-              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h2">Do it yourself</x-import>
+              <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-group--cta-card-compact">Do it yourself</x-import>
               <p>Build your own custom Aragon OSx DAO or your own web application using our Governance UI Kit and App Template.</p>
             </div>
             <div class="cta-card__actions">
@@ -134,7 +135,7 @@ body{margin:0}
       </section>
 
       <section class="explore-section" id="explore-daos-section">
-        <x-import component-from-global-scope="GovUiKit.Heading" as="h2" size="h1">Explore</x-import>
+        <x-import component-from-global-scope="GovUiKit.Heading" as="h2" type-class-name="type-title-section--explore">Explore</x-import>
         <div class="explore-daos">
           <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{filter}}" class-name="flex w-full items-center gap-x-related--8-12">
             <x-import component-from-global-scope="GovUiKit.Toggle" label="All DAOs" value="all"></x-import>
@@ -190,6 +191,7 @@ body{margin:0}
 </sc-if>
 <dc-import name="WsAddWorkspaceDialog" open="{{dialog.addWs}}" on-close="{{closeDialog}}" on-created="{{wsCreated}}" hint-size="1px,1px"></dc-import>
 <a id="ex-open-workspace" href="{{workspaceHref}}" class="gs-hidden-link" tabindex="-1" aria-hidden="true">Open workspace</a>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2719}}'>
@@ -215,7 +217,7 @@ class Component extends DCLogic {
     const w = this.state.created;
     const q = [];
     if (this.state.wallet) q.push('wallet=connected');
-    if (w && w.kind === 'import') q.push('importedWorkspace=' + encodeURIComponent(JSON.stringify({ name: w.name, description: w.description || '', links: w.links || [], accounts: w.accountList || [] })));
+    if (w && w.kind === 'import') q.push('importedWorkspace=' + encodeURIComponent(JSON.stringify({ name: w.name, description: w.description || '', links: w.links || [], accounts: w.accountList || [], aliases: w.aliases || [] })));
     else if (w) q.push('newWorkspace=1');
     return 'Workspace.dc.html' + (q.length ? '?' + q.join('&') : '');
   }

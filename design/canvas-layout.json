@@ -49,6 +49,10 @@
                 {
                     "file": "SafeTransactionFlow.dc.html",
                     "title": "Create a Safe transaction"
+                },
+                {
+                    "file": "AddressStates.dc.html",
+                    "title": "Address popover and address field: every state"
                 }
             ]
         },

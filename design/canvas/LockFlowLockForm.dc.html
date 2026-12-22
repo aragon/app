@@ -75,7 +75,7 @@ class Component extends DCLogic {
     const bal = Number(this.props.balance) || 0;
     if (amount === '' || amount == null) return 'Amount is mandatory.';
     const n = Number(amount);
-    if (n > bal) return 'Amount must be less than ' + bal + '.';
+    if (n > bal) return 'Amount must be ' + bal + ' or less.';
     if (!(n > 0)) return 'Amount is invalid.';
     return '';
   }

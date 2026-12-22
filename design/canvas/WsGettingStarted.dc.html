@@ -6,6 +6,7 @@
 <script src="./support.js"></script>
 <script src="flags.js"></script>
 <script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -20,7 +21,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider">
 <div class="app-page">
   <dc-import name="WizardNav" wizard-name="Getting started" exit-href="Landing.dc.html" hint-size="100%,91px"></dc-import>
   <main class="gs-main">
@@ -46,6 +47,7 @@ body{margin:0}
   </main>
   <a id="gs-open-workspace" href="Workspace.dc.html?wallet=connected&welcome=1" class="gs-hidden-link" tabindex="-1" aria-hidden="true">Open workspace</a>
 </div>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>

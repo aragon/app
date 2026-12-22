@@ -5,6 +5,7 @@
 <title>DAO Proposal</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -46,11 +47,11 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="ACTIVE" end-date="{{p8.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="ACTIVE">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="ACTIVE" end-date="{{p8.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="ACTIVE">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="{{p8.totalYes}}" total-no="{{p8.totalNo}}" total-abstain="{{p8.totalAbstain}}" support-threshold="{{p8.supportThreshold}}" min-participation="{{p8.minParticipation}}" token-symbol="MRD" token-total-supply="50000000">
                     <div style="padding-top: var(--guk-space-gap-section--fixed-32);">
-                      <dc-import name="DaoProposalVote" mode="{{p8.voteMode}}" selected="{{p8.selected}}" voted-as="{{p8.votedAs}}" on-open="{{p8.onOpen}}" on-select="{{p8.onSelect}}" on-submit="{{p8.onSubmit}}" on-cancel="{{p8.onCancel}}" hint-size="100%,40px"></dc-import>
+                      <dc-import name="DaoProposalVote" mode="{{p8.voteMode}}" selected="{{p8.selected}}" on-open="{{p8.onOpen}}" on-select="{{p8.onSelect}}" on-submit="{{p8.onSubmit}}" on-cancel="{{p8.onCancel}}" hint-size="100%,40px"></dc-import>
                     </div>
                   </x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
@@ -68,8 +69,8 @@
               <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p8.two}}" is-enabled="{{p8.yes}}" is-loading="{{p8.simLoading}}" last-simulation="{{p8.simLast}}" on-simulate="{{p8.onSimulate}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p8.two}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.usdc}}" action-function-selector="0xa9059cbb" chain-id="{{p8.one}}" index="{{p8.zero}}" read-only="{{p8.yes}}"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.mrd}}" action-function-selector="0xa9059cbb" chain-id="{{p8.one}}" index="{{p8.one}}" read-only="{{p8.yes}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.usdc}}" chain-id="{{p8.one}}" index="{{p8.zero}}" read-only="{{p8.yes}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p8.actions.mrd}}" chain-id="{{p8.one}}" index="{{p8.one}}" read-only="{{p8.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p8.dropdownItems}}">
                   <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
@@ -84,7 +85,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="7"><p class="truncate text-surface-secondary">7</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-8</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0x826e7eb63d237333d9063dc74e7ce8e222b0fc05" link="{{p8.creatorLink}}" children="lenaweber.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x826e7eb63d237333d9063dc74e7ce8e222b0fc05" href="{{p8.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p8.publishedLink}}" children="{{p8.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Active" variant="info" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -132,8 +133,8 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="PENDING" end-date="{{p7.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="PENDING">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="PENDING" end-date="{{p7.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="PENDING">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="0" total-no="0" total-abstain="0" support-threshold="{{p7.supportThreshold}}" min-participation="{{p7.minParticipation}}" token-symbol="MRD" token-total-supply="50000000"></x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
                     <x-import component-from-global-scope="DaoVoteList" votes="{{p7.votes}}"></x-import>
@@ -150,7 +151,7 @@
               <x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p7.one}}" is-enabled="{{p7.yes}}" is-loading="{{p7.simLoading}}" last-simulation="{{p7.simLast}}" on-simulate="{{p7.onSimulate}}"></x-import>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p7.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p7.action}}" action-function-selector="0xee57e36f" chain-id="{{p7.one}}" index="{{p7.zero}}" read-only="{{p7.yes}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p7.action}}" chain-id="{{p7.one}}" index="{{p7.zero}}" read-only="{{p7.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p7.dropdownItems}}">
                   <p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p>
@@ -165,7 +166,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="6"><p class="truncate text-surface-secondary">6</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-7</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" link="{{p7.creatorLink}}" children="nadia.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" href="{{p7.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p7.publishedLink}}" children="{{p7.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Pending" variant="neutral" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -213,8 +214,8 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="{{p6.votingStatus}}" end-date="{{p6.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="{{p6.votingStatus}}">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="{{p6.votingStatus}}" end-date="{{p6.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="{{p6.votingStatus}}">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="9810000" total-no="910000" total-abstain="330000" support-threshold="{{p6.supportThreshold}}" min-participation="{{p6.minParticipation}}" token-symbol="MRD" token-total-supply="50000000"></x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
                     <x-import component-from-global-scope="DaoVoteList" votes="{{p6.votes}}"></x-import>
@@ -253,7 +254,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="5"><p class="truncate text-surface-secondary">5</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-6</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0xac6399087027f972e6d2ab830dc9b33cda035642" link="{{p6.creatorLink}}" children="kofi-mensah.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xac6399087027f972e6d2ab830dc9b33cda035642" href="{{p6.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p6.publishedLink}}" children="{{p6.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="{{p6.tagLabel}}" variant="{{p6.tagVariant}}" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -301,8 +302,8 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="ACCEPTED" end-date="{{p5.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="ACCEPTED">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="ACCEPTED" end-date="{{p5.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="ACCEPTED">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="8240000" total-no="2130000" total-abstain="540000" support-threshold="{{p5.supportThreshold}}" min-participation="{{p5.minParticipation}}" token-symbol="MRD" token-total-supply="50000000"></x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
                     <x-import component-from-global-scope="DaoVoteList" votes="{{p5.votes}}"></x-import>
@@ -329,7 +330,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="4"><p class="truncate text-surface-secondary">4</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-5</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a" link="{{p5.creatorLink}}" children="sofiaruiz.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a" href="{{p5.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p5.publishedLink}}" children="{{p5.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Accepted" variant="success" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -377,8 +378,8 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="REJECTED" end-date="{{p4.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="REJECTED">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="REJECTED" end-date="{{p4.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="REJECTED">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="3140000" total-no="5420000" total-abstain="760000" support-threshold="{{p4.supportThreshold}}" min-participation="{{p4.minParticipation}}" token-symbol="MRD" token-total-supply="50000000"></x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
                     <x-import component-from-global-scope="DaoVoteList" votes="{{p4.votes}}"></x-import>
@@ -405,7 +406,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="3"><p class="truncate text-surface-secondary">3</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-4</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0x865f1f2c83b0ee4a9116da01bcc1e2661086e089" link="{{p4.creatorLink}}" children="0x865f1f2c83b0ee4a9116da01bcc1e2661086e089"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x865f1f2c83b0ee4a9116da01bcc1e2661086e089" href="{{p4.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p4.publishedLink}}" children="{{p4.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Rejected" variant="critical" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -453,8 +454,8 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="EXECUTED" end-date="{{p3.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="EXECUTED">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="EXECUTED" end-date="{{p3.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="EXECUTED">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="9870000" total-no="120000" total-abstain="400000" support-threshold="{{p3.supportThreshold}}" min-participation="{{p3.minParticipation}}" token-symbol="MRD" token-total-supply="50000000"></x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
                     <x-import component-from-global-scope="DaoVoteList" votes="{{p3.votes}}"></x-import>
@@ -470,7 +471,7 @@
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p3.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p3.action}}" action-function-selector="0xee57e36f" chain-id="{{p3.one}}" index="{{p3.zero}}" read-only="{{p3.yes}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p3.action}}" chain-id="{{p3.one}}" index="{{p3.zero}}" read-only="{{p3.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p3.dropdownItems}}">
                   <x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p3.executedLink}}" target="_blank">Executed</x-import>
@@ -485,7 +486,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="2"><p class="truncate text-surface-secondary">2</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-3</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0xac6399087027f972e6d2ab830dc9b33cda035642" link="{{p3.creatorLink}}" children="kofi-mensah.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xac6399087027f972e6d2ab830dc9b33cda035642" href="{{p3.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p3.publishedLink}}" children="{{p3.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Executed" variant="success" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -533,8 +534,8 @@
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" status="EXECUTED" end-date="{{p2.endDate}}">
-                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="0xa147…8fda" status="EXECUTED">
+              <x-import component-from-global-scope="GovUiKit.ProposalVoting.Container" name="0xa147…8fda" status="EXECUTED" end-date="{{p2.endDate}}">
+                <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" status="EXECUTED">
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" total-yes="11420000" total-no="640000" total-abstain="210000" support-threshold="{{p2.supportThreshold}}" min-participation="{{p2.minParticipation}}" token-symbol="MRD" token-total-supply="50000000"></x-import>
                   <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
                     <x-import component-from-global-scope="DaoVoteList" votes="{{p2.votes}}"></x-import>
@@ -550,7 +551,7 @@
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p2.one}}">
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p2.action}}" action-function-selector="0xa9059cbb" chain-id="{{p2.one}}" index="{{p2.zero}}" read-only="{{p2.yes}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p2.action}}" chain-id="{{p2.one}}" index="{{p2.zero}}" read-only="{{p2.yes}}"></x-import>
                 </x-import>
                 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{p2.dropdownItems}}">
                   <x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p2.executedLink}}" target="_blank">Executed</x-import>
@@ -565,7 +566,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="1"><p class="truncate text-surface-secondary">1</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">MGP-2</p></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" link="{{p2.creatorLink}}" children="nadia.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" href="{{p2.creatorLink.href}}"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Published" link="{{p2.publishedLink}}" children="{{p2.published}}"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="Executed" variant="success" class-name="w-fit"></x-import></x-import>
               </x-import>
@@ -686,7 +687,7 @@ class Component extends DCLogic {
       votes: votesOf(8, mine ? me : null),
       totalYes: base.yes, totalNo: base.no, totalAbstain: base.abstain,
       voteMode: mine ? 'voted' : st.options && connected ? 'options' : 'start',
-      selected: st.selected, votedAs: mine || 'yes',
+      selected: st.selected,
       onOpen: () => {
         if (!connected) { this.setState({ pendingVote: true }); if (this.props.onConnect) this.props.onConnect(); }
         else this.setState({ options: true });
@@ -790,7 +791,7 @@ class Component extends DCLogic {
       supportThreshold: 50,
       minParticipation: 15,
       settings: [
-        { term: 'Plugin address', definition: '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', description: 'Token Voting v1.3', link: { href: 'https://etherscan.io/address/0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', isExternal: true, isOnchainEntity: true } },
+        { term: 'Plugin address', definition: window.AddressBook.definition('0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda'), description: 'Token Voting v1.3' },
         { term: 'Launched', definition: 'October 2025', link: { href: 'https://etherscan.io/tx/0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412' } },
         { term: 'Support threshold', definition: '> 50%' },
         { term: 'Minimum participation', definition: '≥ 15.00%  (≥ 7.5M MRD)' },

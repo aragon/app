@@ -38,7 +38,7 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.InputText" label="Link text" is-optional="{{yes}}" max-length="{{d40}}" placeholder="{{res.namePlaceholder}}" value="{{res.name}}" on-change="{{res.changeName}}"></x-import>
               <div class="resources-input__menu">
                 <x-import component-from-global-scope="GovUiKit.Dropdown.Container" custom-trigger="{{res.trigger}}" constrain-content-width="{{no}}" size="md">
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{res.remove}}">Remove resource</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{res.remove}}">Remove</x-import>
                 </x-import>
               </div>
             </x-import>

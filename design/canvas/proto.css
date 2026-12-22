@@ -161,6 +161,7 @@
 /* app: "flex flex-col justify-between md:flex-row" (md = 768px, a window breakpoint here: the wizard has no container) */
 @media (max-width: 767px) {
   .advanced-date-input__fields { flex-direction: column; }
+  .advanced-date-input__fields > * { width: 100%; }
 }
 /* create process, body dialog, token recipient row: let the fields shrink so the remove menu stays inside the card at phone width */
 .token-member__fields { min-width: 0; }
@@ -256,7 +257,7 @@
 .ws-menu__meta { overflow: hidden; color: var(--guk-text-surface-secondary); text-overflow: ellipsis; white-space: nowrap; font-family: var(--guk-type-font-family-supporting--compact-detail); font-size: var(--guk-type-font-size-supporting--compact-detail); line-height: var(--guk-type-line-height-supporting--compact-detail); font-weight: var(--guk-type-font-weight-supporting--compact-detail); letter-spacing: var(--guk-type-letter-spacing-supporting--compact-detail); }
 @container app (min-width: 48rem) { .ws-menu__meta { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
 @media (min-width: 48rem) { .ws-menu__meta:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
-.ws-menu__sep { height: 1px; margin: 4px 0; background: var(--guk-bg-surface-tertiary); }
+.ws-menu__sep { border-top: 1px solid var(--guk-border-surface-secondary); }
 .ws-nav-dialog { display: flex; flex-direction: column; gap: var(--guk-space-gap-nav-group); padding-block: var(--guk-space-y-inset-nav-bar--fixed-16); }
 @container app (min-width: 48rem) { .ws-nav-dialog { gap: var(--guk-space-md-gap-nav-group); padding-block: var(--guk-space-md-y-inset-nav-bar--fixed-16); } }
 @media (min-width: 48rem) { .ws-nav-dialog:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-nav-group); padding-block: var(--guk-space-md-y-inset-nav-bar--fixed-16); } }
@@ -349,7 +350,7 @@
 .ld-copy { display: flex; flex-direction: column; align-items: center; gap: var(--guk-space-gap-related); }
 @container app (min-width: 48rem) { .ld-copy { gap: var(--guk-space-md-gap-related); } }
 @media (min-width: 48rem) { .ld-copy:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
-.ld-title { font-size: clamp(1.25rem, 7vw, 1.75rem); line-height: 1.2; font-weight: 400; letter-spacing: -0.01em; text-wrap: balance; }
+.ld-title { font-size: clamp(1.25rem, 7vw, 1.75rem); line-height: 1.2; font-family: var(--guk-type-font-family-display); font-weight: var(--guk-type-font-weight-display); letter-spacing: -0.01em; text-wrap: balance; }
 .ld-desc { text-wrap: pretty; color: var(--guk-text-surface-secondary); font-family: var(--guk-type-font-family-body--unstepped); font-size: var(--guk-type-font-size-body--unstepped); line-height: var(--guk-type-line-height-body--unstepped); font-weight: var(--guk-type-font-weight-body--unstepped); letter-spacing: var(--guk-type-letter-spacing-body--unstepped); }
 @container app (min-width: 48rem) { .ld-desc { font-size: var(--guk-type-md-font-size-body--unstepped); line-height: var(--guk-type-md-line-height-body--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-body--unstepped); } }
 @media (min-width: 48rem) { .ld-desc:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-body--unstepped); line-height: var(--guk-type-md-line-height-body--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-body--unstepped); } }
@@ -434,3 +435,22 @@
 @container app (min-width: 48rem) { .ws-admin-row__text { row-gap: var(--guk-space-md-gap-tight--2-4); } }
 @media (min-width: 48rem) { .ws-admin-row__text:where(:not(.app-column *)) { row-gap: var(--guk-space-md-gap-tight--2-4); } }
 .ws-delete__text { margin: 0; color: var(--guk-text-surface-secondary); }
+
+/* ---- Address book: workspaceAliasDialog.tsx and workspaceEditDetailsDialog.tsx (form: flex flex-col gap-section py-group),
+   shared/components/forms/networkInput/networkInput.tsx (.net-*) ---- */
+.dlg-form { display: flex; flex-direction: column; gap: var(--guk-space-gap-section); padding-block: var(--guk-space-gap-group); }
+@media (min-width: 48rem) { .dlg-form { gap: var(--guk-space-md-gap-section); padding-block: var(--guk-space-md-gap-group); } }
+.dlg-form > * { min-width: 0; max-width: 100%; }
+.net-trigger { display: flex; width: 100%; cursor: pointer; align-items: center; text-align: left; gap: var(--guk-space-gap-related); padding: var(--guk-space-y-control-lg) var(--guk-space-x-control-lg); border: 1px solid var(--guk-border-surface-default); border-radius: var(--radius-control); background: var(--guk-bg-surface-primary); }
+@media (min-width: 48rem) { .net-trigger { gap: var(--guk-space-md-gap-related); padding: var(--guk-space-md-y-control-lg) var(--guk-space-md-x-control-lg); } }
+.net-trigger:hover { border-color: var(--guk-border-surface-hover); }
+.net-trigger:focus-visible { outline: 2px solid var(--guk-ring-accent-focus); outline-offset: 2px; }
+.net-trigger__name { flex-grow: 1; overflow: hidden; color: var(--guk-text-surface-primary); text-overflow: ellipsis; white-space: nowrap; font-family: var(--guk-type-font-family-control); font-size: var(--guk-type-font-size-control); line-height: var(--guk-type-line-height-control); font-weight: var(--guk-type-font-weight-control); letter-spacing: var(--guk-type-letter-spacing-control); }
+.net-option { display: flex; align-items: center; gap: var(--guk-space-gap-related); }
+.net-option__tag { display: flex; height: var(--guk-space-height-tag); flex-shrink: 0; align-items: center; padding-inline: var(--guk-space-x-tag); border-radius: var(--radius-round); background: var(--guk-bg-surface-tertiary); color: var(--guk-text-surface-secondary); font-size: var(--guk-type-font-size-supporting); line-height: var(--guk-type-line-height-supporting); }
+
+/* ---- AddressStates: a reference page of the canvas, not a screen of the app ---- */
+.states-page { background: var(--guk-bg-body); min-height: 100vh; }
+.states-page__inner { display: flex; flex-direction: column; gap: var(--guk-space-gap-section-wide); padding-block: var(--guk-space-y-inset-surface-wide); }
+.states-page__head, .states-page__group { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
+.states-page__pair { display: inline-flex; align-items: center; gap: var(--guk-space-gap-related--fixed-8); }

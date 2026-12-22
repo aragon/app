@@ -9,7 +9,7 @@
  * Sources (apps/app): modules/governance/components/actionComposer (actionComposerUtils: the entries and their order),
  * hooks/useProposalActionsEditor, utils/proposalActionsImportExportUtils (file format and error texts), actions/safe
  * (the Safe's owner actions), plugins/tokenPlugin/utils/tokenActionUtils (Mint, Update settings).
- * No backend: contracts always verify as the sample contract, ENS names resolve to a sample address, and the calldata of
+ * No backend: contracts always verify as the sample contract, ENS is answered by address-book.js, and the calldata of
  * a metadata action is a placeholder (the app pins the metadata to IPFS first).
  */
 window.AppActions = (() => {
@@ -20,8 +20,7 @@ window.AppActions = (() => {
     const ZERO = '0x0000000000000000000000000000000000000000';
     const SENTINEL = '0x0000000000000000000000000000000000000001';
     const ETH = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
-    const KNOWN_ENS = { 'atlas-grants.dao.eth': '0x31154ff59eA91264C4fd75aBA7D8a2Fc5a69d368' };
-    const SAMPLE_ADDRESS = '0x4b3f5d1a0c8e7d2b9a6f1e3c5d7b9a0c2e4f6a8b';
+    const HARBOR_ROUTER = '0x4b3f5d1a0c8e7d2b9a6f1e3c5d7b9a0c2e4f6a8b';
     const USDC = { symbol: 'USDC', name: 'USD Coin', logo: 'assets/mock/token/usdc.svg', address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', balance: 185000, price: 1, decimals: 6 };
     const TOKENS = {
         dao: [
@@ -94,12 +93,17 @@ window.AppActions = (() => {
         const first = picksOnly ? [ADD_CONTRACT] : [ADD_CONTRACT, TRANSFER_TO, ...ENTRIES, TRANSFER];
         return [{ name: null, items: first }, ...imported, ...ACCOUNT_GROUPS[account]].map((g) => ({ ...g, info: g.address ? short(g.address) : undefined }));
     };
+    // The address of a text: an address with a right checksum, or an ENS name that leads to one (address-book.js).
+    const addressIn = (text) => {
+        const address = isAddress(text) ? String(text).trim() : window.AddressBook && window.AddressBook.addressOf(text);
+        return address ? window.GovUiKit.addressUtils.getChecksum(address) : null;
+    };
     const isAddress = (v) => window.GovUiKit.addressUtils.isAddress(String(v || '').trim(), { strict: true });
 
     // ---- one action ----
     let uid = 0;
     const base = (kind) => ({ id: 'n' + ++uid, kind });
-    const recipientFields = (address) => ({ recipient: address || '', recipientEdit: false, accepted: address || null });
+    const recipientFields = (address) => ({ recipient: address || '', accepted: address || null });
     const metadata = (target) =>
         target === 'dao'
             ? { target, name: 'Meridian DAO', description: 'Meridian is a community-owned protocol for cross-chain liquidity routing. MRD holders steer the treasury, fund public goods across the ecosystem and set the protocol roadmap through open, on-chain governance.', resources: [] }
@@ -119,7 +123,7 @@ window.AppActions = (() => {
             case 'transfer-to':
                 return { ...base('transfer'), asset: null, amount: '', ...recipientFields(window.GovUiKit.addressUtils.getChecksum(query.trim())) };
             case 'token-transfer':
-                return { ...base('transfer'), asset: USDC, locked: true, amount: '', ...recipientFields() };
+                return call({ fn: 'transfer', selector: '0xa9059cbb', data: '0xa9059cbb', params: [{ name: 'to', type: 'address', value: '' }, { name: 'value', type: 'uint256', value: '' }] });
             case 'approve':
                 return call();
             case 'raw':
@@ -147,7 +151,7 @@ window.AppActions = (() => {
     const ownersAt = (list, index) =>
         list.slice(0, index).reduce(
             ({ owners, threshold }, a) => {
-                const added = a.accepted ? { address: a.accepted, ens: /\.eth$/i.test(a.recipient) ? a.recipient.trim() : undefined } : null;
+                const added = a.accepted ? { address: a.accepted, ens: a.ens } : null;
                 if (a.kind === 'add-owner' && added) {
                     return { owners: [added, ...owners], threshold: a.threshold };
                 }
@@ -175,28 +179,43 @@ window.AppActions = (() => {
         const e = {};
         // The field holds an address only once it is accepted, so an unfinished one counts as missing.
         const address = (label) => (a.accepted ? null : label + ' is mandatory.');
-        const amount = (label) => (a.amount === '' || a.amount == null ? label + ' is mandatory.' : Number.parseFloat(a.amount) > 0 ? null : label + ' is invalid.');
+        const amount = (label, decimals) => {
+            if (a.amount === '' || a.amount == null) {
+                return label + ' is mandatory.';
+            }
+            const tooFine = (String(a.amount).split('.')[1] || '').length > decimals;
+            return Number.parseFloat(a.amount) > 0 && !tooFine ? null : label + ' is invalid.';
+        };
+        // An owner to add, as the Safe contract checks it (safeNewOwnerField.tsx).
+        const newOwner = () => {
+            if (!a.accepted) {
+                return a.recipient.trim() === '' ? 'New owner is mandatory.' : 'Address is not valid.';
+            }
+            if ([ZERO, SENTINEL, SAFE].some((reserved) => same(reserved, a.accepted))) {
+                return "This address can't be an owner of the Safe.";
+            }
+            return ownersAt(list, index).owners.some((o) => same(o.address, a.accepted)) ? 'Address is already an owner of the Safe' : null;
+        };
         if (a.kind === 'transfer') {
             e.asset = a.asset ? null : 'Asset is mandatory.';
-            e.amount = a.asset ? amount('Amount') : 'Amount is mandatory.';
+            e.amount = a.asset ? amount('Amount', a.asset.decimals) : 'Amount is mandatory.';
             e.recipient = address('Recipient');
         } else if (a.kind === 'mint') {
             e.recipient = address('Address');
-            e.amount = amount('Amount');
+            e.amount = amount('Amount', 18);
         } else if (a.kind === 'metadata') {
             const label = a.target === 'dao' ? 'DAO name' : 'Process name';
             e.name = a.name.trim() === '' ? label + ' is mandatory.' : null;
             if (a.target === 'plugin') {
-                e.processKey = a.processKey.trim() === '' ? 'Key is mandatory.' : /^[A-Z]{1,5}$/.test(a.processKey) ? null : 'Key is invalid.';
+                e.processKey = a.processKey.trim() === '' ? 'Key is mandatory.' : /^[A-Z]{1,5}$/.test(a.processKey) ? null : 'Invalid Key format.';
             }
             a.resources.forEach((r, i) => {
                 e['url' + i] = r.url.trim() === '' ? 'URL is mandatory.' : URL_RE.test(r.url.trim()) ? null : 'Invalid URL format.';
             });
         } else if (a.kind === 'settings') {
-            e.duration = a.days * 24 + a.hours + a.minutes / 60 < 1 ? 'Minimum duration must be at least 1 hour.' : null;
+            e.duration = a.days * 24 + a.hours + a.minutes / 60 < 1 ? 'Duration must be at least 1 hour.' : null;
         } else if (a.kind === 'add-owner' || a.kind === 'swap-owner') {
-            const { owners } = ownersAt(list, index);
-            e.recipient = address('New owner') || (owners.some((o) => same(o.address, a.accepted)) ? 'Address is already an owner of the Safe' : null);
+            e.recipient = newOwner();
         } else if (a.kind === 'call' && a.raw) {
             e.call = /^0x([0-9a-fA-F]{2})+$/.test(callValues(a).data ?? a.data) ? null : 'data';
         } else if (a.kind === 'call' && a.params) {
@@ -320,7 +339,7 @@ window.AppActions = (() => {
     };
     // What the sample dApp of the WalletConnect dialog sends: an approval of the token, then the deposit.
     const dappRequests = () => {
-        const router = window.GovUiKit.addressUtils.getChecksum(SAMPLE_ADDRESS), amount = '25000000000';
+        const router = window.GovUiKit.addressUtils.getChecksum(HARBOR_ROUTER), amount = '25000000000';
         return [
             call({ data: '0x095ea7b3' + word(router) + word(amount), params: [{ name: 'spender', type: 'address', value: router }, { name: 'value', type: 'uint256', value: amount }] }),
             call({ to: router, contract: 'Harbor Router', fn: 'deposit', selector: '0x47e7ef24', data: '0x47e7ef24' + word(USDC.address) + word(amount), params: [{ name: 'asset', type: 'address', value: window.GovUiKit.addressUtils.getChecksum(USDC.address) }, { name: 'amount', type: 'uint256', value: amount }] }),
@@ -383,13 +402,9 @@ window.AppActions = (() => {
             touch: (id, field) => touch([key(id, field)]),
             openAsset: (id) => c.setState({ dlg: 'asset', actionId: id, assetSearch: '' }),
             openOwner: (id) => c.setState({ dlg: 'owner', actionId: id }),
-            // A valid address, or any ENS name (*.eth), is accepted at once with a sample address (the app resolves it online).
-            recipient: (id, v) => patch(id, () => {
-                const text = v.trim();
-                const accepted = KNOWN_ENS[text.toLowerCase()] || (/^0x[0-9a-fA-F]{40}$/.test(text) ? text : /^[\w-]+(\.[\w-]+)*\.eth$/i.test(text) ? SAMPLE_ADDRESS : null);
-                return { recipient: v, accepted };
-            }),
-            accept: (id, v) => patch(id, (a) => ({ accepted: v && v.address ? v.address : KNOWN_ENS[(a.recipient || '').trim().toLowerCase()] || null })),
+            // The text counts at once; the kit's field confirms it with onAccept, and gives the ENS name of the address.
+            recipient: (id, v) => patch(id, { recipient: v, accepted: addressIn(v), ens: undefined }),
+            accept: (id, v) => patch(id, { accepted: v && v.address ? v.address : null, ens: v && v.address ? v.name : undefined }),
             remove: (id) => c.setState((s) => ({ actions: s.actions.filter((a) => a.id !== id) })),
             move: (id, by) => c.setState((s) => {
                 const from = s.actions.findIndex((a) => a.id === id), to = from + by;
@@ -432,7 +447,7 @@ window.AppActions = (() => {
                 const s = c.state;
                 return s.actions.map((a, i) => {
                     const errors = Object.fromEntries(Object.entries(errorsOf(a, s.actions, i)).map(([f, m]) => [f, s.submitted || s.touched[key(a.id, f)] ? m : null]));
-                    return { ...a, errors, safe: account === 'safe' ? ownersAt(s.actions, i) : undefined, encoded: encode(a, s.actions, i), known: !!KNOWN_ENS[(a.recipient || '').trim().toLowerCase()] };
+                    return { ...a, errors, safe: account === 'safe' ? ownersAt(s.actions, i) : undefined, encoded: encode(a, s.actions, i) };
                 });
             },
             owners: () => {

@@ -45,7 +45,7 @@ body{margin:0}
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" link="{{row.link}}" description="{{row.description}}" children="{{row.text}}"></x-import>
               </sc-if>
               <sc-if value="{{row.isAddress}}" hint-placeholder-val="{{no}}">
-                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" description="{{row.description}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.text}}" href="{{row.href}}" label="{{row.label}}" is-external="{{yes}}"></x-import></x-import>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" description="{{row.description}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{row.text}}" href="{{row.href}}" is-external="{{yes}}"></x-import></x-import>
               </sc-if>
               <sc-if value="{{row.isText}}" hint-placeholder-val="{{yes}}">
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{row.term}}" children="{{row.text}}"></x-import>

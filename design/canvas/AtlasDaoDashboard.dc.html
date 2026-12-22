@@ -90,7 +90,7 @@
                       <x-import component-from-global-scope="GovUiKit.Tag" label="You" variant="neutral"></x-import>
                     </div>
                     <x-import component-from-global-scope="GovUiKit.Heading" as="h2" class-name="inline-block w-full truncate" type-class-name="type-title-item--entity-list">
-                      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" class-name="truncate" label="nadia.eth"></x-import>
+                      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" class-name="truncate"></x-import>
                     </x-import>
                   </x-import>
                   </sc-if>
@@ -110,7 +110,7 @@
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Chain"><p class="text-surface-secondary">Ethereum</p></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="DAO address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" href="{{addressLink.href}}" mode="address"></x-import></x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" link="{{addressLink}}" children="atlas-grants.dao.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS" link="{{addressLink}}" children="atlas-grants.dao.eth"></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{creationLink}}" children="March 2026"></x-import>
               </x-import>
               <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" icon-right="CHEVRON_RIGHT" href="#nav:permissions" class-name="w-full">View permissions</x-import>
