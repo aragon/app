@@ -184,7 +184,7 @@
   "differs": "The app could not read the Safe from the chain to build the transaction."
  },
  "waHashMismatch": {
-  "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The fields, as the Safe queue describes them, do not produce the hash the transaction is stored under.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\"\nApprove is disabled.\n\nRECOMMENDED\nCheck with Kay if this is excessive. Otherwise just improve the messaging",
+  "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The fields, as the Safe queue describes them, do not produce the hash the transaction is stored under.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\"\nApprove is disabled.\n\nRECOMMENDED\n• Keep the check: nothing is signed when the fields do not match the hash. Safe's own app does the same.\n• Show it as a failed first step, \"Unable to prepare transaction\" with \"Retry\". Same as #8.\n",
   "differs": "The transaction's fields, as the Safe queue describes them, do not hash to the hash it is stored under."
  },
  "waVersionMismatch": {

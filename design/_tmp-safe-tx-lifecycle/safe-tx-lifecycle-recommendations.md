@@ -90,7 +90,8 @@ and naming its reason would need the Safe's history for little gain.
 
 ### #18 The details from the queue or our backend do not match its hash — AWAITING_CONFIRMATIONS
 
-Check with Kay if this is excessive. Otherwise just improve the messaging
+- Keep the check: nothing is signed when the fields do not match the hash. Safe's own app does the same.
+- Show it as a failed first step, "Unable to prepare transaction" with "Retry". Same as #8.
 
 ### #19 The Safe and the Safe queue disagree on its version — AWAITING_CONFIRMATIONS
 

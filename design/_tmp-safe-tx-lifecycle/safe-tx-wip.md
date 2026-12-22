@@ -112,10 +112,11 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 - **Review dialog: the hardware wallet guidance** (the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line, the hash tool tip). Dropped on purpose (22 December): the hashes are shown, and the app does not tell owners how to use them.
 - **Review dialog: its own list of calls, split in the browser from the signed data.** Not carried over (22 December): Safe's own app reads the batch's actions from its backend as our page does, the list sat in a collapsed section, and it does not protect the names and parameters owners read.
 - **#20: "Check with Kay if this is needed."** Decided without that check (22 December): removed, for the reasons in the frame's note.
+- **#18: "Check with Kay if this is excessive."** Decided without that check (22 December): the check stays, as in Safe's own app, and shows as a failed first step.
 
 ## Checklist: every recommendation
 
-DONE: 37 · Not started: 12 · In progress: 3 · Needs a check: 2 · Moved: 1
+DONE: 38 · Not started: 12 · In progress: 3 · Needs a check: 1 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -138,7 +139,7 @@ DONE: 37 · Not started: 12 · In progress: 3 · Needs a check: 2 · Moved: 1
 | #15 | DONE | An owner approved it on chain | Recommendation is "keep as is". |
 | #16 | DONE | The Safe now needs 4 approvals instead of 3 | Recommendation is "keep as is". |
 | #17 | DONE | An owner who approved it was removed | Recommendation is "keep as is". |
-| #18 | Needs a check | The details from the queue or our backend do not match its hash | Hash check fails the first step. Check with Kay. |
+| #18 | DONE | The details from the queue or our backend do not match its hash | Hash check fails the first step with "Unable to prepare transaction" and "Retry", as #8. Nothing is signed. Safe's own app blocks the same way. |
 | #19 | DONE | The Safe and the Safe queue disagree on its version | Removed with the review dialog. Nothing goes on the page: the app already computes the hashes with the version read on chain. |
 | #20 | DONE | Two readings of what it does disagree | Removed with the review dialog. Nothing goes on the page: the page shows one reading, and Safe's own app does not compare two. |
 | #21 | DONE | Its hash cannot be checked | Removed with the review dialog. Nothing goes on the page. (To look through at the end: its reason relies on the hash check before signing, see #18.) |
@@ -187,7 +188,7 @@ Everything the review dialog did was checked against the proposed design. What i
 
 ## Questions for other people
 
-- [ ] Kay, #18: the hash check fails the first step with "Unable to prepare transaction". Is that the right place and wording?
+None open. #18 and #20 were closed on 22 December without asking Kay; see "Recommendations we went back on".
 
 <!-- changes:start -->
 ## What "proposed" changes from the app today
