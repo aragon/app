@@ -5,7 +5,7 @@ import { monitoringUtils } from '../monitoringUtils';
 /**
  * Entry point that ran the check, reported as the `source` attribute of the detection counter.
  */
-export type BotIdSource = 'pin' | 'backend' | 'rpc' | 'activity';
+export type BotIdSource = 'pin' | 'backend' | 'graphql' | 'rpc' | 'activity';
 
 /**
  * What the automated request carried, reported as the `stage` attribute of the detection counter: `no-challenge`
