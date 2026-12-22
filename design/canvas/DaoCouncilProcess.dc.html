@@ -134,8 +134,8 @@ class Component extends DCLogic {
   };
   baseVals() {
     const day = 24 * 60 * 60 * 1000;
-    // The last proposal is two days old (stat "2 days ago", formatted like the app: value + unit suffix).
-    const rel = GovUiKit.formatterUtils.formatDate(Date.now() + 23.3 * 3600 * 1000, { format: GovUiKit.DateFormat.RELATIVE }) || '';
+    // The last proposal, MCM-2, is 20 hours old (stat "20 hours ago", formatted like the app: value + unit suffix).
+    const rel = GovUiKit.formatterUtils.formatDate(Date.now() - 20 * 3600 * 1000, { format: GovUiKit.DateFormat.RELATIVE }) || '';
     const [lastValue, unit] = rel.split(' ');
     return {
       yes: true,

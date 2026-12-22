@@ -139,7 +139,7 @@ class Component extends DCLogic {
   baseVals() {
     const day = 24 * 60 * 60 * 1000;
     // The last proposal is two days old (stat "2 days ago", formatted like the app: value + unit suffix).
-    const rel = GovUiKit.formatterUtils.formatDate(Date.now() + 23.3 * 3600 * 1000, { format: GovUiKit.DateFormat.RELATIVE }) || '';
+    const rel = GovUiKit.formatterUtils.formatDate(Date.now() - 2 * 24 * 3600 * 1000, { format: GovUiKit.DateFormat.RELATIVE }) || '';
     const [lastValue, unit] = rel.split(' ');
     return {
       yes: true,
