@@ -413,16 +413,7 @@
                     "$value": "{palette.aragon.300}"
                 },
                 "hover": {
-                    "$value": {
-                        "colorSpace": "srgb",
-                        "components": [
-                            0.3843137254901961,
-                            0.5490196078431373,
-                            0.996078431372549
-                        ],
-                        "hex": "#628cfe",
-                        "alpha": 1
-                    }
+                    "$value": "{palette.aragon.300}"
                 },
                 "default": {
                     "$value": "{palette.aragon.400}"
