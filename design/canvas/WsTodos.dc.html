@@ -70,7 +70,7 @@
 // Disconnected: the list's connect state (its button calls onConnect) and no aside. Connected (nadia.eth): what the wallet can act on, as the
 // app counts it: ACTIVE proposals to vote on (Meridian MGP-8, Atlas AGC-5, Northstar NSP-8 core team approval and NSP-6 community veto), then
 // Safe transactions to sign (Northstar Council Safe nonces 5 and 6; nonce 7 is fully signed by others, so nothing to sign). A row opens
-// account:<id>:proposal:<slug>, a Safe transaction account:safe:transactions (the Transactions of the Safe, where the voting card of the row signs). What the visitor did on the DAO proposal pages
+// account:<id>:proposal:<slug>, a Safe transaction transactions:tx-<n> (the Transactions of the same scope with that row open, where the voting card of the row signs). What the visitor did on the DAO proposal pages
 // (window.__atlasDao, window.__nspState) removes the matching to-do. When nothing is left, the list shows its own empty state.
 // The rows are six fixed slots, each in its own <sc-if>, written at column 0: the kit's pagination counts the direct children.
 class Component extends DCLogic {

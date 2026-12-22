@@ -39,7 +39,7 @@
           <dc-import name="WsAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.all_transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="WsTransactions"  todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="WsTransactions" open-tx="{{param}}" todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.acct_overview}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAccountOverview" account="{{scope}}" todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -111,7 +111,7 @@
           <dc-import name="NorthstarDaoProcess" process="{{param}}" account-crumb="{{crumb}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.acct_transactions}}" hint-placeholder-val="{{false}}">
-          <dc-import name="WsTransactions"  todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
+          <dc-import name="WsTransactions" open-tx="{{param}}" todo-rows="{{todoRows}}" safe="{{safe}}" on-safe="{{safeApply}}" on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
         </sc-if>
         <sc-if value="{{show.acct_assets}}" hint-placeholder-val="{{false}}">
           <dc-import name="WsAssets"  on-nav="{{nav}}" wallet="{{wallet}}" on-connect="{{connect}}" scope="{{scope}}" hint-size="100%,900px"></dc-import>
@@ -166,7 +166,9 @@
 //   'all:<section>'                 all-accounts page (overview, todos, proposals, members, assets, transactions)
 //   'account:<id>:<target>'         page of one account; <target> = overview | todos | proposals | proposal:<slug> | members | member:<address> | assets |
 //                                   transactions | permissions | settings | process:<slug>
-//   'workspace:settings'            the open workspace's admin page (page 'admin', WsWorkspaceAdmin), from which it can be deleted (deleteWorkspace)
+//   'workspace:settings'            the open workspace's admin page (page 'admin', WsWorkspaceAdmin), from which it can be deleted (deleteWorkspace);
+//                                   the scope stays. 'scope:<id | all>' changes the scope alone (the selector, on that page).
+//   'transactions:tx-<n>'           the Transactions of the same scope with that row open (a Safe to-do; the app's ?safetx=)
 //                                   A section or the overview scopes the selector to the account. A proposal:, member: or process: target does
 //                                   not: it opens that object with the selector as it was (state acct = the account the page belongs to), and
 //                                   on "All accounts" the page starts its breadcrumbs with the account (prop accountCrumb of the page parts).
@@ -308,7 +310,9 @@ class Component extends DCLogic {
   nav = (target) => {
     const ACCOUNTS = ['meridian', 'atlas', 'northstar', 'safe'];
     let t = String(target || 'overview');
-    if (t === 'workspace:settings') { this.setState({ scope: 'all', page: 'admin', param: '' }, this.scrollTop); return; }
+    // The workspace's own page keeps the selector as it is, and the selector changes the scope under it (workspaceAccountSelector).
+    if (t === 'workspace:settings') { this.setState({ page: 'admin', param: '' }, this.scrollTop); return; }
+    if (t.indexOf('scope:') === 0) { const id = t.slice(6); this.setState({ scope: this.state.ws === 'meridian' && ACCOUNTS.indexOf(id) >= 0 ? id : 'all' }); return; }
     if (this.state.ws !== 'meridian') {
       // a new workspace has only its all-accounts pages (WsNewWorkspace); anything else opens its overview
       if (t.indexOf('all:') === 0) t = t.slice(4);
@@ -388,7 +392,7 @@ class Component extends DCLogic {
     safe.txs.filter((t) => !t.executed && !t.signedByMe && t.count < t.required).sort((a, b) => a.nonce - b.nonce).forEach((t) => list.push({
       acct: 'safe', isDao: false, isSafe: true, account: 'Northstar Council Safe', avatar: '', title: 'Northstar Council Safe',
       identifier: '#' + t.nonce + (t.tag ? ', ' + t.tag : ''), description: t.count + ' of ' + t.required + ' signatures',
-      nonce: t.nonce, count: t.count, required: t.required, action: 'Sign', tagVariant: 'neutral', href: '#nav:account:safe:transactions'
+      nonce: t.nonce, count: t.count, required: t.required, action: 'Sign', tagVariant: 'neutral', href: '#nav:transactions:tx-' + safe.txs.indexOf(t)
     }));
     return list;
   }

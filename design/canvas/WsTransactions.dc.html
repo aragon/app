@@ -43,7 +43,7 @@ body{margin:0}
               <sc-if value="{{hasSent}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Toggle" value="sent" label="Withdrawals"></x-import></sc-if>
             </x-import>
             </sc-if>
-            <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{no}}" default-value="{{linkedTx}}">
               <x-import component-from-global-scope="GovUiKit.DataList.Container">
 <sc-if value="{{show.t0}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="tx-0"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><div class="ws-summary"><span class="ws-summary__avatar"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="BLOCKCHAIN_SMARTCONTRACT" variant="neutral" responsive-size="{{mdSize}}"></x-import></span><div class="ws-summary__text"><div class="ws-summary__title"><span class="ws-tip"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" has-interactive-ancestor="{{yes}}"></x-import></span><span class="ws-summary__identifier">{{s0.identifier}}</span></div><p class="ws-summary__description">{{s0.date}}</p></div><span class="ws-summary__tag"><span aria-hidden="true">&#8203;</span><x-import component-from-global-scope="GovUiKit.Tag" label="{{s0.statusLabel}}" variant="{{s0.statusVariant}}" class-name="shrink-0"></x-import></span></div></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><div class="ws-safe-tx">
 <sc-if value="{{s0.pending}}" hint-placeholder-val="{{true}}">
@@ -337,7 +337,7 @@ body{margin:0}
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"scope":{"editor":"text","default":"all"},"safe":{"editor":null},"onSafe":{"editor":null},"todoRows":{"editor":null},"$preview":{"width":1440,"height":1900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"openTx":{"editor":null},"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"scope":{"editor":"text","default":"all"},"safe":{"editor":null},"onSafe":{"editor":null},"todoRows":{"editor":null},"$preview":{"width":1440,"height":1900}}'>
 // Workspace transactions (apps/app: modules/workspace/pages/workspaceTransactionsPage, components workspaceTransactionList +
 // workspaceTransactionListItem (accordion rows headed by workspaceListItemSummary), workspaceTransactionsAsideCard (All / DAO / Safe),
 // utils/workspaceTransactionUtils). PART of the workspace prototype. Props: onNav(target), wallet, onConnect, scope ('all' or an account id:
@@ -596,6 +596,8 @@ class Component extends DCLogic {
       addressLink: acc ? { href: 'https://etherscan.io/address/' + acc.address, isExternal: true, isOnchainEntity: true } : undefined,
     };
     return {
+      // the row a to-do linked to opens expanded (the app's ?safetx=, workspaceTransactionListContainer)
+      linkedTx: this.props.openTx || undefined,
       // executions open in place like every other row (accordion): the execution summary and the decoded action
       dx: {
         nsp2: { date: '2026-10-30T18:00:00', hash: '0x789bc2888d67ac3671da02a8da4eeff9e903aec65e9d146a5a4d1d6012fdbb83', proposalId: 'NSP-2', proposalHref: '#nav:proposal:NSP-2', executedBy: { address: '0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', helptext: 'Spp v1.3' }, selector: '0xa9059cbb',

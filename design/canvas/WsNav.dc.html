@@ -368,7 +368,9 @@ class Component extends DCLogic {
       // every option is two lines: an account's address, or for All accounts how many there are
       address: id === 'all' ? accountTotal + ' accounts' : address, hasAddress: id === 'all' || !!address,
       selected: id === scope ? 'true' : undefined,
-      go: (e) => { stop(e); closeAll(); go(target(id, served(active, id) ? active : 'overview')); }
+      // The section of the page for the new scope; an account's own pages (settings, permissions) open its overview, and the
+      // workspace's page stays (workspaceUrlUtils.getPathSection, workspaceAccountSelector).
+      go: (e) => { stop(e); closeAll(); go(active === 'admin' ? 'scope:' + id : target(id, active !== 'settings' && active !== 'permissions' && served(active, id) ? active : 'overview')); }
     });
     const link = (id, label, icon) => ({
       label, icon,
