@@ -1107,7 +1107,9 @@
                 "apps/app/src/modules/settings/dialogs/prepareDaoContractsUpdateDialog/**",
                 "apps/app/src/modules/settings/dialogs/uninstallPluginAlertDialog/**",
                 "apps/app/src/modules/settings/dialogs/governanceProcessRequiredDialog/**",
-                "apps/app/src/modules/settings/dialogs/preparePluginUninstallationDialog/**"
+                "apps/app/src/modules/settings/dialogs/preparePluginUninstallationDialog/**",
+                "apps/app/src/modules/governance/dialogs/selectPluginDialog/**",
+                "apps/app/src/modules/settings/components/updateDaoContracts/**"
             ]
         },
         "WorkspaceStates": {
@@ -1117,6 +1119,33 @@
                 "apps/app/src/modules/workspace/components/workspaceExternalAccountBanner/**",
                 "apps/app/src/shared/components/banner/**",
                 "apps/app/src/shared/components/errorFeedback/**"
+            ]
+        },
+        "DaoCouncilProposal": {
+            "route": "/dao/[network]/[addressOrEns]/proposals/[proposalSlug]",
+            "sources": [
+                "apps/app/src/modules/governance/pages/daoProposalDetailsPage/**",
+                "apps/app/src/modules/governance/components/proposal*/**",
+                "apps/app/src/modules/governance/components/nestedActionsList/**",
+                "apps/app/src/modules/governance/components/voteList/**",
+                "apps/app/src/modules/governance/dialogs/voteDialog/**",
+                "apps/app/src/modules/governance/dialogs/executeDialog/**",
+                "apps/app/src/modules/governance/dialogs/nestedActionsDialog/**",
+                "apps/app/src/plugins/multisigPlugin/**"
+            ]
+        },
+        "DaoCouncilProcess": {
+            "route": "/dao/[network]/[addressOrEns]/settings/[slug]",
+            "sources": [
+                "apps/app/src/modules/settings/pages/daoProcessDetailsPage/**",
+                "apps/app/src/modules/settings/components/daoProcessDetailsInfo/**",
+                "apps/app/src/modules/settings/components/daoProccessAllowedActions/**",
+                "apps/app/src/modules/settings/components/permission*/**",
+                "apps/app/src/modules/settings/components/*ConditionSlot/**",
+                "apps/app/src/modules/settings/dialogs/**",
+                "apps/app/src/modules/governance/components/permissionsDefinitionList/**",
+                "apps/app/src/shared/components/governanceBodyInfo/**",
+                "apps/app/src/plugins/multisigPlugin/**"
             ]
         }
     }

@@ -322,8 +322,24 @@
       "title": "DaoAssets",
       "page": "parts"
     },
-    "DaoDashboard.dc.html": {
+    "DaoCouncilProcess.dc.html": {
       "x": 1520,
+      "y": 3860,
+      "w": 1100,
+      "h": 900,
+      "title": "DaoCouncilProcess",
+      "page": "parts"
+    },
+    "DaoCouncilProposal.dc.html": {
+      "x": 2700,
+      "y": 3860,
+      "w": 1440,
+      "h": 900,
+      "title": "DaoCouncilProposal",
+      "page": "parts"
+    },
+    "DaoDashboard.dc.html": {
+      "x": 4220,
       "y": 3860,
       "w": 1100,
       "h": 2300,
@@ -331,7 +347,7 @@
       "page": "parts"
     },
     "DaoMember.dc.html": {
-      "x": 2700,
+      "x": 5400,
       "y": 3860,
       "w": 1440,
       "h": 2400,
@@ -339,7 +355,7 @@
       "page": "parts"
     },
     "DaoMembers.dc.html": {
-      "x": 4220,
+      "x": 6920,
       "y": 3860,
       "w": 1440,
       "h": 1382,
@@ -347,7 +363,7 @@
       "page": "parts"
     },
     "DaoPermissions.dc.html": {
-      "x": 5740,
+      "x": 8440,
       "y": 3860,
       "w": 1100,
       "h": 900,
@@ -355,7 +371,7 @@
       "page": "parts"
     },
     "DaoProcess.dc.html": {
-      "x": 6920,
+      "x": 9620,
       "y": 3860,
       "w": 1100,
       "h": 900,
@@ -363,23 +379,23 @@
       "page": "parts"
     },
     "DaoProposal.dc.html": {
-      "x": 8100,
-      "y": 3860,
+      "x": 0,
+      "y": 6380,
       "w": 1440,
       "h": 900,
       "title": "DaoProposal",
       "page": "parts"
     },
     "DaoProposalVote.dc.html": {
-      "x": 9620,
-      "y": 3860,
+      "x": 1520,
+      "y": 6380,
       "w": 1440,
       "h": 900,
       "title": "DaoProposalVote",
       "page": "parts"
     },
     "DaoProposals.dc.html": {
-      "x": 0,
+      "x": 3040,
       "y": 6380,
       "w": 1440,
       "h": 900,
@@ -387,7 +403,7 @@
       "page": "parts"
     },
     "DaoSettings.dc.html": {
-      "x": 1520,
+      "x": 4560,
       "y": 6380,
       "w": 1100,
       "h": 900,
@@ -395,7 +411,7 @@
       "page": "parts"
     },
     "DaoTransactions.dc.html": {
-      "x": 2700,
+      "x": 5740,
       "y": 6380,
       "w": 1440,
       "h": 1347,
@@ -403,7 +419,7 @@
       "page": "parts"
     },
     "DaoDelegateDialog.dc.html": {
-      "x": 4220,
+      "x": 7260,
       "y": 6380,
       "w": 600,
       "h": 600,
@@ -411,7 +427,7 @@
       "page": "parts"
     },
     "WsAddWorkspaceDialog.dc.html": {
-      "x": 4900,
+      "x": 7940,
       "y": 6380,
       "w": 1440,
       "h": 900,
@@ -1270,6 +1286,8 @@
     "WsAddressNameDialogs.dc.html",
     "XeDepositDialog.dc.html",
     "DaoAssets.dc.html",
+    "DaoCouncilProcess.dc.html",
+    "DaoCouncilProposal.dc.html",
     "DaoDashboard.dc.html",
     "DaoMember.dc.html",
     "DaoMembers.dc.html",

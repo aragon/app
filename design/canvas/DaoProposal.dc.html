@@ -16,6 +16,9 @@
 <body>
 <x-dc>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<sc-if value="{{isCouncil}}" hint-placeholder-val="{{false}}">
+<dc-import name="DaoCouncilProposal" proposal="{{councilProposal}}" on-nav="{{councilNav}}" wallet="{{councilWallet}}" on-connect="{{councilConnect}}" hint-size="100%,900px"></dc-import>
+</sc-if>
 <sc-if value="{{is8}}" hint-placeholder-val="{{true}}">
       <div class="page-container" onClick="{{onClick}}">
         <header class="page-header">
@@ -655,6 +658,7 @@ class Component extends DCLogic {
   renderVals() {
     const nav = (t) => { if (this.props.onNav) this.props.onNav(t); };
     const m = /^(?:MGP-)?(\d+)$/i.exec(String(this.props.proposal || '').trim());
+    const council = /^MCM-/i.test(String(this.props.proposal || '').trim());
     let n = m ? Number(m[1]) : 8;
     if (n === 1) n = 4;
     if (n < 2 || n > 8) n = 8;
@@ -723,7 +727,9 @@ class Component extends DCLogic {
         const h = a && a.getAttribute('href');
         if (h && h.indexOf('#nav:') === 0) { e.preventDefault(); nav(h.slice(5)); }
       },
-      is8: n === 8, is7: n === 7, is6: n === 6, is5: n === 5, is4: n === 4, is3: n === 3, is2: n === 2,
+      // A proposal of the second process (Meridian Council, multisig) is another page: DaoCouncilProposal draws it.
+      isCouncil: council, councilProposal: this.props.proposal, councilNav: this.props.onNav, councilWallet: this.props.wallet, councilConnect: this.props.onConnect,
+      is8: !council && n === 8, is7: !council && n === 7, is6: !council && n === 6, is5: !council && n === 5, is4: !council && n === 4, is3: !council && n === 3, is2: !council && n === 2,
       settings, tx, txOpen: st.txOpen,
       closeTx: () => this.setState({ txOpen: false }),
       txDone: () => {

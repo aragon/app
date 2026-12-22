@@ -25,6 +25,34 @@ body{margin:0}
             <header class="page-main__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
             </header>
+            <div class="flex flex-col gap-related--8-12">
+              <sc-if value="{{asTabs}}" hint-placeholder-val="{{yes}}">
+              <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{body}}" on-change="{{setBody}}">
+                  <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="Meridian Token Voting"></x-import>
+                  <x-import component-from-global-scope="GovUiKit.Toggle" value="mcm" label="Meridian Council"></x-import>
+              </x-import>
+              </sc-if>
+              <sc-if value="{{asDropdown}}" hint-placeholder-val="{{no}}">
+              <div>
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{bodyLabel}}">
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.tv}}" on-select="{{pick.tv}}">Meridian Token Voting</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.mcm}}" on-select="{{pick.mcm}}">Meridian Council</x-import>
+                </x-import>
+              </div>
+              </sc-if>
+            <sc-if value="{{is.mcm}}" hint-placeholder-val="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{five}}" page-size="{{five}}" state="idle">
+              <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+<x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" ens-name="nadia.eth" class-name="min-w-0" href="#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a"></x-import>
+<x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="0x826e7eb63d237333d9063dc74e7ce8e222b0fc05" ens-name="lenaweber.eth" class-name="min-w-0" href="#nav:member:0x826e7eb63d237333d9063dc74e7ce8e222b0fc05"></x-import>
+<x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a" ens-name="sofiaruiz.eth" class-name="min-w-0" href="#nav:member:0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a"></x-import>
+<x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="0xb8616ba616766bd8fbdc69ded1b02e41b482b98e" ens-name="tomas.eth" class-name="min-w-0" href="#nav:member:0xb8616ba616766bd8fbdc69ded1b02e41b482b98e"></x-import>
+<x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="0x8a25faabbd80f71248328cf3a5867d3168210a46" ens-name="chenwei.eth" class-name="min-w-0" href="#nav:member:0x8a25faabbd80f71248328cf3a5867d3168210a46"></x-import>
+</x-import>
+              <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+            </x-import>
+            </sc-if>
+            <sc-if value="{{is.tv}}" hint-placeholder-val="{{yes}}">
             <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{count}}" page-size="{{count}}" state="idle">
               <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
 <x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="{{m0.address}}" ens-name="{{m0.ens}}" delegation-count="{{m0.deleg}}" token-amount="{{m0.power}}" is-delegate="{{m0.isDelegate}}" class-name="min-w-0" href="{{m0.href}}"></x-import>
@@ -42,9 +70,25 @@ body{margin:0}
 </x-import>
               <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
             </x-import>
+            </sc-if>
+            </div>
           </main>
 
           <aside class="page-aside">
+            <sc-if value="{{is.mcm}}" hint-placeholder-val="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Council</x-import>
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
+                <p class="page-aside__text">Five elected council members handle routine upkeep and urgent fixes. Three approvals are required to execute.</p>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" mode="address"></x-import></x-import></div>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" children="March 2026"></x-import>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:process:mcm">View governance process</x-import>
+              </div>
+            </x-import>
+            </sc-if>
+            <sc-if value="{{is.tv}}" hint-placeholder-val="{{yes}}">
             <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Token Voting</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
@@ -56,7 +100,7 @@ body{margin:0}
                   <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="Token Voting v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda" href="{{pluginLink.href}}" mode="address"></x-import></x-import></div>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="October 2025"></x-import>
                 </x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:settings">View governance process</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:process:mgp">View governance process</x-import>
               </div>
             </x-import>
 
@@ -64,17 +108,18 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Delegation</x-import>
               <dc-import name="DaoDelegateForm" mode="panel" wallet="{{wallet}}" current="{{current}}" on-submit="{{startTx}}" on-connect="{{connect}}" hint-size="100%,400px"></dc-import>
             </x-import>
+            </sc-if>
           </aside>
         </div>
         <dc-import name="TxFlowDialog" indexing="{{noIndexing}}" open="{{txOpen}}" title="Delegate" description="To delegate to this address, confirm the onchain transaction in your wallet." steps="{{noSteps}}" submit-label="Delegate" success-label="View members" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,1px"></dc-import>
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"text","default":""},"on-connect":{"editor":null},"$preview":{"width":1440,"height":1382}}'>
+<script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"text","default":""},"on-connect":{"editor":null},"scope":{"editor":null},"$preview":{"width":1440,"height":1382}}'>
 // Page part of Dao.dc.html. Props on-nav: function(target); wallet: "connected" or ""; on-connect: function().
 // The Delegation card is DaoDelegateForm; submitting it opens TxFlowDialog (simulated signing), and its success button stores the
-// new delegate on window.__daoDelegate (read by DaoMember too). The source has no search, sort or tabs on this page for a
-// single-body DAO such as Meridian (tabs only appear with several bodies), so none are drawn.
+// new delegate on window.__daoDelegate (read by DaoMember too). Meridian has two bodies, so the page has a toggle per body (a
+// dropdown inside the workspace, prop scope), token voting first and selected; the aside follows it. The council has no second card.
 // Prop on-nav: function(target). A member row calls on-nav("member:<address>").
 // DAO members (apps/app: modules/governance/pages/daoMembersPage, plugins/tokenPlugin/components/tokenMemberList and
 // tokenMemberPanel). Mock data: design/baseline-check/data.cjs (Meridian DAO, token voting).
@@ -119,109 +164,16 @@ class Component extends DCLogic {
       const rest = base.filter((m) => m.address !== cur && m.address !== SELF);
       list = [base[0], d].concat(rest).slice(0, 12); // 12 fixed slots (pagination counts written-out children)
     }
-    return { noIndexing: false,
+    const body = this.state.body === 'mcm' ? 'mcm' : 'tv', setBody = (v) => { if (v) this.setState({ body: v }); };
+    return {
+      yes: true, no: false, five: 5, body, setBody, is: { tv: body === 'tv', mcm: body === 'mcm' }, pick: { tv: () => setBody('tv'), mcm: () => setBody('mcm') },
+      bodyLabel: body === 'mcm' ? 'Meridian Council' : 'Meridian Token Voting', asTabs: !this.props.scope, asDropdown: !!this.props.scope, noIndexing: false,
       onClick: this.click, yes: true, noSteps: [], wallet: this.props.wallet || '', current: cur,
       count: 12, chainId: 1,
       pluginLink: { href: 'https://etherscan.io/address/0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412' },
       m0: list[0], m1: list[1], m2: list[2], m3: list[3], m4: list[4], m5: list[5], m6: list[6], m7: list[7], m8: list[8], m9: list[9], m10: list[10], m11: list[11],
       txOpen: this.state.txOpen, startTx: this.startTx, closeTx: this.closeTx, txDone: this.txDone, connect: this.connect
-    };
-  }
-}
-</script>
-<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
-<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
-<link rel="stylesheet" href="app.css">
-<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
-<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
-<style>
-body{margin:0}
-</style>
-</helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-      <div class="page-container" onClick="{{onClick}}">
-        <div class="app-container page-content">
-          <main class="page-main page-main--titled">
-            <header class="page-main__header">
-              <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
-            </header>
-            <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{count}}" page-size="{{count}}" state="idle">
-              <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-<sc-for list="{{members}}" as="mem">
-<x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="{{mem.address}}" ens-name="{{mem.ens}}" delegation-count="{{mem.deleg}}" token-amount="{{mem.power}}" is-delegate="{{mem.isDelegate}}" class-name="min-w-0" href="{{mem.href}}"></x-import>
-</sc-for>
-</x-import>
-              <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
-            </x-import>
-          </main>
-
-          <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
-              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Token Voting</x-import>
-              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
-                <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
-                  <p class="page-aside__text">Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.</p>
-                  <x-import component-from-global-scope="GovUiKit.Link" href="https://docs.meridian.xyz/governance" is-external="{{yes}}" show-url="{{yes}}">Governance docs</x-import>
-                </div>
-                <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="Token Voting v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda" href="{{pluginLink.href}}" mode="address"></x-import></x-import></div>
-                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="October 2025"></x-import>
-                </x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:settings">View governance process</x-import>
-              </div>
-            </x-import>
-
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
-              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Delegation</x-import>
-              <dc-import name="DaoDelegateForm" mode="panel" wallet="{{wallet}}" current="{{current}}" on-submit="{{startTx}}" on-connect="{{connect}}" hint-size="100%,400px"></dc-import>
-            </x-import>
-          </aside>
-        </div>
-        <dc-import name="TxFlowDialog" indexing="{{noIndexing}}" open="{{txOpen}}" title="Delegate" description="To delegate to this address, confirm the onchain transaction in your wallet." steps="{{noSteps}}" submit-label="Delegate" success-label="View members" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,1px"></dc-import>
-      </div>
-</x-import>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"text","default":""},"on-connect":{"editor":null},"$preview":{"width":1440,"height":1382}}'>
-// Page part of Dao.dc.html. Props on-nav: function(target); wallet: "connected" or ""; on-connect: function().
-// The Delegation card is DaoDelegateForm; submitting it opens TxFlowDialog (simulated signing), and its success button stores the
-// new delegate on window.__daoDelegate (read by DaoMember too). The source has no search, sort or tabs on this page for a
-// single-body DAO such as Meridian (tabs only appear with several bodies), so none are drawn.
-// Prop on-nav: function(target). A member row calls on-nav("member:<address>").
-// DAO members (apps/app: modules/governance/pages/daoMembersPage, plugins/tokenPlugin/components/tokenMemberList and
-// tokenMemberPanel). Mock data: design/baseline-check/data.cjs (Meridian DAO, token voting).
-// The 12 list items are written out one per line at column 0 (the kit's pagination counts direct children; a loop counts as one).
-// A delegate that is not among the 12 members is pinned in slot 2 and the last member drops off.
-class Component extends DCLogic {
-  // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
-  click = (e) => {
-    const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-    if (!a) return;
-    const h = a.getAttribute('href');
-    e.preventDefault();
-    if (h && h.indexOf('#nav:') === 0 && this.props.onNav) this.props.onNav(h.slice(5));
-  };
-  renderVals() {
-    return {
-      yes: true,
-      count: 12,
-      pageSize: 12,
-      chainId: 1,
-      d0: 0,
-      d1: 1,
-      d3: 3,
-      d12: 12,
-      d21: 21,
-      d54: 54,
-      d98: 98,
-      d167: 167,
-      d214: 214,
-      pluginLink: { href: 'https://etherscan.io/address/0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', isOnchainEntity: true },
-      launchLink: { href: 'https://etherscan.io/tx/0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412' }
     };
   }
 }

@@ -69,6 +69,15 @@
                 <p class="process-item__description">Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.</p>
               </div>
             </x-import>
+            <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:mcm" class-name="px-inset-item py-inset-item--12-24">
+              <div class="process-item">
+                <div class="process-item__title">
+                  <p class="process-item__name">Meridian Council</p>
+                  <p class="process-item__key">mcm</p>
+                </div>
+                <p class="process-item__description">Five elected council members handle routine upkeep and urgent fixes. Three approvals are required to execute.</p>
+              </div>
+            </x-import>
             </div>
           </div>
         </main>
@@ -80,7 +89,8 @@
             </div>
             <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
               <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Operating system" description="Aragon OSx v1.3.0" link="{{osLink}}" children="0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></div>
-              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Meridian Token Voting" description="Token Voting v1.3" link="{{pluginLink}}" children="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda"></x-import>
+              <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Meridian Token Voting" description="Token Voting v1.3" link="{{pluginLink}}" children="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda"></x-import></div>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Meridian Council" description="Multisig v1.3" link="{{councilLink}}" children="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import>
             </x-import>
             <div class="update-contracts">
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="RELOAD" on-click="{{open.upgrade}}">Upgrade contracts</x-import>
@@ -94,7 +104,7 @@
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
-// Props: onNav(target), wallet, onConnect(). Permissions item -> permissions page; process row -> process:mgp; + Process and Upgrade contracts -> DaoSettingsDialogs.
+// Props: onNav(target), wallet, onConnect(). Permissions item -> permissions page; process rows -> process:mgp and process:mcm (Meridian has two processes: token voting and a council multisig); + Process and Upgrade contracts -> DaoSettingsDialogs.
 // DAO settings (apps/app: modules/settings/pages/daoSettingsPage/daoSettingsPageClient.tsx). linkedAccount flag on, so
 // the Account section is DaoHierarchy (a Card with DaoInfo; Meridian has no linked accounts); no Automation section
 // (capitalFlowAutomation off, as on new.app.aragon.org). Aside: DaoVersionInfo + UpdateDaoContracts (osxUpdates on).
@@ -111,6 +121,7 @@ class Component extends DCLogic {
   };
   renderVals() {
     return {
+      councilLink: { href: 'https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41', isOnchainEntity: true },
       flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
       open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
       connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); },

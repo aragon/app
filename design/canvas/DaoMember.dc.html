@@ -76,6 +76,21 @@ body{margin:0}
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Voting activity</x-import>
               </div>
+              <div class="flex flex-col gap-related--8-12">
+              <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{vtab}}" on-change="{{setVtab}}">
+                <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="Meridian Token Voting"></x-import>
+                <x-import component-from-global-scope="GovUiKit.Toggle" value="mcm" label="Meridian Council"></x-import>
+              </x-import>
+              <sc-if value="{{isV.mcm}}" hint-placeholder-val="{{no}}">
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{councilVotes}}" page-size="{{five}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
+<sc-if value="{{cv.m2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MCM-2" proposal-title="Renew the RPC infrastructure subscription" vote-indicator="approve" date="{{dates.c2}}" href="#nav:proposal:MCM-2"></x-import></sc-if>
+<sc-if value="{{cv.m1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MCM-1" proposal-title="Pay the Q4 smart contract audit invoice" vote-indicator="approve" date="{{dates.c1}}" href="#nav:proposal:MCM-1"></x-import></sc-if>
+</x-import>
+                <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
+              </x-import>
+              </sc-if>
+              <sc-if value="{{isV.tv}}" hint-placeholder-val="{{yes}}">
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{seven}}" page-size="{{five}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container">
 <x-import component-from-global-scope="GovUiKit.VoteProposalDataListItem.Structure" proposal-id="MGP-8" proposal-title="Fund the Q1 2027 Ecosystem Grants Program" vote-indicator="yes" date="{{dates.v8}}" href="#nav:proposal:MGP-8"></x-import>
@@ -88,19 +103,30 @@ body{margin:0}
 </x-import>
                 <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
               </x-import>
+              </sc-if>
+              </div>
             </div>
 
             <div class="page-section">
               <div class="page-section__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Proposal creation</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{two}}" page-size="{{three}}" state="idle">
-                <x-import component-from-global-scope="GovUiKit.DataList.Container">
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-7" title="Adopt the Meridian Constitution v2" summary="Ratify the revised constitution that formalises working groups, conflict-of-interest disclosures and emergency procedures." status="PENDING" date="{{dates.mgp7}}" publisher="{{nadia}}" href="#nav:proposal:MGP-7"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-2" title="Q4 2026 Contributor Compensation" summary="Approve the Q4 2026 compensation budget of 180,000 USDC for the core contributor team, paid to the Contributors Safe." status="EXECUTED" date="{{dates.mgp2}}" publisher="{{nadia}}" href="#nav:proposal:MGP-2"></x-import>
+              <div class="flex flex-col gap-related--8-12">
+              <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{ctab}}" on-change="{{setCtab}}">
+                <x-import component-from-global-scope="GovUiKit.Toggle" value="all" label="All proposals"></x-import>
+                <x-import component-from-global-scope="GovUiKit.Toggle" value="mgp" label="Meridian Token Voting"></x-import>
+                <x-import component-from-global-scope="GovUiKit.Toggle" value="mcm" label="Meridian Council"></x-import>
+              </x-import>
+              <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{createdCount}}" page-size="{{three}}" state="idle">
+                <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyCreated}}">
+<sc-if value="{{cc.m2}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MCM-2" title="Renew the RPC infrastructure subscription" summary="Renew the yearly RPC and indexing subscription for 18,500 USDC." status="ACTIVE" date="{{dates.cm2}}" publisher="{{tomas}}" href="#nav:proposal:MCM-2"></x-import></sc-if>
+<sc-if value="{{cc.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-7" title="Adopt the Meridian Constitution v2" summary="Ratify the revised constitution that formalises working groups, conflict-of-interest disclosures and emergency procedures." status="PENDING" date="{{dates.mgp7}}" publisher="{{nadia}}" href="#nav:proposal:MGP-7"></x-import></sc-if>
+<sc-if value="{{cc.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-2" title="Q4 2026 Contributor Compensation" summary="Approve the Q4 2026 compensation budget of 180,000 USDC for the core contributor team, paid to the Contributors Safe." status="EXECUTED" date="{{dates.mgp2}}" publisher="{{nadia}}" href="#nav:proposal:MGP-2"></x-import></sc-if>
+<sc-if value="{{cc.m1}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MCM-1" title="Pay the Q4 smart contract audit invoice" summary="Pay 40,000 USDC to the auditors of the routing contracts, as budgeted in MGP-2." status="EXECUTED" date="{{dates.cm1}}" publisher="{{nadia}}" href="#nav:proposal:MCM-1"></x-import></sc-if>
 </x-import>
                 <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
               </x-import>
+              </div>
             </div>
 
             <div class="page-section">
@@ -179,6 +205,10 @@ class Component extends DCLogic {
     const SELF = '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a';
     const connected = this.props.wallet === 'connected';
     const self = connected && row[0] === SELF;
+    // Meridian's second body, the council (multisig): who approved and who created its two proposals (see DaoCouncilProposal).
+    const vtab = this.state.vtab || 'tv', ctab = this.state.ctab || 'all', who = row[2];
+    const cv = { m1: ['nadia.eth', 'lenaweber.eth', 'sofiaruiz.eth'].includes(who), m2: who === 'chenwei.eth' || (self && !!(window.__meridianCouncil || {}).approved2) };
+    const cc = { mgp: ctab !== 'mcm', m1: ctab !== 'mgp' && who === 'nadia.eth', m2: ctab !== 'mgp' && who === 'tomas.eth' };
     const cur = connected ? (window.__daoDelegate || '') : '';
     const passive = self || (connected && cur === row[0]);
     const btn = {
@@ -195,10 +225,16 @@ class Component extends DCLogic {
       onClick: this.click, m, title, btn, self, no: false, wallet: this.props.wallet || '', current: cur, initial: passive ? '' : row[0], noSteps: [],
       usersIllustration: { object: 'USERS' }, statementButton: { label: 'Add delegate statement' },
       formOpen: this.state.formOpen, txOpen: this.state.txOpen, closeForm: this.closeForm, startTx: this.startTx, closeTx: this.closeTx, txDone: this.txDone, connect: this.connect,
-      yes: true, two: 2, three: 3, five: 5, seven: 7,
+      yes: true, no: false, two: 2, three: 3, five: 5, seven: 7,
+      vtab, setVtab: (v) => { if (v) this.setState({ vtab: v }); }, isV: { tv: vtab === 'tv', mcm: vtab === 'mcm' }, cv, councilVotes: (cv.m1 ? 1 : 0) + (cv.m2 ? 1 : 0),
+      ctab, setCtab: (v) => { if (v) this.setState({ ctab: v }); }, cc, createdCount: (cc.mgp ? 2 : 0) + (cc.m1 ? 1 : 0) + (cc.m2 ? 1 : 0),
+      emptyVotes: { heading: 'No votes found', description: 'No votes found.', objectIllustration: { object: 'MAGNIFYING_GLASS' }, isStacked: false },
+      emptyCreated: { heading: 'No proposals found', description: 'This will show relevant proposals when available.', objectIllustration: { object: 'MAGNIFYING_GLASS' }, isStacked: false },
       breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: title }],
+      tomas: { address: '0xb8616ba616766bd8fbdc69ded1b02e41b482b98e', name: 'tomas.eth', link: '#nav:member:0xb8616ba616766bd8fbdc69ded1b02e41b482b98e' },
       nadia: { address: '0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', name: self ? 'You' : 'nadia.eth', link: '#nav:member:0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a' },
       dates: {
+        c2: now - 0.6 * day, c1: now - 36 * day, cm2: now + 6 * day + hour, cm1: now - 30 * day - hour,
         v8: now - 1.875 * day,
         v6: now - 5.875 * day,
         v5: now - 10.875 * day,

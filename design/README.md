@@ -15,7 +15,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 
 | Path | What it is |
 | --- | --- |
-| `canvas/*.dc.html` | Sixteen prototypes and the parts they are built from (125 files) |
+| `canvas/*.dc.html` | Sixteen prototypes and the parts they are built from (127 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
@@ -171,9 +171,15 @@ on a canvas", says what to do when a canvas's copy falls behind.
 - **DAO transactions** (`DaoTransactionDialog`) are plain rows; an execution opens its detail dialog, as in the app.
   Built from source; no screenshot was compared.
 - **DAO settings** (`DaoSettingsDialogs`): "+ Process", "Upgrade contracts" and "Uninstall process" open the app's
-  dialogs. Each sample DAO has one process, so uninstalling there says another process is needed first; the path with
-  a second process is on the `WorkspaceStates` frame. Meridian's OSx is shown one version behind so that the upgrade
-  list has two entries. Built from source; no screenshot was compared.
+  dialogs. Atlas and Northstar have one process, so uninstalling there says another process is needed first.
+  Meridian's OSx is shown one version behind so that the upgrade list has two entries. Built from source; no
+  screenshot was compared.
+- **Meridian's second process** (`DaoCouncilProcess`, `DaoCouncilProposal`): Meridian has a token voting process (MGP)
+  and a council multisig (MCM), so its pages show what the app shows with several processes: the toggles on the
+  proposals, members, dashboard and member pages, the dialog that asks which process a new proposal is for, and the
+  full "Uninstall process" path. The uninstall dialog lists only the other process; the app lists both (it excludes
+  by slug where the dialog compares ids). Not updated: the transactions page has no execution of the council, and the
+  council's two proposals are not in the workspace's lists. Built from source; no screenshot was compared.
 - **Permissions graph** (`PermissionsGraph`) pans, zooms, goes full screen and opens a panel for a node or an edge.
   The layout is fixed by hand, where the app computes it. The panel covers the zoom buttons on a phone, as in the app.
 - **Workspace states** (`WorkspaceStates`): a workspace or account that does not open, the banner of an account

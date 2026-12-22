@@ -95,8 +95,8 @@
 </x-import>
 </sc-if>
 <sc-if value="{{is.select}}" hint-placeholder-val="{{no}}">
-<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" size="lg" hidden-title="Select process" hidden-description="Select the governance process to use for creating the proposal.">
-  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select process" description="Select the governance process to use for creating the proposal." on-close="{{close}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" size="lg" hidden-title="{{pick.title}}" hidden-description="{{pick.description}}">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{pick.title}}" description="{{pick.description}}" on-close="{{close}}"></x-import>
   <x-import component-from-global-scope="GovUiKit.Dialog.Content">
     <div class="wsy-pick-list">
       <sc-for list="{{others}}" as="p" hint-placeholder-count="1">
@@ -120,17 +120,20 @@
 </sc-if>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"flow":{"editor":"enum","options":["","process","upgrade","uninstall","uninstall-other"],"default":"process"},"account":{"editor":"enum","options":["meridian","atlas","northstar"],"default":"meridian"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"onConnect":{"editor":null},"onClose":{"editor":null},"onNav":{"editor":null},"$preview":{"width":1440,"height":900}}'>
-// The dialogs behind the buttons of the DAO settings and process pages. PART of the three *DaoSettings and *DaoProcess pages; it draws
-// nothing while `flow` is empty. Sources (apps/app): modules/createDao/dialogs/createProcessDetailsDialog + shared wizardDetailsDialog,
-// modules/settings/dialogs/{updateDaoContractsListDialog,prepareDaoContractsUpdateDialog,uninstallPluginAlertDialog,
-// governanceProcessRequiredDialog,preparePluginUninstallationDialog}.
-// Props: flow, account, wallet, onConnect(), onClose(), onNav(target). Flows:
-//   process          "+ Process": what the wizard asks, then CreateProcessFlow.dc.html.
-//   upgrade          "Upgrade contracts": the list of updates, then the two transactions.
-//   uninstall        "Uninstall process" on a DAO with one process, as every mock DAO has: another process is needed first.
-//   uninstall-other  the same button on a DAO with a second process that can execute anything: confirm, select it, two transactions.
-//                    Only WorkspaceStates.dc.html shows it.
+<script type="text/x-dc" data-dc-script data-props='{"flow":{"editor":"enum","options":["","process","upgrade","uninstall","proposal"],"default":"process"},"account":{"editor":"enum","options":["meridian","atlas","northstar"],"default":"meridian"},"process":{"editor":"text","default":"mgp"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"onConnect":{"editor":null},"onClose":{"editor":null},"onNav":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// The dialogs behind the buttons of the DAO pages that start a proposal. PART of the *DaoSettings and *DaoProcess pages and, in
+// Meridian, of every page with a "+ Proposal" button; it draws nothing while `flow` is empty. Sources (apps/app):
+// modules/createDao/dialogs/createProcessDetailsDialog + shared wizardDetailsDialog, modules/governance/dialogs/selectPluginDialog,
+// modules/settings/components/updateDaoContracts, modules/settings/dialogs/{updateDaoContractsListDialog,
+// prepareDaoContractsUpdateDialog,uninstallPluginAlertDialog,governanceProcessRequiredDialog,preparePluginUninstallationDialog}.
+// Props: flow, account, process (the process of the page, for uninstall), wallet, onConnect(), onClose(), onNav(target).
+// A DAO with one process (Atlas, Northstar) skips every "select" step, as the app does. Meridian has two. Flows:
+//   proposal   "+ Proposal" with several processes: select the proposal type, then CreateProposalFlow.dc.html.
+//   process    "+ Process": what the wizard asks, select the process that will propose it, then CreateProcessFlow.dc.html.
+//   upgrade    "Upgrade contracts": select the process, the list of updates, then the two transactions.
+//   uninstall  "Uninstall process": with one process, another is needed first; with several, confirm, select another process,
+//              then the two transactions. The app lists the process being uninstalled too (it excludes by slug where the dialog
+//              compares ids); the prototype shows what the copy promises, the other processes only.
 // Without a wallet, the step that creates a proposal asks to connect one, as the app's guard does.
 const OSX = 'https://github.com/aragon/osx/releases/tag/v1.4.0', TV = 'https://github.com/aragon/token-voting-plugin/releases/tag/v1.5';
 const UPDATES = {
@@ -140,10 +143,17 @@ const UPDATES = {
   ],
   northstar: [{ name: 'NSP Token Holders', address: '0x65bcf0e7d2a74d45fe702135d19f954d59658f36', from: 'Token Voting v1.3', to: 'Token Voting v1.5', notes: TV }]
 };
-const PROCESS = { meridian: ['Meridian Token Voting', 'MGP'], atlas: ['Grants Council Multisig', 'AGC'], northstar: ['Northstar Staged Governance', 'NSP'] };
-// Only for uninstall-other: the second process of the sample DAO.
-const OTHER = { id: 'mcm', name: 'Meridian Council', key: 'mcm', description: 'Seven elected council members act on routine upkeep. Four approvals are required to execute.' };
-const FIRST = { process: 'intro', upgrade: 'updates', uninstall: 'required', 'uninstall-other': 'confirm' };
+// The processes of each DAO, token voting before multisig as the app sorts them.
+const PROCESSES = {
+  meridian: [
+    { id: 'mgp', name: 'Meridian Token Voting', key: 'MGP', description: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.' },
+    { id: 'mcm', name: 'Meridian Council', key: 'MCM', description: 'Five elected council members handle routine upkeep and urgent fixes. Three approvals are required to execute.' }
+  ],
+  atlas: [{ id: 'agc', name: 'Grants Council Multisig', key: 'AGC' }],
+  northstar: [{ id: 'nsp', name: 'Northstar Staged Governance', key: 'NSP' }]
+};
+const PROPOSAL_COPY = { title: 'Create proposal', description: 'Select the proposal type you want to create.' };
+const PROCESS_COPY = { title: 'Select process', description: 'Select the governance process to use for creating the proposal.' };
 class Component extends DCLogic {
   state = { step: '', picked: '' };
   componentDidUpdate(prev) { if (prev.flow !== this.props.flow) this.setState({ step: '', picked: '' }); }
@@ -152,9 +162,21 @@ class Component extends DCLogic {
   guard = (go) => { if (this.props.wallet === 'connected') go(); else if (typeof this.props.onConnect === 'function') this.props.onConnect(); };
   to = (step) => () => this.setState({ step });
   done = () => { this.close(); if (typeof this.props.onNav === 'function') this.props.onNav('proposals'); };
+  processes() { return PROCESSES[this.props.account] || PROCESSES.meridian; }
+  // The process of the page: the one "Uninstall process" is about.
+  own() { const all = this.processes(); return all.find((p) => p.id === String(this.props.process || '').toLowerCase()) || all[0]; }
+  first() {
+    const many = this.processes().length > 1, flow = this.props.flow;
+    if (flow === 'process') return 'intro';
+    if (flow === 'proposal') return 'select';
+    if (flow === 'upgrade') return many ? 'select' : 'updates';
+    if (flow === 'uninstall') return many ? 'confirm' : 'required';
+    return '';
+  }
   transaction(step) {
-    const [name, key] = PROCESS[this.props.account] || PROCESS.meridian, second = step === 'tx2', upgrade = this.props.flow === 'upgrade';
-    const label = name + ' (' + key + ')', other = OTHER.name + ' (' + OTHER.key.toUpperCase() + ')';
+    const own = this.own(), second = step === 'tx2', upgrade = this.props.flow === 'upgrade';
+    const picked = this.processes().find((p) => p.id === this.state.picked) || own;
+    const label = own.name + ' (' + own.key + ')', other = picked.name + ' (' + picked.key + ')';
     const info = (title) => ({ title, current: second ? 2 : 1, total: 2 });
     const base = { steps: second ? ['Pin data on IPFS'] : [], auto: !second, done: second ? this.done : this.to('tx2') };
     if (upgrade) return {
@@ -169,22 +191,27 @@ class Component extends DCLogic {
     };
   }
   renderVals() {
-    const p = this.props, s = this.state, connected = p.wallet === 'connected', step = p.flow ? s.step || FIRST[p.flow] || '' : '';
+    const p = this.props, s = this.state, connected = p.wallet === 'connected', flow = p.flow, step = flow ? s.step || this.first() : '';
     const is = {}; ['intro', 'updates', 'required', 'confirm', 'select'].forEach((k) => { is[k] = step === k; });
     is.tx = step === 'tx1' || step === 'tx2';
-    const [name, key] = PROCESS[p.account] || PROCESS.meridian, wizard = 'CreateProcessFlow.dc.html';
+    const all = this.processes(), many = all.length > 1, own = this.own();
+    const wizard = 'CreateProcessFlow.dc.html', proposalWizard = 'CreateProposalFlow.dc.html';
     const connect = () => this.guard(() => {});
+    // What the selection leads to: a wizard (a link) or the next step of the flow.
+    const after = flow === 'proposal' ? { href: proposalWizard } : flow === 'process' ? { href: wizard } : { onClick: this.to(flow === 'upgrade' ? 'updates' : 'tx1') };
+    const next = !s.picked ? {} : connected ? after : { onClick: connect };
     return {
       yes: true, no: false, is, close: this.close, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); },
       // The wallet window opens on top of these dialogs and is not a kit dialog: using it must not close them.
       outside: (e) => { if (document.querySelector('.wc-scrim')) e.preventDefault(); },
-      startHref: connected ? wizard : undefined, start: connected ? undefined : connect,
+      startHref: connected && !many ? wizard : undefined, start: many ? this.to('select') : connected ? undefined : connect,
       updates: UPDATES[p.account] || UPDATES.meridian,
       propose: { label: 'Propose', onClick: () => this.guard(this.to('tx1')) }, cancel: { label: 'Cancel', onClick: this.close },
       usersArt: { object: 'USERS' }, createProcess: { label: 'Create governance process', ...(connected ? { href: wizard } : { onClick: connect }) },
-      confirmTitle: 'Uninstall ' + name + ' (' + key + ') process', selectAction: { label: 'Select process', onClick: this.to('select') },
-      others: [{ ...OTHER, cls: 'wsy-pick wsy-pick--process' + (s.picked ? ' wsy-pick--active' : ''), pick: () => this.setState({ picked: OTHER.id }) }],
-      pickPrimary: { label: 'Create proposal', disabled: !s.picked, onClick: () => this.guard(this.to('tx1')) },
+      confirmTitle: 'Uninstall ' + own.name + ' (' + own.key + ') process', selectAction: { label: 'Select process', onClick: this.to('select') },
+      pick: flow === 'process' ? PROCESS_COPY : PROPOSAL_COPY,
+      others: all.filter((x) => flow !== 'uninstall' || x.id !== own.id).map((x) => ({ ...x, cls: 'wsy-pick wsy-pick--process' + (s.picked === x.id ? ' wsy-pick--active' : ''), pick: () => this.setState({ picked: x.id }) })),
+      pickPrimary: { label: 'Create proposal', disabled: !s.picked, ...next },
       tx: is.tx ? this.transaction(step) : {}
     };
   }

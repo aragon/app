@@ -151,15 +151,18 @@ const plugin = (id, label, address, version) => ({ ...osx, id, label, address, t
 const GRAPHS = {
   meridian: {
     nodes: [
-      { ...daoNode('Meridian DAO', '0xc8c322384903ee8f11f511b71d0504237886bcde', 'assets/mock/avatar/meridian.svg'), x: 270, y: 0, hx: 0 },
+      { ...daoNode('Meridian DAO', '0xc8c322384903ee8f11f511b71d0504237886bcde', 'assets/mock/avatar/meridian.svg'), x: 368, y: 0, hx: 0 },
       { ...actor, id: 'token', label: 'Meridian (MRD)', address: '0xc6cf3058f8fd5eb7074109b3b531364a4af59dae', detail: 'Meridian (MRD)', x: 0, row: 1 },
-      { ...plugin('process', 'Meridian Token Voting', '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', 'Token Voting v1.3'), x: 368, row: 1, hx: 0 }
+      { ...plugin('process', 'Meridian Token Voting', '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', 'Token Voting v1.3'), x: 368, row: 1, hx: -184 },
+      { ...plugin('council', 'Meridian Council', '0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41', 'Multisig v1.3'), x: 736, row: 1, hx: 184 }
     ],
     groups: [
       { who: 'dao', where: 'dao', names: DAO_SELF },
       { who: 'dao', where: 'token', names: ['MINT'], x: 0 },
       { who: 'dao', where: 'process', names: ['UPDATE_VOTING_SETTINGS', 'UPGRADE_PLUGIN', 'SET_TARGET_CONFIG', 'SET_METADATA'], x: 270 },
-      { who: 'process', where: 'dao', names: ['EXECUTE'], x: 467, hx: 0 }
+      { who: 'process', where: 'dao', names: ['EXECUTE'], x: 467, hx: -184 },
+      { who: 'dao', where: 'council', names: ['UPDATE_MULTISIG_SETTINGS', 'UPGRADE_PLUGIN', 'SET_TARGET_CONFIG', 'SET_METADATA'], x: 638 },
+      { who: 'council', where: 'dao', names: ['EXECUTE'], x: 835, hx: 184 }
     ]
   },
   atlas: {

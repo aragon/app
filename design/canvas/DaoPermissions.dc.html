@@ -100,6 +100,36 @@ body{margin:0}
                     </div>
                   </x-import>
                 </x-import>
+                <div class="perm-card">
+                  <p class="perm-card__name">EXECUTE_PERMISSION</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x5e4b9a2d-0xc8c32238-EXECUTE_PERMISSION" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Meridian Council</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <span class="perm-name">EXECUTE_PERMISSION</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="perm-detail">
+                      <p class="perm-detail__heading">Details</p>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                      </x-import>
+                    </div>
+                  </x-import>
+                </x-import>
                 </x-import>
                 </sc-if>
                 <sc-if value="{{showDao}}" hint-placeholder-val="{{no}}">
@@ -127,6 +157,36 @@ body{margin:0}
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
                       <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Token Voting v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda" href="https://etherscan.io/address/0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                      </x-import>
+                    </div>
+                  </x-import>
+                </x-import>
+                <div class="perm-card">
+                  <p class="perm-card__name">EXECUTE_PERMISSION</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x5e4b9a2d-0xc8c32238-EXECUTE_PERMISSION" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Meridian Council</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <span class="perm-name">EXECUTE_PERMISSION</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="perm-detail">
+                      <p class="perm-detail__heading">Details</p>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
                       <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
                       <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
@@ -434,6 +494,126 @@ body{margin:0}
                     </div>
                   </x-import>
                 </x-import>
+                <div class="perm-card">
+                  <p class="perm-card__name">UPDATE_MULTISIG_SETTINGS_PERMISSION</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_MULTISIG_SETTINGS_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad"></x-import></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xc8c32238-0x5e4b9a2d-UPDATE_MULTISIG_SETTINGS_PERMISSION" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Meridian Council</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <span class="perm-name">UPDATE_MULTISIG_SETTINGS_PERMISSION</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="perm-detail">
+                      <p class="perm-detail__heading">Details</p>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_MULTISIG_SETTINGS_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad"></x-import></x-import></div>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                      </x-import>
+                    </div>
+                  </x-import>
+                </x-import>
+                <div class="perm-card">
+                  <p class="perm-card__name">UPGRADE_PLUGIN_PERMISSION</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_PLUGIN_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5"></x-import></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xc8c32238-0x5e4b9a2d-UPGRADE_PLUGIN_PERMISSION" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Meridian Council</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <span class="perm-name">UPGRADE_PLUGIN_PERMISSION</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="perm-detail">
+                      <p class="perm-detail__heading">Details</p>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_PLUGIN_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5"></x-import></x-import></div>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                      </x-import>
+                    </div>
+                  </x-import>
+                </x-import>
+                <div class="perm-card">
+                  <p class="perm-card__name">SET_TARGET_CONFIG_PERMISSION</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TARGET_CONFIG_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7"></x-import></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xc8c32238-0x5e4b9a2d-SET_TARGET_CONFIG_PERMISSION" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Meridian Council</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <span class="perm-name">SET_TARGET_CONFIG_PERMISSION</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="perm-detail">
+                      <p class="perm-detail__heading">Details</p>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TARGET_CONFIG_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7"></x-import></x-import></div>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                      </x-import>
+                    </div>
+                  </x-import>
+                </x-import>
+                <div class="perm-card">
+                  <p class="perm-card__name">SET_METADATA_PERMISSION</p>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
+                    <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                  </x-import>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xc8c32238-0x5e4b9a2d-SET_METADATA_PERMISSION" class-name="perm-acc">
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
+                    <div class="perm-row">
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Meridian Council</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <span class="perm-name">SET_METADATA_PERMISSION</span>
+                      <span class="perm-condition">-</span>
+                    </div>
+                  </x-import>
+                  <x-import component-from-global-scope="GovUiKit.Accordion.ItemContent">
+                    <div class="perm-detail">
+                      <p class="perm-detail__heading">Details</p>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Meridian DAO"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xc8c322384903ee8f11f511b71d0504237886bcde" href="https://etherscan.io/address/0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
+                      <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
+                      </x-import>
+                    </div>
+                  </x-import>
+                </x-import>
                 </x-import>
                 </sc-if>
               </div>
@@ -454,13 +634,13 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":null},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
 // DAO permissions page (apps/app: modules/permissions/pages/daoPermissionsPage/daoPermissionsPageClient.tsx).
 // Lifted from Permissions / PermissionsWithDaoGrants / PermissionsGraph. State in the part: view (list | graph) and
-// "Hide permissions granted to DAO" (on = the single Token Voting grant, off = all grants). The graph is the
+// "Hide permissions granted to DAO" (on = the EXECUTE grants of the two processes, off = all grants). The graph is the
 // part PermissionsGraph, which follows the filter.
 // Props: on-nav, wallet, on-connect (the page needs neither the wallet nor navigation, links use href="#nav:<target>").
 class Component extends DCLogic {
   state = { view: 'list', hideDao: true, expanded: [] };
   // row keys of each list (the app keys a row by who + where + permission): the filter decides which are visible
-  rowKeys = {"hide": ["0xa147f2ed-0xc8c32238-EXECUTE_PERMISSION"], "all": ["0xa147f2ed-0xc8c32238-EXECUTE_PERMISSION", "0xc8c32238-0xc8c32238-ROOT_PERMISSION", "0xc8c32238-0xc8c32238-UPGRADE_DAO_PERMISSION", "0xc8c32238-0xc8c32238-SET_METADATA_PERMISSION", "0xc8c32238-0xc8c32238-REGISTER_STANDARD_CALLBACK_PERMISSION", "0xc8c32238-0xc8c32238-SET_TRUSTED_FORWARDER_PERMISSION", "0xc8c32238-0xc6cf3058-MINT_PERMISSION", "0xc8c32238-0xa147f2ed-UPDATE_VOTING_SETTINGS_PERMISSION", "0xc8c32238-0xa147f2ed-UPGRADE_PLUGIN_PERMISSION", "0xc8c32238-0xa147f2ed-SET_TARGET_CONFIG_PERMISSION", "0xc8c32238-0xa147f2ed-SET_METADATA_PERMISSION"]};
+  rowKeys = {"hide": ["0xa147f2ed-0xc8c32238-EXECUTE_PERMISSION", "0x5e4b9a2d-0xc8c32238-EXECUTE_PERMISSION"], "all": ["0xa147f2ed-0xc8c32238-EXECUTE_PERMISSION", "0x5e4b9a2d-0xc8c32238-EXECUTE_PERMISSION", "0xc8c32238-0xc8c32238-ROOT_PERMISSION", "0xc8c32238-0xc8c32238-UPGRADE_DAO_PERMISSION", "0xc8c32238-0xc8c32238-SET_METADATA_PERMISSION", "0xc8c32238-0xc8c32238-REGISTER_STANDARD_CALLBACK_PERMISSION", "0xc8c32238-0xc8c32238-SET_TRUSTED_FORWARDER_PERMISSION", "0xc8c32238-0xc6cf3058-MINT_PERMISSION", "0xc8c32238-0xa147f2ed-UPDATE_VOTING_SETTINGS_PERMISSION", "0xc8c32238-0xa147f2ed-UPGRADE_PLUGIN_PERMISSION", "0xc8c32238-0xa147f2ed-SET_TARGET_CONFIG_PERMISSION", "0xc8c32238-0xa147f2ed-SET_METADATA_PERMISSION", "0xc8c32238-0x5e4b9a2d-UPDATE_MULTISIG_SETTINGS_PERMISSION", "0xc8c32238-0x5e4b9a2d-UPGRADE_PLUGIN_PERMISSION", "0xc8c32238-0x5e4b9a2d-SET_TARGET_CONFIG_PERMISSION", "0xc8c32238-0x5e4b9a2d-SET_METADATA_PERMISSION"]};
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;

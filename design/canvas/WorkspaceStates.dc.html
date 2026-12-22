@@ -66,28 +66,21 @@
         </div>
       </section>
     </sc-for>
-    <section class="states-page__group">
-      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">One flow the sample DAOs cannot reach: uninstalling a process</x-import>
-      <p class="type-body text-surface-secondary">Each sample DAO has one process, so "Uninstall process" there says another is needed first. With a second process that can execute anything, the app asks to confirm, to select that process, and then for two transactions.</p>
-      <div><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" on-click="{{openUninstall}}">Uninstall process</x-import></div>
-    </section>
   </div>
 </div>
-<dc-import name="DaoSettingsDialogs" account="meridian" flow="{{flow}}" wallet="connected" on-close="{{closeFlow}}" on-nav="{{closeFlow}}" hint-size="1px,1px"></dc-import>
 <dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
-// The empty and error states of the workspace, and one flow of the DAO settings, that the sample data never reaches: a reference sheet,
+// The empty and error states of the workspace that the sample data never reaches: a reference sheet,
 // not a screen of the app.
 // Sources (apps/app): modules/workspace/components/{workspaceGate,workspaceAccountStateCard,workspaceExternalAccountBanner} with
 // shared/components/banner, the empty and error states of the workspace lists (workspaceAssetList, workspaceMemberList,
-// workspaceTransactionList, workspaceProposalList, workspaceTodoList), pages/workspaceEntryPage, and
-// modules/settings/dialogs/uninstallPluginAlertDialog (through DaoSettingsDialogs, flow uninstall-other). Copy: en.json app.workspace.*.
+// workspaceTransactionList, workspaceProposalList, workspaceTodoList) and pages/workspaceEntryPage. Copy: en.json app.workspace.*.
 const ACCOUNT = 'Harbor Treasury', WORKSPACE = 'Meridian Ecosystem';
 const none = () => undefined;
 class Component extends DCLogic {
-  state = { added: false, adding: false, fail: false, failed: false, flow: '' };
+  state = { added: false, adding: false, fail: false, failed: false };
   componentWillUnmount() { clearTimeout(this.timer); }
   // "Add to this workspace": the banner goes once the account is in the workspace, or says the account could not be added.
   add = () => { this.setState({ adding: true }); this.timer = setTimeout(() => this.setState((s) => (s.fail ? { adding: false, failed: true } : { adding: false, added: true })), 900); };
@@ -97,23 +90,23 @@ class Component extends DCLogic {
     const page = (when, heading, description, object, more) => ({ ...card(when, heading, description, object, more), isCard: false, isPage: true });
     const list = (name, empty, error) => [card(name + ', nothing yet', ...empty), card(name + ', failed to load', ...error)];
     return {
-      yes: true, no: false, one: 1, flow: s.flow, closeFlow: () => this.setState({ flow: '' }), openUninstall: () => this.setState({ flow: 'uninstall-other' }),
+      yes: true, no: false, one: 1, 
       showBanner: !s.added, adding: s.adding, add: this.add,
       bannerText: s.failed ? 'The account could not be added to the workspace. Please try again.' : ACCOUNT + " isn't part of " + WORKSPACE + '.',
       failLabel: s.fail ? 'Adding fails: on' : 'Adding fails: off', toggleFail: () => this.setState((x) => ({ fail: !x.fail })),
       resetBanner: () => this.setState({ added: false, failed: false }),
       groups: [
-        { title: 'A workspace that does not open', note: 'These take the whole page. The sidebar then has no navigation.', cards: [
+        { title: 'Full page: a workspace that does not open', note: 'These replace the whole page, so the app draws them straight on the page background, with no card. The sidebar then has no navigation.', cards: [
           page('The link names a workspace this browser does not have', 'Workspace not found', "This workspace isn't on this device. Workspaces are saved in the browser they were created in, so a link from someone else or another device won't open here.", 'NOT_FOUND', { primary: { label: 'Go to my workspaces', href: 'Workspace.dc.html' }, secondary: { label: 'Add workspace', onClick: none } }),
           page('The workspace could not be read', 'Workspace failed to load', 'Something went wrong while loading the workspace. Please try again later.', 'WARNING', { primary: { label: 'Explore DAOs', href: 'Explore.dc.html' }, secondary: { label: 'Report issue', href: 'https://aragonassociation.atlassian.net/servicedesk/customer/portal/3', target: '_blank' } }),
           page('Opening the default workspace failed', 'Workspace failed to open', 'Something went wrong while opening your workspace. Please try again later.', 'WARNING', { primary: { label: 'Explore DAOs', href: 'Explore.dc.html' }, secondary: { label: 'Report issue', href: 'https://aragonassociation.atlassian.net/servicedesk/customer/portal/3', target: '_blank' } })
         ] },
-        { title: 'An account that can not be shown', note: 'On the assets, transactions and proposals pages of an account the workspace does not hold, in place of the content.', cards: [
+        { title: 'Inside a page: an account that can not be shown', note: 'On the assets, transactions and proposals pages of an account the workspace does not hold. The page keeps its header and sidebar, and the message takes the place of the content, in a card.', cards: [
           card('The address is neither a DAO nor a Safe', 'Account not found', 'This address is neither a DAO nor a Safe on this network.', 'NOT_FOUND', { cls: 'states-card', primary: { label: 'Go to all accounts', href: 'Workspace.dc.html' } }),
           card('The lookup did not answer', "Couldn't verify this account", "We couldn't verify this account right now. Please try again in a moment.", 'WARNING', { cls: 'states-card' }),
           card('Anything else', 'This account could not be loaded', 'This account could not be loaded. Please try again later or open another account.', 'WARNING', { cls: 'states-card' })
         ] },
-        { title: 'Lists with nothing in them, or that fail', note: 'The lists of the all-accounts pages.', cards: [
+        { title: 'Inside a list: nothing in it, or it fails', note: 'The lists of the all-accounts pages. The message sits where the rows would be, in a card.', cards: [
           ...list('Assets', ['No assets', 'This will show the assets of every account in this workspace when available.', 'WALLET'], ['Unable to load assets', 'The assets of this workspace could not be loaded.', 'WARNING']),
           card('Assets, some accounts could not be read', 'Assets could not be loaded', 'Some accounts could not be read, so their assets are missing from this list. Try again in a moment.', 'WARNING'),
           ...list('Transactions', ['No transactions found', 'This will show the transactions of every account in this workspace when available.', 'SMART_CONTRACT'], ['Error loading transactions', 'There was an error loading the transactions. Try again later.', 'WARNING']),

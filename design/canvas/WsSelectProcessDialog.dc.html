@@ -47,7 +47,7 @@
 // (dimmed, "Not eligible, View requirements") is not drawn. Without a wallet "Create proposal" asks to connect one, as the app's guard does.
 // "Create proposal" always opens Meridian's wizard: no wizard is drawn for the processes of the other two DAOs.
 const PROCESSES = {
-  meridian: [{ id: 'mgp', name: 'Meridian Token Voting', key: 'mgp', description: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.' }],
+  meridian: [{ id: 'mgp', name: 'Meridian Token Voting', key: 'mgp', description: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.' }, { id: 'mcm', name: 'Meridian Council', key: 'mcm', description: 'Five elected council members handle routine upkeep and urgent fixes. Three approvals are required to execute.' }],
   atlas: [{ id: 'agc', name: 'Grants Council Multisig', key: 'agc', description: 'Five elected council members approve grant disbursements. Three approvals are required to execute.' }],
   northstar: [{ id: 'nsp', name: 'Northstar Staged Governance', key: 'nsp', description: 'Proposals are approved by the Council Safe or the Core Team, then pass a 7-day community veto window in which NSP holders or the Security Guardian can block them.' }],
 };
