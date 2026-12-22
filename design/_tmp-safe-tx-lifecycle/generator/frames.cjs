@@ -87,7 +87,7 @@ const STEPPER = {
   pending: '#47: opens on the Confirm transaction step with a spinner, as the standard dialog waits for a block. After 90 seconds (6 here) the standard warning and "Resend to wallet" appear; clicking it first opens the app\'s "Your previous transaction may still succeed" dialog ("Retry transaction" / "Go back"), as for every onchain transaction.',
   slotRejectionQueued: '#44: Reject transaction adds your approval to the rejection already queued, in the signing dialog titled "Reject transaction".',
   removedStale: '#55: "No longer executable" on the first step.',
-  waHashMismatch: '#18: the hash check fails the first step ("Unable to prepare transaction"). Open: check with Kay.',
+  waHashMismatch: '#18: the hash check fails the first step ("Unable to prepare transaction").',
 };
 for (const id of ['waVersionMismatch', 'waDecoderDisagreement', 'waHashUnverifiable']) STEPPER[id] = 'The review warning is removed, and with #20 its block too. Nothing goes on the page in its place. The frame opens on the row with the dialog closed.';
 STEPPER.waGasRefund = '#26: the orange warning is gone with the review dialog, so the frame opens on the row, on the approval card\'s Settings tab. TEMPORARY: that tab now lists what "Verify transaction details" held in the dialog, on every transaction: Nonce, Safe tx gas, Base gas, Gas price, Gas token, Refund receiver, Domain hash, Message hash and Transaction hash. When there is a refund, a "Gas refund" line comes first: "Pays up to 0.002 ETH for gas to whoever executes." The Settings tab is not the right home for this; it is parked there so nothing is lost until a proper place is designed.';

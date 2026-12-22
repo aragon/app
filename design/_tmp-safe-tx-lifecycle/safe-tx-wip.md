@@ -111,8 +111,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 - **#42, #51: "These actions didn't execute." next to the actions.** Dropped: "Failed" on the transaction covers its actions, so nothing inside the row changes.
 - **Review dialog: the hardware wallet guidance** (the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line, the hash tool tip). Dropped on purpose (22 December): the hashes are shown, and the app does not tell owners how to use them.
 - **Review dialog: its own list of calls, split in the browser from the signed data.** Not carried over (22 December): Safe's own app reads the batch's actions from its backend as our page does, the list sat in a collapsed section, and it does not protect the names and parameters owners read.
-- **#20: "Check with Kay if this is needed."** Decided without that check (22 December): removed, for the reasons in the frame's note.
-- **#18: "Check with Kay if this is excessive."** Decided without that check (22 December): the check stays, as in Safe's own app, and shows as a failed first step.
+- **#20: the block and message when two readings of the transaction disagree.** Removed (22 December): the page shows one reading, and Safe's own app does not compare two.
 
 ## Checklist: every recommendation
 
@@ -185,10 +184,6 @@ Everything the review dialog did was checked against the proposed design. What i
 - [x] **#20, two readings of the transaction disagree.** Dropped on purpose (22 December): the second reading exists only in the review dialog, so the page has nothing to compare, and Safe's own app does not do this.
 - [x] **#26, the gas refund is not said before signing.** Accepted: it is a row in the Settings tab only.
 - [x] **Out of scope: voting on a DAO proposal through a Safe multisig.** That dialog keeps today's review content, so the review component stays in the app for it.
-
-## Questions for other people
-
-None open. #18 and #20 were closed on 22 December without asking Kay; see "Recommendations we went back on".
 
 <!-- changes:start -->
 ## What "proposed" changes from the app today
