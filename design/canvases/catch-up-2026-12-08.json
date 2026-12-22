@@ -1,0 +1,185 @@
+{
+    "canvas": "https://claude.ai/artifact/M75CZ9Ux2vxHXstHFGK2Gx",
+    "canvasVersion": "1797960297-704f",
+    "base": "main",
+    "sourceCommit": "5d2ddfa22015ccba824323bb9a861515216f7ac3",
+    "appCommit": "9a0291c20e2034a9b60a87e43e2e4274405cd6a4",
+    "kit": {
+        "artifact": "https://claude.ai/artifact/XkBmSpR3iXii2onniUDV5x",
+        "folder": "aragon-gov-ui-kit",
+        "files": [
+            "components/bundle.css",
+            "components/bundle.js",
+            "components/index.d.ts",
+            "components/lib/react-hook-form.js",
+            "fonts/Manrope-Regular.ttf",
+            "fonts/Manrope-SemiBold.ttf",
+            "tokens.css",
+            "tokens.json"
+        ]
+    },
+    "assets": {
+        "assets/google.svg": {
+            "url": "/_blob/de62978c35ca225dd0b5c4938ffd6040",
+            "sha256": "c290edef444bb9d82eb614c98b21bcec8d59a07d0022288f235335e7c815a198"
+        },
+        "assets/landing/workspace-preview-desktop.jpg": {
+            "url": "/_blob/e754aba55c9064e70a48d479dc3701de",
+            "sha256": "27a26b2c79861b6e42553399f417e906060f05e776de1a400d2305911bc4a78f"
+        },
+        "assets/landing/workspace-preview-mobile.jpg": {
+            "url": "/_blob/c8c5b65694caab77175b59e774b85051",
+            "sha256": "23d3c57490ef8505ce43cfbdba1ff1cdee9e4cedc301900488c38ad0bf1fc8ee"
+        },
+        "assets/mock/avatar/atlas.svg": {
+            "url": "/_blob/a386640248610a66c1826117cdc47434",
+            "sha256": "c53516c2bbd2acee1d7e1379932a0ed65e4dded61fd4dae4850db0c42b12bf1a"
+        },
+        "assets/mock/avatar/greenfield.svg": {
+            "url": "/_blob/05f6fa6ad0464c7788159f27aa3ba3d4",
+            "sha256": "40c2fd9dfc50fe04b11e29e55a4a3150ec751e7ca5502eeee1b4ed1132d7c7df"
+        },
+        "assets/mock/avatar/harbor.svg": {
+            "url": "/_blob/19faf5eb30141eb1d7b81b17d318969c",
+            "sha256": "e3f6e52fe1b680c605aae527385a6647b867b5f6b3ff213879e237eb14a1fc58"
+        },
+        "assets/mock/avatar/lido.svg": {
+            "url": "/_blob/8423a662f769cfed79ac8fa29dd9c56f",
+            "sha256": "6cb25304d0a1d2551227cf47968d280cde3e26efddea027f46c34437e6bdd947"
+        },
+        "assets/mock/avatar/meridian.svg": {
+            "url": "/_blob/a80a8eb6020164149b8a4a3ecf9d3c2f",
+            "sha256": "e706b1e54dfc3857857c2916b901e87d891566c3ca9a16e44726bd1bca26ae07"
+        },
+        "assets/mock/avatar/nexus.svg": {
+            "url": "/_blob/397fee773c83121b06e6bf1a4e39807b",
+            "sha256": "135e9485a2a7f1b006aca03e63d69daf1cd981d61bdd99727f1ae7c5c3b488e7"
+        },
+        "assets/mock/avatar/northstar.svg": {
+            "url": "/_blob/42f48a2ab5b8b3c9ee77442a49a70c14",
+            "sha256": "a812f0a7e21f5479f4c3967bd255659a757cbcc8f9a40c54ed7f67af0ebadc7f"
+        },
+        "assets/mock/avatar/orbit.svg": {
+            "url": "/_blob/93041c358bc56a14170da73498e9b365",
+            "sha256": "419de4a6586971513bffd66e91d96ce2643edb682e913ac66abb9dc473270661"
+        },
+        "assets/mock/avatar/polygon-village.svg": {
+            "url": "/_blob/e34a22cdfac40cac3e8183194745779b",
+            "sha256": "67eaddb4af023af434b36eb87213995c7dbb9644ba680902daa5c10a65d6dff7"
+        },
+        "assets/mock/avatar/solace.svg": {
+            "url": "/_blob/e75e4b06a945d8e78d2ee4b7a72ea6cb",
+            "sha256": "f08d7f8be1d87c0ec47bd6c89a80343d6b09363ce2eace70a99dec4f6b373415"
+        },
+        "assets/mock/token/dai.svg": {
+            "url": "/_blob/3633fafa45b845e276519c69cd3ed00a",
+            "sha256": "928c29056aedbf72e0e4270b9f7e95db1e75fc3eaa702fc076f9181acbfcca4b"
+        },
+        "assets/mock/token/eth.svg": {
+            "url": "/_blob/250dea599482f2ef9791b3cc5cee755e",
+            "sha256": "20079b9f60b56832eb139d0f9689765d658fb010830e53675b9d6b2e67378e0e"
+        },
+        "assets/mock/token/mrd.svg": {
+            "url": "/_blob/eaa84673f050460fbdc645054674ba5f",
+            "sha256": "07c35f5de6f47aeb12aa5baeaf4124f6a5ea298ede2043092e9c87aac574134b"
+        },
+        "assets/mock/token/nsp.svg": {
+            "url": "/_blob/d3b665ba9859f63354dbba202360a97c",
+            "sha256": "bbace8b1e2384a7d8ec9c54590f10e2ff72988329d07ca1943baa49fb5acc2ad"
+        },
+        "assets/mock/token/usdc.svg": {
+            "url": "/_blob/16a17b07c087c06e091b388f76f6469f",
+            "sha256": "99f2456c8b18bece286e8c55fa395c6a7c7854c20a13849424238023d064b807"
+        },
+        "assets/mock/token/weth.svg": {
+            "url": "/_blob/c89f740ccd7b09d043029dee8e7f0c14",
+            "sha256": "e5a506c1ee289e99c9b64d99cceee93d2bacd3840d9e2cda89b5808920f9c52e"
+        },
+        "assets/net_bg.svg": {
+            "url": "/_blob/cfaed63adaa078adcbfbad65bf68748a",
+            "sha256": "4d397843bc268478434d6f9b6d65720ef0745304d9762e72a3c4e7b0dbd0f6dd"
+        },
+        "assets/networks/arbitrum.svg": {
+            "url": "/_blob/c93617d6ad88617c85851cc6a1a68e12",
+            "sha256": "aa503c2b5318494157bee5dccf26632932d8571a111981cfd484785d90320920"
+        },
+        "assets/networks/avalanche.svg": {
+            "url": "/_blob/b16933cf1f1d68e3c3382cb207b92e5b",
+            "sha256": "75436a46bc587f7bcf037ba6e1df3d409cae5e24ce9a59458f412501ebcc25ea"
+        },
+        "assets/networks/base_sepolia.svg": {
+            "url": "/_blob/656cf5982792a9d3c571206c0239c805",
+            "sha256": "03c2a764222cb9a64ee154c6f7f5f305648d52a45ab36d53e42bf7fcd39625ba"
+        },
+        "assets/networks/base.svg": {
+            "url": "/_blob/4e145bea32987ad893243aeb342111a1",
+            "sha256": "ed0e3769159d82c07c6e18a8e3c9d416dfb52e1e948afefe4f21c1be0ecfc3f4"
+        },
+        "assets/networks/bnb_testnet.svg": {
+            "url": "/_blob/871a75260c5e76cdcc7a9063dbfdc522",
+            "sha256": "50aa96fe0927b8631bde4c0bdd52693b55ed9381e395d45f8db561f34b281829"
+        },
+        "assets/networks/bnb.svg": {
+            "url": "/_blob/4e54739ed286f518f3aa5d898baf7d2e",
+            "sha256": "d068cbf5169368d3e27992d205e7891f2a376908fb6d6f5edbacf11a3f058c61"
+        },
+        "assets/networks/chiliz.svg": {
+            "url": "/_blob/173b6cfb7d3e97397b40f360ad8a20f3",
+            "sha256": "d21c21b366df0f9dab00aec365cb8f99bdd6bb07a123f400d63eb1cb2d3c39c3"
+        },
+        "assets/networks/citrea.svg": {
+            "url": "/_blob/3446a05b0bd4973605dad6b180132266",
+            "sha256": "42286b0ea9351de3e18be264eadc65c2db9520fd3f2dddbbf0c5a5b1c3180efb"
+        },
+        "assets/networks/ethereum.svg": {
+            "url": "/_blob/9f56f81d72b41cf8b68623d3f6c5ac72",
+            "sha256": "2a5afd8d7ae8dda54abf5e9cb54768261325321f0d7a6638ca298a2af994cc3e"
+        },
+        "assets/networks/hemi.svg": {
+            "url": "/_blob/8223633c624d80f0461071e5d74b38ca",
+            "sha256": "8eb0d8c02b4cb95018af48b172cb194403ee68e27fc7ca9aafb70d5b29cb3197"
+        },
+        "assets/networks/hoodi.svg": {
+            "url": "/_blob/43769d8935dbba6e95dc99bcda95b1e8",
+            "sha256": "288111c0254331c06d7d65a1cc8ef410a476b63c0a620458f22522b50508c1cc"
+        },
+        "assets/networks/katana.svg": {
+            "url": "/_blob/161fdfb511cb8305bc9961c7835c880e",
+            "sha256": "4716e7b5ba39a45d9d4670bf1fbaa1c2e62fcae66674f36994ada01eb0cf5839"
+        },
+        "assets/networks/monad.svg": {
+            "url": "/_blob/29c50f2881e6c617dccc738627d8a71f",
+            "sha256": "0ea2a1ed975a7247720855760f6677ac41220bae33286eec6f2116a9e4fb324b"
+        },
+        "assets/networks/optimism.svg": {
+            "url": "/_blob/4f5eb31d96bbe6caa919e60075b92643",
+            "sha256": "e8e723342ac2ba34ed7b6375f24418f1c503cea659debe42535b1162976ce52f"
+        },
+        "assets/networks/polygon_amoy.svg": {
+            "url": "/_blob/24f9c7ffbca46af3571b2b41bc5f001e",
+            "sha256": "ee20c1c8278f4d7ffd7f11a8072694a5ddf0ab169c5989f5b19638a20ec7e396"
+        },
+        "assets/networks/polygon.svg": {
+            "url": "/_blob/6fdb42abe40d60928403de888a7cf247",
+            "sha256": "f839a5ab5d8e401be89bc4d283156001c09f489bf7419da3c34e209569943cdf"
+        },
+        "assets/networks/robinhood.svg": {
+            "url": "/_blob/2fec4ba41f86954074b479405d851080",
+            "sha256": "0f5e8b52db41ea6c94d6fec334aa4bf991819baf2ec41206ecb21399e736b2f7"
+        },
+        "assets/networks/sepolia.svg": {
+            "url": "/_blob/11a50d765c8f630a7623f70e1be2270c",
+            "sha256": "47834b1446fcb8aba185f283a2fa37475ceda6fb5cbbc2153c863aa12222765b"
+        },
+        "assets/networks/zksync.svg": {
+            "url": "/_blob/9c782bf6ba54a04ed45e7819ae58ddd7",
+            "sha256": "23c367223ec9a18048364d9e54bbd4cfd1399b7a979a57c0c21e0b8cff1033a5"
+        },
+        "assets/safeWallet.png": {
+            "url": "/_blob/b485ac8802c038ae0b58be7cc6520c33",
+            "sha256": "b34f4bc993af8abcae23cafa7751e1c807021929532996715a5770b655c2c97e"
+        }
+    },
+    "canvasDigest": "152903edd3366bcb5e22b5521fda8fb0bd63c6d22b6048a31c0b2a0d79e4a114",
+    "branch": "design/safe-tx-lifecycle"
+}
