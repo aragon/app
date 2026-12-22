@@ -403,7 +403,9 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                                 // The field is the control: a click edits the address, the popover opens on hover.
                                 hasInteractiveAncestor={true}
                                 mode="address"
-                                showCompleteAddress={true}
+                                // After its name the address is short, its full form in the popover; alone it is the
+                                // whole value and shows in full.
+                                showCompleteAddress={pickedName == null}
                             />
                         </span>
                     </div>

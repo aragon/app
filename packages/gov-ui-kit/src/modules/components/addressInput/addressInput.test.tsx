@@ -531,16 +531,17 @@ describe('<AddressInput /> component', () => {
             await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(unsaved));
         });
 
-        it('shows a picked address as its name and its full address, with a clear button and no copy or explorer button', async () => {
+        it('shows a picked address as its name and its short address, with a clear button and no copy or explorer button', async () => {
             const user = userEvent.setup();
             renderField();
             await user.click(screen.getByRole('combobox'));
             await user.click(screen.getAllByRole('option')[1]!);
 
             expect(screen.getByText('Treasury ops')).toBeInTheDocument();
-            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
-            // After its name, the address is the gray second part.
-            expect(screen.getByText(treasury, pickedRowText).closest('.text-surface-secondary')).not.toBeNull();
+            // After its name, the address is short (the full one is in its popover) and the gray second part.
+            expect(screen.getByText(short(treasury), pickedRowText)).toBeInTheDocument();
+            expect(screen.queryByText(treasury, pickedRowText)).not.toBeInTheDocument();
+            expect(screen.getByText(short(treasury), pickedRowText).closest('.text-surface-secondary')).not.toBeNull();
             expect(screen.getByRole('combobox')).toHaveValue(treasury);
             expect(screen.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
             expect(screen.queryByRole('link')).not.toBeInTheDocument();
@@ -572,7 +573,7 @@ describe('<AddressInput /> component', () => {
             expect(clear).not.toHaveTextContent('Clear');
         });
 
-        it('shows a pre-filled address as picked without the list too: name, full address, × and no ENS view', () => {
+        it('shows a pre-filled address with no name as picked without the list too: its full address, × and no ENS view', () => {
             render(createTestComponent({ value: treasury }));
             expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
             expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
@@ -632,7 +633,7 @@ describe('<AddressInput /> component', () => {
 
             expect(screen.getByRole('combobox')).toBeDisabled();
             expect(screen.getByText('Treasury ops')).toBeInTheDocument();
-            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
+            expect(screen.getByText(short(treasury), pickedRowText)).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
         });
 
@@ -642,11 +643,11 @@ describe('<AddressInput /> component', () => {
             const field = screen.getByRole('combobox');
             await user.click(field);
             await user.click(screen.getAllByRole('option')[1]!);
-            // The full address shows only in the picked row.
-            expect(screen.getByText(treasury, pickedRowText)).toBeInTheDocument();
+            // While picked, the text field is hidden behind the picked row.
+            expect(field).toHaveClass('sr-only!');
 
             act(() => field.focus());
-            expect(screen.queryByText(treasury, pickedRowText)).not.toBeInTheDocument();
+            expect(field).not.toHaveClass('sr-only!');
             expect(field).toHaveValue(treasury);
             expect(screen.getByRole('listbox')).toBeInTheDocument();
         });
@@ -658,7 +659,7 @@ describe('<AddressInput /> component', () => {
             await user.click(field);
             await user.click(screen.getAllByRole('option')[1]!);
 
-            await user.click(screen.getByText(treasury, pickedRowText));
+            await user.click(screen.getByText(short(treasury), pickedRowText));
             expect(field).toHaveFocus();
             expect(screen.getByRole('listbox')).toBeInTheDocument();
         });
