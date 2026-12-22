@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { generateStepperResult } from '@/shared/testUtils';
+import { generateWizardContext } from '@/shared/testUtils';
 import { type IWizardContext, WizardProvider } from '../../wizard';
 import {
     type IWizardDialogStepProps,
@@ -18,11 +18,7 @@ describe('<WizardDialogStep /> component', () => {
             ...values?.props,
         };
 
-        const completeContext: IWizardContext = {
-            submitLabel: 'submit',
-            ...generateStepperResult(),
-            ...values?.context,
-        };
+        const completeContext = generateWizardContext(values?.context);
 
         return (
             <WizardProvider value={completeContext}>
@@ -48,7 +44,7 @@ describe('<WizardDialogStep /> component', () => {
         const { rerender } = render(
             createTestComponent({ props, context: { activeStep: 'first' } }),
         );
-        const content = screen.getByRole('region');
+        const content = screen.getByRole('region', { name: 'dialog-content' });
         content.scrollTop = 120;
         rerender(
             createTestComponent({ props, context: { activeStep: 'second' } }),
@@ -60,7 +56,7 @@ describe('<WizardDialogStep /> component', () => {
         const props = { id: 'step' };
         const context = { activeStep: 'step' };
         const { rerender } = render(createTestComponent({ props, context }));
-        const content = screen.getByRole('region');
+        const content = screen.getByRole('region', { name: 'dialog-content' });
         content.scrollTop = 120;
         rerender(createTestComponent({ props, context }));
         expect(content.scrollTop).toEqual(120);
