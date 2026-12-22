@@ -35,7 +35,7 @@ export const PermissionStackNode: React.FC<
                                   ? // biome-ignore lint/plugin/noPrimitiveColors: no role for a dimmed chip at neutral-200 (bg/surface/disabled is neutral-100)
                                     'border-neutral-200 bg-neutral-200 text-surface-secondary'
                                   : // biome-ignore lint/plugin/noPrimitiveColors: no border or bg role has neutral-700
-                                    'border-neutral-700 bg-neutral-800 text-neutral-0 hover:border-primary-300 hover:bg-neutral-700',
+                                    'border-neutral-700 bg-neutral-800 text-neutral-0 hover:border-accent-primary hover:bg-neutral-700',
                         )}
                         key={permission.edgeId}
                         onClick={(event) => {

@@ -33,18 +33,17 @@ export interface ITokenVotingOptionToggleProps
 const variantToClassNames: Record<TokenVotingOptionToggleVariant, string[]> = {
     success: [
         'active:border-success-active-control',
-        // biome-ignore lint/plugin/noPrimitiveColors: no selected roles in the success group
-        'data-[state=on]:enabled:border-success-300 data-[state=on]:text-success-800 data-[state=on]:shadow-raised-success',
+        // biome-ignore lint/plugin/noPrimitiveColors: no border role in the success group has success-300
+        'data-[state=on]:enabled:border-success-300 data-[state=on]:text-success-default data-[state=on]:shadow-raised-success',
     ],
     neutral: [
         'active:border-accent-active',
-        // biome-ignore lint/plugin/noPrimitiveColors: no selected border role at primary-300 (border/surface/selected is primary-400)
-        'data-[state=on]:enabled:border-primary-300 data-[state=on]:text-surface-selected-label data-[state=on]:shadow-raised-accent',
+        'data-[state=on]:enabled:border-accent-primary data-[state=on]:text-surface-selected-label data-[state=on]:shadow-raised-accent',
     ],
     critical: [
         'active:border-critical-active-control',
-        // biome-ignore lint/plugin/noPrimitiveColors: no selected roles in the critical group
-        'data-[state=on]:enabled:border-critical-300 data-[state=on]:text-critical-800 data-[state=on]:shadow-raised-critical',
+        // biome-ignore lint/plugin/noPrimitiveColors: no border role in the critical group has critical-300
+        'data-[state=on]:enabled:border-critical-300 data-[state=on]:text-critical-default data-[state=on]:shadow-raised-critical',
     ],
 };
 
