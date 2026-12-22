@@ -13,6 +13,16 @@
 </head>
 <body>
 <x-dc>
+<helmet>
+<style>
+/* The theme control's knob slides like the kit Switch's thumb: transition-motion, 200ms ease-out-quad. */
+/* The theme control is the kit SegmentedControl: items and knob are squares at the height of the Tag (20px, 24px from md), inside 4px of padding. */
+.um-seg-item,.um-seg-knob{width:var(--guk-space-height-tag);height:var(--guk-space-height-tag)}
+@media (min-width: 48rem){.um-seg-item,.um-seg-knob{width:var(--guk-space-md-height-tag);height:var(--guk-space-md-height-tag)}}
+.um-seg-knob{transition:transform 200ms cubic-bezier(0.25,0.46,0.45,0.94)}
+@media (prefers-reduced-motion: reduce){.um-seg-knob{transition:none}}
+</style>
+</helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <nav class="{{sidebarClass}}" aria-label="DAO navigation">
   <div class="app-sidebar__header">
@@ -61,6 +71,17 @@
             <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="PEN" size="md" class-name="icon-surface-default"></x-import></span>
             <span class="um-item__label">Edit profile</span>
           </div>
+          <div role="group" aria-label="Theme" style="display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: var(--guk-space-gap-related); padding: var(--guk-space-y-inset-item-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12);">
+            <span class="um-item__icon" style="color: var(--guk-icon-surface-default);"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"></path></svg></span>
+            <span class="um-item__label">Theme</span>
+            <span data-stands-in-for="SegmentedControl" style="position: relative; display: inline-flex; flex-shrink: 0; margin-left: auto; padding: var(--guk-space-y-inset-tight--fixed-4) var(--guk-space-x-inset-tight--fixed-4); border: 1px solid var(--guk-border-surface-default-switch); border-radius: var(--radius-full); background: var(--guk-bg-surface-default); box-shadow: var(--shadow-surface-sm);">
+              <span class="um-seg-knob" aria-hidden="true" style="{{themeKnob}}"></span>
+              <button class="um-seg-item" type="button" aria-label="Match device" title="Match device" aria-pressed="{{themeSys.on}}" onClick="{{themeSys.pick}}" style="{{themeSys.style}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.2.5h11.6A2.2 2.2 0 0 1 16 2.7v6.9a2.2 2.2 0 0 1-2.2 2.2H2.2A2.2 2.2 0 0 1 0 9.6V2.7A2.2 2.2 0 0 1 2.2.5m.1 1.7a.6.6 0 0 0-.6.6v6.7a.6.6 0 0 0 .6.6h11.4a.6.6 0 0 0 .6-.6V2.8a.6.6 0 0 0-.6-.6Z" clip-rule="evenodd"/><path fill="currentColor" d="M7.15 11.7h1.7V14h-1.7Zm-2.8 2.1h7.3a.85.85 0 0 1 .85.85.85.85 0 0 1-.85.85h-7.3a.85.85 0 0 1-.85-.85.85.85 0 0 1 .85-.85"/></svg></button>
+              <button class="um-seg-item" type="button" aria-label="Light" title="Light" aria-pressed="{{themeLight.on}}" onClick="{{themeLight.pick}}" style="{{themeLight.style}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 4.1a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 1 1 0-7.8m0 1.7a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 1 0 0-4.4" clip-rule="evenodd"/><path fill="currentColor" d="M13.6 8.85h1.55a.85.85 0 0 0 0-1.7H13.6a.85.85 0 0 0 0 1.7m-2.241 3.711 1.096 1.096a.85.85 0 0 0 1.202-1.202l-1.096-1.096a.85.85 0 0 0-1.202 1.202M7.15 13.6v1.55a.85.85 0 0 0 1.7 0V13.6a.85.85 0 0 0-1.7 0m-3.711-2.241-1.096 1.096a.85.85 0 0 0 1.202 1.202l1.096-1.096a.85.85 0 0 0-1.202-1.202M2.4 7.15H.85a.85.85 0 0 0 0 1.7H2.4a.85.85 0 0 0 0-1.7m2.241-3.711L3.545 2.343a.85.85 0 0 0-1.202 1.202l1.096 1.096a.85.85 0 0 0 1.202-1.202M8.85 2.4V.85a.85.85 0 0 0-1.7 0V2.4a.85.85 0 0 0 1.7 0m3.711 2.241 1.096-1.096a.85.85 0 0 0-1.202-1.202l-1.096 1.096a.85.85 0 0 0 1.202 1.202"/></svg></button>
+              <button class="um-seg-item" type="button" aria-label="Dark" title="Dark" aria-pressed="{{themeDark.on}}" onClick="{{themeDark.pick}}" style="{{themeDark.style}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.608.549a7.7 7.7 0 0 0-2.853 12.696 7.7 7.7 0 0 0 12.696-2.853.85.85 0 0 0-1.402-.887 5.342 5.342 0 0 1-7.554-7.554.85.85 0 0 0-.887-1.402M3.395 4.206a6 6 0 0 0 .562 7.837 6 6 0 0 0 7.837.562 7.042 7.042 0 0 1-8.399-8.399" clip-rule="evenodd"/></svg></button>
+            </span>
+          </div>
+          <div class="um-sep"></div>
           <div role="menuitem" tabindex="0" class="um-item" onClick="{{disconnectClick}}">
             <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="LOGOUT" size="md" class-name="icon-surface-default"></x-import></span>
             <span class="um-item__label">Disconnect</span>
@@ -96,6 +117,17 @@
             <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="PEN" size="md" class-name="icon-surface-default"></x-import></span>
             <span class="um-item__label">Edit profile</span>
           </div>
+          <div role="group" aria-label="Theme" style="display: flex; width: 100%; box-sizing: border-box; align-items: center; gap: var(--guk-space-gap-related); padding: var(--guk-space-y-inset-item-flat--fixed-8) var(--guk-space-x-inset-item-flat--fixed-12);">
+            <span class="um-item__icon" style="color: var(--guk-icon-surface-default);"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"></path></svg></span>
+            <span class="um-item__label">Theme</span>
+            <span data-stands-in-for="SegmentedControl" style="position: relative; display: inline-flex; flex-shrink: 0; margin-left: auto; padding: var(--guk-space-y-inset-tight--fixed-4) var(--guk-space-x-inset-tight--fixed-4); border: 1px solid var(--guk-border-surface-default-switch); border-radius: var(--radius-full); background: var(--guk-bg-surface-default); box-shadow: var(--shadow-surface-sm);">
+              <span class="um-seg-knob" aria-hidden="true" style="{{themeKnob}}"></span>
+              <button class="um-seg-item" type="button" aria-label="Match device" title="Match device" aria-pressed="{{themeSys.on}}" onClick="{{themeSys.pick}}" style="{{themeSys.style}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.2.5h11.6A2.2 2.2 0 0 1 16 2.7v6.9a2.2 2.2 0 0 1-2.2 2.2H2.2A2.2 2.2 0 0 1 0 9.6V2.7A2.2 2.2 0 0 1 2.2.5m.1 1.7a.6.6 0 0 0-.6.6v6.7a.6.6 0 0 0 .6.6h11.4a.6.6 0 0 0 .6-.6V2.8a.6.6 0 0 0-.6-.6Z" clip-rule="evenodd"/><path fill="currentColor" d="M7.15 11.7h1.7V14h-1.7Zm-2.8 2.1h7.3a.85.85 0 0 1 .85.85.85.85 0 0 1-.85.85h-7.3a.85.85 0 0 1-.85-.85.85.85 0 0 1 .85-.85"/></svg></button>
+              <button class="um-seg-item" type="button" aria-label="Light" title="Light" aria-pressed="{{themeLight.on}}" onClick="{{themeLight.pick}}" style="{{themeLight.style}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 4.1a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 1 1 0-7.8m0 1.7a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 1 0 0-4.4" clip-rule="evenodd"/><path fill="currentColor" d="M13.6 8.85h1.55a.85.85 0 0 0 0-1.7H13.6a.85.85 0 0 0 0 1.7m-2.241 3.711 1.096 1.096a.85.85 0 0 0 1.202-1.202l-1.096-1.096a.85.85 0 0 0-1.202 1.202M7.15 13.6v1.55a.85.85 0 0 0 1.7 0V13.6a.85.85 0 0 0-1.7 0m-3.711-2.241-1.096 1.096a.85.85 0 0 0 1.202 1.202l1.096-1.096a.85.85 0 0 0-1.202-1.202M2.4 7.15H.85a.85.85 0 0 0 0 1.7H2.4a.85.85 0 0 0 0-1.7m2.241-3.711L3.545 2.343a.85.85 0 0 0-1.202 1.202l1.096 1.096a.85.85 0 0 0 1.202-1.202M8.85 2.4V.85a.85.85 0 0 0-1.7 0V2.4a.85.85 0 0 0 1.7 0m3.711 2.241 1.096-1.096a.85.85 0 0 0-1.202-1.202l-1.096 1.096a.85.85 0 0 0 1.202 1.202"/></svg></button>
+              <button class="um-seg-item" type="button" aria-label="Dark" title="Dark" aria-pressed="{{themeDark.on}}" onClick="{{themeDark.pick}}" style="{{themeDark.style}}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.608.549a7.7 7.7 0 0 0-2.853 12.696 7.7 7.7 0 0 0 12.696-2.853.85.85 0 0 0-1.402-.887 5.342 5.342 0 0 1-7.554-7.554.85.85 0 0 0-.887-1.402M3.395 4.206a6 6 0 0 0 .562 7.837 6 6 0 0 0 7.837.562 7.042 7.042 0 0 1-8.399-8.399" clip-rule="evenodd"/></svg></button>
+            </span>
+          </div>
+          <div class="um-sep"></div>
           <div role="menuitem" tabindex="0" class="um-item" onClick="{{disconnectClick}}">
             <span class="um-item__icon"><x-import component-from-global-scope="GovUiKit.Icon" icon="LOGOUT" size="md" class-name="icon-surface-default"></x-import></span>
             <span class="um-item__label">Disconnect</span>
@@ -168,6 +200,23 @@ class Component extends DCLogic {
       userExplorer: 'https://etherscan.io/address/0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A',
       user: connected ? { address: '0x9CB2A4c4d6169507A60086dBDB9616eCFf27D98A', name: 'nadia.eth', short: '0x9CB2…D98A' } : undefined,
       connected, disconnected: !connected,
+      ...(() => {
+        const current = this.state.theme || 'system';
+        const seg = (value) => {
+          const on = current === value;
+          return {
+            on,
+            pick: (e) => { stop(e); this.setState({ theme: value }); },
+            // Each segment sits above the knob: white icon on the blue knob, the Switch's grey off-thumb colour otherwise.
+            style: 'position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; cursor: pointer; transition: color 120ms ease; '
+              + (on ? 'color: var(--guk-icon-accent-inverse);' : 'color: var(--guk-icon-surface-secondary);'),
+          };
+        };
+        // The knob: the Switch's solid accent thumb, the size of one item (.um-seg-knob), sliding its own width per option.
+        const index = ['system', 'light', 'dark'].indexOf(current);
+        const themeKnob = 'position: absolute; top: var(--guk-space-y-inset-tight--fixed-4); left: var(--guk-space-x-inset-tight--fixed-4); border-radius: var(--radius-full); background: var(--guk-icon-accent-primary); transform: translateX(' + (index * 100) + '%);';
+        return { themeSys: seg('system'), themeLight: seg('light'), themeDark: seg('dark'), themeKnob };
+      })(),
       connectClick, userClick, walletClick: (e) => { if (connected) userClick(e); else connectClick(e); },
       yes: true, no: false, stop, openNav: open,
       navOpen: this.state.navOpen,
