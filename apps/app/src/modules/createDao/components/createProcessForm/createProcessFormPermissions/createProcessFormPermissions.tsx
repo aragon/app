@@ -18,8 +18,10 @@ import {
 } from '@/modules/governance/components/actionComposer';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm/createProposalFormDefinitions';
 import { proposalActionUtils } from '@/modules/governance/utils/proposalActionUtils';
+import { useAllDaoPermissions } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { daoUtils } from '@/shared/utils/daoUtils';
 
 export interface ICreateProcessFormPermissionsProps {
     /**
@@ -45,6 +47,11 @@ export const CreateProcessFormPermissions: React.FC<
 
     const { t } = useTranslations();
     const { getFieldState } = useFormContext();
+
+    const { network, address: daoAddress } = daoUtils.parseDaoId(daoId);
+    const { data: daoPermissions } = useAllDaoPermissions({
+        urlParams: { network, daoAddress },
+    });
 
     const { ANY, SELECTED } = ProcessPermission;
 
@@ -191,6 +198,7 @@ export const CreateProcessFormPermissions: React.FC<
                     )}
                     <ActionComposer
                         daoId={daoId}
+                        daoPermissions={daoPermissions}
                         excludeActionTypes={[
                             ProposalActionType.TRANSFER,
                             ActionItemId.RAW_CALLDATA,
