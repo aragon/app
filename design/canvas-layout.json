@@ -1,29 +1,17 @@
 {
     "pages": [
         {
-            "id": "start",
-            "name": "Start here",
-            "note": "Press Play on this frame to walk through the whole app from the landing page. Narrow the window to see the phone layout. The Flows page opens the same app at one flow each.",
-            "rows": [
-                {
-                    "title": "Start here",
-                    "artboards": [
-                        {
-                            "file": "Landing.dc.html",
-                            "title": "The whole app, from the landing page"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
             "id": "prototypes",
             "name": "Flows",
-            "note": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen.",
+            "note": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen. The landing page leads into the frames next to it.",
             "rows": [
                 {
                     "title": "Setup",
                     "artboards": [
+                        {
+                            "file": "Landing.dc.html",
+                            "title": "Landing page"
+                        },
                         {
                             "file": "WsGettingStarted.dc.html",
                             "title": "Getting started"

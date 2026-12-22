@@ -7,13 +7,13 @@
       "y": 300,
       "w": 1440,
       "h": 900,
-      "title": "The whole app, from the landing page",
-      "page": "start",
+      "title": "Landing page",
+      "page": "prototypes",
       "expand": "fill",
       "is_interactive": true
     },
     "WsGettingStarted.dc.html": {
-      "x": 0,
+      "x": 1520,
       "y": 300,
       "w": 1440,
       "h": 900,
@@ -23,7 +23,7 @@
       "is_interactive": true
     },
     "Explore.dc.html": {
-      "x": 1520,
+      "x": 3040,
       "y": 300,
       "w": 1440,
       "h": 900,
@@ -1066,11 +1066,9 @@
   ],
   "launch": {
     "view": "canvas",
-    "page": "start"
+    "page": "prototypes"
   },
   "noteOrder": [
-    "start-start-here",
-    "start-how-to",
     "prototypes-setup",
     "prototypes-workspace-setup",
     "prototypes-accounts",
@@ -1091,27 +1089,12 @@
     "parts-wrap-and-lock"
   ],
   "notes": {
-    "start-start-here": {
-      "x": 0,
-      "y": 0,
-      "text": "Start here",
-      "kind": "title1",
-      "maxW": 1440,
-      "page": "start"
-    },
-    "start-how-to": {
-      "x": -560,
-      "y": 300,
-      "w": 440,
-      "text": "Press Play on this frame to walk through the whole app from the landing page. Narrow the window to see the phone layout. The Flows page opens the same app at one flow each.",
-      "page": "start"
-    },
     "prototypes-setup": {
       "x": 0,
       "y": 0,
       "text": "Setup",
       "kind": "title1",
-      "maxW": 2960,
+      "maxW": 4480,
       "page": "prototypes"
     },
     "prototypes-workspace-setup": {
@@ -1150,7 +1133,7 @@
       "x": -560,
       "y": 300,
       "w": 440,
-      "text": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen.",
+      "text": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen. The landing page leads into the frames next to it.",
       "page": "prototypes"
     },
     "states-reference-sheets": {
@@ -1379,10 +1362,6 @@
     "WrapFlowTxDialog.dc.html"
   ],
   "pages": [
-    {
-      "id": "start",
-      "name": "Start here"
-    },
     {
       "id": "prototypes",
       "name": "Flows"

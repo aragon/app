@@ -105,9 +105,9 @@ transaction: three agents. Create proposal and voting were ported from older pro
 
 ## Layout of the canvas
 
-The first page, Start here, has one frame: the landing page, from which the whole app can be walked through. The
-second, Flows, opens the same app at one flow per frame, in five rows: Setup, Workspace Setup, Accounts (the three
-DAOs and the Safe), Creation, Token Panel. The third, Reference, has the two sheets of states (`AddressStates`,
+The first page, Flows, has one flow per frame, in five rows: Setup (the landing page, getting started, Explore),
+Workspace Setup, Accounts (the three DAOs and the Safe), Creation, Token Panel. The landing page sits with the frames
+it leads to, so following its links does not change page. The second, Reference, has the two sheets of states (`AddressStates`,
 `WorkspaceStates`), which are not screens of the app. The last page, Parts, holds the files the prototypes are
 built from, in a titled row per group of prototypes with the shared parts first. The canvas shows every file as a
 frame, so the parts have to sit somewhere; they are also where a page or dialog is edited. After adding or removing a canvas file, run `node design/publish/layout-canvas.cjs`: it rewrites
