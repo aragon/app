@@ -248,7 +248,7 @@ What the frames use that a developer has to add, as far as it has been checked: 
 
 - Step labels: "Sign message", "Submit signature".
 - Step states: "Rejected by Safe queue", "No longer executable".
-- Dialog descriptions: "To create the transaction, sign the message in your wallet." and the same sentence for reject and approve; "To approve the transaction, confirm the onchain transaction in your wallet." and the same sentence for execute and for approve and execute.
+- Dialog descriptions: "To queue the transaction, sign the message in your wallet." for create, and "To reject the transaction, sign the message in your wallet." with the same sentence for approve; "To approve the transaction, confirm the onchain transaction in your wallet." and the same sentence for execute and for approve and execute.
 - Eligibility dialog: "Not eligible to approve", "Not eligible to reject", "Not eligible to create a transaction", each with "You don’t meet the approval requirements." (or rejection, or transaction creation). The app's existing strings with "vote" replaced.
 - #22: "Action is incomplete" / "Some of this action’s data is missing, so its effects may not be what you or whoever created it intend."; in the dialog, "This transaction has an incomplete action" / "Some of an action’s data is missing, so its effects may not be what you or whoever created it intend."
 - #23, #24, #25: in the dialog, "Runs code from an external contract address" / "This action runs another contract’s code as if it were the Safe’s own."; on the action, "Runs code from an external contract address" with the same sentence.
