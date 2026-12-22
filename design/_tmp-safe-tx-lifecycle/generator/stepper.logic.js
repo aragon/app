@@ -36,7 +36,7 @@
 // Not drawn yet (open in the design): an offer to execute after
 // creating on a Safe that needs one approval. The "Not eligible" gate that stops a non-owner before this dialog opens is SafePermissionCheckDialog.
 const COPY = {
-  create: { title: 'Create transaction', description: 'To queue the transaction, sign the message in your wallet.', submit: 'Create transaction' },
+  create: { title: 'Queue transaction', description: 'To queue the transaction, sign the message in your wallet.', submit: 'Queue transaction' },
   reject: { title: 'Reject transaction', description: 'To reject the transaction, sign the message in your wallet.', submit: 'Reject transaction' },
   approve: { title: 'Approve transaction', description: 'To approve the transaction, sign the message in your wallet.', submit: 'Approve transaction' },
   approveOnchain: { title: 'Approve transaction', description: 'To approve the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve transaction' },
