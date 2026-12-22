@@ -27,13 +27,17 @@
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onAdd":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"initialValue":{"editor":null},"onClose":{"editor":null},"onAdd":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // Add contract address dialog (apps/app: modules/governance/dialogs/verifySmartContractDialog): an address input, "Verify contract", then
-// "Add contract". PART of SafeTransactionFlow. Props: onClose(), onAdd() (the contract was added: the flow adds its functions to the menu).
+// "Add contract". Opened by the action composer of Create a proposal and Create a Safe transaction. Props: initialValue (what was typed in the search), onClose(), onAdd() (the contract was added: the flow adds its functions to the menu).
 // No backend: any 0x address or *.eth name is accepted and resolves to USD Coin (sample ABI) after a short "Retrieve ABI" step.
 // Source-only: the "Unable to retrieve ABI" / unverified-contract warning states are not drawn.
 class Component extends DCLogic {
-  state = { value: '', accepted: false, phase: 'input' };
+  constructor(props) {
+    super(props);
+    const value = props.initialValue || '';
+    this.state = { value, accepted: /^0x[0-9a-fA-F]{40}$/.test(value.trim()), phase: 'input' };
+  }
   componentWillUnmount() { clearTimeout(this.t); }
   change = (v) => {
     const t = (v || '').trim();

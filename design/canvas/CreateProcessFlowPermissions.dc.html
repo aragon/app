@@ -38,39 +38,16 @@ body{margin:0}
         </sc-for>
       </x-import>
     </sc-if>
-    <div class="autocomplete">
-      <x-import component-from-global-scope="GovUiKit.InputText" placeholder="Search by action, contract name, or address" value="{{search}}" on-change="{{onSearch}}" on-focus="{{onSearchFocus}}" on-key-down="{{onSearchKey}}" on-blur="{{onSearchBlur}}" auto-complete="off" wrapper-class-name="{{inputWrap}}"></x-import>
-      <sc-if value="{{menuOpen}}" hint-placeholder-val="{{no}}">
-        <div class="autocomplete-menu" role="listbox">
-          <div class="autocomplete-menu__list">
-            <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
-              <div class="autocomplete-group">
-                <div class="autocomplete-group__header"><p class="autocomplete-group__name">{{g.name}}</p><hr class="autocomplete-group__rule"><p class="autocomplete-group__info">{{g.info}}</p><hr class="autocomplete-group__rule autocomplete-group__rule--end"></div>
-                <sc-for list="{{g.items}}" as="it" hint-placeholder-count="1">
-                  <div class="autocomplete-item" role="option" aria-selected="false" onClick="{{it.onSelect}}">
-                    <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" class-name="icon-surface-default"></x-import><p class="autocomplete-item__name">{{it.name}}</p></span>
-                    <span class="autocomplete-item__trail"><span class="autocomplete-item__info">{{it.selector}}</span></span>
-                  </div>
-                </sc-for>
-              </div>
-            </sc-for>
-          </div>
-          <div class="autocomplete-menu__footer">
-            <div class="autocomplete-menu__keys"><span class="keyboard-shortcut">↑</span><span class="keyboard-shortcut">↓</span><p class="autocomplete-menu__hint">Select</p></div>
-            <div class="autocomplete-menu__keys"><p class="autocomplete-menu__hint">Add action</p><span class="keyboard-shortcut">↵</span></div>
-          </div>
-        </div>
-      </sc-if>
-    </div>
+    <dc-import name="ActionComposer" account="dao" layout="button" contract="{{contract}}" open-request="{{openRequest}}" on-pick="{{onPick}}" hint-size="100%,40px"></dc-import>
   </sc-if>
 </div>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"vm":{"editor":null}}'>
 // Step 4 body "Set permissions" (apps/app: modules/createDao/components/createProcessForm/createProcessFormPermissions/createProcessFormPermissions.tsx;
-// modules/governance/components/actionComposer for the "Add action" autocomplete, whose menu markup is the one of CreateProposalStep2ActionMenu).
+// modules/governance/components/actionComposer in its "button" layout: the part ActionComposer).
 // Props: vm = { mode 'ANY'|'SELECTED', onMode(value), selectors: [{ address, contract, name, selector, onRemove }], alert ({message, variant}),
-//   search, onSearch(event), onSearchFocus, onSearchBlur, menuOpen, groups: [{ name, info, items: [{ name, selector, onSelect }] }] }.
+//   onPick(kind, query): an entry of the composer (actions.js), contract, openRequest: as ActionComposer }.
 class Component extends DCLogic {
   renderVals() {
     const vm = this.props.vm || {};
@@ -79,8 +56,7 @@ class Component extends DCLogic {
     const selectors = vm.selectors || [];
     return { yes: true, no: false, mode, onMode: vm.onMode || noop, isAny: mode === 'ANY', isSelected: mode === 'SELECTED',
       settingsIllustration: { object: 'SETTINGS' }, selectors, noSelectors: selectors.length === 0, hasSelectors: selectors.length > 0, alert: vm.alert,
-      search: vm.search || '', onSearch: vm.onSearch || noop, onSearchFocus: vm.onSearchFocus || noop, onSearchKey: vm.onSearchKey || noop, onSearchBlur: vm.onSearchBlur || noop, menuOpen: !!vm.menuOpen,
-      inputWrap: vm.menuOpen ? 'shadow-primary-lg border-surface-selected autocomplete__input--open' : '', groups: vm.groups || [] };
+      onPick: vm.onPick || noop, contract: !!vm.contract, openRequest: vm.openRequest || 0 };
   }
 }
 </script>

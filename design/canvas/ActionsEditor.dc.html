@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Actions editor</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="actions-editor">
+  <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
+    <x-import component-from-global-scope="ActionsFormScope"><x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{count}}" edit-mode="{{yes}}" expanded-actions="{{expanded}}" on-expanded-actions-change="{{noop}}">
+      <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
+<sc-for list="{{items}}" as="it">
+<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{it.action}}" action-count="{{count}}" array-controls="{{it.arrayControls}}" chain-id="{{one}}" dc-props="{{it.itemProps}}" edit-mode="{{yes}}" form-prefix="{{it.prefix}}" index="{{it.index}}" value="{{it.id}}"></x-import>
+</sc-for>
+      </x-import>
+    </x-import></x-import>
+  </sc-if>
+  <dc-import name="ActionComposer" account="{{account}}" has-actions="{{hasActions}}" contract="{{contract}}" open-request="{{openRequest}}" on-pick="{{pick}}" on-import="{{importActions}}" hint-size="100%,216px"></dc-import>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"account":{"editor":"enum","options":["dao","safe"],"default":"dao"},"actions":{"editor":null},"contract":{"editor":null},"openRequest":{"editor":null},"callbacks":{"editor":null},"$preview":{"width":800,"height":420}}'>
+// The list of actions being composed, then the action composer (apps/app: modules/governance/components/proposalActionsEditor,
+// proposalActionsEditList, and the form of each action type). With no action there is no list, only the composer's large zone.
+//   <dc-import name="ActionsEditor" account="dao" actions="{{actionsView}}" contract="{{no}}" open-request="{{n}}" callbacks="{{cb}}"></dc-import>
+// Props: account, contract, openRequest: as ActionComposer. actions = AppActions.controller().view(), callbacks = its callbacks (actions.js).
+// Forms: Transfer (transferAssetForm), Mint (tokenMintTokensAction), Set metadata of the DAO or of its process (createDaoFormMetadata,
+// createProcessFormMetadata; no logo field), Update settings (tokenSetupGovernance), and Add, Remove and Swap owner of a Safe
+// (actions/safe/components). A contract call and raw calldata have no form of their own: the kit draws their fields.
+// The kit's action item takes its form as a component, so the forms are React components, drawn by script; they read the part's
+// current props through window.__actionsEditor. The kit's own fields need a react-hook-form context: ActionsFormScope gives one and
+// keeps its values while the step is left.
+window.ActionsFormScope = (props) => {
+  const form = ReactHookForm.useForm({ mode: 'onTouched', defaultValues: window.__actionsFormValues || {} });
+  // A call that came with values (a file, a dApp) starts with them in its fields.
+  const seeding = React.useRef(false);
+  seeding.current = true;
+  ((window.__actionsEditor || {}).actions || []).filter((a) => a.kind === 'call' && !form.getValues('actions.' + a.id)).forEach((a) => {
+    form.setValue('actions.' + a.id, { value: a.value, data: a.data, ...(a.params ? { inputData: { parameters: a.params.map((p) => ({ value: p.value })) } } : {}) });
+  });
+  seeding.current = false;
+  React.useEffect(() => {
+    window.__actionsForm = form;
+    const watched = form.watch(() => !seeding.current && window.__actionsFormChanged && window.__actionsFormChanged());
+    return () => { window.__actionsFormValues = form.getValues(); window.__actionsForm = null; watched.unsubscribe(); };
+  }, []);
+  return React.createElement(ReactHookForm.FormProvider, form, props.children);
+};
+const ActionForm = (() => {
+  const h = React.createElement, K = GovUiKit;
+  const alertOf = (message) => (message ? { alert: { message, variant: 'critical' }, variant: 'critical' } : {});
+  const column = (...children) => h('div', { className: 'action-form' }, ...children);
+
+  const addressField = (a, cb, { label, helpText }) => {
+    if (a.known && !a.recipientEdit) {
+      // A resolved ENS name, drawn as the kit's AddressInput shows it once it is left.
+      return h(K.InputContainer, { id: 'recipient-' + a.id, label, helpText, ...alertOf(a.errors.recipient) },
+        h('div', { className: 'ml-control-md shrink-0' }, h(K.MemberAvatar, { address: a.accepted, chainId: 1 })),
+        h('textarea', { className: 'min-h-11 resize-none px-inset-surface-flat--fixed-12! size-full rounded-xl bg-transparent py-inset-surface-flat--fixed-12 address-textarea outline-hidden', rows: 1, placeholder: 'ENS or 0x…', value: a.recipient, readOnly: true, onFocus: () => cb.patch(a.id, { recipientEdit: true }) }),
+        h('div', { className: 'gap-related--fixed-8 mr-control-sm flex flex-row' },
+          h(K.Button, { className: 'min-w-max', size: 'sm', variant: 'tertiary' }, '0x…'),
+          h(K.Button, { href: 'https://etherscan.io/address/' + a.accepted, iconLeft: 'LINK_EXTERNAL', size: 'sm', target: '_blank', variant: 'tertiary' }),
+          h(K.Clipboard, { copyValue: a.recipient, variant: 'button' })));
+    }
+    return h(K.AddressInput, { chainId: 1, helpText, label, placeholder: 'ENS or 0x…', value: a.recipient, autoFocus: !!a.recipientEdit,
+      onChange: (v) => cb.recipient(a.id, v ?? ''), onAccept: (v) => cb.accept(a.id, v),
+      onBlur: () => { cb.touch(a.id, 'recipient'); cb.patch(a.id, { recipientEdit: false }); }, ...alertOf(a.errors.recipient) });
+  };
+
+  const Transfer = ({ a, cb }) => {
+    const { asset, errors } = a, waiting = !asset;
+    const pick = () => cb.openAsset(a.id);
+    const fiat = asset ? K.formatterUtils.formatNumber((Number(a.amount) || 0) * Number(asset.price), { format: K.NumberFormat.FIAT_TOTAL_SHORT }) : '$0.00';
+    const token = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: errors.asset ? 'critical' : 'tertiary', disabled: !!a.locked, onClick: a.locked ? undefined : pick, onMouseDown: (e) => e.preventDefault() },
+      asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, name: K.addressName(asset.symbol, 'token') }))) : 'Select');
+    // No token picked yet: the amount waits, its help text says so in place of its error, a click opens the token list.
+    const amount = h(K.InputContainer, { id: 'amount-' + a.id, label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', helpText: waiting ? 'Select the token to transfer' : undefined, ...(waiting ? {} : alertOf(errors.amount)) },
+      token,
+      h('input', { className: 'size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input' + (waiting ? ' cursor-pointer' : ''), readOnly: waiting, tabIndex: waiting ? -1 : undefined, placeholder: '0', type: 'number', value: waiting ? '' : a.amount, 'aria-label': 'Amount',
+        onMouseDown: waiting ? (e) => e.preventDefault() : undefined, onClick: waiting ? pick : undefined, onChange: (e) => cb.patch(a.id, { amount: e.target.value }), onBlur: () => cb.touch(a.id, 'amount') }),
+      h('p', null, fiat));
+    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-accent-primary hover:text-link-hover-action flex cursor-pointer gap-x-tight', onClick: () => cb.patch(a.id, { amount: String(asset.balance) }) }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
+    // The recipient first, then what is sent (transferAssetForm.tsx).
+    return h('div', { className: 'transfer-form transfer-form--no-asset' }, addressField(a, cb, { label: 'Recipient', helpText: 'The address to transfer assets to.' }), h('div', { className: 'flex flex-col gap-y-related' }, amount, max));
+  };
+
+  const Mint = ({ a, cb }) => column(
+    addressField(a, cb, { label: 'Address' }),
+    h(K.InputNumber, { label: 'Amount', min: 0, placeholder: '0 MRD', suffix: 'MRD', value: a.amount === '' ? undefined : a.amount, onChange: (v) => cb.patch(a.id, { amount: v }), onBlur: () => cb.touch(a.id, 'amount'), ...alertOf(a.errors.amount) }));
+
+  const Metadata = ({ a, cb }) => {
+    const isDao = a.target === 'dao', set = (value) => cb.patch(a.id, value);
+    const setResource = (i, value) => set({ resources: a.resources.map((r, j) => (j === i ? { ...r, ...value } : r)) });
+    return h('div', { className: 'wizard-fields action-form__wide' },
+      h(K.InputText, { label: isDao ? 'DAO name' : 'Process name', maxLength: isDao ? 128 : 40, value: a.name, onChange: (e) => set({ name: e.target.value }), onBlur: () => cb.touch(a.id, 'name'), ...alertOf(a.errors.name) }),
+      isDao ? null : h(K.InputText, { label: 'Key', maxLength: 5, helpText: 'The key is part of the unique identifier for proposals of this type. Something like EIP would lead to EIP-1 and increment for each proposal.', value: a.processKey, onChange: (e) => set({ processKey: e.target.value.toUpperCase() }), onBlur: () => cb.touch(a.id, 'processKey'), ...alertOf(a.errors.processKey) }),
+      h(K.TextArea, { label: 'Description', isOptional: true, maxLength: 480, value: a.description, onChange: (e) => set({ description: e.target.value }),
+        helpText: isDao ? "This is shown on the DAO's dashboard and the Explore page so visitors can easily find you." : 'This is shown on the proposals list to help users understand the governance for proposals of this type.' }),
+      h('div', { className: 'resources-input' },
+        h(K.InputContainer, { id: 'resources-' + a.id, label: 'Resources', isOptional: true, useCustomWrapper: true,
+          helpText: isDao ? 'These are shown as links on the DAO dashboard. They are best suited for your website, social media, or other communication channels.' : 'These are shown as links on the proposal list under the description as additional external resources.' }),
+        a.resources.length ? h('div', { className: 'resources-input__list' }, a.resources.map((r, i) => h(K.Card, { key: i, className: 'resources-input__item' },
+          h(K.InputText, { label: 'URL', placeholder: 'https://', value: r.url, onChange: (e) => setResource(i, { url: e.target.value }), onBlur: () => cb.touch(a.id, 'url' + i), ...alertOf(a.errors['url' + i]) }),
+          h(K.InputText, { label: 'Link text', isOptional: true, maxLength: 40, value: r.name, onChange: (e) => setResource(i, { name: e.target.value }) }),
+          h('div', { className: 'resources-input__menu' }, h(K.Dropdown.Container, { constrainContentWidth: false, customTrigger: h(K.Button, { iconLeft: 'DOTS_VERTICAL', size: 'lg', variant: 'tertiary', 'aria-label': 'More' }) },
+            h(K.Dropdown.Item, { onClick: () => set({ resources: a.resources.filter((_, j) => j !== i) }) }, 'Remove')))))) : null,
+        h(K.Button, { className: 'w-fit', iconLeft: 'PLUS', size: 'md', variant: 'tertiary', onClick: () => set({ resources: [...a.resources, { url: '', name: '' }] }) }, 'Add')));
+  };
+
+  // numberProgressInput.tsx, as CreateProcessFlowNumberInput draws it.
+  const NumberProgress = ({ id, label, helpText, value, onChange, min, total, prefix, suffix, valueLabel, totalLabel, tags, alert }) => {
+    const progress = (value * 100) / total, room = (valueLabel || '').length;
+    return h(K.InputContainer, { id, label, helpText, useCustomWrapper: true }, h(K.Card, { className: 'num-progress' },
+      h('div', { className: 'num-progress__row' },
+        h('div', { className: 'num-progress__input' }, h(K.InputNumber, { min, max: total, prefix, suffix, value, onChange: (v) => onChange(Math.min(Number(v) || min, total)) })),
+        h('div', { className: 'num-progress__bar' + (totalLabel ? ' num-progress__bar--end' : '') },
+          h('div', { className: 'num-progress__line' },
+            tags ? h(K.Tag, tags[0]) : null,
+            h('div', { className: 'num-progress__track' },
+              valueLabel ? h('p', { className: 'num-progress__value', style: { left: Math.min(100 - room, Math.max(progress, room)) + '%', transform: 'translateX(-50%)' } }, valueLabel) : null,
+              h(K.Progress, { value: progress })),
+            tags ? h(K.Tag, tags[1]) : null),
+          totalLabel ? h('p', { className: 'num-progress__total' }, totalLabel) : null)),
+      alert ? h('div', { className: 'num-progress__alert' }, h(K.AlertInline, alert)) : null));
+  };
+
+  const Settings = ({ a, cb }) => {
+    const set = (value) => cb.patch(a.id, value), number = (field) => (v) => { set({ [field]: Number.parseInt(v, 10) || 0 }); };
+    const part = (label, field, suffix, max) => h(K.InputNumber, { label, min: 0, max, placeholder: '0 ' + suffix, suffix, value: a[field], onChange: number(field), onBlur: () => cb.touch(a.id, 'duration') });
+    return column(
+      h(NumberProgress, { id: 'support-' + a.id, label: 'Support threshold', helpText: "The percentage of tokens that vote 'Yes' in support of a proposal, out of all tokens that have voted, must be greater than this value.", value: a.support, onChange: (v) => set({ support: v }), min: 1, total: 99, prefix: '>', suffix: '%', valueLabel: '> ' + a.support + ' %', tags: [{ label: 'Yes', variant: 'primary' }, { label: 'No', variant: 'neutral' }],
+        alert: a.support >= 50 ? { message: 'Proposal will be approved by majority', variant: 'success' } : { message: 'Proposals could be approved by a minority rather than a majority.', variant: 'warning' } }),
+      h(NumberProgress, { id: 'participation-' + a.id, label: 'Minimum participation', helpText: 'The percentage of tokens that participate in a proposal, out of the total supply, must be greater than or equal to this value.', value: a.participation, onChange: (v) => set({ participation: v }), min: 0, total: 100, prefix: '≥', suffix: '%' }),
+      h(K.InputContainer, { id: 'duration-' + a.id, label: 'Minimum duration', helpText: 'The shortest time a proposal is open for voting. Proposals can have a longer duration but not shorter.', useCustomWrapper: true },
+        h(K.Card, { className: 'advanced-date-input__duration' },
+          h('div', { className: 'advanced-date-input__fields' }, part('Minutes', 'minutes', 'min', 59), part('Hours', 'hours', 'h', 23), part('Days', 'days', 'd')),
+          h(K.AlertCard, { message: 'Minimum duration', variant: a.errors.duration ? 'critical' : 'info' }, a.errors.duration || "Ensure members have enough time to vote. It's recommended to set this to at least 1 day."))),
+      h(K.Switch, { label: 'Early execution', inlineLabel: 'Enabled', helpText: 'Allows a proposal to be executed before the voting period ends. This is only possible if the proposal meets the support threshold, satisfies the minimum participation, and can’t be overturned by remaining voters.', checked: a.mode === 'early', disabled: a.mode === 'change', onCheckedChanged: (on) => set({ mode: on ? 'early' : 'standard' }) }),
+      h(K.Switch, { label: 'Vote change', inlineLabel: 'Enabled', helpText: 'Allows voters to change their vote during the voting period. This prevents the body from giving early approval or veto.', checked: a.mode === 'change', disabled: a.mode === 'early', onCheckedChanged: (on) => set({ mode: on ? 'change' : 'standard' }) }),
+      h(K.Card, { className: 'action-form__card' },
+        h(K.RadioGroup, { className: 'w-full', label: 'Who is eligible', helpText: 'Specify who can create proposals and the minimum token requirement.', value: a.eligible, onValueChange: (v) => set({ eligible: v }) },
+          h(K.RadioCard, { label: 'Members', description: 'Only members with at least this much voting power or token balance can create proposals.', value: 'members' }),
+          h(K.RadioCard, { label: 'Any wallet', description: 'Any connected address.', value: 'any' })),
+        a.eligible === 'members' ? h(K.InputNumber, { className: 'w-full', label: 'Minimum requirement', helpText: 'Only members with at least this much voting power or token balance can create proposals.', placeholder: '≥ 1 MRD', prefix: '≥', suffix: 'MRD', value: a.minPower, onChange: (v) => set({ minPower: v }) }) : null));
+  };
+
+  const ownerField = (a, cb, { label, helpText }) => h(K.InputContainer, { id: 'owner-' + a.id, label, helpText, useCustomWrapper: true, ...(a.errors.owner ? { alert: { message: a.errors.owner, variant: 'critical' } } : {}) },
+    h(K.Card, { className: 'flex min-h-control-lg w-full items-center pr-control-sm pl-control-md shadow-raised' },
+      a.owner
+        ? h('div', { className: 'flex w-full min-w-0 items-center gap-related--8-12' }, h(K.AddressOutput, { address: a.owner.address, chainId: 1, className: 'min-w-0 flex-1', name: K.addressName(a.owner.ens, 'ens') }), h(K.Button, { className: 'shrink-0', size: 'sm', variant: 'tertiary', onClick: () => cb.openOwner(a.id) }, 'Change'))
+        : h(K.Button, { className: 'w-fit', size: 'sm', variant: 'secondary', onClick: () => cb.openOwner(a.id) }, 'Select owner')));
+  const thresholdField = (a, cb, total) => h(NumberProgress, { id: 'threshold-' + a.id, label: 'Threshold', helpText: 'At least this many owners will have to sign a transaction to make a decision.', value: a.threshold, onChange: (v) => cb.patch(a.id, { threshold: v }), min: 1, total, valueLabel: String(a.threshold), totalLabel: 'of ' + total + (total === 1 ? ' owner' : ' owners'),
+    alert: a.threshold > total / 2 ? { message: 'Decisions will be made by majority', variant: 'success' } : { message: 'Decisions could be made by a minority rather than a majority.', variant: 'warning' } });
+  const AddOwner = ({ a, cb }) => column(addressField(a, cb, { label: 'New owner', helpText: 'The address that is added as an owner of the Safe.' }), thresholdField(a, cb, a.safe.owners.length + 1));
+  const RemoveOwner = ({ a, cb }) => column(ownerField(a, cb, { label: 'Owner to remove', helpText: 'The owner who will no longer be able to sign for the Safe.' }), thresholdField(a, cb, a.safe.owners.length - 1));
+  const SwapOwner = ({ a, cb }) => column(ownerField(a, cb, { label: 'Owner to replace', helpText: "Pick one of the Safe's current owners." }), addressField(a, cb, { label: 'New owner', helpText: "The address that takes over this owner's place." }));
+
+  const FORMS = { transfer: Transfer, mint: Mint, metadata: Metadata, settings: Settings, 'add-owner': AddOwner, 'remove-owner': RemoveOwner, 'swap-owner': SwapOwner };
+  return function ActionForm(props) {
+    const { actions = [], callbacks } = window.__actionsEditor || {}, a = actions[props.index];
+    // Called, not mounted: a form keeps no state of its own.
+    return a && FORMS[a.kind] ? FORMS[a.kind]({ a, cb: callbacks }) : null;
+  };
+})();
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props, actions = p.actions || [], cb = p.callbacks || {}, A = AppActions;
+    window.__actionsEditor = { actions, callbacks: cb };
+    const CONTRACTS = { [A.DAO.toLowerCase()]: 'DAO', [A.SAFE.toLowerCase()]: 'Safe', [A.MRD.toLowerCase()]: 'Meridian', [A.PLUGIN.toLowerCase()]: 'TokenVoting' };
+    const items = actions.map((a, index) => {
+      const call = a.encoded, isCall = a.kind === 'call';
+      const contract = a.kind === 'transfer' ? (a.asset || {}).name : isCall ? a.contract : CONTRACTS[call.to.toLowerCase()];
+      const inputData = isCall ? (a.params ? { function: a.fn, contract, parameters: a.params } : null)
+        : call.data === '0x' ? { function: 'transfer', contract: 'Ether', parameters: [] }
+        : { function: call.fn, contract, parameters: [{ name: 'data', type: 'bytes', value: '0x' + call.data.slice(10) }] };
+      return {
+        id: a.id, index, prefix: 'actions.' + a.id, itemProps: isCall ? {} : { CustomComponent: ActionForm },
+        action: { type: a.raw ? 'RAW_CALLDATA' : a.kind, from: p.account === 'safe' ? A.SAFE : A.DAO, to: call.to, value: isCall ? a.value : call.value, data: isCall ? a.data : call.data, inputData },
+        arrayControls: {
+          remove: { label: 'Remove', onClick: () => cb.remove(a.id), disabled: false },
+          moveUp: { label: 'Move up', onClick: () => cb.move(a.id, -1), disabled: index === 0 },
+          moveDown: { label: 'Move down', onClick: () => cb.move(a.id, 1), disabled: index === actions.length - 1 },
+        },
+      };
+    });
+    return {
+      yes: true, no: false, one: 1, noop: () => {},
+      items, count: actions.length, hasActions: actions.length > 0, expanded: actions.map((a) => a.id),
+      account: p.account || 'dao', contract: !!p.contract, openRequest: p.openRequest || 0,
+      pick: (kind, query) => cb.pick && cb.pick(kind, query), importActions: (list) => cb.importActions && cb.importActions(list),
+    };
+  }
+}
+</script>
+</body>
+</html>

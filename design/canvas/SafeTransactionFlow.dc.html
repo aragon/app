@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
 </head>
 <body>
 <x-dc>
@@ -25,20 +26,10 @@ body{margin:0}
   <main class="wizard-main">
     <form class="wizard-form" onSubmit="{{submitForm}}">
       <dc-import name="WizardProgress" step="{{one}}" total="{{one}}" hint-size="100%,36px"></dc-import>
-      <div class="wizard-step">
-        <dc-import name="SafeTransactionFlowActions" actions="{{actionsView}}" contract="{{contract}}" menu-open="{{menuOpen}}" menu-query="{{menuQuery}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
+      <div class="wizard-step wizard-step--compact">
+        <dc-import name="SafeTransactionFlowActions" actions="{{actionsView}}" contract="{{contract}}" open-request="{{openComposer}}" callbacks="{{actionCallbacks}}" hint-size="100%,500px"></dc-import>
         <div class="wizard-step__footer">
-          <sc-if value="{{footerDropdown}}" hint-placeholder-val="{{yes}}">
-            <dc-import name="CreateProposalFlowNext" label="Create transaction" has-back="{{no}}" variant="{{nextVariant}}" on-simulate="{{simulate}}" on-skip="{{skipSimulation}}" hint-size="100%,48px"></dc-import>
-          </sc-if>
-          <sc-if value="{{footerDisabled}}" hint-placeholder-val="{{no}}">
-            <div class="wizard-actions">
-              <div class="wizard-actions__buttons">
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" class-name="invisible">Back</x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" type="submit" disabled="{{yes}}">Create transaction</x-import>
-              </div>
-            </div>
-          </sc-if>
+          <dc-import name="WizardActions" is-last="{{yes}}" is-invalid="{{isInvalid}}" disabled="{{empty}}" submit-label="Create transaction" has-actions="{{hasActions}}" simulate-label="Simulate transaction" on-simulate="{{simulate}}" on-download="{{download}}" on-remove-all="{{removeAll}}" on-next="{{next}}" hint-size="100%,48px"></dc-import>
         </div>
       </div>
     </form>
@@ -48,7 +39,13 @@ body{margin:0}
 </div>
 </x-import>
 <sc-if value="{{dlgContract}}" hint-placeholder-val="{{no}}">
-  <dc-import name="SafeTransactionFlowContractDialog" on-close="{{closeDialog}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
+  <dc-import name="SafeTransactionFlowContractDialog" initial-value="{{contractQuery}}" on-close="{{closeDialog}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+<sc-if value="{{dlgConnect}}" hint-placeholder-val="{{no}}">
+  <dc-import name="ActionConnectDialog" on-close="{{closeDialog}}" on-add="{{addFromDapp}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+<sc-if value="{{dlgOwner}}" hint-placeholder-val="{{no}}">
+  <dc-import name="ActionOwnerDialog" title="{{ownerTitle}}" owners="{{owners}}" on-close="{{closeDialog}}" on-select="{{selectOwner}}" hint-size="1440px,900px"></dc-import>
 </sc-if>
 <sc-if value="{{dlgAsset}}" hint-placeholder-val="{{no}}">
   <dc-import name="CreateProposalFlowAssetDialog" open="{{yes}}" account="safe" search="{{assetSearch}}" on-close="{{closeDialog}}" on-search="{{setAssetSearch}}" on-select="{{selectAsset}}" hint-size="1440px,900px"></dc-import>
@@ -67,145 +64,64 @@ body{margin:0}
 // modules/safe/components/safeCreateTransactionWizard (one step, "Add actions", Next disabled until an action exists, submit label "Create
 // transaction") and modules/safe/dialogs/safeCreateTransactionDialog (review the Safe transaction, sign, success).
 // The app's wizard has ONE step: composing actions; "Create transaction" opens the dialog that holds the review and the signature. There is no
-// separate summary step. One artboard, state in `this.state`; parts SafeTransactionFlow<Actions|ContractDialog|Dialog>.
-// Outside a DAO the composer offers "Add contract address" (then that contract's functions) and, since APP-1521, "Transfer" from the Safe:
-// any of its assets (NSP, USDC, ETH), picked in the asset dialog (CreateProposalFlowAssetDialog, account="safe"). Action -> Add contract
-// address -> any 0x address (sample ABI: USD Coin) -> Action -> transfer adds a USDC transfer with the token locked (TransferActionLocked).
-// Since APP-1520 the step's button is a dropdown, "Simulate actions" / "Skip simulation" (useSimulateActionsDropdown with a Safe target):
-// simulating opens CreateProposalFlowSimulateDialog (about 2 s, then success; no backend), Continue or Skip opens the create dialog.
-// Validation (app strings, shown on submit, then per field after blur): no asset picked, "Amount is mandatory." / "Amount is invalid." / "Recipient is mandatory." and
-// the step alert "Missing data" / "Invalid data". The simulated owner (nadia.eth, an owner of the Safe) signs; no backend, always succeeds.
+// separate summary step. One artboard, state in `this.state`; parts SafeTransactionFlow<Actions|ContractDialog|Dialog>, ActionsEditor, ActionComposer, ActionConnectDialog, ActionOwnerDialog.
+// The actions, their state and their validation are in actions.js; ActionsEditor and ActionComposer draw them. Outside a DAO the composer
+// offers what any account can run (Transfer of the Safe's assets, a contract's functions, WalletConnect, a file) and the Safe's owner
+// actions. The footer has More and "Simulate transaction" beside "Create transaction" (actionsFooterTools): simulating opens
+// CreateProposalFlowSimulateDialog (about 2 s, then success; no backend), and Continue goes on to the create dialog.
+// The simulated owner (nadia.eth, an owner of the Safe) signs; no backend, always succeeds.
 // Exit (X), and Done / Close after the transaction is created, go to Workspace.dc.html (the app returns to the account's transactions page).
-// Not built: raw calldata and the other functions of the contract, Connect (WalletConnect, offered for Safes since APP-1521), Upload,
-// Download as JSON, the wallet and network switch steps, and the simulation's failure and error states.
+// Not built: the wallet and network switch steps, and the simulation's failure and error states.
 const SAFE = '0x515feC2E8F6553948b1D57C14c1243a1405C02e2';
-const USDC = { symbol: 'USDC', name: 'USD Coin', logo: 'assets/mock/token/usdc.svg', address: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', balance: 185000, price: 1, decimals: 6 };
-const NEW_ACTION = { amount: '', recipient: '', recipientEdit: false, accepted: null };
-const KNOWN_ENS = { 'atlas-grants.dao.eth': '0x31154ff59eA91264C4fd75aBA7D8a2Fc5a69d368' };
-const SAMPLE_ADDRESS = '0x4b3f5d1a0c8e7d2b9a6f1e3c5d7b9a0c2e4f6a8b';
 const hex = (seed, n) => { let h = 2166136261 >>> 0, o = ''; for (let i = 0; o.length < n; i++) { h = Math.imul(h ^ (seed.charCodeAt(i % seed.length) + i), 16777619) >>> 0; o += h.toString(16).padStart(8, '0'); } return o.slice(0, n); };
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { submitted: false, touched: {}, actions: [], menuOpen: false, menuQuery: '', contract: false, dlg: null, assetIndex: 0, assetSearch: '', simStatus: 'loading', simAt: null };
-  }
-  touch(key) { this.setState((s) => (s.touched[key] ? null : { touched: { ...s.touched, [key]: true } })); }
-  errorsFor(s) {
-    const e = { required: false, invalid: false, actions: [] };
-    s.actions.forEach((a, i) => {
-      const amt = !a.asset || a.amount === '' || a.amount == null ? 'Amount is mandatory.' : !(parseFloat(a.amount) > 0) ? 'Amount is invalid.' : null;
-      e.actions[i] = { asset: !a.asset, amount: amt, recipient: a.accepted ? null : 'Recipient is mandatory.' };
-      if (e.actions[i].asset || e.actions[i].amount === 'Amount is mandatory.' || e.actions[i].recipient) e.required = true;
-      else if (amt) e.invalid = true;
-    });
-    e.status = s.actions.length === 0 ? 'empty' : e.required && e.invalid ? 'invalid-required' : e.required ? 'required' : e.invalid ? 'invalid' : 'valid';
-    return e;
+    this.state = AppActions.initialState();
+    this.actions = AppActions.controller(this, 'safe');
   }
   submitForm = (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); this.next(); };
   // "Create transaction": validate the step; invalid -> stay and show the errors, valid -> the create dialog (review + signature).
   next = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
-    const e = this.errorsFor(this.state);
-    if (e.status === 'empty') return;
-    if (e.status !== 'valid') { this.setState({ submitted: true }); return; }
-    this.setState({ dlg: 'create' });
+    if (this.state.actions.length === 0) return;
+    if (AppActions.isValid(this.state.actions)) { this.setState({ dlg: 'create' }); return; }
+    this.setState({ submitted: true });
+    AppActions.showCallErrors();
   };
-  skipSimulation = () => this.next();
-  simulate = () => {
-    const e = this.errorsFor(this.state);
-    if (e.status === 'empty') return;
-    if (e.status !== 'valid') { this.setState({ submitted: true }); return; }
-    // A prototype has no backend: the simulation runs ~2 s (skeleton), then succeeds with sample data (the app's success state).
-    clearTimeout(this.simTimer);
-    this.setState({ dlg: 'simulate', simStatus: 'loading' });
-    this.simTimer = setTimeout(() => this.setState({ simStatus: 'success', simAt: Date.now() }), 2000);
-  };
-  simContinue = () => { clearTimeout(this.simTimer); this.setState({ dlg: 'create' }); };
+  // "Continue" after a simulation submits the step, as "Create transaction" does.
+  simContinue = () => { this.actions.closeDialog(); this.next(); };
   componentWillUnmount() { clearTimeout(this.simTimer); }
-  closeDialog = () => { clearTimeout(this.simTimer); this.setState({ dlg: null }); };
-  setAssetSearch = (v) => this.setState({ assetSearch: v });
-  selectAsset = (asset) => {
-    this.patchAction(this.state.assetIndex, (a) => (a.asset && a.asset.address === asset.address ? {} : { asset, amount: '' }));
-    this.setState({ dlg: null });
-  };
-  addContract = () => this.setState({ dlg: null, contract: true });
   // Done: leave through the hidden real link, so the canvas navigates.
   done = () => { this.setState({ dlg: null }); const a = document.getElementById('stf-home-link'); if (a) a.click(); };
-  patchAction(i, patch) { this.setState((s) => ({ actions: s.actions.map((a, j) => (j === i ? { ...a, ...(typeof patch === 'function' ? patch(a) : patch) } : a)) })); }
-  actionCallbacks = {
-    openMenu: () => this.setState({ menuOpen: true, menuQuery: '' }),
-    closeMenu: () => this.setState({ menuOpen: false }),
-    query: (v) => this.setState({ menuQuery: v }),
-    pick: (kind) => this.setState((s) => (kind === 'contract'
-      ? { menuOpen: false, dlg: 'contract' }
-      : kind === 'basic-transfer'
-        ? { menuOpen: false, actions: [...s.actions, { ...NEW_ACTION, asset: null, locked: false }] }
-        : { menuOpen: false, actions: [...s.actions, { ...NEW_ACTION, asset: USDC, locked: true }] })),
-    openAsset: (i) => this.setState({ dlg: 'asset', assetIndex: i, assetSearch: '' }),
-    amount: (i, v) => this.patchAction(i, { amount: v }),
-    max: (i) => this.patchAction(i, (a) => (a.asset ? { amount: String(a.asset.balance) } : {})),
-    recipient: (i, v) => this.patchAction(i, (a) => {
-      const t = v.trim();
-      const ok = KNOWN_ENS[t.toLowerCase()] || (/^0x[0-9a-fA-F]{40}$/.test(t) ? t : /^[\w-]+(\.[\w-]+)*\.eth$/i.test(t) ? SAMPLE_ADDRESS : null);
-      return { recipient: v, accepted: ok };
-    }),
-    accept: (i, v) => this.patchAction(i, (a) => {
-      const known = KNOWN_ENS[(a.recipient || '').trim().toLowerCase()];
-      const next = v && v.address ? v.address : known || null;
-      return next === a.accepted ? {} : { accepted: next };
-    }),
-    blur: (i, field) => { this.touch('a' + i + field); if (field === 'recipient') this.patchAction(i, { recipientEdit: false }); },
-    edit: (i) => this.patchAction(i, { recipientEdit: true }),
-    remove: (i) => this.setState((s) => ({ actions: s.actions.filter((a, j) => j !== i), touched: {} })),
-    move: (i, dir) => this.setState((s) => {
-      const j = i + dir; if (j < 0 || j >= s.actions.length) return null;
-      const a = s.actions.slice(); [a[i], a[j]] = [a[j], a[i]]; return { actions: a, touched: {} };
-    }),
-    removeAll: () => this.setState({ actions: [], touched: {}, submitted: false }),
-  };
   // The Safe transaction the dialog reviews, at the next free nonce (8: the queue holds 5-7). One action is a plain call; several are batched
   // into a delegate call to MultiSendCallOnly.
   buildTx(s) {
-    const isEth = (a) => a.asset && a.asset.symbol === 'ETH';
-    const units = (a) => BigInt(Math.round((parseFloat(a.amount) || 0) * 1e6)) * 10n ** BigInt(Math.max(0, a.asset.decimals - 6));
-    const call = (a) => (isEth(a) ? '' : '0xa9059cbb' + (a.accepted || SAMPLE_ADDRESS).slice(2).toLowerCase().padStart(64, '0') + units(a).toString(16).padStart(64, '0'));
-    const seed = JSON.stringify(s.actions.map((a) => [a.asset && a.asset.symbol, a.amount, a.accepted]));
-    const one = s.actions.length === 1;
+    const calls = s.actions.map((a, i) => AppActions.encode(a, s.actions, i)), [first] = calls, one = calls.length === 1;
+    const seed = JSON.stringify(calls);
     return {
       nonceText: '8',
       // An ETH transfer has no calldata to decode locally; the review then names the backend's decoded type, Transfer (assumed, not checked).
-      fn: one ? (isEth(s.actions[0]) ? 'Transfer' : 'transfer') : 'multiSend',
-      to: one ? (isEth(s.actions[0]) ? s.actions[0].accepted || SAMPLE_ADDRESS : s.actions[0].asset.address) : '0x9641d764fc13c8B624c04430C7356C1C7C8102e2',
-      value: one && isEth(s.actions[0]) ? units(s.actions[0]).toString() : '0',
-      data: one ? (isEth(s.actions[0]) ? '0x' : call(s.actions[0])) : '0x8d80ff0a' + s.actions.map((a) => call(a) || (a.accepted || SAMPLE_ADDRESS).slice(2).toLowerCase()).join('').slice(0, 120) + '…',
+      fn: one ? first.fn || 'Unknown' : 'multiSend',
+      to: one ? first.to : '0x9641d764fc13c8B624c04430C7356C1C7C8102e2',
+      value: one ? first.value : '0',
+      data: one ? first.data : '0x8d80ff0a' + calls.map((c) => (c.data === '0x' ? c.to : c.data).slice(2).toLowerCase()).join('').slice(0, 120) + '…',
       domainHash: '0x' + hex('d' + SAFE, 64), messageHash: '0x' + hex('m' + seed, 64), safeTxHash: '0x' + hex('t' + seed, 64),
     };
   }
   renderVals() {
-    const s = this.state, e = this.errorsFor(s);
-    const shown = (key) => s.submitted || !!s.touched[key];
-    const showAlert = s.submitted && e.status !== 'valid' && e.status !== 'empty';
-    const actionsView = s.actions.map((a, i) => {
-      const known = !!a.accepted && !!KNOWN_ENS[(a.recipient || '').trim().toLowerCase()];
-      const er = e.actions[i] || {};
-      return {
-        asset: a.asset, locked: !!a.locked, amount: a.amount, recipient: a.recipient, recipientAddress: a.accepted || undefined,
-        recipientResolved: known && !a.recipientEdit, recipientEdit: a.recipientEdit,
-        // The asset has no touch event of its own (it is picked in a dialog): its error shows on submit.
-        errors: { asset: s.submitted && !!er.asset, amount: a.asset && shown('a' + i + 'amount') ? er.amount : null, recipient: shown('a' + i + 'recipient') ? er.recipient : null },
-      };
-    });
-    const empty = s.actions.length === 0;
+    const s = this.state, empty = s.actions.length === 0;
     return {
       yes: true, no: false, one: 1,
-      actionsView, contract: s.contract, menuOpen: s.menuOpen, menuQuery: s.menuQuery, actionCallbacks: this.actionCallbacks,
-      // No footer alert card any more: the errors show at their fields, only the button turns critical.
-      footerDropdown: !empty, footerDisabled: empty, nextVariant: showAlert ? 'critical' : 'primary',
-      next: this.next, submitForm: this.submitForm, simulate: this.simulate, skipSimulation: this.skipSimulation, simContinue: this.simContinue,
+      actionsView: this.actions.view(), contract: s.contract, openComposer: s.openComposer, actionCallbacks: this.actions.callbacks,
+      empty, hasActions: !empty, isInvalid: s.submitted && !empty && !AppActions.isValid(s.actions),
+      next: this.next, submitForm: this.submitForm, simulate: this.actions.simulate, simContinue: this.simContinue, download: this.actions.download, removeAll: this.actions.removeAll,
       simStatus: s.simStatus, simAt: s.simAt, actionCount: s.actions.length,
-      assetSearch: s.assetSearch, setAssetSearch: this.setAssetSearch, selectAsset: this.selectAsset,
-      dlgContract: s.dlg === 'contract', dlgCreate: s.dlg === 'create', dlgAsset: s.dlg === 'asset', dlgSim: s.dlg === 'simulate',
-      closeDialog: this.closeDialog, addContract: this.addContract, done: this.done,
+      assetSearch: s.assetSearch, setAssetSearch: this.actions.setAssetSearch, selectAsset: this.actions.selectAsset,
+      dlgContract: s.dlg === 'contract', dlgConnect: s.dlg === 'connect', dlgOwner: s.dlg === 'owner', dlgCreate: s.dlg === 'create', dlgAsset: s.dlg === 'asset', dlgSim: s.dlg === 'simulate',
+      contractQuery: s.contractQuery, addContract: this.actions.addContract, addFromDapp: this.actions.addFromDapp,
+      ownerTitle: this.actions.ownerTitle(), owners: s.dlg === 'owner' ? this.actions.owners() : [], selectOwner: this.actions.selectOwner,
+      closeDialog: this.actions.closeDialog, done: this.done,
       tx: s.dlg === 'create' ? this.buildTx(s) : {},
     };
   }

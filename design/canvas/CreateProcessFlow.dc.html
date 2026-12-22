@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
 </head>
 <body>
 <x-dc>
@@ -56,6 +57,9 @@ body{margin:0}
 </div>
 <dc-import name="CreateProcessFlowBodyDialog" vm="{{bodyDialogVm}}" hint-size="0px,0px"></dc-import>
 <dc-import name="CreateProcessFlowStageDialog" vm="{{stageDialogVm}}" hint-size="0px,0px"></dc-import>
+<sc-if value="{{contractDialog}}" hint-placeholder-val="{{no}}">
+  <dc-import name="SafeTransactionFlowContractDialog" initial-value="{{contractQuery}}" on-close="{{closeContract}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
 <a id="cpr-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View settings</a>
 <sc-if value="{{tx1Open}}" hint-placeholder-val="{{no}}">
 <dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="Step 1 of 2: prepare the installation of your governance process. Confirm the onchain transaction in your wallet." steps="{{txSteps}}" submit-label="Prepare installation" success-label="Continue" on-close="{{closeTx}}" on-success="{{tx1Done}}" hint-size="0px,0px"></dc-import>
@@ -83,11 +87,6 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const trunc = (a) => (a && a.length > 12 ? a.slice(0, 6) + '…' + a.slice(-4) : a || '');
 const PLUGIN = { multisig: { id: 'multisig', v: '1.3', label: 'Multisig' }, tokenVoting: { id: 'tokenVoting', v: '1.5', label: 'TokenVoting' }, lockToVote: { id: 'lockToVote', v: '1.1', label: 'LockToVote' } };
 const ZERO = '0x0000000000000000000000000000000000000000';
-const MENU = [
-  { name: 'DAO', info: '0xc8c3…bcde', address: '0xc8c322384903ee8f11f511b71d0504237886bcde', contract: 'DAO', items: [{ name: 'Set metadata', selector: '0xee57e36f' }] },
-  { name: 'Meridian', info: '0xc6cf…9dae', address: '0xc6cf4d8a0d5f1f1c8e6c3d9e3a8e0f6bd5139dae', contract: 'Meridian', items: [{ name: 'Mint', selector: '0x40c10f19' }] },
-  { name: 'Meridian Token Voting', info: '0xa147…8fda', address: '0xa1479b0d2d7a8d2e0b64a2d5a1f6c8f3c9b78fda', contract: 'Meridian Token Voting', items: [{ name: 'Update settings', selector: '0x4a2b1c3d' }, { name: 'Set metadata', selector: '0x13e1d06a' }] }
-];
 const fmtDur = (d) => {
   const p = [['days', 'day'], ['hours', 'hour'], ['minutes', 'minute']].filter(([k]) => d && d[k]).map(([k, s]) => d[k] + ' ' + (d[k] === 1 ? s : k));
   return p.length ? p.join(', ') : '0 minutes';
@@ -108,10 +107,10 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { step: 1, sub: {}, touched: {}, name: '', key: '', desc: '', descFocus: false, resources: [],
-      gov: 'BASIC', body: null, stages: [], mode: 'LISTED_BODIES', perm: 'ANY', selectors: [], menuOpen: false, search: '',
+      gov: 'BASIC', body: null, stages: [], mode: 'LISTED_BODIES', perm: 'ANY', selectors: [], contract: false, contractQuery: '', contractDialog: false, openComposer: 0,
       dlg: null, sdlg: null, chk: {}, tx1: false, tx2: false };
   }
-  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
 
   // ---------- generic state helpers
   mut(fn) { const s = JSON.parse(JSON.stringify(this.state)); fn(s); this.setState(s); }
@@ -163,12 +162,12 @@ class Component extends DCLogic {
     if (ev && ev.preventDefault) ev.preventDefault();
     const s = this.state; const errs = this.errorsFor(s.step);
     if (Object.keys(errs).length) { this.mut((x) => { x.sub[x.step] = true; }); return; }
-    if (s.step < 4) this.mut((x) => { x.step += 1; x.menuOpen = false; });
+    if (s.step < 4) this.mut((x) => { x.step += 1; });
     else this.setState({ tx1: true });
   };
   back = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
-    this.mut((x) => { x.sub = {}; x.touched = {}; x.step = Math.max(1, x.step - 1); x.menuOpen = false; });
+    this.mut((x) => { x.sub = {}; x.touched = {}; x.step = Math.max(1, x.step - 1); });
   };
 
   // ---------- body dialog
@@ -378,14 +377,19 @@ class Component extends DCLogic {
 
   permissionsVm() {
     const s = this.state; const e = this.step4Errors();
-    const groups = MENU.map((g) => ({ name: g.name, info: g.info, items: g.items.map((it) => ({ name: it.name, selector: it.selector,
-      onSelect: () => this.mut((x) => { x.selectors.push({ address: g.address, contract: g.contract, name: it.name, selector: it.selector }); x.menuOpen = false; x.search = ''; }) })) }));
-    const q = s.search.trim().toLowerCase();
-    const filtered = q ? groups.map((g) => ({ ...g, items: g.items.filter((i) => i.name.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)) })).filter((g) => g.items.length) : groups;
-    return { mode: s.perm, onMode: (v) => this.setState({ perm: v, menuOpen: false }), alert: this.alertOf(e.dup),
+    return { mode: s.perm, onMode: (v) => this.setState({ perm: v }), alert: this.alertOf(e.dup),
       selectors: s.selectors.map((a, i) => ({ ...a, onRemove: () => this.mut((x) => { x.selectors.splice(i, 1); }) })),
-      search: s.search, onSearch: (ev) => this.setState({ search: ev.target.value, menuOpen: true }), onSearchFocus: () => this.setState({ menuOpen: true }), onSearchKey: (ev) => { if (ev.key === 'Enter') { if (ev.preventDefault) ev.preventDefault(); const f = filtered.flatMap((g) => g.items)[0]; if (f) f.onSelect(); } else if (ev.key === 'Escape') this.setState({ menuOpen: false }); }, onSearchBlur: () => { clearTimeout(this.t3); this.t3 = setTimeout(() => this.setState({ menuOpen: false }), 250); }, menuOpen: s.menuOpen, groups: filtered };
+      contract: s.contract, openRequest: s.openComposer, onPick: this.pickAction };
   }
+  // The composer picks a function of a contract here, never a filled-in action.
+  pickAction = (kind, query) => {
+    if (kind === 'contract') { this.setState({ contractDialog: true, contractQuery: query }); return; }
+    const group = AppActions.menuGroups({ contract: this.state.contract, picksOnly: true }).find((g) => g.address && g.items.some((it) => it.kind === kind));
+    const item = group && group.items.find((it) => it.kind === kind);
+    if (item) this.mut((x) => { x.selectors.push({ address: group.address, contract: group.name, name: item.name, selector: item.info }); });
+  };
+  closeContract = () => this.setState({ contractDialog: false });
+  addContract = () => this.setState((s) => ({ contractDialog: false, contract: true, openComposer: s.openComposer + 1 }));
 
   bodyDialogVm() {
     const d = this.state.dlg;
@@ -503,6 +507,7 @@ class Component extends DCLogic {
     const processName = s.name || 'Treasury Council';
     return { yes: true, no: false, step, total: 4, nextStepName: titles[2], title: titles[0], description: titles[1],
       isStep1: step === 1, isStep2: step === 2, isStep3: step === 3, isStep4: step === 4,
+      contractDialog: this.state.contractDialog, contractQuery: this.state.contractQuery, closeContract: this.closeContract, addContract: this.addContract,
       metadataVm: step === 1 ? this.metadataVm() : {}, designerVm: step === 2 ? this.designerVm() : {}, creationVm: step === 3 ? this.creationVm() : {}, permissionsVm: step === 4 ? this.permissionsVm() : {},
       onFormSubmit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); },
       showErrorFooter: showErr || false, showFooter: !showErr, criticalNextProps: step === 4 ? {} : { iconRight: 'CHEVRON_RIGHT' }, backClass: step > 1 ? '' : 'invisible', nextLabel: step === 4 ? 'Publish process' : 'Next',

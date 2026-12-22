@@ -762,6 +762,8 @@
 @media (min-width: 48rem) { .pb-inset-tight--fixed-6 { padding-bottom: var(--guk-space-md-y-inset-tight--fixed-6); } }
 .pt-group { padding-top: var(--guk-space-gap-group); }
 @media (min-width: 48rem) { .pt-group { padding-top: var(--guk-space-md-gap-group); } }
+.pt-inset-surface { padding-top: var(--guk-space-y-inset-surface); }
+@media (min-width: 48rem) { .pt-inset-surface { padding-top: var(--guk-space-md-y-inset-surface); } }
 .pt-inset-surface-flat--fixed-16 { padding-top: var(--guk-space-y-inset-surface-flat--fixed-16); }
 @media (min-width: 48rem) { .pt-inset-surface-flat--fixed-16 { padding-top: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
 .pt-inset-surface-flat--fixed-8 { padding-top: var(--guk-space-y-inset-surface-flat--fixed-8); }
@@ -1721,6 +1723,9 @@
 @container app (min-width: 48rem) { .wizard-step { gap: var(--guk-space-md-gap-layout); } }
 @media (min-width: 48rem) { .wizard-step:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-layout); } }
 /* content flex flex-col; header flex flex-col */
+.wizard-step--compact { gap: var(--guk-space-gap-section-stepped); }
+@container app (min-width: 48rem) { .wizard-step--compact { gap: var(--guk-space-md-gap-section-stepped); } }
+@media (min-width: 48rem) { .wizard-step--compact:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-section-stepped); } }
 .wizard-step__content { display: flex; flex-direction: column; gap: var(--guk-space-gap-section-stepped--24-48); }
 @container app (min-width: 48rem) { .wizard-step__content { gap: var(--guk-space-md-gap-section-stepped--24-48); } }
 @media (min-width: 48rem) { .wizard-step__content:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-section-stepped--24-48); } }
@@ -1735,6 +1740,19 @@
 @container app (min-width: 48rem) { .wizard-actions { gap: var(--guk-space-md-gap-related); } }
 @media (min-width: 48rem) { .wizard-actions:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
 .wizard-actions__buttons { display: flex; flex-direction: row; justify-content: space-between; }
+.wizard-actions__end { display: flex; flex-direction: row; gap: var(--guk-space-gap-related); }
+@container app (min-width: 48rem) { .wizard-actions__end { gap: var(--guk-space-md-gap-related); } }
+@media (min-width: 48rem) { .wizard-actions__end:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
+/* actionsFooterTools.tsx: siblings of the submit button in the app. There the row never wraps and is wider than a phone; here the tools get
+   a row of their own above Back and Next below md. */
+.wizard-actions__buttons--tools { flex-wrap: wrap; row-gap: var(--guk-space-gap-related); }
+.wizard-actions__buttons--tools .wizard-actions__end { display: contents; }
+.wizard-actions__tools { display: flex; order: -1; width: 100%; justify-content: flex-end; gap: var(--guk-space-gap-related); }
+@media (min-width: 48rem) {
+    .wizard-actions__buttons--tools { flex-wrap: nowrap; }
+    .wizard-actions__buttons--tools .wizard-actions__end { display: flex; }
+    .wizard-actions__tools { order: 0; width: auto; gap: var(--guk-space-md-gap-related); }
+}
 .wizard-actions__help { margin: 0; text-align: right; color: var(--guk-text-surface-secondary); font-family: var(--guk-type-font-family-supporting--compact-meta); font-size: var(--guk-type-font-size-supporting--compact-meta); line-height: var(--guk-type-line-height-supporting--compact-meta); font-weight: var(--guk-type-font-weight-supporting--compact-meta); letter-spacing: var(--guk-type-letter-spacing-supporting--compact-meta); }
 @container app (min-width: 48rem) { .wizard-actions__help { font-size: var(--guk-type-md-font-size-supporting--compact-meta); line-height: var(--guk-type-md-line-height-supporting--compact-meta); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-meta); } }
 @media (min-width: 48rem) { .wizard-actions__help:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-supporting--compact-meta); line-height: var(--guk-type-md-line-height-supporting--compact-meta); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-meta); } }
@@ -2014,25 +2032,51 @@
 .actions-editor { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
 @container app (min-width: 48rem) { .actions-editor { gap: var(--guk-space-md-gap-related); } }
 @media (min-width: 48rem) { .actions-editor:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
-/* actionComposer.tsx: flex flex-col > flex flex-col items-center justify-between md:flex-row >
-   (flex w-full flex-col md:flex-row) + (flex w-full shrink-0 flex-row items-center justify-end md:w-auto) */
-.action-composer { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
-@container app (min-width: 48rem) { .action-composer { gap: var(--guk-space-md-gap-related); } }
-@media (min-width: 48rem) { .action-composer:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
-.action-composer__row { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--guk-space-gap-related); }
-@container app (min-width: 48rem) { .action-composer__row { gap: var(--guk-space-md-gap-related); } }
-@media (min-width: 48rem) { .action-composer__row:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
-.action-composer__buttons { display: flex; width: 100%; flex-direction: column; gap: var(--guk-space-gap-related); }
-@container app (min-width: 48rem) { .action-composer__buttons { gap: var(--guk-space-md-gap-related); } }
-@media (min-width: 48rem) { .action-composer__buttons:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
-.action-composer__trailing { display: flex; width: 100%; flex-shrink: 0; flex-direction: row; align-items: center; justify-content: flex-end; gap: var(--guk-space-gap-related); }
-@container app (min-width: 48rem) { .action-composer__trailing { gap: var(--guk-space-md-gap-related); } }
-@media (min-width: 48rem) { .action-composer__trailing:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
+/* actionComposer.tsx (part ActionComposer). The zone and its messages: flex flex-col gap-related--8-12. The zone: relative flex flex-col
+   items-center justify-center rounded-xl border, the look of the kit's secondary button; its ghost button's hit area covers it. */
+.action-composer { position: relative; }
+.action-composer__zone { display: flex; flex-direction: column; gap: var(--guk-space-gap-related--8-12); }
+@container app (min-width: 48rem) { .action-composer__zone { gap: var(--guk-space-md-gap-related--8-12); } }
+@media (min-width: 48rem) { .action-composer__zone:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related--8-12); } }
+.action-dropzone { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--guk-border-accent-default); border-radius: var(--radius-xl); background: var(--guk-bg-accent-default-inverse); box-shadow: var(--shadow-accent-sm); transition: background-color 150ms, border-color 150ms, box-shadow 150ms; }
+.action-dropzone:hover { border-color: var(--guk-border-accent-hover); background: var(--guk-bg-accent-hover-inverse); box-shadow: var(--shadow-accent-default); }
+.action-dropzone:active { border-color: var(--guk-border-accent-active); background: var(--guk-bg-accent-active-inverse); box-shadow: none; }
+.action-dropzone--dashed { border-style: dashed; }
+.action-dropzone--dragging, .action-dropzone--dragging:hover { border-color: var(--guk-border-accent-active); background: var(--guk-bg-accent-hover-inverse); box-shadow: var(--shadow-accent-default); }
+/* min-h-[216px]: no size role has it, in the app either */
+.action-dropzone--lg { min-height: 216px; gap: var(--guk-space-gap-tight); padding: var(--guk-space-y-inset-surface-wide) var(--guk-space-x-inset-surface-wide); text-align: center; }
+@container app (min-width: 48rem) { .action-dropzone--lg { gap: var(--guk-space-md-gap-tight); padding: var(--guk-space-md-y-inset-surface-wide) var(--guk-space-md-x-inset-surface-wide); } }
+@media (min-width: 48rem) { .action-dropzone--lg:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-tight); padding: var(--guk-space-md-y-inset-surface-wide) var(--guk-space-md-x-inset-surface-wide); } }
+.action-dropzone--slim { min-height: var(--guk-space-height-control-lg); padding-inline: var(--guk-space-x-inset-surface); }
+@container app (min-width: 48rem) { .action-dropzone--slim { min-height: var(--guk-space-md-height-control-lg); padding-inline: var(--guk-space-md-x-inset-surface); } }
+@media (min-width: 48rem) { .action-dropzone--slim:where(:not(.app-column *)) { min-height: var(--guk-space-md-height-control-lg); padding-inline: var(--guk-space-md-x-inset-surface); } }
+.action-dropzone__button { position: static !important; background: transparent !important; }
+.action-dropzone__button::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-xl); }
+.action-dropzone__help { max-width: 420px; margin: 0; color: var(--guk-text-surface-secondary); font-family: var(--guk-type-font-family-supporting--compact-detail); font-size: var(--guk-type-font-size-supporting--compact-detail); line-height: var(--guk-type-line-height-supporting--compact-detail); font-weight: var(--guk-type-font-weight-supporting--compact-detail); letter-spacing: var(--guk-type-letter-spacing-supporting--compact-detail); }
+@container app (min-width: 48rem) { .action-dropzone__help { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
+@media (min-width: 48rem) { .action-dropzone__help:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
+.action-dropzone__help--dragging { color: var(--guk-text-accent-default); }
+.action-dropzone__help-long { display: none; }
 @media (min-width: 48rem) {
-    .action-composer__row { flex-direction: row; }
-    .action-composer__buttons { flex-direction: row; }
-    .action-composer__trailing { width: auto; }
+    .action-dropzone__help-short { display: none; }
+    .action-dropzone__help-long { display: inline; }
 }
+.action-composer__file { display: none; }
+.action-composer__status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The open search takes the zone's place and keeps the room of its whole menu: the input, then autocompleteInputConstants.ts, 268px of
+   list and 48px of key hints. Animation: layoutRoot.css --animate-action-zone-open. */
+.action-composer__search--zone { min-height: calc(var(--guk-space-height-control-lg) + var(--guk-space-y-inset-tight--fixed-4) + 316px); transform-origin: top; animation: action-zone-open 160ms ease-out; }
+@keyframes action-zone-open { from { opacity: 0.4; transform: scaleY(0.9); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .action-composer__search--zone { animation: none; } }
+/* Forms of the actions (part ActionsEditor): flex w-full flex-col gap-section; metadata forms: w-full gap-section-wide;
+   proposalCreationEligibilityField.tsx: Card flex flex-col gap-section p-inset-surface-wide shadow-raised */
+.action-form { display: flex; width: 100%; flex-direction: column; gap: var(--guk-space-gap-section); }
+@container app (min-width: 48rem) { .action-form { gap: var(--guk-space-md-gap-section); } }
+@media (min-width: 48rem) { .action-form:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-section); } }
+.action-form__wide { width: 100%; }
+.action-form__card { display: flex; flex-direction: column; gap: var(--guk-space-gap-section); padding: var(--guk-space-y-inset-surface-wide) var(--guk-space-x-inset-surface-wide); box-shadow: var(--shadow-raised); }
+@container app (min-width: 48rem) { .action-form__card { gap: var(--guk-space-md-gap-section); padding: var(--guk-space-md-y-inset-surface-wide) var(--guk-space-md-x-inset-surface-wide); } }
+@media (min-width: 48rem) { .action-form__card:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-section); padding: var(--guk-space-md-y-inset-surface-wide) var(--guk-space-md-x-inset-surface-wide); } }
 /* assetInput.tsx number input: [appearance:textfield], placeholder, no spin buttons */
 .transfer-amount__input { appearance: textfield; }
 .transfer-amount__input::-webkit-inner-spin-button, .transfer-amount__input::-webkit-outer-spin-button { appearance: none; }
@@ -2046,41 +2090,42 @@
 @container app (min-width: 48rem) { .transfer-amount__input::placeholder { font-size: var(--guk-type-md-font-size-control); line-height: var(--guk-type-md-line-height-control); letter-spacing: var(--guk-type-md-letter-spacing-control); } }
 @media (min-width: 48rem) { .transfer-amount__input:where(:not(.app-column *))::placeholder { font-size: var(--guk-type-md-font-size-control); line-height: var(--guk-type-md-line-height-control); letter-spacing: var(--guk-type-md-letter-spacing-control); } }
 
-/* ---- Autocomplete menu (CreateExecuteActionMenu): shared/components/forms/autocompleteInput (autocompleteInputMenu.tsx,
-   autocompleteInputGroup.tsx, autocompleteInputItem.tsx), shared/components/keyboardShortcut/keyboardShortcut.tsx ----
-   The menu is a floating-ui portal placed under the input (placement bottom, width of the input wrapper); drawn here
-   absolutely under the input. */
-.autocomplete { position: relative; }
-/* flex flex-col overflow-hidden border-x; bottom placement:
-   rounded-b-xl border-b */
-.autocomplete-menu {
-    position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
-    box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
-    border: 1px solid var(--guk-border-surface-selected); border-top: 0; border-radius: 0 0 12px 12px;
-    background: var(--guk-bg-surface-primary); box-shadow: var(--shadow-primary-lg);
-    font-family: var(--font-sans);
-    gap: var(--guk-space-gap-related);
-    padding-top: var(--guk-space-y-inset-tight--fixed-4);
-}
+/* safeOwnerField: Card min-h-control-lg pr-control-sm pl-control-md; the kit has no pr-control-sm */
+.pr-control-sm { padding-right: var(--guk-space-x-control-sm); }
+@media (min-width: 48rem) { .pr-control-sm { padding-right: var(--guk-space-md-x-control-sm, var(--guk-space-x-control-sm)); } }
+/* walletConnectActionDialogListener.tsx (part ActionConnectDialog): gap-group-stepped > gap-related--8-12, h-px bg-surface-tertiary, gap-group--12-16 */
+.connect-dialog { display: flex; flex-direction: column; gap: var(--guk-space-gap-group-stepped); }
+@container app (min-width: 48rem) { .connect-dialog { gap: var(--guk-space-md-gap-group-stepped); } }
+@media (min-width: 48rem) { .connect-dialog:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group-stepped); } }
+.connect-dialog__dapp { display: flex; flex-direction: column; gap: var(--guk-space-gap-related--8-12); }
+@container app (min-width: 48rem) { .connect-dialog__dapp { gap: var(--guk-space-md-gap-related--8-12); } }
+@media (min-width: 48rem) { .connect-dialog__dapp:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related--8-12); } }
+.connect-dialog__progress { display: flex; gap: var(--guk-space-gap-related); }
+@container app (min-width: 48rem) { .connect-dialog__progress { gap: var(--guk-space-md-gap-related); } }
+@media (min-width: 48rem) { .connect-dialog__progress:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
+.connect-dialog__rule { width: 100%; height: 1px; background: var(--guk-bg-surface-tertiary); }
+.connect-dialog__info { display: flex; flex-direction: column; gap: var(--guk-space-gap-group--12-16); }
+@container app (min-width: 48rem) { .connect-dialog__info { gap: var(--guk-space-md-gap-group--12-16); } }
+@media (min-width: 48rem) { .connect-dialog__info:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group--12-16); } }
+/* safeSelectOwnerDialog.tsx: grid grid-cols-1 sm:grid-cols-2 */
+.owner-dialog__list { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .owner-dialog__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* ---- Autocomplete menu (ActionComposer): shared/components/forms/autocompleteInput (autocompleteInputMenu.tsx,
+   autocompleteInputGroup.tsx, autocompleteInputItem.tsx) ----
+   The menu and its key hints are the kit's ListboxMenu and ListboxFooter: gap-related pt-inset-tight--fixed-4, from md with room for the
+   48px footer (autocompleteInputConstants.ts). */
+.autocomplete-menu { gap: var(--guk-space-gap-related); padding-top: var(--guk-space-y-inset-tight--fixed-4); }
 @container app (min-width: 48rem) { .autocomplete-menu { gap: var(--guk-space-md-gap-related); padding-top: var(--guk-space-md-y-inset-tight--fixed-4); } }
 @media (min-width: 48rem) { .autocomplete-menu:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); padding-top: var(--guk-space-md-y-inset-tight--fixed-4); } }
+@media (min-width: 48rem) { .autocomplete-menu { padding-bottom: 48px; } }
 /* flex max-h-[268px] flex-col overflow-auto */
 .autocomplete-menu__list { display: flex; max-height: 268px; flex-direction: column; overflow: auto; gap: var(--guk-space-gap-related); padding-inline: var(--guk-space-x-inset-surface-flat--fixed-12); }
 @container app (min-width: 48rem) { .autocomplete-menu__list { gap: var(--guk-space-md-gap-related); padding-inline: var(--guk-space-md-x-inset-surface-flat--fixed-12); } }
 @media (min-width: 48rem) { .autocomplete-menu__list:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); padding-inline: var(--guk-space-md-x-inset-surface-flat--fixed-12); } }
-/* absolute bottom-0 left-0 hidden w-full flex-row justify-between backdrop-blur-md md:flex */
-.autocomplete-menu__footer {
-    position: absolute; bottom: 0; left: 0; box-sizing: border-box; display: none; width: 100%; flex-direction: row;
-    justify-content: space-between; padding: var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-surface-wide) var(--guk-space-y-inset-surface-flat--fixed-16) var(--guk-space-x-inset-surface-wide); font-size: var(--guk-type-font-size-supporting--detail-value); line-height: var(--guk-type-line-height-supporting--detail-value); font-weight: 400;
-    backdrop-filter: blur(12px);
-}
-.autocomplete-menu__keys { display: flex; flex-direction: row; align-items: center; gap: var(--guk-space-gap-tight); }
-@container app (min-width: 48rem) { .autocomplete-menu__keys { gap: var(--guk-space-md-gap-tight); } }
-@media (min-width: 48rem) { .autocomplete-menu__keys:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-tight); } }
-.autocomplete-menu__hint { margin: 0; color: var(--guk-text-surface-secondary); }
-@media (min-width: 48rem) {
-    .autocomplete-menu__footer { display: flex; }
-}
+/* absolute bottom-0 left-0 w-full py-inset-surface-flat--fixed-16 */
+.autocomplete-menu__footer { position: absolute; bottom: 0; left: 0; width: 100%; padding-block: var(--guk-space-y-inset-surface-flat--fixed-16); }
+@container app (min-width: 48rem) { .autocomplete-menu__footer { padding-block: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
+@media (min-width: 48rem) { .autocomplete-menu__footer:where(:not(.app-column *)) { padding-block: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
 /* autocompleteInputGroup.tsx: flex flex-col; header flex flex-row items-center;
    name shrink-0; hr h-[1px] w-full; info shrink-0; hr w-5 */
 .autocomplete-group { display: flex; flex-direction: column; }
@@ -2100,6 +2145,8 @@
 .autocomplete-item { display: flex; flex-direction: row; align-items: center; justify-content: space-between; line-height: 1.25; font-weight: 400; cursor: pointer; gap: var(--guk-space-gap-group); border-radius: var(--radius-nested-sm); padding-inline: var(--guk-space-x-inset-item-flat--fixed-12); padding-block: var(--guk-space-y-control-item-flat--fixed-8); color: var(--guk-text-surface-default); }
 @container app (min-width: 48rem) { .autocomplete-item { gap: var(--guk-space-md-gap-group); padding-inline: var(--guk-space-md-x-inset-item-flat--fixed-12); padding-block: var(--guk-space-md-y-control-item-flat--fixed-8); } }
 @media (min-width: 48rem) { .autocomplete-item:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group); padding-inline: var(--guk-space-md-x-inset-item-flat--fixed-12); padding-block: var(--guk-space-md-y-control-item-flat--fixed-8); } }
+.autocomplete-item--active { background: var(--guk-bg-surface-hover); color: var(--guk-text-surface-hover-label); }
+.autocomplete-item--active .autocomplete-item__info { margin-right: 0; }
 .autocomplete-item__lead { display: flex; min-width: 0; flex-direction: row; align-items: center; gap: var(--guk-space-gap-group); }
 @container app (min-width: 48rem) { .autocomplete-item__lead { gap: var(--guk-space-md-gap-group); } }
 @media (min-width: 48rem) { .autocomplete-item__lead:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group); } }
@@ -2112,13 +2159,6 @@
 .autocomplete-item__info { margin-right: 28px; font-family: var(--guk-type-font-family-supporting--compact-detail); font-size: var(--guk-type-font-size-supporting--compact-detail); line-height: var(--guk-type-line-height-supporting--compact-detail); font-weight: var(--guk-type-font-weight-supporting--compact-detail); letter-spacing: var(--guk-type-letter-spacing-supporting--compact-detail); }
 @container app (min-width: 48rem) { .autocomplete-item__info { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
 @media (min-width: 48rem) { .autocomplete-item__info:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
-/* keyboardShortcut.tsx: flex h-[18px] w-5 items-center justify-center rounded-md border 
-      */
-.keyboard-shortcut { box-sizing: border-box; display: flex; width: 20px; height: 18px; align-items: center; justify-content: center; border: 1px solid var(--guk-border-surface-secondary); border-radius: 6px; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); font-size: 12px; line-height: 1.25; }
-/* actionComposer.tsx renders the composer input (ActionComposerInput > InputText) even while closed, visually hidden
-   with !sr-only on its inner wrapper: its outer container stays an empty flex item of the editor, so the editor's
-    still applies below the button row (drawn as this empty block). */
-.action-composer__input { height: 0; }
 /* assetInput.tsx Tailwind classes the kit stylesheet does not ship: wrapper, token,
    max row, input outline-none */
 .transfer-amount__field { padding-left: var(--guk-space-x-inset-tight--fixed-6); padding-right: var(--guk-space-x-inset-item-flat); }
@@ -2130,9 +2170,8 @@
 .transfer-amount__input { outline: none; }
 /* Caret colour of the amount inputs and the address field (the app's; the kit has no caret role) */
 .transfer-amount__input, .address-textarea { caret-color: var(--guk-text-surface-secondary); }
-/* autocompleteInput.tsx open + bottom placement on the input wrapper: rounded-b-none border-b-0 (with
-     from the kit) */
-.autocomplete__input--open { border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* autocompleteInput.tsx, open: border-surface-selected, [&]:shadow-primary-lg, rounded-b-none border-b-0 */
+.autocomplete__input--open.autocomplete__input--open { border-color: var(--guk-border-surface-selected); border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; box-shadow: var(--shadow-primary-lg); }
 
 /* ---- Create process (CreateProcessStep2): modules/createDao/components/createProcessForm/createProcessFormGovernance/
    createProcessFormGovernance.tsx ---- */
@@ -2385,7 +2424,7 @@
 @media (min-width: 48rem) { .num-progress__line:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); } }
 .num-progress__track { position: relative; display: flex; flex-grow: 1; }
 .num-progress__track > * { width: 100%; }
-.num-progress__value { position: absolute; top: -20px; margin: 0; color: var(--guk-text-accent-primary); white-space: nowrap; transition: all 0.5s ease-in-out; font-family: var(--guk-type-font-family-caption--unstepped); font-size: var(--guk-type-font-size-caption--unstepped); line-height: var(--guk-type-line-height-caption--unstepped); font-weight: var(--guk-type-font-weight-caption--unstepped); letter-spacing: var(--guk-type-letter-spacing-caption--unstepped); }
+.num-progress__value { position: absolute; width: auto; top: -20px; margin: 0; color: var(--guk-text-accent-primary); white-space: nowrap; transition: all 0.5s ease-in-out; font-family: var(--guk-type-font-family-caption--unstepped); font-size: var(--guk-type-font-size-caption--unstepped); line-height: var(--guk-type-line-height-caption--unstepped); font-weight: var(--guk-type-font-weight-caption--unstepped); letter-spacing: var(--guk-type-letter-spacing-caption--unstepped); }
 @container app (min-width: 48rem) { .num-progress__value { font-size: var(--guk-type-md-font-size-caption--unstepped); line-height: var(--guk-type-md-line-height-caption--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-caption--unstepped); } }
 @media (min-width: 48rem) { .num-progress__value:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-caption--unstepped); line-height: var(--guk-type-md-line-height-caption--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-caption--unstepped); } }
 .num-progress__total { align-self: flex-end; margin: 0; color: var(--guk-text-surface-secondary); font-family: var(--guk-type-font-family-caption--input-hint); font-size: var(--guk-type-font-size-caption--input-hint); line-height: var(--guk-type-line-height-caption--input-hint); font-weight: var(--guk-type-font-weight-caption--input-hint); letter-spacing: var(--guk-type-letter-spacing-caption--input-hint); }

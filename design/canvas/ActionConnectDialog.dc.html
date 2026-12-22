@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WalletConnect dialog</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" hidden-title="Connect to dApp" hidden-description="Add actions from a dApp through WalletConnect.">
+  <sc-if value="{{isConnect}}" hint-placeholder-val="{{yes}}">
+    <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Connect to dApp" description="To connect, open the dApp, copy the WalletConnect QR code to your clipboard, and paste it here." on-close="{{close}}"></x-import>
+    <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pt-inset-surface-flat--fixed-16 pb-inset-surface-flat--fixed-16">
+      <x-import component-from-global-scope="GovUiKit.InputText" placeholder="wc:…" value="{{uri}}" on-change="{{changeUri}}" alert="{{alert}}" variant="{{variant}}" aria-label="WalletConnect link"></x-import>
+    </x-import>
+  </sc-if>
+  <sc-if value="{{isListening}}" hint-placeholder-val="{{no}}">
+    <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pt-inset-surface pb-inset-surface-flat--fixed-16">
+      <div class="connect-dialog">
+        <div class="connect-dialog__dapp">
+          <x-import component-from-global-scope="GovUiKit.Avatar" size="md"></x-import>
+          <x-import component-from-global-scope="GovUiKit.Heading" as="h3" type-class-name="type-title-group">{{name}}</x-import>
+          <div class="connect-dialog__progress"><p class="type-supporting--detail-value text-accent-primary">Listening to dApp</p><x-import component-from-global-scope="GovUiKit.Spinner" size="md" variant="primary"></x-import></div>
+        </div>
+        <div class="connect-dialog__rule"></div>
+        <div class="connect-dialog__info">
+          <p class="type-body--unstepped text-surface-secondary">You can now interact with <span class="text-accent-primary">{{name}} </span>on behalf of this account. Instead of going to your wallet, the transactions you make there will be added here as actions.</p>
+          <x-import component-from-global-scope="GovUiKit.Link" href="https://www.aragon.org/how-to/dapp-connect" is-external="{{yes}}" variant="neutral">Having issues?</x-import>
+        </div>
+      </div>
+    </x-import>
+  </sc-if>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"onClose":{"editor":null},"onAdd":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// WalletConnect dialog of the action composer (apps/app: modules/governance/dialogs/walletConnectActionDialog, its Connect and Listener
+// views). Paste a link, "Connect dApp", then the dialog listens to the dApp; the transactions made there become actions.
+// Props: onClose(), onAdd(actions): "Add 2 actions" was clicked.
+// No backend: any link that starts with "wc:" connects to a made-up dApp, Harbor Swap, after about 1 s; "Open dApp" opens nothing, and about
+// 2 s later two sample requests (approve and deposit USDC) have arrived. Not drawn: the connection's error card.
+class Component extends DCLogic {
+  state = { uri: '', phase: 'connect', submitted: false, count: 0 };
+  componentWillUnmount() { clearTimeout(this.timer); }
+  close = () => { if (this.props.onClose) this.props.onClose(); };
+  changeUri = (e) => this.setState({ uri: e.target.value });
+  connect = () => {
+    if (!this.state.uri.trim().startsWith('wc:')) { this.setState({ submitted: true }); return; }
+    this.setState({ phase: 'connecting' });
+    this.timer = setTimeout(() => this.setState({ phase: 'listening' }), 1000);
+  };
+  openDapp = () => { clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({ count: 2 }), 2000); };
+  add = () => { if (this.props.onAdd) this.props.onAdd(AppActions.dappRequests()); };
+  renderVals() {
+    const s = this.state, uri = s.uri.trim(), isListening = s.phase === 'listening';
+    const error = s.submitted && !uri.startsWith('wc:') ? (uri === '' ? 'Connection URI is mandatory.' : 'Connection URI is invalid.') : null;
+    const primary = !isListening ? { label: 'Connect dApp', onClick: this.connect, isLoading: s.phase === 'connecting' }
+      : s.count > 0 ? { label: 'Add ' + s.count + ' actions', onClick: this.add }
+      : { label: 'Open dApp', onClick: this.openDapp, iconRight: 'LINK_EXTERNAL' };
+    return {
+      yes: true, no: false, isConnect: !isListening, isListening, name: 'Harbor Swap', uri: s.uri, changeUri: this.changeUri,
+      alert: error ? { message: error, variant: 'critical' } : undefined, variant: error ? 'critical' : 'default',
+      primary, secondary: { label: 'Cancel', onClick: this.close }, close: this.close, openChange: (open) => { if (!open) this.close(); },
+    };
+  }
+}
+</script>
+</body>
+</html>
