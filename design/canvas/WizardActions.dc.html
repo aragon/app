@@ -25,7 +25,7 @@ body{margin:0}
       <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
         <div class="wizard-actions__tools">
         <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="More" size="lg" variant="tertiary" constrain-content-width="{{no}}">
-          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="DEPOSIT" icon-position="left" on-click="{{download}}">Download actions as JSON</x-import>
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="DEPOSIT" icon-position="left" on-click="{{download}}">{{downloadLabel}}</x-import>
           <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-click="{{removeAll}}">Remove all actions</x-import>
         </x-import>
         <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="lg" on-click="{{simulate}}">{{simulateLabel}}</x-import>
@@ -39,7 +39,7 @@ body{margin:0}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"hasBack":{"editor":"boolean","default":false},"isLast":{"editor":"boolean","default":false},"submitLabel":{"editor":null},"helpText":{"editor":null},"backHref":{"editor":null},"nextHref":{"editor":null},"onNext":{"editor":null},"onBack":{"editor":null},"isInvalid":{"editor":"boolean","default":false},"disabled":{"editor":"boolean","default":false},"hasActions":{"editor":"boolean","default":false},"simulateLabel":{"editor":null},"onSimulate":{"editor":null},"onDownload":{"editor":null},"onRemoveAll":{"editor":null},"hover":{"editor":"boolean","default":false},"$preview":{"width":800,"height":48}}'>
+<script type="text/x-dc" data-dc-script data-props='{"hasBack":{"editor":"boolean","default":false},"isLast":{"editor":"boolean","default":false},"submitLabel":{"editor":null},"helpText":{"editor":null},"backHref":{"editor":null},"nextHref":{"editor":null},"onNext":{"editor":null},"onBack":{"editor":null},"isInvalid":{"editor":"boolean","default":false},"disabled":{"editor":"boolean","default":false},"hasActions":{"editor":"boolean","default":false},"simulateLabel":{"editor":null},"onSimulate":{"editor":null},"onDownload":{"editor":null},"downloadLabel":{"editor":null},"onRemoveAll":{"editor":null},"hover":{"editor":"boolean","default":false},"$preview":{"width":800,"height":48}}'>
 // Back / Next buttons at the bottom of a full-page wizard step (apps/app: shared/components/wizards/wizardPage/
 // wizardPageStep/wizardPageStep.tsx footer, labels and variant from wizard/useWizardFooter.ts). Last child of
 // `.wizard-step`:
@@ -61,6 +61,8 @@ body{margin:0}
 //   hasActions   there are actions: shows "More" (Download actions as JSON, Remove all actions) and the simulate button.
 //                Below md the tools stand on a row of their own; the app keeps one row, which is wider than a phone.
 //   simulateLabel  default "Simulate actions"; "Simulate transaction" for a Safe.   onSimulate, onDownload, onRemoveAll.
+//   downloadLabel  default "Download actions as JSON"; "Retry" after preparing the actions failed, "Preparing download..." while it runs
+//                (actionsMoreMenu.tsx). No prototype sets it; FormStates shows it.
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
@@ -78,6 +80,7 @@ class Component extends DCLogic {
       label: isLast ? (p.submitLabel ?? 'Submit') : 'Next',
       submitClass: p.hover ? 'wizard-actions__submit--hover-' + variant : '',
       hasActions: !!p.hasActions, buttonsClass: 'wizard-actions__buttons' + (p.hasActions ? ' wizard-actions__buttons--tools' : ''), simulateLabel: p.simulateLabel ?? 'Simulate actions',
+      downloadLabel: p.downloadLabel ?? 'Download actions as JSON',
       simulate: call(p.onSimulate), download: call(p.onDownload), removeAll: call(p.onRemoveAll),
       hasHelp: isLast && p.helpText != null && p.helpText !== '',
       helpText: p.helpText

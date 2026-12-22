@@ -103,6 +103,10 @@
                         {
                             "file": "WorkspaceStates.dc.html",
                             "title": "Reference: empty and error states"
+                        },
+                        {
+                            "file": "FormStates.dc.html",
+                            "title": "Reference: failed and loading states of forms"
                         }
                     ]
                 }

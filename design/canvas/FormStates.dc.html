@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Failed and loading states of forms</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="address-book.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="AddressBook.Provider" workspace-id="meridian" chain-id="{{one}}">
+<div class="app-shell states-page">
+  <div class="app-container states-page__inner">
+    <header class="states-page__head">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Failed and loading states of forms</x-import>
+      <p class="type-body text-surface-secondary">A reference sheet, not a screen of the app. These states need something to fail or to take time, and the sample data in the other frames never does, so none of them can be reached by clicking. Each one is drawn with the same parts the flows use, with a line above it that says when it appears. The fields work; the token list, the contract and the WalletConnect dialogs are not on this sheet.</p>
+      <div><x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" on-click="{{reset}}">Reset this sheet</x-import></div>
+    </header>
+    <section class="states-page__group">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Add actions: the actions could not be prepared</x-import>
+      <p class="type-body text-surface-secondary">In create proposal and create a Safe transaction. Before a download or a simulation the app uploads the data of the actions, such as new DAO metadata, to IPFS. When that fails, nothing is downloaded or simulated, and this alert stays under the action composer until the next try. "Download actions as JSON" in the More menu then reads "Retry". Simulate or Retry here to see it try again.</p>
+      <div class="wizard-step wizard-step--compact">
+        <div class="wizard-step__content">
+          <div class="wizard-step__header">
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Add actions</x-import>
+            <p class="wizard-step__description">Add actions to the proposal that can be executed only if the proposal passes. They will execute in the order listed on this page.</p>
+          </div>
+          <dc-import name="ActionsEditor" account="dao" actions="{{prepareActions}}" contract="{{no}}" open-request="{{zero}}" callbacks="{{prepareCallbacks}}" prepare-failed="{{prepareFailed}}" hint-size="100%,700px"></dc-import>
+        </div>
+        <div class="wizard-step__footer">
+          <dc-import name="WizardActions" has-back="{{yes}}" has-actions="{{prepareHasActions}}" download-label="{{downloadLabel}}" on-simulate="{{retry}}" on-download="{{retry}}" on-remove-all="{{prepareRemoveAll}}" hint-size="100%,48px"></dc-import>
+        </div>
+      </div>
+    </section>
+    <section class="states-page__group">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Imported transfer: the token could not be read</x-import>
+      <p class="type-body text-surface-secondary">A transfer of a token that came from a JSON file of actions shows as a Transfer action once the app has read the token's decimals. When the token can not be read, its amount is unknown: the token is named by its short address, and the action is refused. Next, simulate and download stop at this alert until the action is removed.</p>
+      <dc-import name="ActionsEditor" account="dao" actions="{{importActions}}" contract="{{no}}" open-request="{{zero}}" callbacks="{{importCallbacks}}" hint-size="100%,560px"></dc-import>
+    </section>
+    <section class="states-page__group">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Add accounts: the value of a Safe is loading</x-import>
+      <p class="type-body text-surface-secondary">In the account list of the Add accounts dialog, Getting started and create workspace. The list shows as soon as the accounts of the wallet are known; the value of each Safe is read after that. Until it arrives, a Safe on a mainnet shows a bar where its TVL will stand. A DAO never shows one, and nothing shows for a value that could not be read. The bar is drawn here as it is meant to look: in the app today its wrapper gives it no size, so nothing can be seen while a value loads.</p>
+      <div class="states-page__pair">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" on-click="{{togglePending}}">{{pendingLabel}}</x-import>
+      </div>
+      <div class="max-w-160">
+        <dc-import name="WsAccountPicker" framed="{{no}}" show-create="{{no}}" valuation-pending="{{pending}}" selected="{{picked}}" in-workspace="{{inWorkspace}}" on-change="{{pick}}" hint-size="100%,560px"></dc-import>
+      </div>
+    </section>
+  </div>
+</div>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Three states of forms that need a failure or a wait, which the sample data never gives: a reference sheet, not a screen of the app.
+// Each is drawn by the part the flows use, through a prop no flow sets.
+// 1. ActionsEditor prepareFailed + WizardActions downloadLabel: preparing the actions failed (apps/app: modules/governance/components/
+//    proposalActionsEditor and createProposalForm/createProposalFormActions, hook usePrepareProposalActions, actionsMoreMenu).
+//    Copy: en.json app.governance.actionComposer.{prepareError,retry,downloadPinning}.
+// 2. ActionsEditor with a transfer marked tokenUnreadable: an imported ERC-20 transfer whose token could not be read (createProposalForm/
+//    createProposalFormActions/proposalActions/transferAssetAction, utils/proposalActionsImportExportUtils, modules/finance/components/
+//    {transferAssetForm,assetInput}). Copy: en.json app.governance.createProposalForm.actionsImportExport.errors.tokenUnreadable.
+// 3. WsAccountPicker valuationPending: the value of a Safe is still being read (modules/workspace/dialogs/workspaceSelectAccountDialog/
+//    workspaceSelectAccountDialogItem, hook useWorkspaceSafeValuations).
+// The actions are those of actions.js: one controller per editor, each on its own slice of this part's state.
+const RECIPIENT = '0x826e7eB63D237333d9063DC74E7Ce8e222B0FC05';
+// A contract that answers transfer(address,uint256) but not decimals(): made up.
+const UNREAD_TOKEN = '0x4F2a9C1d8E7b6A5f4e3D2c1B0a9F8e7D6c5B4A39';
+// An editor's state as actions.js starts it, after `fill` has added its actions.
+const seed = (fill) => {
+  const box = { state: AppActions.initialState(), setState(u) { const v = typeof u === 'function' ? u(this.state) : u; if (v) this.state = { ...this.state, ...v }; } };
+  fill(AppActions.controller(box, 'dao'), box);
+  return box.state;
+};
+const initial = () => ({
+  // "Set DAO metadata": the action whose data is uploaded to IPFS.
+  prepare: seed((ctl) => ctl.callbacks.pick('dao-metadata')),
+  // The file's transfer, as the app holds it before the token is read: no symbol, no logo, no balance, and an amount of 0.
+  imported: seed((ctl, box) => {
+    const [transfer] = AppActions.parseFile(JSON.stringify([{ to: RECIPIENT, value: '1', data: '0x' }]), 'dao').actions;
+    ctl.callbacks.importActions([{ ...transfer, amount: '0', tokenUnreadable: true, asset: { symbol: '', name: '', logo: '', address: UNREAD_TOKEN, price: '0', decimals: 18 } }]);
+  }),
+  prepareState: 'failed', pending: true, picked: ['safe']
+});
+class Component extends DCLogic {
+  state = initial();
+  // A controller of actions.js on one slice of the state.
+  slice(key) {
+    return { get state() { return this.c.state[key]; }, c: this, setState: (u) => this.setState((s) => { const v = typeof u === 'function' ? u(s[key]) : u; return v ? { [key]: { ...s[key], ...v } } : null; }) };
+  }
+  prepare = AppActions.controller(this.slice('prepare'), 'dao');
+  imported = AppActions.controller(this.slice('imported'), 'dao');
+  componentWillUnmount() { clearTimeout(this.timer); }
+  // Download or Simulate: the alert goes while the actions are prepared, and comes back when that fails again.
+  retry = () => { clearTimeout(this.timer); this.setState({ prepareState: 'pinning' }); this.timer = setTimeout(() => this.setState({ prepareState: 'failed' }), 900); };
+  renderVals() {
+    const s = this.state;
+    return {
+      yes: true, no: false, one: 1, zero: 0,
+      reset: () => { clearTimeout(this.timer); this.setState(initial()); },
+      prepareActions: this.prepare.view(), prepareCallbacks: this.prepare.callbacks, prepareHasActions: s.prepare.actions.length > 0,
+      prepareFailed: s.prepareState === 'failed', prepareRemoveAll: this.prepare.removeAll, retry: this.retry,
+      downloadLabel: s.prepareState === 'pinning' ? 'Preparing download...' : 'Retry',
+      importActions: this.imported.view(), importCallbacks: this.imported.callbacks,
+      pending: s.pending, pendingLabel: s.pending ? 'Values are loading: on' : 'Values are loading: off', togglePending: () => this.setState((x) => ({ pending: !x.pending })),
+      picked: s.picked, inWorkspace: ['meridian'], pick: (ids) => this.setState({ picked: ids })
+    };
+  }
+}
+</script>
+</body>
+</html>

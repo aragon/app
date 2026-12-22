@@ -15,7 +15,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 
 | Path | What it is |
 | --- | --- |
-| `canvas/*.dc.html` | Sixteen prototypes and the parts they are built from (127 files) |
+| `canvas/*.dc.html` | Seventeen prototypes and the parts they are built from (128 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
@@ -108,8 +108,8 @@ transaction: three agents. Create proposal and voting were ported from older pro
 
 The first page, Flows, has one flow per frame, in five rows: Setup (the landing page, getting started, Explore),
 Workspace Setup, Accounts (the three DAOs and the Safe), Creation, Token Panel. The landing page sits with the frames
-it leads to, so following its links does not change page. The second, Reference, has the two sheets of states (`AddressStates`,
-`WorkspaceStates`), which are not screens of the app. The last page, Parts, holds the files the prototypes are
+it leads to, so following its links does not change page. The second, Reference, has the three sheets of states (`AddressStates`,
+`WorkspaceStates`, `FormStates`), which are not screens of the app. The last page, Parts, holds the files the prototypes are
 built from, in a titled row per group of prototypes with the shared parts first. The canvas shows every file as a
 frame, so the parts have to sit somewhere; they are also where a page or dialog is edited. After adding or removing a canvas file, run `node design/publish/layout-canvas.cjs`: it rewrites
 `canvas/canvas.json` and fails if a file is mounted by no prototype.
@@ -186,6 +186,12 @@ on a canvas", says what to do when a canvas's copy falls behind.
 - **Workspace states** (`WorkspaceStates`): a workspace or account that does not open, the banner of an account
   outside the workspace, and the empty and failed lists are gathered on one reference frame. They are not reachable
   inside the workspace prototype itself, whose sample data always loads.
+- **Form states** (`FormStates`): the alert of an "Add actions" step whose actions could not be prepared (uploaded to
+  IPFS), an imported transfer whose token could not be read, and the bar a Safe shows in the account list while its
+  value loads, on one reference frame. Each is a prop of the part the flows use (`ActionsEditor`, `WizardActions`,
+  `WsAccountPicker`) that no flow sets: preparing never fails here, a file's transfer of an unknown token is imported
+  as a plain contract call, and the sample values are there at once. The loading bar is drawn as it is meant to
+  look; the app's own markup gives it no size. Built from source; no screenshot was compared.
 - **Forwarded actions.** The nested dialog of the cross-chain "Forward message" action is not drawn: the action
   composer has no such action.
 - **First error on a failed submit** (`canvas/form-errors.js`): the wizards and the process dialogs scroll to the first

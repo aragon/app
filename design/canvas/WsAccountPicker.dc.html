@@ -38,6 +38,7 @@ body{margin:0}
                   <span class="aa-row__meta"><span class="aa-row__net">{{r.networkName}}</span><span class="aa-row__addr">{{r.short}}</span></span>
                 </div>
                 <div class="aa-row__end">
+                  <sc-if value="{{r.tvlPending}}" hint-placeholder-val="{{no}}"><span class="flex" role="status" aria-busy="true"><x-import component-from-global-scope="GovUiKit.StateSkeletonBar" size="lg" width="4rem"></x-import></span></sc-if>
                   <sc-if value="{{r.hasTvl}}" hint-placeholder-val="{{no}}"><span class="aa-row__tvl">TVL {{r.tvl}}</span></sc-if>
                   <sc-if value="{{r.hasNote}}" hint-placeholder-val="{{yes}}"><span class="aa-row__note">{{r.note}}</span></sc-if>
                   <x-import component-from-global-scope="GovUiKit.Checkbox" label="" checked="{{r.checked}}" disabled="{{r.locked}}" aria-label="{{r.aria}}"></x-import>
@@ -80,7 +81,7 @@ body{margin:0}
 <dc-import name="WsCreateAccountDialog" open="{{creating}}" on-close="{{closeCreate}}" on-created="{{created}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"selected":{"editor":null},"extra":{"editor":null},"inWorkspace":{"editor":null},"framed":{"editor":"boolean","default":true},"showCreate":{"editor":"boolean","default":true},"onChange":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":800,"height":800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"selected":{"editor":null},"extra":{"editor":null},"inWorkspace":{"editor":null},"framed":{"editor":"boolean","default":true},"showCreate":{"editor":"boolean","default":true},"valuationPending":{"editor":"boolean","default":false},"onChange":{"editor":null},"onCreated":{"editor":null},"$preview":{"width":800,"height":800}}'>
 // WsAccountPicker: the app's WorkspaceAccountSelect (apps/app: modules/workspace/components/workspaceAccountSelect,
 // shared/components/dataListSelect/{dataListSelect,dataListSelectAddressView}, workspaceSelectAccountDialogItem, workspaceAccountAvatar).
 // Kit DataList: Filter "Search accounts..." (matches name or network, or an address), the "+ Add address" action row (DataList.ActionItem,
@@ -93,6 +94,10 @@ body{margin:0}
 // Picking a result keeps it in the list (with its TVL when it is a Safe), checked, and returns to the list. Copy: en.json app.workspace.workspaceAccountSelect.
 // Getting started and the Create workspace wizard frame it in a card (framed) with "Create account" under it (no icon; the app has "+ Create a new account") (secondary; primary while
 // nothing is listed); the Add accounts dialog shows it bare with no create button (the dialog footer has it).
+// valuationPending: the values of the Safes are still being read, so each Safe shows a skeleton bar where its TVL will stand
+// (workspaceSelectAccountDialogItem.tsx, isTvlPending). No prototype sets it: the sample values are there at once; FormStates shows it.
+// The wrapper is a flex box here so that the bar has a size. The app's wrapper is a plain inline span, in which the kit's bar (an inline
+// span itself) gets no width or height: there the bar is in the page and can not be seen.
 // Props: selected (picked ids), extra (kept accounts: created or added by address, listed first), inWorkspace (ids), framed, showCreate,
 //   onChange(ids), onCreated(account) for an account created or added by address: { id, name, networkName, network, short, avatar, role }.
 // Not built: the wallet scan's loading rows, the partial-scan alert and the lookup's loading / error states.
@@ -130,7 +135,7 @@ class Component extends DCLogic {
       const locked = inWs.includes(a.id);
       const checked = locked || selected.includes(a.id);
       const note = noteOf(a);
-      return { ...a, hasTvl: !!a.tvl, badge: this.badge(a.networkName), checked, locked, note, hasNote: !!note, aria: a.name + ', ' + a.networkName + ', ' + a.short,
+      return { ...a, hasTvl: !!a.tvl && !p.valuationPending, tvlPending: !!a.tvl && !!p.valuationPending, badge: this.badge(a.networkName), checked, locked, note, hasNote: !!note, aria: a.name + ', ' + a.networkName + ', ' + a.short,
         cls: 'ap-item' + (locked ? ' ap-item--locked' : checked ? ' ap-item--active' : ''),
         toggle: () => { if (locked) return; if (p.onChange) p.onChange(checked ? selected.filter((x) => x !== a.id) : selected.concat([a.id])); } };
     });

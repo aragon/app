@@ -32,14 +32,21 @@ body{margin:0}
     </x-import></x-import>
   </sc-if>
   <dc-import name="ActionComposer" account="{{account}}" has-actions="{{hasActions}}" contract="{{contract}}" open-request="{{openRequest}}" on-pick="{{pick}}" on-import="{{importActions}}" hint-size="100%,216px"></dc-import>
+  <sc-if value="{{prepareFailed}}" hint-placeholder-val="{{no}}">
+    <x-import component-from-global-scope="GovUiKit.AlertInline" message="The actions' data could not be uploaded to IPFS. Please, try again." variant="critical"></x-import>
+  </sc-if>
 </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"account":{"editor":"enum","options":["dao","safe"],"default":"dao"},"actions":{"editor":null},"contract":{"editor":null},"openRequest":{"editor":null},"callbacks":{"editor":null},"$preview":{"width":800,"height":420}}'>
+<script type="text/x-dc" data-dc-script data-props='{"account":{"editor":"enum","options":["dao","safe"],"default":"dao"},"actions":{"editor":null},"contract":{"editor":null},"openRequest":{"editor":null},"callbacks":{"editor":null},"prepareFailed":{"editor":"boolean","default":false},"$preview":{"width":800,"height":420}}'>
 // The list of actions being composed, then the action composer (apps/app: modules/governance/components/proposalActionsEditor,
 // proposalActionsEditList, and the form of each action type). With no action there is no list, only the composer's large zone.
 //   <dc-import name="ActionsEditor" account="dao" actions="{{actionsView}}" contract="{{no}}" open-request="{{n}}" callbacks="{{cb}}"></dc-import>
 // Props: account, contract, openRequest: as ActionComposer. actions = AppActions.controller().view(), callbacks = its callbacks (actions.js).
+//   prepareFailed: the last Download or Simulate failed while preparing the actions (their metadata could not be pinned to IPFS): the
+//   critical alert under the composer (proposalActionsEditor.tsx, hasPinErrors). No prototype sets it; FormStates shows it.
+// A transfer with tokenUnreadable is an imported ERC-20 transfer whose token could not be read (transferAssetAction.tsx): the token is
+// named by its short address, there is no Max, and the critical alert stands under the form. Shown on FormStates.
 // Forms: Transfer (transferAssetForm), Mint (tokenMintTokensAction), Set metadata of the DAO or of its process (createDaoFormMetadata,
 // createProcessFormMetadata; no logo field), Update settings (tokenSetupGovernance), and Add, Remove and Swap owner of a Safe
 // (actions/safe/components). A contract call and raw calldata have no form of their own: the kit draws their fields.
@@ -78,16 +85,18 @@ const ActionForm = (() => {
     const pick = () => cb.openAsset(a.id);
     const fiat = asset ? K.formatterUtils.formatNumber((Number(a.amount) || 0) * Number(asset.price), { format: K.NumberFormat.FIAT_TOTAL_SHORT }) : '$0.00';
     const token = h(K.Button, { className: 'shrink-0', iconRight: 'CHEVRON_DOWN', size: 'sm', variant: errors.asset ? 'critical' : 'tertiary', 'data-field-error': errors.asset ? '' : undefined, onClick: pick, onMouseDown: (e) => e.preventDefault() },
-      asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo }), h(K.AddressOutput, { address: asset.address, name: K.addressName(asset.symbol, 'token') }))) : 'Select');
+      asset ? h(K.InteractiveAncestorContext.Provider, { value: true }, h('div', { className: 'transfer-amount__token flex items-center' }, h(K.Avatar, { size: 'xs', src: asset.logo || undefined }), asset.symbol ? h(K.AddressOutput, { address: asset.address, name: K.addressName(asset.symbol, 'token') }) : K.addressUtils.truncateAddress(asset.address))) : 'Select');
     // No token picked yet: the amount waits, its help text says so in place of its error, a click opens the token list.
     const amount = h(K.InputContainer, { id: 'amount-' + a.id, label: 'Amount', wrapperClassName: 'transfer-amount__field items-center', helpText: waiting ? 'Select the token to transfer' : undefined, ...(waiting ? {} : alertOf(errors.amount)) },
       token,
-      h('input', { className: 'size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input' + (waiting ? ' cursor-pointer' : ''), readOnly: waiting, tabIndex: waiting ? -1 : undefined, placeholder: '0', type: 'number', value: waiting ? '' : a.amount, 'aria-label': 'Amount',
+      h('input', { className: 'size-full rounded-control bg-transparent px-control-lg py-control-lg transfer-amount__input' + (waiting ? ' cursor-pointer' : ''), readOnly: waiting, tabIndex: waiting ? -1 : undefined, placeholder: '0', type: 'number', value: waiting ? '' : a.amount, 'aria-label': 'Amount',
         onMouseDown: waiting ? (e) => e.preventDefault() : undefined, onClick: waiting ? pick : undefined, onChange: (e) => cb.patch(a.id, { amount: e.target.value }), onBlur: () => cb.touch(a.id, 'amount') }),
       h('p', null, fiat));
-    const max = asset ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-link-default hover:text-link-hover-action flex cursor-pointer', onClick: () => cb.patch(a.id, { amount: String(asset.balance) }) }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
+    const max = asset && asset.balance != null ? h('div', { className: 'transfer-amount__max flex items-center self-end' }, h('button', { type: 'button', className: 'text-link-default hover:text-link-hover-action flex cursor-pointer', onClick: () => cb.patch(a.id, { amount: String(asset.balance) }) }, 'Max', h('span', { className: 'text-surface-secondary' }, K.formatterUtils.formatNumber(asset.balance, { format: K.NumberFormat.TOKEN_AMOUNT_SHORT })))) : null;
     // The recipient first, then what is sent (transferAssetForm.tsx).
-    return h('div', { className: 'transfer-form transfer-form--no-asset' }, addressField(a, cb, { label: 'Recipient', helpText: 'The address to transfer assets to.' }), h('div', { className: 'flex flex-col gap-y-related' }, amount, max));
+    const form = h('div', { className: 'transfer-form transfer-form--no-asset' }, addressField(a, cb, { label: 'Recipient', helpText: 'The address to transfer assets to.' }), h('div', { className: 'flex flex-col gap-y-related' }, amount, max));
+    // An imported ERC-20 transfer whose token could not be read: its amount is unknown, so the action is refused (transferAssetAction.tsx).
+    return a.tokenUnreadable ? h('div', { className: 'flex w-full flex-col gap-related--8-12' }, form, h('div', null, h(K.AlertInline, { message: "The details of this token could not be loaded, so its amount can't be read. Remove this action and add it again later.", variant: 'critical' }))) : form;
   };
 
   const Mint = ({ a, cb }) => column(
@@ -114,11 +123,11 @@ const ActionForm = (() => {
   };
 
   // numberProgressInput.tsx, as CreateProcessFlowNumberInput draws it.
-  const NumberProgress = ({ id, label, helpText, value, onChange, min, total, prefix, suffix, valueLabel, totalLabel, tags, alert }) => {
+  const NumberProgress = ({ id, label, helpText, value, onChange, min, max, total, prefix, suffix, valueLabel, totalLabel, tags, alert }) => {
     const progress = (value * 100) / total, room = (valueLabel || '').length;
     return h(K.InputContainer, { id, label, helpText, useCustomWrapper: true }, h(K.Card, { className: 'num-progress' },
       h('div', { className: 'num-progress__row' },
-        h('div', { className: 'num-progress__input' }, h(K.InputNumber, { label, min, max: total, prefix, suffix, value, onChange: (v) => onChange(Math.min(Number(v) || min, total)) })),
+        h('div', { className: 'num-progress__input' }, h(K.InputNumber, { label, min, max: max ?? total, prefix, suffix, value, variant: alert && alert.variant === 'critical' ? 'critical' : 'default', onChange: (v) => onChange(Math.min(Number(v) || min, max ?? total)) })),
         h('div', { className: 'num-progress__bar' + (totalLabel ? ' num-progress__bar--end' : '') },
           h('div', { className: 'num-progress__line' },
             tags ? h(K.Tag, tags[0]) : null,
@@ -157,15 +166,17 @@ const ActionForm = (() => {
       a.owner
         ? h('div', { className: 'flex w-full min-w-0 items-center gap-related--8-12' }, h(K.AddressOutput, { address: a.owner.address, chainId: 1, className: 'min-w-0 flex-1', name: K.addressName(a.owner.ens, 'ens') }), h(K.Button, { className: 'shrink-0', size: 'sm', variant: 'tertiary', onClick: () => cb.openOwner(a.id) }, 'Change'))
         : h(K.Button, { className: 'w-fit', size: 'sm', variant: 'secondary', onClick: () => cb.openOwner(a.id) }, 'Select owner')));
-  const thresholdField = (a, cb, total) => h(NumberProgress, { id: 'threshold-' + a.id, label: 'Threshold', helpText: 'At least this many owners will have to sign a transaction to make a decision.', value: a.threshold, onChange: (v) => cb.patch(a.id, { threshold: v }), min: 1, total, valueLabel: String(a.threshold), totalLabel: 'of ' + total + (total === 1 ? ' owner' : ' owners'),
-    alert: a.threshold > total / 2 ? { message: 'Decisions will be made by majority', variant: 'success' } : { message: 'Decisions could be made by a minority rather than a majority.', variant: 'warning' } });
+  const thresholdField = (a, cb, total) => h(NumberProgress, { id: 'threshold-' + a.id, label: 'Threshold', helpText: 'At least this many owners will have to sign a transaction to make a decision.', value: a.threshold, onChange: (v) => cb.patch(a.id, v === a.threshold || (a.threshold > total && !a.thresholdSet) ? { threshold: v } : { threshold: v, thresholdSet: true }), min: 1, max: a.thresholdSet ? Math.max(total, a.threshold) : total, total, valueLabel: String(a.threshold), totalLabel: 'of ' + total + (total === 1 ? ' owner' : ' owners'),
+    alert: a.errors.threshold ? { message: a.errors.threshold, variant: 'critical' } : a.threshold > total / 2 ? { message: 'Decisions will be made by majority', variant: 'success' } : { message: 'Decisions could be made by a minority rather than a majority.', variant: 'warning' } });
   const AddOwner = ({ a, cb }) => column(addressField(a, cb, { label: 'New owner', helpText: 'The address that is added as an owner of the Safe.' }), thresholdField(a, cb, a.safe.owners.length + 1));
   const RemoveOwner = ({ a, cb }) => column(ownerField(a, cb, { label: 'Owner to remove', helpText: 'The owner who will no longer be able to sign for the Safe.' }), thresholdField(a, cb, a.safe.owners.length - 1));
   const SwapOwner = ({ a, cb }) => column(ownerField(a, cb, { label: 'Owner to replace', helpText: "Pick one of the Safe's current owners." }), addressField(a, cb, { label: 'New owner', helpText: "The address that takes over this owner's place." }));
 
   const FORMS = { transfer: Transfer, mint: Mint, metadata: Metadata, settings: Settings, 'add-owner': AddOwner, 'remove-owner': RemoveOwner, 'swap-owner': SwapOwner };
   return function ActionForm(props) {
-    const { actions = [], callbacks } = window.__actionsEditor || {}, a = actions[props.index];
+    // By the action's own id, so that two editors on one page (FormStates) each draw their own actions; else by its place in the list.
+    const own = (window.__actionsEditorViews || {})[(props.action || {}).viewId];
+    const { actions = [], callbacks } = own ? { actions: [own.a], callbacks: own.cb } : window.__actionsEditor || {}, a = own ? own.a : actions[props.index];
     // Called, not mounted: a form keeps no state of its own.
     return a && FORMS[a.kind] ? FORMS[a.kind]({ a, cb: callbacks }) : null;
   };
@@ -174,6 +185,8 @@ class Component extends DCLogic {
   renderVals() {
     const p = this.props, actions = p.actions || [], cb = p.callbacks || {}, A = AppActions;
     window.__actionsEditor = { actions, callbacks: cb };
+    window.__actionsEditorViews = window.__actionsEditorViews || {};
+    actions.forEach((a) => { window.__actionsEditorViews[a.id] = { a, cb }; });
     const CONTRACTS = { [A.DAO.toLowerCase()]: 'DAO', [A.SAFE.toLowerCase()]: 'Safe', [A.MRD.toLowerCase()]: 'Meridian', [A.PLUGIN.toLowerCase()]: 'TokenVoting' };
     const items = actions.map((a, index) => {
       const call = a.encoded, isCall = a.kind === 'call';
@@ -183,7 +196,7 @@ class Component extends DCLogic {
         : { function: call.fn, contract, parameters: [{ name: 'data', type: 'bytes', value: '0x' + call.data.slice(10) }] };
       return {
         id: a.id, index, prefix: 'actions.' + a.id, itemProps: isCall ? {} : { CustomComponent: ActionForm },
-        action: { type: a.raw ? 'RAW_CALLDATA' : a.kind, from: p.account === 'safe' ? A.SAFE : A.DAO, to: call.to, value: isCall ? a.value : call.value, data: isCall ? a.data : call.data, inputData },
+        action: { viewId: a.id, type: a.raw ? 'RAW_CALLDATA' : a.kind, from: p.account === 'safe' ? A.SAFE : A.DAO, to: call.to, value: isCall ? a.value : call.value, data: isCall ? a.data : call.data, inputData },
         arrayControls: {
           remove: { label: 'Remove', onClick: () => cb.remove(a.id), disabled: false },
           moveUp: { label: 'Move up', onClick: () => cb.move(a.id, -1), disabled: index === 0 },
@@ -194,7 +207,7 @@ class Component extends DCLogic {
     return {
       yes: true, no: false, one: 1, noop: () => {},
       items, count: actions.length, hasActions: actions.length > 0, expanded: actions.map((a) => a.id),
-      account: p.account || 'dao', contract: !!p.contract, openRequest: p.openRequest || 0,
+      account: p.account || 'dao', contract: !!p.contract, openRequest: p.openRequest || 0, prepareFailed: !!p.prepareFailed,
       pick: (kind, query) => cb.pick && cb.pick(kind, query), importActions: (list) => cb.importActions && cb.importActions(list),
     };
   }

@@ -259,7 +259,7 @@ body{margin:0}
                 <p class="stat-card__label">Transactions</p>
               </div>
               <div class="stat-card">
-                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.last}}</x-import>
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.lastValue}}<span class="stat-card__suffix">{{aside.lastUnit}}</span></x-import>
                 <p class="stat-card__label">Last activity</p>
               </div>
             </div>
@@ -277,7 +277,7 @@ body{margin:0}
                 <p class="stat-card__label">Transactions</p>
               </div>
               <div class="stat-card">
-                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.last}}</x-import>
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.lastValue}}<span class="stat-card__suffix">{{aside.lastUnit}}</span></x-import>
                 <p class="stat-card__label">Last activity</p>
               </div>
             </div>
@@ -308,7 +308,7 @@ body{margin:0}
                 <p class="stat-card__label">Transactions</p>
               </div>
               <div class="stat-card">
-                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.last}}</x-import>
+                <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{aside.lastValue}}<span class="stat-card__suffix">{{aside.lastUnit}}</span></x-import>
                 <p class="stat-card__label">Last activity</p>
               </div>
             </div>
@@ -595,6 +595,10 @@ class Component extends DCLogic {
       octav: acc ? 'https://pro.octav.fi/?addresses=' + acc.address : '',
       addressLink: acc ? { href: 'https://etherscan.io/address/' + acc.address, isExternal: true, isOnchainEntity: true } : undefined,
     };
+    // statCard.tsx: a leading number and the words after it ("2 months ago") split into the stat size and the suffix style.
+    const lastParts = /^([\d.,]+[KMBT]?)\s+(\S.*)$/.exec(aside.last);
+    aside.lastValue = lastParts ? lastParts[1] : aside.last;
+    aside.lastUnit = lastParts ? ' ' + lastParts[2] : '';
     return {
       // the row a to-do linked to opens expanded (the app's ?safetx=, workspaceTransactionListContainer)
       linkedTx: this.props.openTx || undefined,

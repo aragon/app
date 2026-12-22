@@ -1112,6 +1112,20 @@
                 "apps/app/src/modules/settings/components/updateDaoContracts/**"
             ]
         },
+        "FormStates": {
+            "sources": [
+                "apps/app/src/modules/governance/components/proposalActionsEditor/**",
+                "apps/app/src/modules/governance/components/createProposalForm/createProposalFormActions/**",
+                "apps/app/src/modules/governance/components/actionsMoreMenu/**",
+                "apps/app/src/modules/governance/hooks/usePrepareProposalActions/**",
+                "apps/app/src/modules/governance/utils/proposalActionsImportExportUtils/**",
+                "apps/app/src/modules/finance/components/transferAssetForm/**",
+                "apps/app/src/modules/finance/components/assetInput/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/**",
+                "apps/app/src/modules/workspace/hooks/useWorkspaceSafeValuations/**",
+                "packages/gov-ui-kit/src/core/components/states/stateSkeletonBar/**"
+            ]
+        },
         "WorkspaceStates": {
             "sources": [
                 "apps/app/src/modules/workspace/components/workspaceGate/**",

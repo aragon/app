@@ -63,7 +63,7 @@ class Component extends DCLogic {
   add = () => { if (this.props.onAdd) this.props.onAdd(AppActions.dappRequests()); };
   renderVals() {
     const s = this.state, uri = s.uri.trim(), isListening = s.phase === 'listening';
-    const error = s.submitted && !uri.startsWith('wc:') ? (uri === '' ? 'Connection URI is mandatory.' : 'Connection URI is invalid.') : null;
+    const error = s.submitted && !uri.startsWith('wc:') ? (uri === '' ? 'uri is mandatory.' : 'Invalid uri format.') : null;
     const primary = !isListening ? { label: 'Connect dApp', onClick: this.connect, isLoading: s.phase === 'connecting' }
       : s.count > 0 ? { label: 'Add ' + s.count + ' actions', onClick: this.add }
       : { label: 'Open dApp', onClick: this.openDapp, iconRight: 'LINK_EXTERNAL' };

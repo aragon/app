@@ -44,7 +44,7 @@
           <span class="app-account__name">{{user.name}}</span>
           <span class="app-account__address">{{user.short}}</span>
         </span>
-        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="shrink-0 text-surface-secondary"></x-import>
+        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="{{chevronUserClass}}"></x-import>
       </a>
         <sc-if value="{{userMenuOpen}}" hint-placeholder-val="{{false}}">
         <div class="um-scrim" onClick="{{closeUserMenu}}"></div>
@@ -161,6 +161,7 @@ class Component extends DCLogic {
     return {
       sidebarClass: 'app-sidebar' + (this.state.userMenu ? ' app-sidebar--menu-open' : ''),
       userMenuOpen: !!this.state.userMenu,
+      chevronUserClass: 'shrink-0 ws-chevron' + (this.state.userMenu ? ' ws-chevron--open' : ''),
       closeUserMenu: (e) => { stop(e); this.setState({ userMenu: false }); },
       editProfile: (e) => { stop(e); this.setState({ userMenu: false }); },
       disconnectClick: (e) => { stop(e); this.setState({ userMenu: false }); if (typeof this.props.onDisconnect === 'function') this.props.onDisconnect(); },

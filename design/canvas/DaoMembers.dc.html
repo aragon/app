@@ -24,6 +24,14 @@ body{margin:0}
           <main class="page-main page-main--titled">
             <header class="page-main__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
+              <sc-if value="{{asDropdown}}" hint-placeholder-val="{{no}}">
+              <div class="page-main__actions">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" size="md" label="{{bodyLabel}}">
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.tv}}" on-select="{{pick.tv}}">Meridian Token Voting</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.mcm}}" on-select="{{pick.mcm}}">Meridian Council</x-import>
+                </x-import>
+              </div>
+              </sc-if>
             </header>
             <div class="flex flex-col gap-related--8-12">
               <sc-if value="{{asTabs}}" hint-placeholder-val="{{yes}}">
@@ -31,14 +39,6 @@ body{margin:0}
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="Meridian Token Voting"></x-import>
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="mcm" label="Meridian Council"></x-import>
               </x-import>
-              </sc-if>
-              <sc-if value="{{asDropdown}}" hint-placeholder-val="{{no}}">
-              <div>
-                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{bodyLabel}}">
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.tv}}" on-select="{{pick.tv}}">Meridian Token Voting</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.mcm}}" on-select="{{pick.mcm}}">Meridian Council</x-import>
-                </x-import>
-              </div>
               </sc-if>
             <sc-if value="{{is.mcm}}" hint-placeholder-val="{{no}}">
             <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{five}}" page-size="{{five}}" state="idle">

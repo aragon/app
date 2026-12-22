@@ -221,6 +221,11 @@ window.AppActions = (() => {
         } else if (a.kind === 'call' && a.params) {
             e.call = callParams(a).some((v, i) => (a.params[i].type === 'address' ? !isAddress(v) : !/^\d+$/.test(String(v ?? '')))) ? 'parameters' : null;
         }
+        if (a.kind === 'add-owner' || a.kind === 'remove-owner') {
+            // A threshold the user set is kept when the owners before the action change: the field's rule on the total reports it.
+            const total = ownersAt(list, index).owners.length + (a.kind === 'add-owner' ? 1 : -1);
+            e.threshold = a.thresholdSet && a.threshold > total ? 'Threshold must be ' + total + ' or less.' : null;
+        }
         if (a.kind === 'remove-owner' || a.kind === 'swap-owner') {
             e.owner = a.owner ? null : (a.kind === 'swap-owner' ? 'Owner to replace' : 'Owner to remove') + ' is mandatory.';
         }
@@ -446,7 +451,7 @@ window.AppActions = (() => {
             view: () => {
                 const s = c.state;
                 return s.actions.map((a, i) => {
-                    const errors = Object.fromEntries(Object.entries(errorsOf(a, s.actions, i)).map(([f, m]) => [f, s.submitted || s.touched[key(a.id, f)] ? m : null]));
+                    const errors = Object.fromEntries(Object.entries(errorsOf(a, s.actions, i)).map(([f, m]) => [f, s.submitted || f === 'threshold' || s.touched[key(a.id, f)] ? m : null]));
                     return { ...a, errors, safe: account === 'safe' ? ownersAt(s.actions, i) : undefined, encoded: encode(a, s.actions, i) };
                 });
             },

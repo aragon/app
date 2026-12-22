@@ -26,6 +26,16 @@ body{margin:0}
           <main class="page-main page-main--titled">
             <header class="page-main__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
+              <sc-if value="{{asDropdown}}" hint-placeholder-val="{{no}}">
+              <div class="page-main__actions">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" size="md" label="{{bodyLabel}}">
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.tv}}" on-select="{{pick.tv}}">NSP Token Holders</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.ms}}" on-select="{{pick.ms}}">Core Team</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.c}}" on-select="{{pick.c}}">{{safeC}}</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.g}}" on-select="{{pick.g}}">{{safeG}}</x-import>
+                </x-import>
+              </div>
+              </sc-if>
             </header>
             <div class="flex flex-col gap-related--8-12">
               <sc-if value="{{asTabs}}" hint-placeholder-val="{{yes}}">
@@ -35,16 +45,6 @@ body{margin:0}
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="c" label="{{safeC}}"></x-import>
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="g" label="{{safeG}}"></x-import>
               </x-import>
-              </sc-if>
-              <sc-if value="{{asDropdown}}" hint-placeholder-val="{{no}}">
-              <div>
-                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{bodyLabel}}">
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.tv}}" on-select="{{pick.tv}}">NSP Token Holders</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.ms}}" on-select="{{pick.ms}}">Core Team</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.c}}" on-select="{{pick.c}}">{{safeC}}</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{is.g}}" on-select="{{pick.g}}">{{safeG}}</x-import>
-                </x-import>
-              </div>
               </sc-if>
 <sc-if value="{{is.tv}}" hint-placeholder-val="{{yes}}">
             <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{tv.count}}" page-size="{{pageSize}}" state="idle">

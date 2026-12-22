@@ -138,7 +138,7 @@ class Component extends DCLogic {
     const bodies = this.processBodies();
     const hasSources = bodies.some((x) => x.b.canCreate);
     if (s.mode !== 'ANY_WALLET' && !hasSources) e.bodies = 'You must select at least one body or existing condition.';
-    if (s.mode !== 'ANY_WALLET') bodies.forEach((x, i) => { if (x.b.canCreate && x.b.plugin === 'tokenVoting' && !(Number(x.b.minReq) > 0)) e['min' + i] = 'Minimum requirement is invalid.'; });
+    if (s.mode !== 'ANY_WALLET') bodies.forEach((x, i) => { if (x.b.canCreate && x.b.plugin === 'tokenVoting' && !(Number(x.b.minReq) > 0)) e['min' + i] = Number(x.b.minReq) < 0 ? 'Minimum requirement must be 0 or more.' : 'Minimum requirement is invalid.'; });
     return e;
   }
   // ---------- step 4
