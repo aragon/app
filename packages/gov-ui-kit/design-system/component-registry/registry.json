@@ -6,11 +6,8 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "3c9e691cfd063e61455de09ff070d99e26991fd0",
-            "dirty": [
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.tsx"
-            ],
+            "commit": "6cce94310b6bb9256457119c63f2b5d63d753794",
+            "dirty": [],
             "sourceVersion": "4.1.0",
             "entrypoints": {
                 "js": [
@@ -3963,7 +3960,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "8a242cafe6d85e29eeac8991f47c8ff8f84ca6d1e66c3d942116d558b39a97ba"
+                "sha256": "455baa5e651c76dae9b2561335770c849f79096e0af4e264fbd9e4f4a59775cc"
             },
             "props": [],
             "stories": [],
@@ -18549,7 +18546,7 @@
                 "repository": "kit",
                 "path": "index.css",
                 "line": 1,
-                "sha256": "8c61d01fa19b99a88c4b1b59d1d6a2bb06adcda04e23e65c4435398951632c85"
+                "sha256": "180bc77334de0b65f9f254c59f19e8a75942d0fa988f4d56c126276a0a003a73"
             },
             "props": [],
             "stories": [],
