@@ -405,12 +405,15 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(screen.getByText('gated action form')).toBeInTheDocument();
         });
 
-        it('edits an imported action with its registered form, even one needing the DAO', async () => {
+        it('leaves an imported action whose form prepares the calldata to its decoded view', async () => {
             const { container } = renderDao();
             await importAction(container, daoRegistryAction);
 
             expect(formActions[0].daoId).toEqual(daoId);
-            expect(screen.getByText('DAO registry form')).toBeInTheDocument();
+            expect(
+                screen.queryByText('DAO registry form'),
+            ).not.toBeInTheDocument();
+            expect(screen.getByText('daoRegistryAction')).toBeInTheDocument();
         });
 
         describe('with authorized actions', () => {
