@@ -110,6 +110,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 - **#25: the warning as a message next to the actions.** Replaced: it sits on the specific action, as for #22.
 - **#42, #51: "These actions didn't execute." next to the actions.** Dropped: "Failed" on the transaction covers its actions, so nothing inside the row changes.
 - **Review dialog: the hardware wallet guidance** (the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line, the hash tool tip). Dropped on purpose (22 December): the hashes are shown, and the app does not tell owners how to use them.
+- **Review dialog: its own list of calls, split in the browser from the signed data.** Not carried over (22 December): Safe's own app reads the batch's actions from its backend as our page does, the list sat in a collapsed section, and it does not protect the names and parameters owners read.
 
 ## Checklist: every recommendation
 
@@ -181,7 +182,6 @@ Everything the review dialog did was checked against the proposed design. What i
 
 - [ ] **#20, two readings of the transaction disagree.** Today it blocks signing; proposed shows nothing. Review with Kay (also under "Questions for other people").
 - [x] **#26, the gas refund is not said before signing.** Accepted: it is a row in the Settings tab only.
-- [ ] **Where the reviewed calls come from.** Open, see the conversation of 22 December.
 - [x] **Out of scope: voting on a DAO proposal through a Safe multisig.** That dialog keeps today's review content, so the review component stays in the app for it.
 
 ## Questions for other people
