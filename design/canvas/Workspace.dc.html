@@ -5,6 +5,7 @@
 <title>Workspace prototype</title>
 <script src="./support.js"></script>
 <script src="flags.js"></script>
+<script src="links.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -208,7 +209,7 @@ const SAFE_TXS = [
 ];
 class Component extends DCLogic {
   // Opened from the exit of a create flow (AppActions.start): ?account=<all|account id>&page=<overview|proposals|transactions|assets>&wallet=connected.
-  static fromQuery() { try { const q = new URLSearchParams(window.location.search), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; if (q.get('newWorkspace') === '1') return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: 'New workspace', description: '', links: [], accounts: [], canOpen: true }] }; const imp = q.get('importedWorkspace'); if (imp) { const d = JSON.parse(imp); return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: String(d.name || ''), description: String(d.description || ''), links: Array.isArray(d.links) ? d.links : [], accounts: Array.isArray(d.accounts) ? d.accounts : [], canOpen: true }] }; } const page = q.get('page'); return ['all', 'meridian', 'atlas', 'northstar', 'safe'].indexOf(a) >= 0 && ['overview', 'proposals', 'transactions', 'assets'].indexOf(page) >= 0 && !(a === 'safe' && page === 'proposals') ? { ...w, scope: a, page } : w; } catch (e) { return {}; } }
+  static fromQuery() { try { const q = window.linkParams(), a = q.get('account'); const w = q.get('wallet') === 'connected' ? { wallet: 'connected' } : {}; if (q.get('welcome') === '1') return { ...w, dialog: 'welcome' }; if (q.get('newWorkspace') === '1') return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: 'New workspace', description: '', links: [], accounts: [], canOpen: true }] }; const imp = q.get('importedWorkspace'); if (imp) { const d = JSON.parse(imp); return { ...w, ws: 'ws-1', wsSeq: 1, workspaces: [{ id: 'ws-1', name: String(d.name || ''), description: String(d.description || ''), links: Array.isArray(d.links) ? d.links : [], accounts: Array.isArray(d.accounts) ? d.accounts : [], canOpen: true }] }; } const page = q.get('page'); return ['all', 'meridian', 'atlas', 'northstar', 'safe'].indexOf(a) >= 0 && ['overview', 'proposals', 'transactions', 'assets'].indexOf(page) >= 0 && !(a === 'safe' && page === 'proposals') ? { ...w, scope: a, page } : w; } catch (e) { return {}; } }
   state = { scope: 'all', page: 'overview', param: '', wallet: '', dialog: '', ws: 'meridian', wsSeq: 0, workspaces: [], safeNonce: 5, safeSigners: { tx5: [1, 2], tx6: [1, 3], tx7: [1, 2, 4] }, safeDone: {}, ...Component.fromQuery() };
   poll = null;
   sig = '';

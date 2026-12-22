@@ -646,8 +646,16 @@
       "title": "WsTransactions",
       "page": "parts"
     },
-    "WsAddAccountsDialog.dc.html": {
+    "WsWorkspaceAdmin.dc.html": {
       "x": 5060,
+      "y": 16827,
+      "w": 1100,
+      "h": 1500,
+      "title": "WsWorkspaceAdmin",
+      "page": "parts"
+    },
+    "WsAddAccountsDialog.dc.html": {
+      "x": 6240,
       "y": 16827,
       "w": 1440,
       "h": 900,
@@ -655,24 +663,40 @@
       "page": "parts"
     },
     "WsCreateAccountDialog.dc.html": {
-      "x": 6580,
+      "x": 7760,
       "y": 16827,
       "w": 1440,
       "h": 900,
       "title": "WsCreateAccountDialog",
       "page": "parts"
     },
-    "WsTransactionsAccountDialog.dc.html": {
-      "x": 8100,
+    "WsDeleteWorkspaceDialogs.dc.html": {
+      "x": 9280,
       "y": 16827,
+      "w": 1440,
+      "h": 900,
+      "title": "WsDeleteWorkspaceDialogs",
+      "page": "parts"
+    },
+    "WsSelectProcessDialog.dc.html": {
+      "x": 0,
+      "y": 18847,
+      "w": 1440,
+      "h": 900,
+      "title": "WsSelectProcessDialog",
+      "page": "parts"
+    },
+    "WsTransactionsAccountDialog.dc.html": {
+      "x": 1520,
+      "y": 18847,
       "w": 1440,
       "h": 900,
       "title": "WsTransactionsAccountDialog",
       "page": "parts"
     },
     "WsWelcomeDialog.dc.html": {
-      "x": 9620,
-      "y": 16827,
+      "x": 3040,
+      "y": 18847,
       "w": 1024,
       "h": 760,
       "title": "WsWelcomeDialog",
@@ -680,7 +704,7 @@
     },
     "SafeTransactionFlowActions.dc.html": {
       "x": 0,
-      "y": 19347,
+      "y": 20367,
       "w": 800,
       "h": 460,
       "title": "SafeTransactionFlowActions",
@@ -688,7 +712,7 @@
     },
     "ActionOwnerDialog.dc.html": {
       "x": 880,
-      "y": 19347,
+      "y": 20367,
       "w": 1440,
       "h": 900,
       "title": "ActionOwnerDialog",
@@ -696,7 +720,7 @@
     },
     "CreateDaoFlowMetadata.dc.html": {
       "x": 0,
-      "y": 20867,
+      "y": 21887,
       "w": 800,
       "h": 1500,
       "title": "CreateDaoFlowMetadata",
@@ -704,7 +728,7 @@
     },
     "CreateDaoFlowNetwork.dc.html": {
       "x": 880,
-      "y": 20867,
+      "y": 21887,
       "w": 800,
       "h": 1600,
       "title": "CreateDaoFlowNetwork",
@@ -712,7 +736,7 @@
     },
     "ActionsEditor.dc.html": {
       "x": 0,
-      "y": 23087,
+      "y": 24107,
       "w": 800,
       "h": 420,
       "title": "ActionsEditor",
@@ -720,7 +744,7 @@
     },
     "CreateProposalFlowActions.dc.html": {
       "x": 880,
-      "y": 23087,
+      "y": 24107,
       "w": 800,
       "h": 460,
       "title": "CreateProposalFlowActions",
@@ -728,7 +752,7 @@
     },
     "CreateProposalFlowMetadata.dc.html": {
       "x": 1760,
-      "y": 23087,
+      "y": 24107,
       "w": 1216,
       "h": 1500,
       "title": "CreateProposalFlowMetadata",
@@ -736,7 +760,7 @@
     },
     "CreateProposalFlowSettings.dc.html": {
       "x": 3056,
-      "y": 23087,
+      "y": 24107,
       "w": 1216,
       "h": 800,
       "title": "CreateProposalFlowSettings",
@@ -744,7 +768,7 @@
     },
     "ActionConnectDialog.dc.html": {
       "x": 4352,
-      "y": 23087,
+      "y": 24107,
       "w": 1440,
       "h": 900,
       "title": "ActionConnectDialog",
@@ -752,7 +776,7 @@
     },
     "CreateProposalFlowAssetDialog.dc.html": {
       "x": 5872,
-      "y": 23087,
+      "y": 24107,
       "w": 1440,
       "h": 900,
       "title": "CreateProposalFlowAssetDialog",
@@ -760,7 +784,7 @@
     },
     "CreateProposalFlowSimulateDialog.dc.html": {
       "x": 7392,
-      "y": 23087,
+      "y": 24107,
       "w": 1440,
       "h": 900,
       "title": "CreateProposalFlowSimulateDialog",
@@ -768,7 +792,7 @@
     },
     "CreateProcessFlowBodyCard.dc.html": {
       "x": 0,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowBodyCard",
@@ -776,7 +800,7 @@
     },
     "CreateProcessFlowDesigner.dc.html": {
       "x": 1520,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowDesigner",
@@ -784,7 +808,7 @@
     },
     "CreateProcessFlowDuration.dc.html": {
       "x": 3040,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowDuration",
@@ -792,7 +816,7 @@
     },
     "CreateProcessFlowMetadata.dc.html": {
       "x": 4560,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowMetadata",
@@ -800,7 +824,7 @@
     },
     "CreateProcessFlowNumberInput.dc.html": {
       "x": 6080,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowNumberInput",
@@ -808,7 +832,7 @@
     },
     "CreateProcessFlowPermissions.dc.html": {
       "x": 7600,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowPermissions",
@@ -816,7 +840,7 @@
     },
     "CreateProcessFlowProposalCreation.dc.html": {
       "x": 9120,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowProposalCreation",
@@ -824,7 +848,7 @@
     },
     "ResourcesInput.dc.html": {
       "x": 10640,
-      "y": 25207,
+      "y": 26227,
       "w": 1440,
       "h": 900,
       "title": "ResourcesInput",
@@ -832,7 +856,7 @@
     },
     "TransactionStatus.dc.html": {
       "x": 0,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "TransactionStatus",
@@ -840,7 +864,7 @@
     },
     "CreateProcessFlowBodyDialog.dc.html": {
       "x": 1520,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowBodyDialog",
@@ -848,7 +872,7 @@
     },
     "CreateProcessFlowStageDialog.dc.html": {
       "x": 3040,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowStageDialog",
@@ -856,7 +880,7 @@
     },
     "LockFlowAmountField.dc.html": {
       "x": 0,
-      "y": 27747,
+      "y": 28767,
       "w": 400,
       "h": 150,
       "title": "LockFlowAmountField",
@@ -864,7 +888,7 @@
     },
     "LockFlowLockForm.dc.html": {
       "x": 480,
-      "y": 27747,
+      "y": 28767,
       "w": 400,
       "h": 420,
       "title": "LockFlowLockForm",
@@ -872,7 +896,7 @@
     },
     "LockFlowMembers.dc.html": {
       "x": 960,
-      "y": 27747,
+      "y": 28767,
       "w": 1440,
       "h": 900,
       "title": "LockFlowMembers",
@@ -880,7 +904,7 @@
     },
     "LockFlowProposal.dc.html": {
       "x": 2480,
-      "y": 27747,
+      "y": 28767,
       "w": 1440,
       "h": 1500,
       "title": "LockFlowProposal",
@@ -888,7 +912,7 @@
     },
     "WrapFlowForm.dc.html": {
       "x": 4000,
-      "y": 27747,
+      "y": 28767,
       "w": 380,
       "h": 520,
       "title": "WrapFlowForm",
@@ -896,7 +920,7 @@
     },
     "WrapFlowMembers.dc.html": {
       "x": 4460,
-      "y": 27747,
+      "y": 28767,
       "w": 1440,
       "h": 1000,
       "title": "WrapFlowMembers",
@@ -904,7 +928,7 @@
     },
     "LockFlowBlockedDialog.dc.html": {
       "x": 5980,
-      "y": 27747,
+      "y": 28767,
       "w": 480,
       "h": 380,
       "title": "LockFlowBlockedDialog",
@@ -912,7 +936,7 @@
     },
     "LockFlowFeedbackDialog.dc.html": {
       "x": 6540,
-      "y": 27747,
+      "y": 28767,
       "w": 480,
       "h": 420,
       "title": "LockFlowFeedbackDialog",
@@ -920,7 +944,7 @@
     },
     "LockFlowLockDialog.dc.html": {
       "x": 0,
-      "y": 29367,
+      "y": 30387,
       "w": 480,
       "h": 420,
       "title": "LockFlowLockDialog",
@@ -928,7 +952,7 @@
     },
     "LockFlowTxDialog.dc.html": {
       "x": 560,
-      "y": 29367,
+      "y": 30387,
       "w": 1440,
       "h": 900,
       "title": "LockFlowTxDialog",
@@ -936,7 +960,7 @@
     },
     "WrapFlowOnboardDialog.dc.html": {
       "x": 2080,
-      "y": 29367,
+      "y": 30387,
       "w": 600,
       "h": 500,
       "title": "WrapFlowOnboardDialog",
@@ -944,7 +968,7 @@
     },
     "WrapFlowTxDialog.dc.html": {
       "x": 2760,
-      "y": 29367,
+      "y": 30387,
       "w": 1440,
       "h": 900,
       "title": "WrapFlowTxDialog",
@@ -1076,7 +1100,7 @@
     },
     "parts-safe": {
       "x": 0,
-      "y": 19047,
+      "y": 20067,
       "text": "Safe",
       "kind": "title1",
       "maxW": 8000,
@@ -1084,7 +1108,7 @@
     },
     "parts-create-dao": {
       "x": 0,
-      "y": 20567,
+      "y": 21587,
       "text": "Create DAO",
       "kind": "title1",
       "maxW": 8000,
@@ -1092,7 +1116,7 @@
     },
     "parts-create-proposal": {
       "x": 0,
-      "y": 22787,
+      "y": 23807,
       "text": "Create proposal",
       "kind": "title1",
       "maxW": 8000,
@@ -1100,7 +1124,7 @@
     },
     "parts-governance-designer": {
       "x": 0,
-      "y": 24907,
+      "y": 25927,
       "text": "Governance designer",
       "kind": "title1",
       "maxW": 8000,
@@ -1108,7 +1132,7 @@
     },
     "parts-wrap-and-lock": {
       "x": 0,
-      "y": 27447,
+      "y": 28467,
       "text": "Wrap and lock",
       "kind": "title1",
       "maxW": 8000,
@@ -1193,8 +1217,11 @@
     "WsProposals.dc.html",
     "WsTodos.dc.html",
     "WsTransactions.dc.html",
+    "WsWorkspaceAdmin.dc.html",
     "WsAddAccountsDialog.dc.html",
     "WsCreateAccountDialog.dc.html",
+    "WsDeleteWorkspaceDialogs.dc.html",
+    "WsSelectProcessDialog.dc.html",
     "WsTransactionsAccountDialog.dc.html",
     "WsWelcomeDialog.dc.html",
     "SafeTransactionFlowActions.dc.html",

@@ -333,7 +333,7 @@ window.AppActions = (() => {
     const start = () => {
         let q = new URLSearchParams();
         try {
-            q = new URLSearchParams(window.location.search);
+            q = window.linkParams();
         } catch {}
         const scope = q.get('scope') || q.get('account');
         const known = q.get('from') === 'workspace' && ['all', 'meridian', 'atlas', 'northstar', 'safe'].includes(scope) && ['overview', 'proposals', 'transactions', 'assets'].includes(q.get('page'));

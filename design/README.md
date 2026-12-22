@@ -20,6 +20,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
 | `canvas/form-errors.js` | Goes to the first error of a form on a failed submit. Loaded by the wizards |
+| `canvas/links.js` | Carries the details of a link between two prototypes (`X.dc.html?account=atlas`), which a canvas drops. Loaded by every prototype |
 | `canvas/flags.js` | The feature flags the prototypes show (OCC's), and the switch for the Sio modes. It also loads Inter, the Sio typeface, from the kit. Loaded by every prototype |
 | `canvas/canvas.json` | The canvas layout: which frames exist and where they sit. Written by `publish/layout-canvas.cjs`, not by hand |
 | `canvas-layout.json` | The source of the layout: the prototypes, in rows. Which part goes on which parts page is worked out from what each prototype mounts |
