@@ -1,34 +1,68 @@
 import { render, screen } from '@testing-library/react';
-import type { IWizardStepProps } from '../../wizard';
+import { generateStepperResult } from '@/shared/testUtils';
+import { type IWizardContext, WizardProvider } from '../../wizard';
 import {
     type IWizardDialogStepProps,
     WizardDialogStep,
 } from './wizardDialogStep';
 
-jest.mock('../../wizard', () => ({
-    Wizard: {
-        Step: (props: IWizardStepProps) => (
-            <div data-testid="wizard-step">{props.children}</div>
-        ),
-    },
-}));
-
 describe('<WizardDialogStep /> component', () => {
-    const createTestComponent = (props?: Partial<IWizardDialogStepProps>) => {
+    const createTestComponent = (values?: {
+        props?: Partial<IWizardDialogStepProps>;
+        context?: Partial<IWizardContext>;
+    }) => {
         const completeProps: IWizardDialogStepProps = {
             id: 'id',
             order: 0,
             meta: { name: 'step' },
-            ...props,
+            ...values?.props,
         };
 
-        return <WizardDialogStep {...completeProps} />;
+        const completeContext: IWizardContext = {
+            submitLabel: 'submit',
+            ...generateStepperResult(),
+            ...values?.context,
+        };
+
+        return (
+            <WizardProvider value={completeContext}>
+                <section aria-label="dialog-content">
+                    <form>
+                        <WizardDialogStep {...completeProps} />
+                    </form>
+                </section>
+            </WizardProvider>
+        );
     };
 
-    it('renders a wizard step with the children content', () => {
+    it('renders the children content when active', () => {
+        const id = 'step';
         const children = 'step-content';
-        render(createTestComponent({ children }));
-        expect(screen.getByTestId('wizard-step')).toBeInTheDocument();
+        const context = { activeStep: id };
+        render(createTestComponent({ props: { id, children }, context }));
         expect(screen.getByText(children)).toBeInTheDocument();
+    });
+
+    it('scrolls the dialog content back to its top when the step becomes active', () => {
+        const props = { id: 'second' };
+        const { rerender } = render(
+            createTestComponent({ props, context: { activeStep: 'first' } }),
+        );
+        const content = screen.getByRole('region');
+        content.scrollTop = 120;
+        rerender(
+            createTestComponent({ props, context: { activeStep: 'second' } }),
+        );
+        expect(content.scrollTop).toEqual(0);
+    });
+
+    it('keeps the scroll position while the step stays active', () => {
+        const props = { id: 'step' };
+        const context = { activeStep: 'step' };
+        const { rerender } = render(createTestComponent({ props, context }));
+        const content = screen.getByRole('region');
+        content.scrollTop = 120;
+        rerender(createTestComponent({ props, context }));
+        expect(content.scrollTop).toEqual(120);
     });
 });
