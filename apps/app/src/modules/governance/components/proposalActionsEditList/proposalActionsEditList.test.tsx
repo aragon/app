@@ -2,17 +2,23 @@ import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, type UseFormReturn, useForm } from 'react-hook-form';
-import { parseUnits, zeroAddress } from 'viem';
+import { encodeFunctionData, type Hex, parseUnits, zeroAddress } from 'viem';
 import * as wagmi from 'wagmi';
+import { initGaugeVoterActionViews } from '@/actions/gaugeVoter';
+import { activateGaugeAbi } from '@/actions/gaugeVoter/constants/addressGaugeVoterAbi';
+import type { IGaugeVoterSelectGaugeDialogParams } from '@/actions/gaugeVoter/dialogs/gaugeVoterSelectGaugeDialog';
+import { GaugeVoterActionType } from '@/actions/gaugeVoter/types/enum/gaugeVoterActionType';
 import * as financeService from '@/modules/finance/api/financeService';
 import { ProposalActionType } from '@/modules/governance/api/governanceService';
 import { smartContractService } from '@/modules/governance/api/smartContractService';
 import {
     expectTransferRule,
+    generateProposalAction,
     type IExpectedTransfer,
 } from '@/modules/governance/testUtils';
 import { proposalActionsImportExportUtils } from '@/modules/governance/utils/proposalActionsImportExportUtils';
 import { safeProtocolKitUtils } from '@/modules/safe/utils/safeProtocolKitUtils';
+import type { IGauge } from '@/plugins/gaugeVoterPlugin/api/gaugeVoterService';
 import * as daoService from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -26,10 +32,18 @@ import {
 } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
+import type {
+    PrepareProposalActionFunction,
+    PrepareProposalActionMap,
+} from '../../dialogs/publishProposalDialog';
 import { publishProposalDialogUtils } from '../../dialogs/publishProposalDialog/publishProposalDialogUtils';
 import { useProposalActionsField } from '../../hooks/useProposalActionsField';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
-import type { IProposalActionData } from '../createProposalForm';
+import { ActionItemId } from '../actionComposer';
+import {
+    CreateProposalFormProvider,
+    type IProposalActionData,
+} from '../createProposalForm';
 import { coreCustomActionComponents } from '../createProposalForm/createProposalFormActions/coreCustomActionComponents';
 import { ProposalActionsEditList } from './proposalActionsEditList';
 
@@ -548,5 +562,154 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
                 ),
             ).toEqual(exported);
         });
+    });
+});
+
+// What the user sees and edits must be what the transaction calls, whichever way the action was added.
+describe('<ProposalActionsEditList /> component, with a call that has a registered form', () => {
+    const useDaoSpy = jest.spyOn(daoService, 'useDao');
+    const useDialogContextSpy = jest.spyOn(DialogProvider, 'useDialogContext');
+
+    const importedGauge = '0x1111111111111111111111111111111111111111';
+    const pickedGauge = '0x2222222222222222222222222222222222222222';
+    const gaugeForm = /gaugeVoterActivateGaugeActionCreate.emptyCard.heading/;
+
+    const buildData = (gauge: Hex) =>
+        encodeFunctionData({ abi: [activateGaugeAbi], args: [gauge] });
+    const buildAction = (type: string, gauge?: Hex) => ({
+        ...generateProposalAction({
+            type,
+            data: gauge != null ? buildData(gauge) : '',
+            value: '0',
+            inputData: {
+                function: activateGaugeAbi.name,
+                contract: 'GaugeVoter',
+                parameters: [{ name: '_gauge', type: 'address', value: gauge }],
+            },
+        }),
+        daoId: 'dao-test',
+    });
+
+    beforeAll(() => {
+        initGaugeVoterActionViews();
+    });
+
+    beforeEach(() => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultSuccess({ data: generateDao() }),
+        );
+        useDialogContextSpy.mockReturnValue(generateDialogContext());
+    });
+
+    afterEach(() => {
+        useDaoSpy.mockReset();
+        useDialogContextSpy.mockReset();
+    });
+
+    // Renders the action, and returns how to get the call it commits to.
+    const renderAction = (action: ReturnType<typeof buildAction>) => {
+        const prepareActions: PrepareProposalActionMap = {};
+        const context = {
+            prepareActions,
+            addPrepareAction: (
+                type: string,
+                prepare: PrepareProposalActionFunction,
+            ) => {
+                prepareActions[type] = prepare;
+            },
+        };
+        let form: UseFormReturn<{ actions: IProposalActionData[] }>;
+
+        const ActionsList = () => {
+            const { actionsMerged, getArrayControls } =
+                useProposalActionsField();
+
+            return (
+                <ProposalActionsEditList
+                    actionsMerged={actionsMerged}
+                    customActionComponents={{}}
+                    getArrayControls={getArrayControls}
+                />
+            );
+        };
+
+        const FormHost = () => {
+            form = useForm<{ actions: IProposalActionData[] }>({
+                defaultValues: { actions: [action] as never },
+            });
+
+            return (
+                <GukModulesProvider>
+                    <CreateProposalFormProvider value={context}>
+                        <FormProvider {...form}>
+                            <ActionsList />
+                        </FormProvider>
+                    </CreateProposalFormProvider>
+                </GukModulesProvider>
+            );
+        };
+
+        render(<FormHost />);
+
+        return async () => {
+            const [call] = await proposalActionPreparationUtils.prepareActions({
+                actions: form.getValues('actions'),
+                prepareActions,
+            });
+
+            return call.data;
+        };
+    };
+
+    it('edits an imported call in its decoded view, and commits to what it shows', async () => {
+        const getCommittedData = renderAction(
+            buildAction('Unknown', importedGauge),
+        );
+
+        expect(screen.queryByText(gaugeForm)).not.toBeInTheDocument();
+        const gaugeField = screen.getByRole('textbox', { name: /^_gauge/ });
+        expect(gaugeField).toHaveValue(importedGauge);
+        expect(await getCommittedData()).toEqual(buildData(importedGauge));
+
+        await userEvent.clear(gaugeField);
+        await userEvent.type(gaugeField, pickedGauge);
+        expect(await getCommittedData()).toEqual(buildData(pickedGauge));
+    });
+
+    it('commits to what is filled in a call built from an imported contract', async () => {
+        const getCommittedData = renderAction(
+            buildAction(ActionItemId.CUSTOM_ACTION),
+        );
+
+        await userEvent.type(
+            screen.getByRole('textbox', { name: /^_gauge/ }),
+            pickedGauge,
+        );
+        expect(await getCommittedData()).toEqual(buildData(pickedGauge));
+    });
+
+    it('edits an action of the type of the form with it, and commits to what is picked', async () => {
+        const open = jest.fn();
+        useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
+        const getCommittedData = renderAction(
+            buildAction(GaugeVoterActionType.ACTIVATE_GAUGE),
+        );
+
+        expect(await screen.findByText(gaugeForm)).toBeInTheDocument();
+        await userEvent.click(
+            screen.getByRole('button', { name: /emptyCard.action/ }),
+        );
+        const { params } = open.mock.lastCall[1] as {
+            params: IGaugeVoterSelectGaugeDialogParams;
+        };
+        act(() =>
+            params.onGaugeSelected?.({
+                address: pickedGauge,
+                name: 'Gauge',
+                links: [],
+                metrics: {},
+            } as unknown as IGauge),
+        );
+        expect(await getCommittedData()).toEqual(buildData(pickedGauge));
     });
 });

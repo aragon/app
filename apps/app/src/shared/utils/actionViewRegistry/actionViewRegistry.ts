@@ -1,6 +1,7 @@
 import type { Hex } from 'viem';
 import type { TranslationFunction } from '../../components/translationsProvider';
 import type {
+    ActionViewCreateComponent,
     IActionGroupDescriptor,
     IActionViewDescriptor,
 } from './actionViewRegistry.api';
@@ -82,6 +83,33 @@ export class ActionViewRegistry {
                     selector != null && view.functionSelector === selector,
             )
         );
+    };
+
+    /**
+     * Resolves the create component of an action, by its type first. A component found by the function the action calls,
+     * for an action imported or built from a contract, must write the calldata itself, as the ones of the
+     * `isDaoIndependent` views do: the others prepare it for their own action type, so what the user picks in them
+     * would never reach the transaction. Such an action is left to the decoded view.
+     */
+    getCreateComponent = (
+        actionType?: string,
+        selector?: Hex,
+    ): ActionViewCreateComponent | undefined => {
+        const createViews = this.views.filter(
+            (view) => view.componentCreate != null,
+        );
+        const view =
+            createViews.find(
+                (view) => actionType != null && view.actionType === actionType,
+            ) ??
+            createViews.find(
+                (view) =>
+                    view.isDaoIndependent &&
+                    selector != null &&
+                    view.functionSelector === selector,
+            );
+
+        return view?.componentCreate;
     };
 
     getViewsByPermissionId = (permissionId: string): IActionViewDescriptor[] =>

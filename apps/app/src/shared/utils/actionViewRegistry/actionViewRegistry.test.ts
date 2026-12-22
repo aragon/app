@@ -11,6 +11,42 @@ describe('actionViewRegistry utils', () => {
         return registry;
     };
 
+    describe('getCreateComponent', () => {
+        const componentCreate = () => null;
+        const selector = '0xa1b2c3d4';
+        const daoView = {
+            actionType: 'ActivateGauge',
+            functionSelector: selector,
+            componentCreate,
+        } as const;
+
+        it('resolves the component of an action by its type', () => {
+            const registry = createRegistry([daoView]);
+
+            expect(registry.getCreateComponent('ActivateGauge')).toBe(
+                componentCreate,
+            );
+        });
+
+        it('resolves a DAO-independent component by function selector', () => {
+            const registry = createRegistry([
+                { ...daoView, isDaoIndependent: true },
+            ]);
+
+            expect(registry.getCreateComponent('Unknown', selector)).toBe(
+                componentCreate,
+            );
+        });
+
+        it('does not resolve by selector a component preparing the calldata for its own type', () => {
+            const registry = createRegistry([daoView]);
+
+            expect(
+                registry.getCreateComponent('Unknown', selector),
+            ).toBeUndefined();
+        });
+    });
+
     describe('getDaoIndependentView', () => {
         it('resolves a DAO-independent view by action type', () => {
             const view = {

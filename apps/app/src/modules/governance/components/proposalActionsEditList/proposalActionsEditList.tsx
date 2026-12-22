@@ -77,9 +77,10 @@ export const ProposalActionsEditList: React.FC<
                             arrayControls={getArrayControls(index)}
                             CustomComponent={
                                 customActionComponents[action.type] ??
-                                actionViewRegistry.getViewBySelector(
+                                actionViewRegistry.getCreateComponent(
+                                    action.type,
                                     functionSelector,
-                                )?.componentCreate
+                                )
                             }
                             chainId={chainId}
                             editMode={true}
