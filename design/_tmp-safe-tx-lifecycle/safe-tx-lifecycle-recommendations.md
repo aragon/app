@@ -136,9 +136,10 @@ One state for #23, #24 and #25: any action that runs code from an address that i
 
 ### #26 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS
 
-- Add a collapsed "Transaction details" section below the actions on the Transactions page, so owners can review before they click Approve.
-- If there is a refund, its first line reads: "Pays up to 0.002 ETH for gas to whoever executes."
 - Remove the orange warning.
+- For now, the approval card's Settings tab lists what "Verify transaction details" held in the review dialog: Nonce, Safe tx gas, Base gas, Gas price, Gas token, Refund receiver, Domain hash, Message hash, Transaction hash.
+- If there is a refund, a "Gas refund" line comes first: "Pays up to 0.002 ETH for gas to whoever executes."
+- Engineering: this is temporary. The Settings tab is not the right home; it keeps the information available until a proper place is designed.
 
 ### #27 You declined the approval in your wallet — AWAITING_CONFIRMATIONS
 

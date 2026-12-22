@@ -93,8 +93,8 @@ Moved out of this section, because they are not about the array or its actions:
 
 **Transaction details (new, collapsed, below the actions)**
 
-- [ ] #26: add the section. It holds what "Verify transaction details" held in the review dialog.
-- [ ] #26: when there is a refund, its first line reads "Pays up to 0.002 ETH for gas to whoever executes."
+- [x] **#26, temporary.** What "Verify transaction details" held in the review dialog is parked in the approval card's Settings tab, on every transaction: Nonce, Safe tx gas, Base gas, Gas price, Gas token, Refund receiver, Domain hash, Message hash, Transaction hash. With a refund, a "Gas refund" line comes first: "Pays up to 0.002 ETH for gas to whoever executes." Decided 22 December as a stopgap so nothing is lost.
+- [ ] **#26, the proper place.** The Settings tab is not the right home (it describes the Safe, not one transaction, and an executed transaction has no approval card). Not designed.
 - [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
 
 ## Recommendations we went back on
@@ -112,7 +112,7 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 
 ## Checklist: every recommendation
 
-DONE: 36 · Not started: 13 · In progress: 2 · Needs a check: 3 · Moved: 1
+DONE: 36 · Not started: 12 · In progress: 3 · Needs a check: 3 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -143,7 +143,7 @@ DONE: 36 · Not started: 13 · In progress: 2 · Needs a check: 3 · Moved: 1
 | #23 | DONE | It delegate-calls an address whose code could not be read | One state with #24 and #25. Built: the marked action, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
 | #24 | DONE | It delegate-calls an address with no code | One state with #23 and #25, with no exception. Built, as #23. |
 | #25 | DONE | It delegate-calls a contract other than Safe's batching contracts | Built, as #23. |
-| #26 | Not started | It pays a gas refund out of the Safe | Warning gone from the dialog. Its place on the page is not designed (S7, S8). |
+| #26 | In progress | It pays a gas refund out of the Safe | Warning removed. Its details are parked in the Settings tab as a temporary fix; the proper place is not designed. |
 | #27 | DONE | You declined the approval in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
 | #28 | DONE | You declined the switch to the Safe's network | Stepper: standard "Switch network" card. |
 | #29 | DONE | Your approval was sent but no answer came back | Stepper: automatic check with a spinner, then "Continue in background". No orange state. |
@@ -201,7 +201,7 @@ Every difference between the canvas pages "app today" and "proposed" that has be
 - The inner action fails on chain: the dialog finishes as normal. (#42)
 - Rejecting when a rejection is already queued: the dialog, titled "Reject transaction", adds your approval to that rejection. (#44)
 - A warning card above the transaction, and a yellow sign button, when the transaction has an incomplete action or runs code from an external contract address. No checkbox. (#22, #23, #24, #25)
-- The other review warnings no longer show in the dialog. Their place on the page is not designed yet. (#19, #20, #21, #26)
+- The other review warnings no longer show in the dialog. Their place on the page is not designed yet. (#19, #20, #21)
 - When the flow finishes, the main button reads "Done" and Close is disabled, as in the standard dialog. (every frame)
 
 ### Eligibility check (new, before any dialog opens)
@@ -218,6 +218,7 @@ Every difference between the canvas pages "app today" and "proposed" that has be
 
 - Approve and Execute are yellow when the transaction has an incomplete action or runs code from an external contract address. (#22, #23, #24, #25)
 - Approve is no longer disabled for a transaction that runs code from an address with no code, or whose code could not be read. (#23, #24)
+- TEMPORARY: the Settings tab also lists what "Verify transaction details" held in the review dialog: Nonce, Safe tx gas, Base gas, Gas price, Gas token, Refund receiver, Domain hash, Message hash, Transaction hash. With a refund, a "Gas refund" line comes first: "Pays up to 0.002 ETH for gas to whoever executes." Parked there so nothing is lost; to be replaced by a proper place. (every frame with an approval card; #26 opens on it)
 
 ### Action array
 
@@ -254,6 +255,7 @@ What the frames use that a developer has to add, as far as it has been checked: 
 - Transactions row header: its icon can be the warning icon and can carry a tooltip. Used by #22, #23, #24, #25.
 - Safe approval card: Approve and Execute can take the warning style. Used by #22, #23, #24, #25.
 - The app keeps what it read of an incomplete action, to show it as an item. Today it discards it. Used by #22.
+- TEMPORARY, Safe approval card: its Settings tab takes the transaction's fields and hashes from the removed review dialog. This is a stopgap and the wrong home: the tab describes the Safe, these describe one transaction, and an executed transaction has no approval card, so it loses them. Dropped from the dialog and not carried over: the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line and the hash tool tip. Used by #26 and every transaction with an approval card.
 
 ### Canvas parts
 

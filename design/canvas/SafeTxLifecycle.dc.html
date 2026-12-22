@@ -844,6 +844,7 @@ class Component extends DCLogic {
     const unread = flagged && this.sit().alert === 'incompleteBatch';
     // #23, #24, #25: one state. The action that runs code from an external contract address is marked the way #22's incomplete action is
     const code = flagged && CODE_ALERTS.includes(this.sit().alert);
+    const refund = this.sit().alert === 'gasRefund'; const hs = hashes(t); const ZERO = '0x0000000000000000000000000000000000000000';
     const named = code; // #23, #24 and #25 are one state and show one screen
     const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['Runs code from an external contract address', 'Runs code from an external contract address', 'This action runs another contract’s code as if it were the Safe’s own.'];
@@ -858,7 +859,7 @@ class Component extends DCLogic {
       pending: pendingRow && rd !== 'SUPERSEDED', executed: !!t.exec, isRejection: rejection, hasActions: !rejection && !unrecorded, actionsError: unrecorded && (!PROPOSED || !!this.state.lateFail), actionsLoading: unrecorded && PROPOSED && !this.state.lateFail, totalActions: unrecorded ? (PROPOSED && !this.state.lateFail && window.React ? window.React.createElement('span', { className: 'ws-loading-value' }, window.React.createElement(kit.Spinner, { size: 'md', variant: 'primary' }), 'Loading actions data') : null) : 1, hasSimulation: !rejection,
       progress: (signers.length / n) * 100, threshold: (w.threshold / n) * 100, showStatus: signers.length < w.threshold,
       progressDescription: { value: signers.length, text: 'of ' + n + ' members' },
-      tab: t.id === this.sit().focus ? this.sit().tab || 'BREAKDOWN' : 'BREAKDOWN',
+      tab: t.id === this.sit().focus ? (typeof PROPOSED !== 'undefined' && PROPOSED && refund ? 'DETAILS' : this.sit().tab || 'BREAKDOWN') : 'BREAKDOWN',
       waiting: rd === 'WAITING_FOR_NONCE',
       waitingTitle: 'This transaction is queued behind nonce ' + w.nonce + '.',
       waitingText: 'It can be executed once the Safe reaches nonce ' + t.nonce + '.',
@@ -874,6 +875,20 @@ class Component extends DCLogic {
         { term: 'Safe address', definition: '0x515f…02e2', description: 'Safe 1.4.1', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } },
         { term: 'Required confirmations', definition: w.threshold + ' of ' + n },
         { term: 'Current Safe nonce', definition: String(w.nonce) },
+        // Proposed, TEMPORARY: what "Verify transaction details" held in the removed review dialog, parked in the Settings tab so
+        // nothing is lost (the hashes are the only way to compare with a hardware wallet). Not the right home: to be replaced
+        ...(typeof PROPOSED !== 'undefined' && PROPOSED ? [
+          ...(refund ? [{ term: 'Gas refund', definition: 'Pays up to 0.002 ETH for gas to whoever executes.' }] : []),
+          { term: 'Nonce', definition: String(t.nonce) },
+          { term: 'Safe tx gas', definition: '0' },
+          { term: 'Base gas', definition: '0' },
+          { term: 'Gas price', definition: refund ? '1000000000' : '0' },
+          { term: 'Gas token', definition: '0x0000…0000', copyValue: ZERO },
+          { term: 'Refund receiver', definition: '0x0000…0000', copyValue: ZERO },
+          { term: 'Domain hash', definition: DOMAIN, copyValue: DOMAIN },
+          { term: 'Message hash', definition: hs.messageHash, copyValue: hs.messageHash },
+          { term: 'Transaction hash', definition: hs.safeTxHash, copyValue: hs.safeTxHash },
+        ] : []),
       ],
       action, selector: rejection ? '0x' : c.data.slice(0, 10),
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
