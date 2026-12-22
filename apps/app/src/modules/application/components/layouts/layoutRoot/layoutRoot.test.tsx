@@ -6,7 +6,7 @@ import * as wagmi from 'wagmi';
 import { tokenPreviewUtils } from '@/modules/application/utils/tokenPreviewUtils';
 import * as featureFlagsProvider from '@/shared/components/featureFlagsProvider';
 import { translations } from '@/shared/constants/translations';
-import { featureFlags } from '@/shared/featureFlags';
+import { type FeatureFlagKey, featureFlags } from '@/shared/featureFlags';
 import { testLogger } from '@/test/utils';
 import { type ILayoutRootProps, LayoutRoot } from './layoutRoot';
 
@@ -17,6 +17,10 @@ jest.mock('@vercel/speed-insights/next', () => ({
 
 jest.mock('../../debugPanel/lazyDebugPanel', () => ({
     DebugPanelLazy: () => null,
+}));
+
+jest.mock('../../tokenPreviewStyles', () => ({
+    TokenPreviewStylesLazy: () => <div data-testid="token-preview-styles" />,
 }));
 
 jest.mock('../../providers', () => ({
@@ -112,7 +116,9 @@ describe('<LayoutRoot /> component', () => {
     it.each([true, false])(
         'renders the token preview stored in the request cookies only with the debug panel enabled: %s',
         async (enabled) => {
-            const cookie = `${tokenPreviewUtils.axes[0].cookieName}=next`;
+            const [themeAxis] = tokenPreviewUtils.axes;
+            const [mode] = themeAxis.modes;
+            const cookie = `${themeAxis.cookieName}=${mode}`;
             headersSpy.mockReturnValue({
                 get: (name: string) => (name === 'cookie' ? cookie : null),
             } as unknown as Promise<ReadonlyHeaders>);
@@ -128,8 +134,50 @@ describe('<LayoutRoot /> component', () => {
             render(await createTestComponent());
 
             expect(document.documentElement.dataset.theme).toEqual(
-                enabled ? 'next' : undefined,
+                enabled ? mode : undefined,
             );
+        },
+    );
+
+    it('renders the Sio mode of every axis whose feature flag is enabled', async () => {
+        const [themeAxis, typographyAxis, spacingAxis] = tokenPreviewUtils.axes;
+        getSnapshotSpy.mockResolvedValue(
+            [themeAxis, spacingAxis].map(({ featureFlag }) => ({
+                key: featureFlag,
+                name: featureFlag,
+                description: '',
+                enabled: true,
+            })),
+        );
+
+        render(await createTestComponent());
+
+        const { dataset } = document.documentElement;
+        expect(dataset[themeAxis.attribute]).toEqual(themeAxis.flagMode);
+        expect(dataset[spacingAxis.attribute]).toEqual(spacingAxis.flagMode);
+        expect(dataset[typographyAxis.attribute]).toBeUndefined();
+    });
+
+    it('does not load the token preview stylesheet while no mode is rendered and the debug panel is off', async () => {
+        render(await createTestComponent());
+        expect(
+            screen.queryByTestId('token-preview-styles'),
+        ).not.toBeInTheDocument();
+    });
+
+    it.each<FeatureFlagKey>([
+        'debugPanel',
+        ...tokenPreviewUtils.axes.map((axis) => axis.featureFlag),
+    ])(
+        'loads the token preview stylesheet when the %s feature flag is enabled',
+        async (key) => {
+            getSnapshotSpy.mockResolvedValue([
+                { key, name: key, description: '', enabled: true },
+            ]);
+            render(await createTestComponent());
+            expect(
+                screen.getByTestId('token-preview-styles'),
+            ).toBeInTheDocument();
         },
     );
 });

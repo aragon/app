@@ -17,13 +17,15 @@
         "lint:check": "turbo run lint:check",
         "prepare": "husky",
         "skills:sync": "node scripts/sync-skills.mjs",
-        "test": "pnpm validate:changesets && pnpm test:changesets && pnpm test:design && turbo run test",
+        "test": "pnpm validate:changesets && pnpm test:changesets && pnpm test:design && pnpm test:exceptions && pnpm test:removed-tokens && turbo run test",
         "test:changed": "turbo run test:changed",
         "test:changesets": "node --test '.github/workflows/scripts/*.test.js'",
-        "test:coverage": "pnpm validate:changesets && pnpm test:changesets && pnpm test:design && turbo run test:coverage && pnpm coverage:report",
+        "test:coverage": "pnpm validate:changesets && pnpm test:changesets && pnpm test:design && pnpm test:exceptions && pnpm test:removed-tokens && turbo run test:coverage && pnpm coverage:report",
         "test:design": "node --test design/publish/*.test.cjs && node design/publish/affected.cjs --check",
+        "test:exceptions": "node packages/gov-ui-kit/scripts/tokens/exceptionUses.mjs --check",
         "test:guardrails": "node --test .agents/shared/hooks/*.test.mjs .claude/shared/hooks/*.test.mjs",
         "test:hooks": "pnpm test:guardrails && pnpm test:skills",
+        "test:removed-tokens": "node packages/gov-ui-kit/scripts/tokens/removedTokens.mjs",
         "test:skills": "node --test scripts/sync-skills.test.mjs",
         "type-check": "turbo run type-check",
         "validate:changesets": "node .github/workflows/scripts/validateChangesets.js"
@@ -42,7 +44,7 @@
         "vercel": "catalog:",
         "yaml": "catalog:"
     },
-    "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
+    "packageManager": "pnpm@12.27.0+sha512.49a274cf0cd4b3674b4f03c089f686cd7437083d35f4393146f9262c1b3bb7cede18743b849b4d28c48b693952597e8f59da02115c53142b691e38e852088d05",
     "engines": {
         "node": ">=24.22.3"
     }

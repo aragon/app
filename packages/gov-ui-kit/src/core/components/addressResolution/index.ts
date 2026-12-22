@@ -6,6 +6,7 @@ export {
     type AddressWarning,
     addressEntryKey,
     addressName,
+    canBeTitle,
     checkLabel,
     type IAddressEntry,
     type IAddressName,
@@ -14,6 +15,16 @@ export {
     validateName,
 } from './addressLabelUtils';
 export { AddressNetworkProvider, type IAddressNetworkProviderProps } from './addressNetworkProvider';
+export {
+    AddressPickerProvider,
+    type IAddressPickerAddValue,
+    type IAddressPickerContext,
+    type IAddressPickerGroup,
+    type IAddressPickerProviderProps,
+    type IAddressPickerRecent,
+    type IAddressPickerRow,
+    useAddressPicker,
+} from './addressPickerProvider';
 export {
     type AddressAvatarRenderer,
     type AddressEditHandler,

@@ -55,11 +55,13 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                 <button
                     className={classNames(
                         navigationMenuTriggerClassNames,
-                        'min-h-row pr-control-md shadow-surface-sm',
+                        // Laid out like a data list row: 16 at the sides, 16 between avatar and text. Both sidebar
+                        // triggers are fixed at 64px, so one line and two lines (40px) end up the same height.
+                        'h-16 gap-related--12-16! p-inset-item-flat--fixed-16! shadow-raised',
                     )}
                     type="button"
                 >
-                    <span className="flex w-11 shrink-0 items-center">
+                    <span className="flex shrink-0 items-center">
                         <DaoAvatar
                             name={workspace?.name}
                             size="md"
@@ -71,7 +73,7 @@ export const WorkspaceSelector: React.FC<IWorkspaceSelectorProps> = (props) => {
                     </span>
                     <Icon
                         aria-hidden={true}
-                        className="shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                        className="shrink-0 transition-motion group-data-[state=open]:rotate-180"
                         icon={IconType.CHEVRON_DOWN}
                         size="sm"
                     />

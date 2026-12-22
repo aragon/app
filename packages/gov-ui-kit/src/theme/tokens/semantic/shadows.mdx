@@ -1,0 +1,192 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import semanticTokens from '../../../../design-system/tokens/source/semantic.tokens.json';
+import {
+    aliasLabelOf,
+    chrome,
+    cssVar,
+    DocLink,
+    flattenTokens,
+    InUse,
+    ModeAlias,
+    ResetRootPreviews,
+    RoleLabel,
+    RowLegend,
+    TokenGroup,
+    varOfPath,
+} from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Shadows" />
+
+{/* Shadow roles in source order, each named after its job (`raised-accent`). */}
+
+export const tones = ['accent', 'success', 'warning', 'critical', 'info'];
+
+export const allShadows = flattenTokens(semanticTokens.semantic.shadow).map((token) => {
+    const variable = varOfPath(`semantic.shadow.${token.path}`);
+    const name = variable.slice('--'.length);
+    return {
+        ...token,
+        variable,
+        className: name,
+        level: name.split('-')[1],
+        tone: name.split('-').find((part) => tones.includes(part)) ?? 'neutral',
+    };
+});
+
+export const toneStyle = (tone) =>
+    tone === 'neutral' || tone == null
+        ? { background: chrome.surface, color: chrome.text, border: `1px solid ${chrome.border}` }
+        : {
+              background: cssVar(`--guk-bg-${tone}-subtle`),
+              color: cssVar(`--guk-text-${tone}-primary`),
+              border: `1px solid ${cssVar(`--guk-border-${tone}-primary`)}`,
+          };
+
+{/* The preview: a card in the role's colour on the mode's page background, lifted by the role. */}
+
+export const ShadowPreview = ({ token }) => (
+    <div style={{ background: chrome.body, borderRadius: 8, padding: 16 }}>
+        <div
+            style={{
+                ...toneStyle(token.tone),
+                boxShadow: cssVar(token.variable),
+                borderRadius: 12,
+                height: token.level === 'raised' ? 48 : 64,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 12,
+            }}
+        >
+            {token.tone ?? token.path.split('.')[0]}
+        </div>
+    </div>
+);
+
+export const shadowRow = (token) => ({
+    id: token.className,
+    names: [token.className],
+    variable: token.variable,
+    source: `semantic.shadow.${token.path}`,
+    description: token.description,
+    alias: aliasLabelOf(`semantic.shadow.${token.path}`),
+    values: ({ read }) => {
+        const { value, fromSource } = read(token.variable);
+        // One layer of a stacked shadow per line.
+        const layers = value.split(/,(?![^(]*\))/).map((layer) => layer.trim()).filter(Boolean);
+        return layers.map((layer, index) => ({ label: `${index + 1}`, text: layer, fromSource }));
+    },
+    preview: () => <ShadowPreview token={token} />,
+    footer: ({ mode }) => <ModeAlias axis="theme" mode={mode} path={`semantic.shadow.${token.path}`} />,
+});
+
+export const roles = allShadows;
+
+export const levels = [
+    {
+        level: 'raised',
+        title: 'Raised',
+        guidance:
+            'A surface that rests on the page and that people can press or pick: data list items, buttons, selectors and form cards. Use the plain role at rest and the -strong role for its hover. Also use -strong for a card that sits a step higher at rest.',
+    },
+    {
+        level: 'overlay',
+        title: 'Overlay',
+        guidance:
+            'Something that floats above the page and its raised surfaces: dropdowns, popovers, tooltips and side panels. It never sits in the page flow.',
+    },
+    {
+        level: 'modal',
+        title: 'Modal',
+        guidance:
+            'A layer over a backdrop that blocks the page until the person is done with it: Dialog and DialogAlert. It has the same value as overlay today, because every floating layer shares one elevation, but it keeps its own name so dialogs can move without touching components.',
+    },
+];
+
+export const levelGroups = [
+    ...levels.map((level) => ({ ...level, rows: roles.filter((token) => token.level === level.level).map(shadowRow) })),
+    {
+        level: 'other',
+        title: 'Other',
+        guidance: 'Roles that do not match a known elevation level yet. See the description of each one.',
+        rows: roles.filter((token) => !levels.some(({ level }) => level === token.level)).map(shadowRow),
+    },
+];
+
+export const Levels = () =>
+    levelGroups.map((group) => (
+        <TokenGroup axis="theme" guidance={group.guidance} key={group.level} rows={group.rows} title={group.title} />
+    ));
+
+{/* In use: a page with a raised card, an open dropdown over it, and a modal over a backdrop, in each colour theme. */}
+
+export const Labelled = ({ label, children, style, below }) => (
+    <div style={{ position: 'relative', ...style }}>
+        {!below && <RoleLabel style={{ display: 'block', marginBottom: 4 }}>{label}</RoleLabel>}
+        {children}
+        {below && <RoleLabel style={{ display: 'block', marginTop: 4 }}>{label}</RoleLabel>}
+    </div>
+);
+
+export const Composition = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ position: 'relative', background: chrome.body, borderRadius: 8, padding: 16, minHeight: 230 }}>
+            <RoleLabel style={{ display: 'block', marginBottom: 8 }}>page · bg-body</RoleLabel>
+            <Labelled label="card · shadow-raised" style={{ width: '62%' }}>
+                <div style={{ background: chrome.surface, color: chrome.text, borderRadius: 12, padding: 12, boxShadow: cssVar('--shadow-raised'), fontSize: 13 }}>
+                    <div style={{ fontWeight: 600 }}>Proposal 12</div>
+                    <div style={{ color: chrome.muted, marginTop: 4 }}>Ends in 2 days</div>
+                </div>
+            </Labelled>
+            <Labelled below={true} label="dropdown · shadow-overlay" style={{ position: 'absolute', right: 16, top: 84, width: '50%' }}>
+                <div style={{ background: chrome.surface, color: chrome.text, borderRadius: 12, padding: 6, boxShadow: cssVar('--shadow-overlay'), fontSize: 13 }}>
+                    {['Edit', 'Duplicate', 'Archive'].map((item) => (
+                        <div key={item} style={{ padding: '6px 8px', borderRadius: 8 }}>{item}</div>
+                    ))}
+                </div>
+            </Labelled>
+        </div>
+        <div style={{ position: 'relative', background: chrome.body, borderRadius: 8, overflow: 'hidden', minHeight: 170 }}>
+            <div style={{ padding: 16, color: chrome.muted, fontSize: 13 }}>The page behind the dialog</div>
+            <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(to top, ${cssVar('--guk-gradient-surface-primary')}, ${cssVar('--guk-gradient-surface-primary-transparent')})`, backdropFilter: 'blur(6px)' }} />
+            <RoleLabel style={{ position: 'absolute', left: 16, bottom: 8 }}>backdrop · gradient-surface-primary-to-t</RoleLabel>
+            <Labelled label="modal · shadow-modal" style={{ position: 'absolute', left: '12%', right: '12%', top: 32 }}>
+                <div style={{ background: chrome.surface, color: chrome.text, borderRadius: 12, padding: 14, boxShadow: cssVar('--shadow-modal'), fontSize: 13 }}>
+                    <div style={{ fontWeight: 600 }}>Delete draft?</div>
+                    <div style={{ color: chrome.muted, marginTop: 4 }}>This cannot be undone.</div>
+                </div>
+            </Labelled>
+        </div>
+    </div>
+);
+
+<ResetRootPreviews />
+
+# Shadows
+
+Shadows say how high a surface sits above the page. Pick the role by the **job** of the element, not by the size of the
+shadow. A resting card is _raised_, a dropdown is an _overlay_, and a layer over a backdrop that needs full attention is
+a _modal_. Each level has a neutral role and colored variants for elements that are filled with that color, so the
+shadow takes the tint of the element instead of a gray halo. Raised and overlay have `-accent`, `-success`,
+`-warning`, `-critical` and `-info` variants, and modal only has `-accent`. Shadows change with the color theme. The
+<DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> explains how roles, primitives and modes fit
+together.
+
+Shadow roles are Tailwind theme variables (`--shadow-*`), so the class is Tailwind's own `shadow-*` utility:
+`className="shadow-raised"`. The compiled class writes the primitive into the rule instead of reading the role's
+variable. That means the `--shadow-*` variable of a role is never in the compiled CSS, so use the class.
+
+## How to read a row
+
+<RowLegend axis="theme" />
+
+## In use
+
+A page with a raised card and an open dropdown over it, and a modal over its backdrop, in each color theme.
+
+<InUse axis="theme">{() => <Composition />}</InUse>
+
+## Roles
+
+<Levels />
+

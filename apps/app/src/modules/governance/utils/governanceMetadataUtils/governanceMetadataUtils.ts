@@ -36,7 +36,7 @@ class GovernanceMetadataUtils {
                 : proposalSlug;
             const description = proposal.summary;
             const dao = await daoService.getDao({ urlParams: { id: daoId } });
-            const siteName = `${dao.name} | Governed on Aragon`;
+            const siteName = `${daoUtils.getDaoDisplayName(dao)} | Governed on Aragon`;
             const image = ipfsUtils.cidToSrc(dao.avatar);
 
             return metadataUtils.buildMetadata({

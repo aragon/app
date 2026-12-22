@@ -60,13 +60,13 @@ const layout = JSON.parse(
 const names =
     args.length > 0
         ? args
-        : [layout, ...(layout.prototypePages ?? [])].flatMap((page) =>
-              page.rows.flatMap((row) =>
+        : layout.pages
+              .flatMap((page) => page.rows)
+              .flatMap((row) =>
                   row.artboards.map((board) =>
                       board.file.replace('.dc.html', ''),
                   ),
-              ),
-          );
+              );
 const unknown = names.filter(
     (name) =>
         !fs.existsSync(path.join(CANVAS, `${name.split('?')[0]}.dc.html`)),

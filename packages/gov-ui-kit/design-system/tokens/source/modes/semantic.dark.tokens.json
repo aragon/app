@@ -206,6 +206,9 @@
                 },
                 "subtle-tag": {
                     "$value": "{semantic.bg.critical.subtle}"
+                },
+                "solid-tooltip": {
+                    "$value": "{semantic.bg.critical.solid}"
                 }
             },
             "info": {

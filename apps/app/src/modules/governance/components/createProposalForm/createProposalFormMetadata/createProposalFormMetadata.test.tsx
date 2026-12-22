@@ -77,6 +77,17 @@ describe('<CreateProposalFormMetadata /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('hides the addActions switch when hideAddActions is set', () => {
+        render(createTestComponent({ hideAddActions: true }));
+
+        expect(
+            screen.getByRole('textbox', {
+                name: /createProposalForm.metadata.title.title/,
+            }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    });
+
     it('allows toggling of addActions switch', async () => {
         render(createTestComponent());
 

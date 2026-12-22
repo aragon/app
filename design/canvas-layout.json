@@ -1,159 +1,117 @@
 {
-    "note": "Press Play on a frame to use it full screen. Each frame is a whole flow, not one screen. Narrow the window to see its phone layout. Start with Landing: it leads to the workspace and to Explore, which links to the DAO and the two creation wizards.",
-    "rows": [
+    "pages": [
         {
-            "title": "Start here",
-            "artboards": [
+            "id": "prototypes",
+            "name": "Flows",
+            "note": "Each frame is a whole flow, not one screen. Press Play on a frame to use it full screen. The landing page leads into the frames next to it.",
+            "rows": [
                 {
-                    "file": "Landing.dc.html",
-                    "title": "Landing"
+                    "title": "Setup",
+                    "artboards": [
+                        {
+                            "file": "Landing.dc.html",
+                            "title": "Landing page"
+                        },
+                        {
+                            "file": "WsGettingStarted.dc.html",
+                            "title": "Getting started"
+                        },
+                        {
+                            "file": "Explore.dc.html",
+                            "title": "Explore"
+                        }
+                    ]
                 },
                 {
-                    "file": "WsGettingStarted.dc.html",
-                    "title": "Getting started"
+                    "title": "Workspace Setup",
+                    "artboards": [
+                        {
+                            "file": "Workspace.dc.html",
+                            "title": "Workspace: three DAOs and a Safe"
+                        }
+                    ]
                 },
                 {
-                    "file": "Explore.dc.html",
-                    "title": "Explore"
+                    "title": "Accounts",
+                    "artboards": [
+                        {
+                            "file": "Dao.dc.html",
+                            "title": "Meridian DAO: token voting"
+                        },
+                        {
+                            "file": "AtlasDao.dc.html",
+                            "title": "Atlas Grants Council: multisig"
+                        },
+                        {
+                            "file": "NorthstarDao.dc.html",
+                            "title": "Northstar Protocol: multi-stage"
+                        },
+                        {
+                            "file": "SafeFlow.dc.html",
+                            "title": "Safe: owners and a threshold"
+                        }
+                    ]
+                },
+                {
+                    "title": "Creation",
+                    "artboards": [
+                        {
+                            "file": "CreateDaoFlow.dc.html",
+                            "title": "Create a DAO"
+                        },
+                        {
+                            "file": "CreateProposalFlow.dc.html",
+                            "title": "Create a proposal"
+                        },
+                        {
+                            "file": "CreateProcessFlow.dc.html",
+                            "title": "Create a governance process"
+                        },
+                        {
+                            "file": "SafeTransactionFlow.dc.html",
+                            "title": "Create a Safe transaction"
+                        }
+                    ]
+                },
+                {
+                    "title": "Token Panel",
+                    "artboards": [
+                        {
+                            "file": "WrapFlow.dc.html",
+                            "title": "Wrap tokens"
+                        },
+                        {
+                            "file": "LockFlow.dc.html",
+                            "title": "Lock to vote"
+                        }
+                    ]
                 }
             ]
         },
         {
-            "title": "A DAO, one per governance type",
-            "artboards": [
+            "id": "states",
+            "name": "Reference",
+            "note": "These are not screens of the app. Each sheet lines up states that are hard or impossible to reach by clicking through the flows, so they can be reviewed side by side.",
+            "rows": [
                 {
-                    "file": "Dao.dc.html",
-                    "title": "Meridian DAO: token voting"
-                },
-                {
-                    "file": "AtlasDao.dc.html",
-                    "title": "Atlas Grants Council: multisig"
-                },
-                {
-                    "file": "NorthstarDao.dc.html",
-                    "title": "Northstar Protocol: multi-stage"
+                    "title": "Reference sheets",
+                    "artboards": [
+                        {
+                            "file": "AddressStates.dc.html",
+                            "title": "Reference: how an address shows its name"
+                        },
+                        {
+                            "file": "WorkspaceStates.dc.html",
+                            "title": "Reference: empty and error states"
+                        },
+                        {
+                            "file": "FormStates.dc.html",
+                            "title": "Reference: failed and loading states of forms"
+                        }
+                    ]
                 }
             ]
         },
-        {
-            "title": "Workspace and Safe",
-            "artboards": [
-                {
-                    "file": "Workspace.dc.html",
-                    "title": "Workspace: three DAOs and a Safe"
-                },
-                {
-                    "file": "SafeFlow.dc.html",
-                    "title": "Safe account"
-                },
-                {
-                    "file": "SafeTransactionFlow.dc.html",
-                    "title": "Create a Safe transaction"
-                }
-            ]
-        },
-        {
-            "title": "Creating things",
-            "artboards": [
-                {
-                    "file": "CreateDaoFlow.dc.html",
-                    "title": "Create a DAO"
-                },
-                {
-                    "file": "CreateProposalFlow.dc.html",
-                    "title": "Create a proposal"
-                },
-                {
-                    "file": "CreateProcessFlow.dc.html",
-                    "title": "Create a governance process"
-                }
-            ]
-        },
-        {
-            "title": "Token mechanics",
-            "artboards": [
-                {
-                    "file": "WrapFlow.dc.html",
-                    "title": "Wrap tokens"
-                },
-                {
-                    "file": "LockFlow.dc.html",
-                    "title": "Lock to vote"
-                }
-            ]
-        }
-    ],
-    "partPages": [
-        {
-            "id": "parts-dao",
-            "name": "Meridian DAO",
-            "prototypes": [
-                "Explore.dc.html",
-                "Dao.dc.html"
-            ]
-        },
-        {
-            "id": "parts-atlas",
-            "name": "Atlas (multisig)",
-            "prototypes": [
-                "AtlasDao.dc.html"
-            ]
-        },
-        {
-            "id": "parts-northstar",
-            "name": "Northstar (multi-stage)",
-            "prototypes": [
-                "NorthstarDao.dc.html"
-            ]
-        },
-        {
-            "id": "parts-workspace",
-            "name": "Workspace",
-            "prototypes": [
-                "Workspace.dc.html",
-                "WsGettingStarted.dc.html"
-            ],
-            "reuses": true
-        },
-        {
-            "id": "parts-safe",
-            "name": "Safe",
-            "prototypes": [
-                "SafeFlow.dc.html",
-                "SafeTransactionFlow.dc.html"
-            ]
-        },
-        {
-            "id": "parts-create",
-            "name": "Create DAO",
-            "prototypes": [
-                "CreateDaoFlow.dc.html"
-            ]
-        },
-        {
-            "id": "parts-proposal",
-            "name": "Create proposal",
-            "prototypes": [
-                "CreateProposalFlow.dc.html"
-            ]
-        },
-        {
-            "id": "parts-process",
-            "name": "Governance designer",
-            "prototypes": [
-                "CreateProcessFlow.dc.html"
-            ]
-        },
-        {
-            "id": "parts-token",
-            "name": "Wrap and lock",
-            "prototypes": [
-                "WrapFlow.dc.html",
-                "LockFlow.dc.html"
-            ]
-        }
-    ],
-    "prototypePages": [
         {
             "id": "safe-lifecycle",
             "name": "Safe transaction life cycle — app today",
@@ -171,7 +129,7 @@
                         {
                             "file": "SafeLcDraftThreshold1.dc.html",
                             "title": "#2 Your approval alone is enough — DRAFT",
-                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction → Simulate actions or Skip simulation:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\"."
+                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\"."
                         },
                         {
                             "file": "SafeLcHashApproved.dc.html",
@@ -510,7 +468,7 @@
                         {
                             "file": "SafeLcProposedDraftThreshold1.dc.html",
                             "title": "#2 Your approval alone is enough — DRAFT",
-                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction → Simulate actions or Skip simulation:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\".",
+                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\".",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date."
                         },
                         {
@@ -883,6 +841,77 @@
                         }
                     ]
                 }
+            ]
+        }
+    ],
+    "partPages": [
+        {
+            "id": "parts-dao",
+            "name": "Meridian DAO",
+            "prototypes": [
+                "Explore.dc.html",
+                "Dao.dc.html"
+            ]
+        },
+        {
+            "id": "parts-atlas",
+            "name": "Atlas (multisig)",
+            "prototypes": [
+                "AtlasDao.dc.html"
+            ]
+        },
+        {
+            "id": "parts-northstar",
+            "name": "Northstar (multi-stage)",
+            "prototypes": [
+                "NorthstarDao.dc.html"
+            ]
+        },
+        {
+            "id": "parts-workspace",
+            "name": "Workspace",
+            "prototypes": [
+                "Workspace.dc.html",
+                "WsGettingStarted.dc.html"
+            ],
+            "reuses": true
+        },
+        {
+            "id": "parts-safe",
+            "name": "Safe",
+            "prototypes": [
+                "SafeFlow.dc.html",
+                "SafeTransactionFlow.dc.html"
+            ],
+            "reuses": true
+        },
+        {
+            "id": "parts-create",
+            "name": "Create DAO",
+            "prototypes": [
+                "CreateDaoFlow.dc.html"
+            ]
+        },
+        {
+            "id": "parts-proposal",
+            "name": "Create proposal",
+            "prototypes": [
+                "CreateProposalFlow.dc.html"
+            ]
+        },
+        {
+            "id": "parts-process",
+            "name": "Governance designer",
+            "prototypes": [
+                "CreateProcessFlow.dc.html"
+            ]
+        },
+        {
+            "id": "parts-token",
+            "name": "Wrap and lock",
+            "prototypes": [
+                "WrapFlow.dc.html",
+                "LockFlow.dc.html"
             ]
         }
     ]

@@ -84,7 +84,7 @@ export const DepositDialog: React.FC<IDepositDialogProps> = (props) => {
                             </span>
                         </DefinitionList.Item>
                     </DefinitionList.Container>
-                    <div className="flex flex-col gap-tight rounded-xl bg-surface-secondary p-inset-surface-flat">
+                    <div className="flex flex-col gap-tight rounded-surface bg-surface-secondary p-inset-surface-flat">
                         <p className="type-supporting--compact-detail text-surface-secondary">
                             {t('app.finance.depositDialog.address')}
                         </p>

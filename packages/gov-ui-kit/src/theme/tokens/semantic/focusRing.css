@@ -4,8 +4,17 @@
  */
 
 @theme {
+    /* Use for the keyboard focus ring of most controls, together with the focus-ring class. */
     --guk-ring-accent-focus: var(--color-primary-200);
+
+    /* Use for the keyboard focus ring of the success Button, together with the focus-ring class. */
     --guk-ring-success-focus: var(--color-success-200);
+
+    /* Use for the keyboard focus ring of the warning Button and a warning file avatar input, together with the
+       focus-ring class. */
     --guk-ring-warning-focus: var(--color-warning-200);
+
+    /* Use for the keyboard focus ring of the critical Button and a critical file avatar input, together with the
+       focus-ring class. */
     --guk-ring-critical-focus: var(--color-critical-200);
 }

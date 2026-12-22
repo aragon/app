@@ -2,6 +2,14 @@
 
 import { useRouter } from 'next/navigation';
 import { useWizardReturnToQuery } from '@/modules/application/hooks/useWizardReturnTo';
+import {
+    type ProposalActionsPreset,
+    proposalActionsPresetParam,
+} from '@/modules/governance/constants/proposalActionsPreset';
+import {
+    type ProposalWizardStart,
+    proposalWizardStartParam,
+} from '@/modules/governance/constants/proposalWizardStart';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
@@ -12,6 +20,7 @@ import { WorkspaceDialogId } from '../../constants/workspaceDialogId';
 import type { IWorkspaceSelectAccountDialogParams } from '../../dialogs/workspaceSelectAccountDialog';
 import { workspaceUrlUtils } from '../../utils/workspaceUrlUtils';
 import { useWorkspaceAccountsExecutePermission } from '../useWorkspaceAccountsExecutePermission';
+import { useWorkspaceCreateProposalFlow } from '../useWorkspaceCreateProposalFlow';
 import { useWorkspaceUrlParams } from '../useWorkspaceUrlParams';
 
 export interface IUseWorkspaceCreateTransactionActionParams {
@@ -20,9 +29,14 @@ export interface IUseWorkspaceCreateTransactionActionParams {
      */
     accounts: IWorkspaceAccount[];
     /**
-     * Account the selection (`scope`) names, if any. The action then creates the transaction on it without asking.
+     * Account the selection (`scope`) names, if any. The action then creates the transaction on it without asking for
+     * an account, as it does when a single account is in view.
      */
     selectedAccount?: IWorkspaceAccount;
+    /**
+     * Preset of actions the create flow opens with, e.g. a transfer.
+     */
+    actionsPreset?: ProposalActionsPreset;
 }
 
 export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
@@ -30,26 +44,31 @@ export type IUseWorkspaceCreateTransactionActionResult = { label: string } & (
     | { onClick: () => void; href?: undefined }
 );
 
+const proposalWizardStart: ProposalWizardStart = 'actions';
+
 /**
- * Button props of the "new transaction" action of a workspace: a link to the create flow of the account the selection
- * names, or the account selection when several accounts are in view, the ones the connected wallet cannot
- * create a transaction on listed as disabled. A DAO account creates it through its execute flow, a Safe account
- * through the Safe transaction wizard.
+ * Button props of the "new transaction" action of a workspace, for the account the selection names or the single
+ * account in view, else through the account selection.
  *
- * Undefined when the connected wallet (if any) cannot create a transaction on any account in view — it holds the
- * execute permission of a DAO or owns a Safe (`useWorkspaceAccountsExecutePermission`) — and while that is being
- * read: the selection dialog snapshots the permissions it is given, so an action offered while the first answers
- * arrive would freeze a disabled list that never catches up.
+ * A Safe account the connected wallet owns creates the transaction through the Safe transaction wizard, a DAO account
+ * on which it holds the execute permission (`useWorkspaceAccountsExecutePermission`) through its execute flow. Any
+ * other DAO account creates it as a proposal: the process selection, its permission check, then the proposal wizard
+ * of the process, started on the actions. A Safe the wallet does not own is listed as disabled in the selection.
+ *
+ * Undefined when no account in view is a DAO or a Safe the wallet owns, and while the permissions are being read:
+ * the selection dialog snapshots the permissions and destinations it is given, so an action offered while the first
+ * answers arrive would freeze a list that never catches up.
  */
 export const useWorkspaceCreateTransactionAction = (
     params: IUseWorkspaceCreateTransactionActionParams,
 ): IUseWorkspaceCreateTransactionActionResult | undefined => {
-    const { accounts, selectedAccount } = params;
+    const { accounts, selectedAccount, actionsPreset } = params;
 
     const { t } = useTranslations();
     const { open, close } = useDialogContext();
     const router = useRouter();
     const { ws, scope } = useWorkspaceUrlParams();
+    const openCreateProposalFlow = useWorkspaceCreateProposalFlow();
 
     // The wizard exits back to the page the action is on, scope and filters included.
     const returnToQuery = useWizardReturnToQuery();
@@ -59,8 +78,12 @@ export const useWorkspaceCreateTransactionAction = (
 
     const label = t('app.workspace.useWorkspaceCreateTransactionAction.label');
 
-    const canCreateTransactionFor = (account: IWorkspaceAccount) =>
+    const canExecuteOn = (account: IWorkspaceAccount) =>
         permissions[account.id] === true;
+
+    // Any DAO takes a proposal, a Safe only takes a transaction from one of its owners.
+    const isAccountEligible = (account: IWorkspaceAccount) =>
+        account.type === WorkspaceAccountType.DAO || canExecuteOn(account);
 
     const getCreateTransactionUrl = (account: IWorkspaceAccount) =>
         workspaceUrlUtils.getAccountUrl(
@@ -69,10 +92,28 @@ export const useWorkspaceCreateTransactionAction = (
                 ? 'create/execute'
                 : 'create/transaction',
             { ws, scope },
-            returnToQuery,
+            { ...returnToQuery, [proposalActionsPresetParam]: actionsPreset },
         );
 
+    const openProposalFlow = (
+        account: IWorkspaceAccount,
+        hasAccountStep: boolean,
+    ) =>
+        openCreateProposalFlow(account, {
+            hasAccountStep,
+            query: {
+                [proposalWizardStartParam]: proposalWizardStart,
+                [proposalActionsPresetParam]: actionsPreset,
+            },
+        });
+
     const handleAccountSelected = (account: IWorkspaceAccount) => {
+        if (!canExecuteOn(account)) {
+            openProposalFlow(account, true);
+
+            return;
+        }
+
         close(WorkspaceDialogId.SELECT_ACCOUNT);
         router.push(getCreateTransactionUrl(account));
     };
@@ -83,7 +124,7 @@ export const useWorkspaceCreateTransactionAction = (
             onAccountSelected: handleAccountSelected,
             variant: 'transaction',
             disabledAccountIds: accounts
-                .filter((account) => !canCreateTransactionFor(account))
+                .filter((account) => !isAccountEligible(account))
                 .map((account) => account.id),
         };
         open(WorkspaceDialogId.SELECT_ACCOUNT, { params: dialogParams });
@@ -93,13 +134,20 @@ export const useWorkspaceCreateTransactionAction = (
         return undefined;
     }
 
-    if (selectedAccount != null) {
-        return canCreateTransactionFor(selectedAccount)
-            ? { label, href: getCreateTransactionUrl(selectedAccount) }
+    const singleAccount =
+        selectedAccount ?? (accounts.length === 1 ? accounts[0] : undefined);
+
+    if (singleAccount != null) {
+        if (canExecuteOn(singleAccount)) {
+            return { label, href: getCreateTransactionUrl(singleAccount) };
+        }
+
+        return isAccountEligible(singleAccount)
+            ? { label, onClick: () => openProposalFlow(singleAccount, false) }
             : undefined;
     }
 
-    return accounts.some(canCreateTransactionFor)
+    return accounts.some(isAccountEligible)
         ? { label, onClick: openAccountSelection }
         : undefined;
 };

@@ -66,7 +66,7 @@ body{margin:0}
             </div>
             <sc-if value="{{runsNothing}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="The address this delegate call targets holds no code, so this call executes nothing while the rest of the transaction still runs." variant="critical"></x-import></sc-if>
             <span class="sf-muted">Call with {{value}} wei to</span>
-            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{to}}"></x-import>
+            <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{to}}" chain-id="{{chainId}}"></x-import>
             <span class="sf-mono">{{tx.data}}</span>
           </li>
         </ol>
@@ -108,7 +108,7 @@ class Component extends DCLogic {
     const tx = this.props.tx || {};
     const to = tx.to || '';
     return {
-      yes: true, no: false, zero: 0, tx, open: this.state.open, toggle: this.toggle,
+      yes: true, no: false, zero: 0, tx, open: this.state.open, toggle: this.toggle, chainId: 1,
       to, value: tx.value != null ? String(tx.value) : '0',
       alert: REVIEW_ALERTS[this.props.alert] || false,
       ...this.implied(this.props.alert || ''),

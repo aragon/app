@@ -46,7 +46,7 @@ export const DashboardDefaultHeader: React.FC<IDashboardDefaultHeaderProps> = (
 
     return (
         <Page.Header
-            description={dao.description}
+            description={dao.description ?? undefined}
             reserveAvatarSpace={true}
             stats={stats}
             title={dao.address}

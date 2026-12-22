@@ -40,7 +40,7 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
     return (
         <div
             className={classNames(
-                'rounded-xl border border-surface-primary bg-surface-primary px-inset-surface',
+                'rounded-surface border border-surface-primary bg-surface-primary px-inset-surface',
                 className,
             )}
         >

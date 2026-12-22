@@ -231,7 +231,7 @@ export const LockToVoteSubmitVote: React.FC<ILockToVoteSubmitVoteProps> = (
                 </div>
             )}
             {showOptions && (
-                <Card className="p-inset-surface-wide shadow-surface-sm">
+                <Card className="p-inset-surface-wide shadow-raised">
                     <TokenVotingOptions
                         disableOptions={
                             latestVote != null && !isVoteReplacement

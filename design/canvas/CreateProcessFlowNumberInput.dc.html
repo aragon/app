@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Number progress input</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -21,7 +22,7 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.InputContainer" id="{{id}}" label="{{label}}" help-text="{{helpText}}" use-custom-wrapper="{{yes}}">
   <x-import component-from-global-scope="GovUiKit.Card" class-name="num-progress">
     <div class="num-progress__row">
-      <div class="num-progress__input"><x-import component-from-global-scope="GovUiKit.InputNumber" min="{{min}}" max="{{total}}" prefix="{{prefix}}" suffix="{{suffix}}" value="{{value}}" on-change="{{onChange}}" alert="{{fieldAlert}}"></x-import></div>
+      <div class="num-progress__input"><x-import component-from-global-scope="GovUiKit.InputNumber" label="{{inputLabel}}" min="{{min}}" max="{{total}}" prefix="{{prefix}}" suffix="{{suffix}}" value="{{value}}" on-change="{{onChange}}" alert="{{fieldAlert}}"></x-import></div>
       <div class="{{barClass}}">
         <div class="num-progress__line">
           <sc-if value="{{hasTags}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{tagLeft.label}}" variant="{{tagLeft.variant}}"></x-import></sc-if>
@@ -45,7 +46,8 @@ body{margin:0}
 // CreateProcessFlowNumberInput (apps/app: shared/components/forms/numberProgressInput/numberProgressInput.tsx): a number input next to a
 // progress bar with an optional floating value label, tags, "of N" label and an inline alert, inside a Card.
 // Props: vm = { id, label, helpText, value (number), onChange(value string), min, total, prefix, suffix, valueLabel, totalLabel,
-//   tags: [{label, variant}, {label, variant}], alert: {message, variant: 'success'|'warning'|'critical'|'info'}, fieldAlert }.
+//   tags: [{label, variant}, {label, variant}], alert: {message, variant: 'success'|'warning'|'critical'|'info'}, fieldAlert, hideInputLabel }.
+// The number input repeats the label of the field, unless vm.hideInputLabel is set.
 class Component extends DCLogic {
   renderVals() {
     const vm = this.props.vm || {};
@@ -55,7 +57,7 @@ class Component extends DCLogic {
     const vl = (vm.valueLabel || '').length;
     const left = Math.min(100 - vl, Math.max(progress, vl));
     const tags = vm.tags || null;
-    return { yes: true, no: false, id: vm.id || 'numberProgress', label: vm.label, helpText: vm.helpText, min: vm.min ?? 0, total, prefix: vm.prefix, suffix: vm.suffix,
+    return { yes: true, no: false, id: vm.id || 'numberProgress', label: vm.label, inputLabel: vm.hideInputLabel ? undefined : vm.label, helpText: vm.helpText, min: vm.min ?? 0, total, prefix: vm.prefix, suffix: vm.suffix,
       value, onChange: vm.onChange || (() => undefined), fieldAlert: vm.fieldAlert, progress,
       hasTags: !!tags, tagLeft: tags ? tags[0] : {}, tagRight: tags ? tags[1] : {},
       hasValueLabel: !!vm.valueLabel, valueLabel: vm.valueLabel, valueLeft: left,

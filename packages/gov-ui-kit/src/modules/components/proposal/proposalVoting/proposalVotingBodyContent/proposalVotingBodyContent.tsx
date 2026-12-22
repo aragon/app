@@ -15,9 +15,9 @@ export interface IProposalVotingBodyContentProps
      */
     status: ProposalStatus;
     /**
-     * Name of the body.
+     * Name of the body. Optional when the container already shows it as its title.
      */
-    name: string;
+    name?: string;
     /**
      * ID of the body used to determine if the content should be rendered or not, only relevant for multi-body proposals.
      */
@@ -59,15 +59,19 @@ export const ProposalVotingBodyContent: React.FC<IProposalVotingBodyContentProps
                     {copy.proposalVotingBodyContent.back}
                 </Button>
             )}
-            <div className="flex flex-col gap-x-section gap-y-tight md:flex-row md:items-center md:justify-between">
-                <p className="truncate type-title-group--voting-body text-surface-primary">{name}</p>
-                {bodyBrand != null && (
-                    <div className="flex items-center gap-related--fixed-8 type-supporting--framework-leading text-surface-secondary">
-                        <span>{bodyBrand.label}</span>
-                        <Avatar size="sm" src={bodyBrand.logo} />
-                    </div>
-                )}
-            </div>
+            {(name != null || bodyBrand != null) && (
+                <div className="flex flex-col gap-x-section gap-y-tight md:flex-row md:items-center md:justify-between">
+                    {name != null && (
+                        <p className="truncate type-title-group--voting-body text-surface-primary">{name}</p>
+                    )}
+                    {bodyBrand != null && (
+                        <div className="flex items-center gap-related--fixed-8 type-supporting--framework-leading text-surface-secondary">
+                            <span>{bodyBrand.label}</span>
+                            <Avatar size="sm" src={bodyBrand.logo} />
+                        </div>
+                    )}
+                </div>
+            )}
             <ProposalVotingTabs hideTabs={hideTabs} onValueChange={setActiveTab} status={status} value={activeTab}>
                 {children}
             </ProposalVotingTabs>

@@ -16,6 +16,7 @@ import { ResourceLink } from '@/shared/components/resourceLink';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoRoute } from '@/shared/hooks/useDaoRoute';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 
 export interface IDaoHierarchyProps {
@@ -57,7 +58,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                     <p className="text-surface-secondary">
                         {networkDefinitions[dao.network].name}
                     </p>
-                    <p className="type-supporting--compact-meta text-surface-tertiary">
+                    <p className="type-caption text-surface-secondary">
                         {t('app.settings.daoSettingsInfo.notChangeable')}
                     </p>
                 </div>
@@ -118,7 +119,7 @@ const DaoInfo: React.FC<IDaoInfoProps> = ({ dao, permissionsHref }) => {
                 <DefinitionList.Item
                     term={t('app.settings.daoSettingsInfo.links')}
                 >
-                    <div className="flex flex-col gap-related">
+                    <div className="flex flex-col gap-group--fixed-12">
                         {dao.links.map((link) => (
                             <ResourceLink
                                 isExternal={true}
@@ -171,12 +172,12 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
                         <div className="flex w-full items-center gap-related">
                             <div className="flex min-w-0 flex-1 items-center gap-related">
                                 <DaoAvatar
-                                    name={dao.name}
+                                    name={dao.name ?? undefined}
                                     size="md"
                                     src={getDaoAvatar(dao)}
                                 />
                                 <p className="truncate type-title-item--unstepped text-surface-primary">
-                                    {dao.name}
+                                    {daoUtils.getDaoDisplayName(dao)}
                                 </p>
                             </div>
                             <DaoTypeTag type="main" />
@@ -195,12 +196,14 @@ export const DaoHierarchy: React.FC<IDaoHierarchyProps> = (props) => {
                             <div className="flex w-full items-center gap-related">
                                 <div className="flex min-w-0 flex-1 items-center gap-related">
                                     <DaoAvatar
-                                        name={linkedAccount.name}
+                                        name={linkedAccount.name ?? undefined}
                                         size="md"
                                         src={getDaoAvatar(linkedAccount)}
                                     />
                                     <p className="truncate type-title-item--unstepped text-surface-primary">
-                                        {linkedAccount.name}
+                                        {daoUtils.getDaoDisplayName(
+                                            linkedAccount,
+                                        )}
                                     </p>
                                 </div>
                                 <DaoTypeTag type="sub" />

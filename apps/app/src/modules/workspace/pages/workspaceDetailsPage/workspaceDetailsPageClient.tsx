@@ -167,8 +167,7 @@ export const WorkspaceDetailsPageClient: React.FC<
                         )}
                     >
                         {accounts.length === 0 && (
-                            // biome-ignore lint/plugin/noPrimitiveSpacing: empty-state card padding 40 px: no inset role has it
-                            <Card className="py-10">
+                            <Card className="py-inset-surface-wide--fixed-40">
                                 <EmptyState
                                     heading={t(
                                         'app.workspace.workspaceDetailsPage.emptyAccounts.heading',

@@ -36,7 +36,7 @@ export const WorkspaceWelcomeDialog: React.FC<IWorkspaceWelcomeDialogProps> = (
             <Dialog.Content className="flex flex-col gap-group pt-tight--fixed-8 pb-group">
                 {items.map(({ key, icon }) => (
                     <div className="flex items-center gap-related" key={key}>
-                        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-subtle">
+                        <div className="flex size-8 shrink-0 items-center justify-center rounded-round bg-accent-subtle">
                             <Icon
                                 className="icon-accent-primary"
                                 icon={icon}

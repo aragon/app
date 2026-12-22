@@ -27,12 +27,12 @@ export const DataListItem: React.FC<IDataListItemProps> = (props) => {
     const isInteractiveElement = isLinkElement || props.onClick != null;
 
     const actionItemClasses = classNames(
-        'w-full rounded-xl px-inset-item text-left transition-all', // Default all
-        { 'border border-surface-default bg-surface-default shadow-surface-sm': variant === 'primary' }, // Default primary
+        'w-full rounded-surface px-inset-item text-left transition-state', // Default all
+        { 'border border-surface-default bg-surface-default shadow-raised': variant === 'primary' }, // Default primary
         { 'bg-transparent': variant === 'select' }, // Default select
         { 'cursor-pointer ring-accent-focus focus-ring': isInteractiveElement }, // Interactive default state
         {
-            'hover:border-surface-hover hover:shadow-surface-default active:border-surface-active-card':
+            'hover:border-surface-hover hover:shadow-raised-strong active:border-surface-active-card':
                 isInteractiveElement && variant === 'primary',
         }, // Interactive hover state (primary)
         {

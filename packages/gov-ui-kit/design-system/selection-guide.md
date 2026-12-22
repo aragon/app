@@ -76,11 +76,11 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **Usage notes**
 
-- The ENS/address toggle and paste controls call `onChange` with the replacement string, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
-- When an unfocused valid address resolves to an ENS name, the component switches to ENS mode and invokes `onChange` with that ENS name.
+- The paste control calls `onChange` with the pasted text, while clear calls it with `undefined`; these updates are the controlled `value` channel, not `onAccept`.
+- A field left with a valid address shows it as picked: its name, the full address and × to clear it (none when disabled). A field left with a resolved ENS name invokes `onChange` with its address, and shows it as picked.
 - `onAccept` is withheld while either ENS lookup is fetching and runs only after those lookups settle, rather than emitting a transient `undefined` during resolution.
 - With `enforceChecksum` (the default), a typed all-lowercase or all-uppercase address comes back through `onChange` in checksum form. Only a mixed-case address with a wrong checksum shows the checksum alert, and `onAccept` then receives `undefined`.
-- ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` only picks the block-explorer link.
+- ENS names always resolve on mainnet, and only when the `GukModulesProvider` wagmi config includes mainnet with an ENS universal resolver; otherwise ENS input is unsupported. `chainId` picks the block-explorer link and the network of the address list (else the network of the nearest `AddressNetworkProvider`; with neither, no list).
 
 **Use when**
 
@@ -115,7 +115,7 @@ Text input that resolves wallet or contract addresses and ENS names.
 
 **References**
 
-- `kit:src/modules/components/addressInput/addressInput.tsx:88`
+- `kit:src/modules/components/addressInput/addressInput.tsx:110`
 - `kit:src/modules/components/addressInput/addressInput.stories.tsx:1`
 
 ### AddressNetworkProvider
@@ -151,12 +151,39 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 - Under an interactive ancestor (hasInteractiveAncestor set or inherited via InteractiveAncestorContext) the popover trigger becomes passive and opens on hover only
 - There is no inline copy button: copy is in the popover
 - A given name gets the checks and warnings of a resolved name, same-name-as-yours included
-- With onEdit on the provider, every popover has the pencil: "Rename" when you have a name for the address here, else "Name this address"; none for an address its canEdit refuses
+- With onEdit on the provider, every popover has the pencil, "Edit name", whether you have a name for the address or not; none for an address its canEdit refuses
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:292`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:284`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
+
+### AddressPair
+
+`import { AddressPair } from '@aragon/gov-ui-kit';`
+
+
+
+**Usage notes**
+
+- Two addresses joined by an arrow, from the first to the second: stacked on mobile, side by side from `md`. Each shows its avatar, its caption and its name through `AddressOutput`, and links to the block explorer.
+- Captions default to "From" and "To" (`copy.addressPair`). Set `fromLabel` and `toLabel` for any other pair of addresses, e.g. an owner removed and the one added in its place.
+- `AssetTransfer` renders the pair of a transfer above its asset row: use it for a transfer.
+
+**References**
+
+- `kit:src/modules/components/addressPair/addressPair.tsx:43`
+- `kit:src/modules/components/addressPair/addressPair.stories.tsx:1`
+
+### AddressPickerProvider
+
+`import { AddressPickerProvider } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/addressResolution/addressPickerProvider.tsx:97`
 
 ### AddressResolutionProvider
 
@@ -241,6 +268,7 @@ Displays an asset transfer (sender, recipient, amount, symbol, fiat value).
 - For a non-native transfer, the asset row uses the token's block-explorer URL and opens it in a new tab; `assetAddress` set to the zero address marks a native transfer and leaves the row unlinked.
 - The fiat value line is visually blank when the optional `assetFiatPrice` is absent; when supplied, it is calculated as `assetAmount × assetFiatPrice`.
 - `assetAmount` uses signed formatting, so positive transfers receive a leading `+` (negative values retain their `-` sign).
+- The sender and recipient render as `AddressPair`: use it alone for two addresses that move no asset.
 
 **Use when**
 
@@ -1120,6 +1148,16 @@ Time-of-day input field.
 - `kit:src/core/components/forms/inputTime/inputTime.tsx:11`
 - `kit:src/core/components/forms/inputTime/inputTime.stories.tsx:1`
 
+### KeyHint
+
+`import { KeyHint } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxFooter.tsx:10`
+
 ### Link
 
 `import { Link } from '@aragon/gov-ui-kit';`
@@ -1149,6 +1187,26 @@ Low-level ref-forwarding anchor primitive underlying Link.
 
 - `kit:src/core/components/link/linkBase/linkBase.tsx:6`
 - `kit:src/core/components/link/linkBase/linkBase.stories.tsx:1`
+
+### ListboxFooter
+
+`import { ListboxFooter } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxFooter.tsx:40`
+
+### ListboxMenu
+
+`import { ListboxMenu } from '@aragon/gov-ui-kit';`
+
+
+
+**References**
+
+- `kit:src/core/components/listbox/listboxMenu.tsx:45`
 
 ### MemberAvatar
 
@@ -1369,7 +1427,7 @@ ProposalVotingContainer: layout container for child items of the ProposalVoting 
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:21`
+- `kit:src/modules/components/proposal/proposalVoting/proposalVotingContainer/proposalVotingContainer.tsx:26`
 
 ### ProposalVoting.Details
 
@@ -1761,7 +1819,7 @@ Hover/focus tooltip (Radix) with content and variant.
 
 **References**
 
-- `kit:src/core/components/tooltip/tooltip.tsx:72`
+- `kit:src/core/components/tooltip/tooltip.tsx:76`
 - `kit:src/core/components/tooltip/tooltip.stories.tsx:1`
 
 ### TransactionDataListItem.Skeleton
@@ -1827,7 +1885,7 @@ Shows a full address or hash on one line in a grey box, with its copy button, th
 
 **References**
 
-- `kit:src/core/components/addressOutput/valueBox.tsx:45`
+- `kit:src/core/components/addressOutput/valueBox.tsx:49`
 - `kit:src/core/components/addressOutput/valueBox.stories.tsx:1`
 
 ### VoteDataListItem.Skeleton
@@ -1882,7 +1940,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **Usage notes**
 
-- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in a circular button. The disconnected Connect button remains pill-shaped below `md`; both states use rounded rectangular buttons from `md` upward.
+- The connected handle is hidden below the `md` breakpoint, leaving only the avatar in the button. Both states use the control radius at every width.
 - Without a `user.name`, the address is named by the nearest `AddressResolutionProvider` (an address book or ENS name). With no provider, the Wallet looks up the ENS name itself. Without a name the address shows short.
 - Render it inside `GukModulesProvider`, even when no user is connected: its wagmi ENS-name hook is always mounted and only disabled, so it needs the provider's wagmi and React Query context.
 
@@ -1897,7 +1955,7 @@ Wallet connect/identity button: shows connect copy when disconnected, or MemberA
 
 **References**
 
-- `kit:src/modules/components/wallet/wallet.tsx:42`
+- `kit:src/modules/components/wallet/wallet.tsx:41`
 - `kit:src/modules/components/wallet/wallet.stories.tsx:1`
 
 ## Compound components
@@ -2522,7 +2580,7 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 
 ### AddressNameError
 
-`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-separator'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
+`'empty'`, `'too-long'`, `'invalid-characters'`, `'extra-spaces'`, `'contains-reserved-character'`, `'looks-like-address'`, `'looks-like-short-address'`, `'looks-like-ens'`, `'confusing-word'`
 
 ### AddressNameSource
 
@@ -2643,6 +2701,10 @@ Enum props take a member (`icon={IconType.PLUS}`); string-union props take the q
 ### LinkVariant
 
 `'primary'`, `'neutral'`
+
+### ListboxMenuPlacement
+
+`'bottom'`, `'top'`
 
 ### NumberFormat
 

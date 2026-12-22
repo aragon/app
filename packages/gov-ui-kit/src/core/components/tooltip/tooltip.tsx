@@ -49,11 +49,16 @@ export interface ITooltipProps {
      * When `true`, the tooltip will use children button as a trigger, to avoid a button inside a button.
      */
     triggerAsChild?: boolean;
+    /**
+     * Whether the tooltip points at its trigger with an arrow. A card-like popover with a border and a shadow leaves it
+     * out: the arrow would sit on the border line and outside the shadow.
+     * @default true
+     */
+    hasArrow?: boolean;
 }
 
 const variantToArrowFill: Record<TooltipVariant, string> = {
-    // biome-ignore lint/plugin/noPrimitiveColors: the critical tooltip has no background role
-    critical: 'fill-critical-300',
+    critical: 'fill-(--guk-bg-critical-solid-tooltip)',
     info: 'fill-(--guk-bg-info-solid-tooltip)',
     neutral: 'fill-(--guk-bg-surface-tertiary-inverse)',
     success: 'fill-(--guk-bg-success-solid-tooltip)',
@@ -61,12 +66,11 @@ const variantToArrowFill: Record<TooltipVariant, string> = {
 };
 
 const variantToContentClassName: Record<TooltipVariant, string> = {
-    // biome-ignore lint/plugin/noPrimitiveColors: the critical tooltip has no background role
-    critical: 'bg-critical-300 text-critical-secondary shadow-critical-md',
-    info: 'bg-info-solid-tooltip text-info-secondary shadow-info-md',
-    neutral: 'bg-surface-tertiary-inverse text-surface-inverse shadow-surface-md',
-    success: 'bg-success-solid-tooltip text-success-secondary shadow-success-md',
-    warning: 'bg-warning-solid-tooltip text-warning-secondary shadow-warning-md',
+    critical: 'bg-critical-solid-tooltip text-critical-secondary shadow-overlay-critical',
+    info: 'bg-info-solid-tooltip text-info-secondary shadow-overlay-info',
+    neutral: 'bg-surface-tertiary-inverse text-surface-inverse shadow-overlay',
+    success: 'bg-success-solid-tooltip text-success-secondary shadow-overlay-success',
+    warning: 'bg-warning-solid-tooltip text-warning-secondary shadow-overlay-warning',
 };
 
 export const Tooltip: React.FC<ITooltipProps> = (props) => {
@@ -81,6 +85,7 @@ export const Tooltip: React.FC<ITooltipProps> = (props) => {
         onOpenChange,
         className,
         triggerAsChild,
+        hasArrow = true,
         ...otherProps
     } = props;
 
@@ -141,13 +146,18 @@ export const Tooltip: React.FC<ITooltipProps> = (props) => {
                     <Content
                         className={classNames(
                             variantToContentClassName[variant],
-                            'z-50 box-border flex min-h-6 max-w-[var(--radix-tooltip-content-available-width)] items-center rounded-md px-inset-tight--fixed-6 type-tooltip break-all whitespace-normal',
+                            'z-50 box-border flex min-h-6 max-w-[min(20rem,var(--radix-tooltip-content-available-width))] items-center rounded-tooltip px-inset-tight--fixed-8 py-inset-tight--fixed-6 type-tooltip text-pretty wrap-break-word whitespace-normal',
                             className,
                         )}
+                        // Keeps 8px to the window edge, so a tooltip or popover never touches it but may reach past
+                        // the main column; the available width it reports leaves that room on both sides, so on a phone
+                        // it is the screen less 16px. Without an arrow, 4px keep it off its trigger.
+                        collisionPadding={8}
+                        sideOffset={hasArrow ? 0 : 4}
                         {...otherProps}
                     >
                         {content}
-                        <Arrow className={classNames(variantToArrowFill[variant], 'h-1 w-3')} />
+                        {hasArrow && <Arrow className={classNames(variantToArrowFill[variant], 'h-1 w-3')} />}
                     </Content>
                 </Portal>
             </Root>

@@ -7,7 +7,10 @@ import {
     type IWorkspaceAccount,
     WorkspaceAccountType,
 } from '../../api/workspaceService';
-import { useWorkspaceAccountText } from './useWorkspaceAccountText';
+import {
+    useWorkspaceAccountRowName,
+    useWorkspaceAccountText,
+} from './useWorkspaceAccountText';
 
 describe('useWorkspaceAccountText hook', () => {
     const address = '0xE8fd9Fe445A037ee07fb98FDD4b146d939140De5';
@@ -63,5 +66,35 @@ describe('useWorkspaceAccountText hook', () => {
         const { result } = renderHook(() => useWorkspaceAccountText(account));
 
         expect(result.current).toBe('0xE8fd…0De5');
+    });
+
+    it('counts a row as unnamed when only another workspace names it', () => {
+        const otherWrapper = ({ children }: { children: ReactNode }) => (
+            <AddressResolutionProvider
+                entries={
+                    new Map([
+                        [
+                            addressEntryKey(address, chainId),
+                            [
+                                {
+                                    label: 'Ops wallet',
+                                    source: 'other-workspace' as const,
+                                    sourceLabel: 'Ops',
+                                },
+                            ],
+                        ],
+                    ])
+                }
+            >
+                {children}
+            </AddressResolutionProvider>
+        );
+        const { result } = renderHook(
+            () => useWorkspaceAccountRowName(account),
+            { wrapper: otherWrapper },
+        );
+
+        expect(result.current.isNamed).toBe(false);
+        expect(result.current.nameText).toBeUndefined();
     });
 });

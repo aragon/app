@@ -70,7 +70,7 @@ describe('<NavigationLinksItem /> component', () => {
         render(createTestComponent({ icon, variant: 'row', href }));
 
         const linkIcon = screen.getByTestId(icon);
-        expect(linkIcon).toHaveClass('icon-accent-selected');
+        expect(linkIcon).toHaveClass('icon-surface-selected');
 
         const link = screen.getByRole('link');
         expect(link).toHaveAttribute('aria-current', 'page');

@@ -212,6 +212,8 @@ export const VerifySmartContractDialog: React.FC<
                 >
                     <AddressInput
                         chainId={chainId}
+                        // A contract to verify, never an account: no address book.
+                        hidePicker={true}
                         onAccept={onSmartContractChange}
                         onChange={setAddressInput}
                         placeholder={t(

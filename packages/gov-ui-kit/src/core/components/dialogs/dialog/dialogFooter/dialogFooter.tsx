@@ -37,7 +37,7 @@ export const DialogFooter: React.FC<IDialogFooterProps> = (props) => {
     const { label: secondaryLabel, ...secondaryButtonProps } = secondaryAction ?? {};
 
     const footerClassNames = classNames(
-        'flex flex-col rounded-b-xl px-inset-surface pt-inset-surface-flat pb-inset-surface backdrop-blur-md gradient-surface-primary-to-t',
+        'flex flex-col rounded-b-surface gradient-surface-primary-to-t px-inset-dialog pt-inset-dialog--fixed-12 pb-inset-dialog backdrop-blur-md',
     );
 
     const actionsClassNames = classNames(

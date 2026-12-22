@@ -19,7 +19,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-surface-sm">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-raised">
 <x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="{{tab}}">
 <x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
 <x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">

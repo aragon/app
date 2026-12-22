@@ -10,7 +10,6 @@ import { Avatar } from '../avatars';
 import { Button } from '../button';
 import { Dialog } from '../dialogs';
 import { Radio, RadioGroup } from '../forms';
-import { Tag } from '../tag';
 import { AddressOutput, type IAddressOutputProps } from './addressOutput';
 
 const meta: Meta<typeof AddressOutput> = {
@@ -29,10 +28,6 @@ const meta: Meta<typeof AddressOutput> = {
         chainId: {
             control: 'number',
             description: 'Network of the address. Defaults to the one of the nearest AddressNetworkProvider.',
-        },
-        text: {
-            control: 'boolean',
-            description: 'Plain text name for lists, tables and titles: no chip. The popover stays.',
         },
         showCompleteAddress: {
             control: 'boolean',
@@ -207,14 +202,11 @@ const Resolved: React.FC<{
     chainId?: number;
     entryChainId?: number;
     onEdit?: boolean;
-    text?: boolean;
     mode?: IAddressOutputProps['mode'];
     name?: string;
     resolve?: () => Promise<IAddressEntry[]>;
-}> = ({ entry, chainId, entryChainId, onEdit, text, mode, name, resolve }) => {
-    const output = (
-        <AddressOutput address={address} mode={mode} name={name == null ? undefined : { label: name }} text={text} />
-    );
+}> = ({ entry, chainId, entryChainId, onEdit, mode, name, resolve }) => {
+    const output = <AddressOutput address={address} mode={mode} name={name == null ? undefined : { label: name }} />;
 
     return (
         <AddressResolutionProvider
@@ -289,25 +281,11 @@ export const NetworkBound: Story = {
 };
 
 /**
- * A name from another workspace carries a chip with the workspace name, on the background of the address field.
+ * A name from another workspace is never the name shown: the short address shows, and the popover lists the name
+ * with its workspace.
  */
 export const OtherWorkspace: Story = {
-    render: () => (
-        <div className="flex flex-col gap-2">
-            <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }} />
-            <Tag label="You" />
-            <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'You' }} />
-        </div>
-    ),
-};
-
-/**
- * A long workspace name is cut in the chip. The popover has the full name.
- */
-export const LongWorkspaceName: Story = {
-    render: () => (
-        <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'A very long workspace name' }} />
-    ),
+    render: () => <Resolved entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }} />,
 };
 
 /**
@@ -358,17 +336,17 @@ export const InvalidName: Story = {
 
 /**
  * A named address has its name as the popover title; an unnamed one has no title. With `onEdit` set on the provider,
- * every popover has a button on the right of its header: the plus ("Name this address") when you have no name for it
- * here, and an unnamed address is titled "Unnamed address". With `renderAvatar`, the avatar the app draws sits left of
+ * every popover has a button on the right of its header: the pen, "Edit name", whether you have a name for the address
+ * or not. An unnamed address is titled "Unnamed address". With `renderAvatar`, the avatar the app draws sits left of
  * the title.
  */
 export const EditButton: Story = { render: () => <Resolved onEdit={true} /> };
 
 /**
- * With a name of yours for the address on this network or all networks, the button is the pen, "Rename", and the source
- * line names your workspace.
+ * With a name of yours for the address on this network or all networks, the button is the same pen, and the source line
+ * names your workspace.
  */
-export const RenameButton: Story = {
+export const EditButtonOnYourName: Story = {
     render: () => <Resolved entry={{ label: 'Treasury', source: 'workspace' }} onEdit={true} />,
 };
 
@@ -377,21 +355,4 @@ export const RenameButton: Story = {
  */
 export const Loading: Story = {
     render: () => <Resolved resolve={() => new Promise<IAddressEntry[]>(() => undefined)} />,
-};
-
-/**
- * `text` shows the name as plain text, with the dotted underline of every address that opens a popover. A name from another workspace
- * reads `workspace › name`.
- */
-export const TextMode: Story = {
-    render: () => (
-        <div className="flex flex-col gap-2">
-            <Resolved entry={{ label: 'Treasury', source: 'workspace' }} text={true} />
-            <Resolved
-                entry={{ label: 'Treasury', source: 'other-workspace', sourceLabel: 'Workspace C' }}
-                text={true}
-            />
-            <Resolved text={true} />
-        </div>
-    ),
 };

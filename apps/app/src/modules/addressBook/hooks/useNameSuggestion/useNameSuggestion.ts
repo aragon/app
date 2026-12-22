@@ -2,6 +2,7 @@
 
 import {
     addressUtils,
+    canBeTitle,
     useResolveAddress,
     validateName,
 } from '@aragon/gov-ui-kit';
@@ -40,10 +41,11 @@ export interface IUseNameSuggestionParams<TForm extends FieldValues> {
 }
 
 /**
- * Starts an empty, untouched name field from the first name the address has that is not yours (another workspace, a
- * DAO or plugin, ENS), else the name of its verified contract on its network, editable, its spaces tidied as the form
- * saves them. A name that fails the rules even so is skipped. It waits for the address book's lookups, so a slower ENS
- * name still comes before the contract name.
+ * Starts an empty, untouched name field from the first name the address has that is not yours (a DAO or plugin, ENS),
+ * else the name of its verified contract on its network, editable, its spaces tidied as the form saves them. A name
+ * from another workspace is never suggested: it is only evidence (`canBeTitle`), and saving it would make it yours. A
+ * name that fails the rules even so is skipped. It waits for the address book's lookups, so a slower ENS name still
+ * comes before the contract name.
  */
 export const useNameSuggestion = <TForm extends FieldValues>(
     params: IUseNameSuggestionParams<TForm>,
@@ -61,7 +63,10 @@ export const useNameSuggestion = <TForm extends FieldValues>(
         return name != null && validateName(name).ok ? name : undefined;
     };
     const resolvedName = names
-        .filter((resolved) => resolved.source !== 'workspace')
+        .filter(
+            (resolved) =>
+                resolved.source !== 'workspace' && canBeTitle(resolved),
+        )
         .map((resolved) => toSuggestion(resolved.label))
         .find((name) => name != null);
 

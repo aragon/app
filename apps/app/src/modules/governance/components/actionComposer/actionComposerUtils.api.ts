@@ -11,7 +11,10 @@ import type {
 export enum ActionItemId {
     CUSTOM_ACTION = 'CUSTOM_ACTION',
     ADD_CONTRACT = 'ADD_CONTRACT',
+    TRANSFER_TO_ADDRESS = 'TRANSFER_TO_ADDRESS',
     RAW_CALLDATA = 'RAW_CALLDATA',
+    CONNECT_APP = 'CONNECT_APP',
+    UPLOAD_ACTIONS = 'UPLOAD_ACTIONS',
 }
 
 export interface IGetActionBaseParams {
@@ -54,7 +57,7 @@ export interface IGetCustomActionParams extends IGetActionBaseParams {
 export interface IGetActionItemsParams
     extends IGetCustomActionParams,
         IGetNativeActionItemsParams,
-        Pick<IActionComposerInputProps, 'excludeActionTypes'> {}
+        Pick<IActionComposerInputProps, 'excludeActionTypes' | 'entryItems'> {}
 
 export interface IGetAllowedActionBaseParams extends IGetActionBaseParams {
     /**
@@ -92,4 +95,19 @@ export interface IGetDaoActionsParams extends IGetActionBaseParams {
      * Permissions granted to DAO.
      */
     permissions?: IDaoPermission[];
+}
+
+export interface IBuildDefaultActionTransferParams {
+    /**
+     * Token to lock the transfer to; any asset can be picked when omitted.
+     */
+    token?: string;
+    /**
+     * The only recipient the transfer may go to: shown, and not changeable.
+     */
+    receiver?: string;
+    /**
+     * Account the transfer is sent from. Left empty in DAO context, where the DAO of the action sends it.
+     */
+    from?: string;
 }

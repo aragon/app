@@ -20,12 +20,26 @@
     },
     "preview": {
         "typography.css": {
-            ":root[data-typography=\"next\"], [data-typography=\"next\"]": [
+            ":root[data-typography=\"next-v3-sio\"], [data-typography=\"next-v3-sio\"]": [
                 "modes/typography.next.tokens.json",
+                "modes/typography.next-v3-sio.tokens.json",
                 {
+                    "type.exception.supporting--body-size": "type.role.body",
+                    "type.exception.caption--definition-description": "type.role.caption",
+                    "type.exception.caption--compact-label": "type.role.caption",
+                    "type.exception.caption--list-date": "type.role.caption",
+                    "type.exception.caption--framework-leading": "type.role.body-sm",
+                    "type.exception.title-section--inline-empty-state": "type.role.title-group",
+                    "type.exception.body--framework-leading": "type.role.body-lg",
+                    "type.exception.title-group--voting-body": "type.role.title-item",
+                    "type.exception.caption--footnote": "type.role.body-sm",
+                    "type.exception.title-page--wizard-nav": "type.role.control",
                     "type.exception.*--*": "type.role.$1"
                 },
-                "--guk-type-numeric: tabular-nums;"
+                "--guk-type-numeric: tabular-nums;",
+                "--font-sans: \"Inter Variable\", \"Inter Display\", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, \"Noto Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\";",
+                "-webkit-font-smoothing: antialiased;",
+                "-moz-osx-font-smoothing: grayscale;"
             ]
         }
     }

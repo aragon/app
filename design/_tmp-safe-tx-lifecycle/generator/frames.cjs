@@ -37,12 +37,18 @@ const writeFrame = (s, out, part, which) => {
 <meta charset="utf-8">
 <title>${esc(s.title)}</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -136,7 +142,7 @@ const BODY = [
   '• The approval card counts against all 5 owners ("1 of 5 members"), so only the mark on its bar shows the 3 needed. Count against the 3 needed instead ("1 of 3 approvals").',
   '• Under the Votes tab\'s list, the pagination "x of y Confirmations" with a full bar looks like an approval count. Hide it when every approval fits on one page.',
 ].join('\n');
-layout.prototypePages = [
+const LC_PAGES = [
   {
     id: 'safe-lifecycle',
     name: 'Safe transaction life cycle — app today',
@@ -152,6 +158,9 @@ layout.prototypePages = [
     rows: rowsFor(pfile, true),
   },
 ];
+// the layout lists every page in `pages`; ours replace their earlier copies and go after the others
+delete layout.prototypePages;
+layout.pages = [...layout.pages.filter((p) => !LC_PAGES.some((q) => q.id === p.id)), ...LC_PAGES];
 fs.writeFileSync(lp, JSON.stringify(layout, null, 4) + '\n');
 // sources.json
 const sp = '/home/user/app/design/sources.json';

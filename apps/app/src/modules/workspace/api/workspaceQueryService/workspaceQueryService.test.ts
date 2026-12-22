@@ -8,6 +8,7 @@ import type { IWorkspaceAssetListResponse } from './domain';
 import {
     WorkspaceAccountInfoStatus,
     WorkspaceAccountInfoType,
+    WorkspaceAccountValuationStatus,
     WorkspaceTrackStatus,
 } from './domain';
 import { workspaceQueryService } from './workspaceQueryService';
@@ -48,6 +49,28 @@ describe('workspaceQuery service', () => {
                 { method: 'POST' },
             );
             expect(result).toEqual([accountInfo]);
+        });
+    });
+
+    describe('getAccountValuations', () => {
+        it('posts the accounts to the v2 workspace valuations endpoint and unwraps the response', async () => {
+            const valuation = {
+                ...account,
+                status: WorkspaceAccountValuationStatus.AVAILABLE,
+                tvl: { usd: '1234.50', asOf: '2026-12-11T10:00:00.000Z' },
+            };
+            requestSpy.mockResolvedValue({ data: [valuation] });
+
+            const params = { body: { accounts: [account] } };
+            const result =
+                await workspaceQueryService.getAccountValuations(params);
+
+            expect(requestSpy).toHaveBeenCalledWith(
+                '/v2/workspaces/query/valuations',
+                params,
+                { method: 'POST' },
+            );
+            expect(result).toEqual([valuation]);
         });
     });
 

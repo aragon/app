@@ -17,6 +17,7 @@ import type {
     PrepareProposalActionMap,
 } from '../../dialogs/publishProposalDialog';
 import { useExecutePermissionCheckGuard } from '../../hooks/useExecutePermissionCheckGuard';
+import { useProposalActionsPreset } from '../../hooks/useProposalActionsPreset';
 import { CreateExecuteActionsPageClientSteps } from './createExecuteActionsPageClientSteps';
 import {
     createExecuteActionsWizardId,
@@ -42,6 +43,7 @@ export const CreateExecuteActionsPageClient: React.FC<
     const { t } = useTranslations();
     const { open } = useDialogContext();
     const returnTo = useWizardReturnTo();
+    const presetActions = useProposalActionsPreset({ daoId });
 
     useExecutePermissionCheckGuard({ daoId, exitPath });
 
@@ -102,7 +104,7 @@ export const CreateExecuteActionsPageClient: React.FC<
                     flow: 'direct_execute_actions',
                     privateProps: analyticsPrivateProps,
                 }}
-                defaultValues={{ actions: [] }}
+                defaultValues={{ actions: presetActions }}
                 id={createExecuteActionsWizardId}
                 initialSteps={processedSteps}
                 onSubmit={handleFormSubmit}

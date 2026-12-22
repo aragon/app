@@ -1,0 +1,365 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { useEffect, useState } from 'react';
+import typographyTokens from '../../../../design-system/tokens/source/typography.tokens.json';
+import {
+    aliasLabelOf,
+    AxisModeNames,
+    chrome,
+    cssVar,
+    DocLink,
+    InUse,
+    mono,
+    ownKeys,
+    ResetRootPreviews,
+    RoleLabel,
+    RowLegend,
+    TokenGroup,
+    toPx,
+    toRatio,
+} from '../../../../.storybook/tokenDocs/tokenDocs';
+
+<Meta title="Theme/Tokens/Semantic/Typography" />
+
+export const roleNames = ownKeys(typographyTokens.type.role);
+
+export const exceptionNames = ownKeys(typographyTokens.type.exception);
+
+export const modifierNames = ownKeys(typographyTokens.type.modifier);
+
+{/* Whether the md step applies at the current width of the docs page. Inline styles cannot hold a media query, so the
+    specimens pick the step in script; the class does it with its md variant. */}
+
+export const useMdActive = () => {
+    const [active, setActive] = useState(true);
+    useEffect(() => {
+        const px = getComputedStyle(document.documentElement).getPropertyValue('--breakpoint-md-px').trim() || '768';
+        const query = window.matchMedia(`(min-width: ${px}px)`);
+        const update = () => setActive(query.matches);
+        update();
+        query.addEventListener('change', update);
+        return () => query.removeEventListener('change', update);
+    }, []);
+    return active;
+};
+
+{/* The inline style of a role, from its variables (with the token source as fallback): what `type-<role>` sets. */}
+
+export const typeVar = (property, role, md) => cssVar(`--guk-type-${md ? 'md-' : ''}${property}-${role}`);
+
+export const typeStyle = (role, md) => ({
+    fontFamily: typeVar('font-family', role),
+    fontWeight: typeVar('font-weight', role),
+    fontSize: typeVar('font-size', role, md),
+    lineHeight: typeVar('line-height', role, md),
+    letterSpacing: typeVar('letter-spacing', role, md),
+    margin: 0,
+});
+
+export const Specimen = ({ role, children, style }) => {
+    const md = useMdActive();
+    return <div style={{ ...typeStyle(role, md), color: chrome.text, overflowWrap: 'anywhere', ...style }}>{children}</div>;
+};
+
+export const firstFamily = (value) => (value ?? '').split(',')[0].replace(/["']/g, '').trim();
+
+{/* Groups by job. A role matches the first group whose test accepts it; a new role with no group lands in "Other". */}
+
+export const roleGroups = [
+    {
+        id: 'titles',
+        title: 'Titles',
+        test: (role) => role === 'display' || role.startsWith('title-'),
+        guidance:
+            'Pick a title by what it names, not by how big it should look: the screen, a region of the screen, one block or one item among peers. Go down one level at a time when you nest titles. Keep display for the one statement that a landing screen leads with.',
+        sample: (role) =>
+            ({
+                display: 'Govern onchain, together',
+                'title-page': 'Proposals',
+                'title-section': 'Recent activity',
+                'title-group': 'Voting settings',
+                'title-item': 'Increase the treasury allowance',
+            })[role] ?? 'Treasury overview',
+    },
+    {
+        id: 'reading',
+        title: 'Reading text',
+        test: (role) => role.startsWith('body'),
+        guidance:
+            'Running text that people read in full. Use body on a page, and body-compact inside a component that has little room (an alert, a dialog, help text under a field). body-sm is small running text, 2px under body in Sio; the footer uses it. body-lg is not used yet, so prefer the role that is in use today.',
+        sample: () =>
+            'Members vote on each proposal for seven days. A proposal passes when it reaches the support threshold and the minimum participation.',
+    },
+    {
+        id: 'supporting',
+        title: 'Supporting text and small print',
+        test: (role) => role === 'supporting' || role === 'caption',
+        guidance:
+            'Secondary lines that people never read first. supporting qualifies a title or a value right next to it. caption is for small print: footnotes, counters, units, URLs and legal lines.',
+        sample: (role) => (role === 'caption' ? 'Last updated 3 hours ago · Block 19,482,113' : 'Created by 0x9f…3a1c'),
+    },
+    {
+        id: 'labels',
+        title: 'Form labels',
+        test: (role) => role.startsWith('label'),
+        guidance:
+            'The names of what a person fills in or picks. label names a field or a legend. label-option names one choice of a checkbox, radio, switch or toggle.',
+        sample: (role) => (role === 'label-option' ? 'Allow early execution' : 'Proposal title'),
+    },
+    {
+        id: 'controls',
+        title: 'Controls',
+        test: (role) => role.startsWith('control'),
+        guidance:
+            'Text inside an interactive control: buttons, tabs, menu and navigation items, and typed text. Controls keep their size at every width, so the step follows the control size (control or control-sm), not the screen.',
+        sample: () => 'Create proposal',
+    },
+    {
+        id: 'figures',
+        title: 'Figures',
+        test: (role) => role.startsWith('stat'),
+        guidance:
+            'A headline number that people read at a glance and compare with the numbers next to it. Add type-numeric so the digits line up in a row of stats.',
+        sample: () => '1,284,503.25 ETH',
+    },
+    {
+        id: 'overlays',
+        title: 'Overlays',
+        test: (role) => role === 'tooltip',
+        guidance: 'Short text that appears for a moment on hover or focus. It does not step with the width.',
+        sample: () => 'Copied to clipboard',
+    },
+];
+
+export const otherGroup = {
+    id: 'other',
+    title: 'Other',
+    guidance: 'Roles that this page does not group yet. See the description of each one.',
+    sample: () => 'The quick brown fox jumps over the lazy dog',
+};
+
+export const groupOf = (role) => roleGroups.find((group) => group.test(role)) ?? otherGroup;
+
+{/* One row per role. Values: font size / line height below and from md, tracking when it is not 0, weight, family. */}
+
+export const roleAlias = (role) => {
+    const part = (step, property) => aliasLabelOf(`type.role.${role}.${step}.${property}`);
+    const base = [part('base', 'fontSize'), part('base', 'lineHeight')].filter(Boolean).join(' / ');
+    const md = [part('md', 'fontSize'), part('md', 'lineHeight')].filter(Boolean).join(' / ');
+    return [base, md && md !== base ? `md ${md}` : ''].filter(Boolean).join(', ') || undefined;
+};
+
+export const roleRow = (role, sample) => ({
+    id: `type-${role}`,
+    names: [`type-${role}`],
+    variable: `--guk-type-font-size-${role}`,
+    source: `type.role.${role}`,
+    description: typographyTokens.type.role[role]?.$description,
+    alias: roleAlias(role),
+    values: ({ read }) => {
+        const r = (property) => read(`--guk-type-${property}-${role}`);
+        const pair = (size, leading) => ({
+            text: `${toPx(size.value)} / ${toRatio(leading.value)}`,
+            fromSource: size.fromSource || leading.fromSource,
+        });
+        const base = pair(r('font-size'), r('line-height'));
+        const md = pair(r('md-font-size'), r('md-line-height'));
+        const tracking = [r('letter-spacing'), r('md-letter-spacing')];
+        const weight = r('font-weight');
+        const family = r('font-family');
+        return [
+            { label: 'base', ...base },
+            { label: 'md', ...md },
+            ...(tracking.some(({ value }) => toPx(value) !== '0px')
+                ? [{ label: 'tracking', text: tracking.map(({ value }) => toPx(value)).join(' → '), fromSource: tracking.some(({ fromSource }) => fromSource) }]
+                : []),
+            { label: 'weight', text: weight.value, fromSource: weight.fromSource },
+            { label: 'family', text: firstFamily(family.value), fromSource: family.fromSource },
+        ];
+    },
+    preview: () => <Specimen role={role}>{sample}</Specimen>,
+});
+
+export const groups = [...roleGroups, otherGroup]
+    .map((group) => ({ ...group, rows: roleNames.filter((role) => groupOf(role) === group).map((role) => roleRow(role, group.sample(role))) }))
+    .filter((group) => group.rows.length > 0);
+
+export const RoleGroups = () =>
+    groups.map((group) => (
+        <TokenGroup axis="typography" guidance={group.guidance} key={group.id} rows={group.rows} title={group.title} />
+    ));
+
+{/* Modifiers: strong and mono come from the token source; numeric is a CSS-only modifier (typeRoles.css). */}
+
+export const modifierSamples = { strong: 'Quorum reached', mono: '0x9f2c…3a1c · execute(bytes)', numeric: '1,111.11 · 8,808.80' };
+
+export const modifierProperty = { strong: 'fontWeight', mono: 'fontFamily', numeric: 'fontVariantNumeric' };
+
+export const modifierRows = [...modifierNames, 'numeric'].map((name) => {
+    const variable = `--guk-type-${name}`;
+    const description =
+        typographyTokens.type.modifier[name]?.$description ??
+        'Use for tabular figures, so digits line up in columns and stats. It has no DTCG type, so it is plain CSS instead. In Sio it sets tabular figures, and in Current it keeps the figures of the parent.';
+    return {
+        id: `type-${name}`,
+        names: [`type-${name}`],
+        variable,
+        source: typographyTokens.type.modifier[name] ? `type.modifier.${name}` : undefined,
+        description,
+        alias: typographyTokens.type.modifier[name] ? aliasLabelOf(`type.modifier.${name}`) : undefined,
+        values: ({ read }) => {
+            const { value, fromSource } = read(variable);
+            return [{ text: name === 'mono' ? firstFamily(value) : value || 'not set: inherits', fromSource }];
+        },
+        preview: () => (
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'baseline' }}>
+                <Specimen role="body" style={{ color: chrome.muted }}>{modifierSamples[name]}</Specimen>
+                <Specimen role="body" style={{ [modifierProperty[name]]: cssVar(variable) }}>{modifierSamples[name]}</Specimen>
+            </div>
+        ),
+    };
+});
+
+{/* In use: a page section put together from the roles. */}
+
+export const Composition = () => {
+    const md = useMdActive();
+    const t = (role) => typeStyle(role, md);
+    const muted = { color: chrome.muted };
+    const label = (text) => <RoleLabel style={{ display: 'block', marginTop: 2 }}>{text}</RoleLabel>;
+    return (
+        <div style={{ background: chrome.surface, color: chrome.text, borderRadius: 12, padding: 20 }}>
+            <h1 style={t('title-page')}>Treasury</h1>
+            {label('type-title-page')}
+            <p style={{ ...t('body'), ...muted, marginTop: 8 }}>Everything the DAO holds across its networks, and the proposals that move it.</p>
+            {label('type-body')}
+            <h2 style={{ ...t('title-section'), marginTop: 20 }}>Assets</h2>
+            {label('type-title-section')}
+            <div style={{ background: chrome.well, borderRadius: 8, padding: 16, marginTop: 10 }}>
+                <h3 style={t('title-group')}>Holdings</h3>
+                {label('type-title-group')}
+                <div style={{ display: 'flex', gap: 24, marginTop: 10, flexWrap: 'wrap' }}>
+                    {[
+                        ['1,284,503.25', 'ETH on Ethereum'],
+                        ['412,090.00', 'USDC on Base'],
+                    ].map(([value, unit]) => (
+                        <div key={unit}>
+                            <div style={{ ...t('stat'), fontVariantNumeric: cssVar('--guk-type-numeric') }}>{value}</div>
+                            <div style={{ ...t('supporting'), ...muted }}>{unit}</div>
+                        </div>
+                    ))}
+                </div>
+                {label('type-stat type-numeric · type-supporting')}
+                <p style={{ ...t('body-compact'), marginTop: 12 }}>Balances refresh with every new block. Transfers above the limit need a proposal.</p>
+                {label('type-body-compact')}
+            </div>
+            <div style={{ ...t('title-item'), marginTop: 16 }}>Increase the grants budget</div>
+            <div style={{ ...t('supporting'), ...muted }}>
+                Proposed by <span style={{ fontFamily: cssVar('--guk-type-mono') }}>0x9f2c…3a1c</span>
+            </div>
+            {label('type-title-item · type-supporting · type-mono')}
+            <p style={{ ...t('caption'), ...muted, marginTop: 16 }}>Prices from the last oracle update, 3 minutes ago.</p>
+            {label('type-caption')}
+        </div>
+    );
+};
+
+export const exceptionsPerRole = () => {
+    const counts = {};
+    for (const name of exceptionNames) {
+        const role = name.split('--')[0];
+        counts[role] = (counts[role] ?? 0) + 1;
+    }
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+};
+
+export const ExceptionSummary = () => (
+    <div className="sb-unstyled" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '8px 0 24px' }}>
+        {exceptionsPerRole().map(([role, count]) => (
+            <span key={role} style={{ fontFamily: mono, fontSize: 12, padding: '1px 6px', border: `1px solid ${chrome.border}`, borderRadius: 4 }}>
+                {role} <span style={{ color: chrome.muted }}>×{count}</span>
+            </span>
+        ))}
+    </div>
+);
+
+export const exampleException = exceptionNames[0];
+
+export const ExampleException = () => (
+    <>
+        <code>type-{exampleException}</code>: <em>{typographyTokens.type.exception[exampleException]?.$description}</em>
+    </>
+);
+
+export const RoleCount = () => roleNames.length;
+
+export const ExceptionCount = () => exceptionNames.length;
+
+<ResetRootPreviews />
+
+# Typography
+
+Text takes a **role** for its job, not a size. Each role is one `type-<role>` class. It sets the font family, size,
+line height, weight and letter spacing together, and it steps the size and line height up from the md breakpoint.
+Pick the role that describes what the text _does_ (names the page, qualifies a title, labels a field), and the text
+keeps the right size on every screen and in every typography mode. Don't combine a role with raw `text-*`,
+`leading-*`, `font-*` or `tracking-*` classes. They win over the role at every width, and `lint:check` flags them. The
+<DocLink title="Theme/Tokens/Semantic/Overview">overview</DocLink> explains how roles, primitives and modes fit
+together.
+
+```tsx
+<h2 className="type-title-section">Recent activity</h2>
+<p className="type-body">Members vote on each proposal for seven days.</p>
+```
+
+## How to read a row
+
+<RowLegend
+    axis="typography"
+    extra={
+        <li>
+            Values: <strong>base</strong> is the font size / line height below the md breakpoint, and{' '}
+            <strong>md</strong> is the one from the breakpoint up. In the app, the breakpoint is a container query on
+            the app column, so the step follows the column, not the window. Then come the letter spacing (when it is
+            not 0), the weight and the first font family. The specimen shows the step that applies at the width of
+            this page. The variable under the name is the font size. Each role also has <code>--guk-type-font-family-*</code>, <code>-line-height-*</code>,{' '}
+            <code>-font-weight-*</code>, <code>-letter-spacing-*</code>, and an <code>md-</code> variant of the ones
+            that step.
+        </li>
+    }
+/>
+
+## In use
+
+This page section is built only from roles: a page title and its lead, a section title, a card with its title, stats
+and compact text, a list item with its supporting line, and a caption. Each part is labeled with its class.
+
+<InUse axis="typography">{() => <Composition />}</InUse>
+
+## Roles
+
+The kit has <RoleCount /> roles (`type.role.*`). Each row shows them in <AxisModeNames axis="typography" />, side by
+side.
+
+<RoleGroups />
+
+## Modifiers
+
+Modifiers go on top of any role and only change one property, so the role keeps its size and line height. Each
+preview shows the text without the modifier (in gray) and with it.
+
+<TokenGroup axis="typography" rows={modifierRows} />
+
+## Exceptions
+
+A few places render a bundle of values that no role has. Instead of bending a role, each of these places gets an
+**exception**. The exception is named after the role it deviates from and the place it serves:
+`type-<role>--<pattern>`. In the Sio preview, an exception takes the bundle of its role (or of the role that
+`typography.config.json` names for it). Exceptions are legacy, so new code should take a role. If no role fits, raise
+it in the design token review instead of adding an exception. Exceptions that only the app uses live in the app
+(`app.tokens.json`) and are not part of the kit.
+
+The kit has <ExceptionCount /> exceptions (`type.exception.*`). Here they are by the role they deviate from:
+
+<ExceptionSummary />
+
+For example, <ExampleException />

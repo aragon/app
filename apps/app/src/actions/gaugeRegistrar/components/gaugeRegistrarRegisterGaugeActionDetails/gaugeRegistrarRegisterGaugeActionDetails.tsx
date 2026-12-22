@@ -101,7 +101,7 @@ export const GaugeRegistrarRegisterGaugeActionDetails: React.FC<
                         'app.actions.gaugeRegistrar.gaugeRegistrarRegisterGaugeActionDetails.resourcesTerm',
                     )}
                 >
-                    <div className="flex flex-col gap-related">
+                    <div className="flex flex-col gap-group--fixed-12">
                         {links.map((link) => (
                             <ResourceLink
                                 isExternal={true}

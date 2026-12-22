@@ -104,4 +104,16 @@ describe('<Tooltip/> component', () => {
         expect(trigger).toHaveFocus();
         expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
+
+    it('points at its trigger with an arrow unless hasArrow is false', () => {
+        const arrowOf = () => document.querySelector('[data-radix-popper-content-wrapper] svg');
+
+        const { unmount } = render(createTestComponent({ open: true, children: 'trigger' }));
+        expect(arrowOf()).not.toBeNull();
+        unmount();
+
+        render(createTestComponent({ open: true, hasArrow: false, children: 'trigger' }));
+        expect(screen.getAllByText('test-content').length).toBeGreaterThan(0);
+        expect(arrowOf()).toBeNull();
+    });
 });

@@ -32,7 +32,7 @@ export const DaoAvatar: React.FC<IDaoAvatarProps> = (props) => {
                 <span
                     className={classNames(
                         // biome-ignore lint/plugin/noPrimitiveTypography: the initials box is one glyph line, not a type role
-                        'flex size-full items-center justify-center rounded-full bg-accent-solid leading-tight text-accent-inverse',
+                        'flex size-full items-center justify-center rounded-round bg-accent-solid leading-tight text-accent-inverse',
                         className,
                     )}
                 >

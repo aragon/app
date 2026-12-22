@@ -10,7 +10,6 @@ import {
     Dialog,
     ensUtils,
     type IAddressInputResolvedValue,
-    InputContainer,
     InputText,
     invariant,
     Radio,
@@ -65,6 +64,14 @@ export interface IWorkspaceAliasDialogParams {
      * Network of the screen the address is on: the names the address already has there, and its explorer link.
      */
     chainId?: number;
+    /**
+     * Name a new name starts with, such as the text typed in an address field.
+     */
+    name?: string;
+    /**
+     * Called once the dialog is gone, with the address it saved a name for, or undefined when nothing was saved.
+     */
+    onDone?: (savedAddress?: string) => void;
 }
 
 export interface IWorkspaceAliasDialogProps
@@ -110,7 +117,30 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
         alias,
         address,
         chainId,
+        name: startName,
+        onDone,
     } = location.params;
+
+    // Whatever closes the dialog, the caller learns what was saved, once the dialog is gone: checked after the unmount,
+    // as React's strict mode unmounts and mounts again at once in development.
+    const savedAddressRef = useRef<string>(undefined);
+    const onDoneRef = useRef(onDone);
+    const isMountedRef = useRef(false);
+    useEffect(() => {
+        isMountedRef.current = true;
+
+        return () => {
+            isMountedRef.current = false;
+            queueMicrotask(() => {
+                if (!isMountedRef.current) {
+                    onDoneRef.current?.(savedAddressRef.current);
+                }
+            });
+        };
+    }, []);
+    const handleSaved = (savedAddress: string) => {
+        savedAddressRef.current = savedAddress;
+    };
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
@@ -191,6 +221,8 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
             // A new form for another workspace: its checks and its stored name are that workspace's.
             key={workspace.id}
             onClose={handleClose}
+            onSaved={handleSaved}
+            startName={startName}
             workspace={workspace}
             workspacePicker={workspacePicker}
         />
@@ -199,6 +231,8 @@ export const WorkspaceAliasDialog: React.FC<IWorkspaceAliasDialogProps> = (
 
 interface IWorkspaceAliasDialogFormProps {
     onClose: () => void;
+    onSaved: (savedAddress: string) => void;
+    startName?: string;
     workspace: IWorkspace;
     alias?: IWorkspaceAlias;
     fixedAddress?: string;
@@ -211,6 +245,8 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
 ) => {
     const {
         onClose,
+        onSaved,
+        startName,
         workspace,
         alias,
         fixedAddress,
@@ -238,14 +274,13 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         mode: 'onChange',
         defaultValues: {
             address: startAddress,
-            name: alias?.name ?? '',
+            name: alias?.name ?? startName ?? '',
             network: startNetwork,
         },
     });
     const {
         handleSubmit,
         control,
-        trigger,
         formState: { isSubmitting },
     } = formMethods;
 
@@ -350,13 +385,6 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
         chainId,
     });
 
-    // A saved name that breaks the rules opens with its reason shown.
-    useEffect(() => {
-        if (isEdit) {
-            void trigger('name');
-        }
-    }, [isEdit, trigger]);
-
     const isValidAddress = addressUtils.isAddress(address);
     // One name per address and network: saving over a saved one replaces it. Names for other networks stay.
     const replacedAlias = isValidAddress
@@ -457,6 +485,7 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     queryKey: workspaceServiceKeys.workspaceList(),
                 }),
             ]);
+            onSaved(address);
             onClose();
         } catch {
             setError(true);
@@ -479,27 +508,24 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     {/* A fixed address shows once, in full, read-only, with its copy and explorer buttons. A new one
                      * takes an address or an ENS name; focus goes to it when it starts empty, else to the name. */}
                     {isAddressFixed ? (
-                        // No label target: the label names a box to read, not a field.
-                        <InputContainer
+                        // The fixed address reads as the address field, locked: avatar, explorer link and copy.
+                        <AddressInput
+                            chainId={explorerChainId ?? 0}
+                            disabled={true}
                             label={addressInputField.label}
-                            useCustomWrapper={true}
-                        >
-                            <ValueBox
-                                copyLabel={t(`${namespace}.copyAddress`)}
-                                href={getExplorerUrl(startAddress)}
-                                value={addressUtils.getChecksum(startAddress)}
-                            />
-                        </InputContainer>
+                            showCompleteAddress={true}
+                            value={addressUtils.getChecksum(startAddress)}
+                        />
                     ) : (
                         <>
                             <AddressInput
                                 autoFocus={startAddress === ''}
-                                // Its explorer button follows the name's network: none for all networks (0).
+                                // Its explorer link follows the name's network: none for all networks (0).
                                 chainId={explorerChainId ?? 0}
+                                // The address being named: offering saved names here would invite naming a name.
+                                hidePicker={true}
                                 onAccept={acceptAddress}
                                 onChange={handleAddressChange}
-                                // The address shows once, in full, also when the field is left: it is what is saved.
-                                showCompleteAddress={true}
                                 value={addressInput}
                                 {...addressInputField}
                             />

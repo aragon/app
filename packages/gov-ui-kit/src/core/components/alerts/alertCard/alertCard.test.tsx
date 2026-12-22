@@ -16,6 +16,11 @@ describe('<AlertCard /> component', () => {
         expect(screen.getByRole('alert')).toBeInTheDocument();
     });
 
+    it('marks its variant, so an error message can be told from a note', () => {
+        render(createTestComponent({ variant: 'critical' }));
+        expect(screen.getByRole('alert')).toHaveAttribute('data-variant', 'critical');
+    });
+
     it('renders the alert message and children', () => {
         const children = 'Alert Description';
         const message = 'Alert Message';

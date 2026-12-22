@@ -1,9 +1,20 @@
 /*
  * Faces of the Next typography preview (preview/typography.css): Sora (@fontsource/sora) and Inter Display (inter-ui,
  * the static display-optical-size faces of Inter 4), both SIL Open Font License 1.1, from the kit's dev dependencies.
- * Weights 400 and 600, the two the roles use. Loaded next to preview/index.css by Storybook and the app's debug panel,
- * never by the published kit; browsers download a face only while the preview uses it.
+ * Weights 400 and 600, the two the roles use. The "Next v3 sio" preview uses Inter Variable (inter-ui, same licence):
+ * one file for every weight, and its optical-size axis picks the text cut for small sizes and the display cut for
+ * titles by itself (font-optical-sizing: auto). Loaded next to preview/index.css by Storybook and the app's debug
+ * panel, never by the published kit; browsers download a face only while the preview uses it.
  */
+
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../../node_modules/inter-ui/variable/InterVariable.woff2")
+        format("woff2");
+}
 
 @font-face {
     font-family: "Inter Display";

@@ -49,6 +49,15 @@ describe('<AdvancedDateInputDuration /> component', () => {
         form = undefined;
     });
 
+    it('marks its card as the field, so a failed submit can scroll to it and focus its first input', () => {
+        render(createTestComponent());
+
+        const card = document.querySelector(`[data-form-field="${testField}"]`);
+        expect(card).toContainElement(
+            screen.getByLabelText(/advancedDateInput.duration.minutes/),
+        );
+    });
+
     it('sets the parsed minutes, hours and days on the form field', async () => {
         render(createTestComponent());
         const { minutesInput, hoursInput, daysInput } = getDurationInputs();

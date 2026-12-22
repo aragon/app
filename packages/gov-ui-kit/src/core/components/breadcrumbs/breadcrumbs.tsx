@@ -48,7 +48,7 @@ export const Breadcrumbs: React.FC<IBreadcrumbsProps> = (props) => {
                             {link.avatar == null ? (
                                 link.label
                             ) : (
-                                <span className="flex min-w-0 items-center gap-x-tight--4-6">
+                                <span className="flex min-w-0 items-center gap-x-tight--fixed-8">
                                     <span className="flex shrink-0">{link.avatar}</span>
                                     <span className="truncate">{link.label}</span>
                                 </span>

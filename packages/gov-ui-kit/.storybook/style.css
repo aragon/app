@@ -10,3 +10,10 @@
 .docs-story {
     @apply bg-body;
 }
+
+/* Under the Sio colour themes it also takes the primary text colour, as the app's body does, so text without a colour
+   class follows the theme. Current keeps the browser's default. */
+:root:is([data-theme="next-v3-sio"], [data-theme="dark-v3-sio"])
+    :is(.sb-show-main, .docs-story) {
+    @apply text-surface-primary;
+}

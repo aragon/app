@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    AddressNetworkProvider,
     DaoDataListItem,
     DataListContainer,
     DataListFilter,
@@ -134,17 +135,25 @@ export const DaoList: React.FC<IDaoListProps> = (props) => {
                 }
                 SkeletonElement={DaoDataListItem.Skeleton}
             >
+                {/* The list mixes networks: each DAO shows its address on its own network. */}
                 {daoList?.map((dao) => (
-                    <DaoDataListItem.Structure
-                        address={dao.address}
-                        description={dao.description}
-                        ens={daoUtils.getDaoEns(dao)}
-                        href={workspaceUrlUtils.getDaoOverviewUrl(route, dao)}
+                    <AddressNetworkProvider
+                        chainId={networkDefinitions[dao.network].id}
                         key={dao.id}
-                        logoSrc={ipfsUtils.cidToSrc(dao.avatar)}
-                        name={daoUtils.getDaoDisplayName(dao)}
-                        network={networkDefinitions[dao.network].name}
-                    />
+                    >
+                        <DaoDataListItem.Structure
+                            address={dao.address}
+                            description={dao.description ?? undefined}
+                            ens={daoUtils.getDaoEns(dao)}
+                            href={workspaceUrlUtils.getDaoOverviewUrl(
+                                route,
+                                dao,
+                            )}
+                            logoSrc={ipfsUtils.cidToSrc(dao.avatar)}
+                            name={daoUtils.getDaoDisplayName(dao)}
+                            network={networkDefinitions[dao.network].name}
+                        />
+                    </AddressNetworkProvider>
                 ))}
             </DataListContainer>
             <DataListPagination />

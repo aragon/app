@@ -23,8 +23,7 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
 }) => {
     const containerClassNames = classNames(
         'grid w-full', // Defaults
-        // biome-ignore lint/plugin/noPrimitiveSpacing: stacked empty state 24 px, 48 px from md: no role has this pair
-        { 'grid-cols-1 justify-items-center p-6 text-center md:p-12': isStacked }, // Stacked
+        { 'grid-cols-1 justify-items-center p-inset-surface--24-48 text-center': isStacked }, // Stacked
         { 'gap-group-stepped': isStacked && humanIllustration != null }, // Staked & Human illustration
         { 'grid-cols-[auto_64px] items-center gap-group px-inset-surface py-inset-surface--16-20': !isStacked }, // Horizontal
         { 'md:grid-cols-[auto_80px]': !isStacked }, // Responsive horizontal
@@ -40,7 +39,7 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
                         {...humanIllustration}
                     />
                 ) : (
-                    <div className="order-last flex aspect-square w-full max-w-20 items-center justify-center justify-self-end overflow-hidden rounded-full bg-surface-secondary">
+                    <div className="order-last flex aspect-square w-full max-w-20 items-center justify-center justify-self-end overflow-hidden rounded-round bg-surface-secondary">
                         <IllustrationHuman className="w-full scale-[1.25]" {...humanIllustration} />
                     </div>
                 ))}
@@ -48,7 +47,7 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
                 <IllustrationObject
                     className={classNames({
                         'h-auto w-full max-w-40': isStacked,
-                        'order-last h-auto w-full max-w-20 justify-self-end rounded-full bg-surface-secondary':
+                        'order-last h-auto w-full max-w-20 justify-self-end rounded-round bg-surface-secondary':
                             !isStacked,
                     })}
                     {...objectIllustration}
@@ -114,6 +113,11 @@ export const EmptyState: React.FC<IEmptyStateProps> = ({
                     )}
                 </div>
             </div>
+            {objectIllustration != null && isStacked && (
+                // Optical balance: the object illustrations carry about 24px of air above the drawing inside their
+                // SVG, so the content reads low; a 24px spacer at the bottom evens the visible top and bottom.
+                <div aria-hidden={true} className="h-6" />
+            )}
         </div>
     );
 };

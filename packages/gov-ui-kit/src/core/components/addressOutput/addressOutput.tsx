@@ -4,7 +4,7 @@ import type { CoreCopy } from '../../assets';
 import { addressUtils } from '../../utils';
 import {
     type AddressWarning,
-    formatAddressText,
+    canBeTitle,
     formatShortAddress,
     type IAddressName,
     warnNotAnAddress,
@@ -18,7 +18,6 @@ import { useGukCoreContext } from '../gukCoreProvider';
 import { HashOutput } from '../hashOutput';
 import { Icon, IconType } from '../icon';
 import { Link } from '../link';
-import { AddressChip } from './addressChip';
 import { AddressWarningIcon } from './addressWarningIcon';
 import { InteractiveAncestorContext } from './interactiveAncestorContext';
 import { ValueBox } from './valueBox';
@@ -43,13 +42,6 @@ export interface IAddressOutputProps {
      * `AddressNetworkProvider`.
      */
     chainId?: number;
-    /**
-     * Shows the name as plain text, for lists, tables and titles that have no room for a chip: no chip. The popover
-     * stays. A name from another
-     * workspace reads `<workspace> › <name>`.
-     * @default false
-     */
-    text?: boolean;
     /**
      * Renders the full checksummed address instead of the truncated one. Ignored when a name shows.
      * @default false
@@ -195,25 +187,24 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     const { copy: copyTexts } = useGukCoreContext();
     const texts = copyTexts.addressOutput;
 
-    const { names, title, givenName, ownName, network } = useNames(address, chainId, given, 'full');
+    const { names, title, givenName, network } = useNames(address, chainId, given, 'full');
     const warnings = title?.warnings ?? [];
     const checksumAddress = addressUtils.getChecksum(address);
     const headerSource = sourceTextOf(title, texts);
     // The full address links to its explorer page on its network, when the app can build one.
     const explorerUrl = network == null ? undefined : popover.buildExplorerUrl?.(checksumAddress, network);
-    // A name that reads like the title adds nothing, nor one shown already with the same scope, ignoring case.
+    // A name that reads like the title adds nothing, unless it comes from another workspace: that name is never the
+    // title, so it is evidence of its own. Nor does one shown already with the same scope, ignoring case.
     const rowKeyOf = (name: IAddressTitle) =>
         `${name.source}:${name.sourceLabel ?? ''}:${name.chainId}:${name.label.toLowerCase()}`;
     const otherRows = [
         ...new Map(
             [...(givenName == null ? [] : [givenName]), ...names]
-                .filter((name) => name.label.toLowerCase() !== title?.label.toLowerCase())
+                .filter((name) => !canBeTitle(name) || name.label.toLowerCase() !== title?.label.toLowerCase())
                 .map((name) => [rowKeyOf(name), name] as const),
         ),
     ].map(([key, name]) => ({ key, name }));
 
-    // Every popover lets you name the address, or rename your name for it here.
-    const editText = ownName == null ? texts.nameThisAddress : texts.rename;
     const handleEdit = () => {
         close();
         onEdit?.(checksumAddress, network);
@@ -222,12 +213,13 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
     // An unnamed address has no title, so the popover opens on its full address; with the pencil, a placeholder titles
     // it instead.
     const header = (title != null || onEdit != null) && (
-        <span className="flex items-center gap-related">
+        // Laid out like a data list row: avatar, then the title and its source line, the gaps of the rows.
+        <span className="flex items-center gap-related--12-16">
             {popover.renderAvatar?.(checksumAddress, network)}
-            <span className="flex min-w-0 grow flex-col gap-tight">
+            <span className="flex min-w-0 grow flex-col gap-y-tight--2-4">
                 <PopoverTitle isPlaceholder={title == null}>{title?.label ?? texts.unnamedAddress}</PopoverTitle>
                 {headerSource != null && (
-                    <bdi className="truncate type-body-compact--unstepped text-surface-secondary">{headerSource}</bdi>
+                    <bdi className="truncate type-supporting--compact-meta text-surface-secondary">{headerSource}</bdi>
                 )}
                 {/* The warnings are about the title: they stay with it, above the divider. */}
                 {sortWarnings(warnings).map((warning) => (
@@ -241,16 +233,16 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     </span>
                 ))}
             </span>
-            {/* The pen renames your name for the address here; the plus names it. */}
+            {/* The pen edits your name for the address here, or gives it one. */}
             {onEdit != null && (
                 <Button
-                    aria-label={editText}
+                    aria-label={texts.editName}
                     className="shrink-0"
-                    iconLeft={ownName == null ? IconType.PLUS : IconType.PEN}
+                    iconLeft={IconType.PEN}
                     onClick={handleEdit}
                     size="sm"
-                    title={editText}
-                    variant="tertiary"
+                    title={texts.editName}
+                    variant="ghost"
                 />
             )}
         </span>
@@ -298,7 +290,6 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
         address,
         name,
         chainId,
-        text = false,
         showCompleteAddress = false,
         href,
         isExternal = true,
@@ -338,27 +329,18 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
     const checksumAddress = addressUtils.getChecksum(address);
     const shortAddress = formatShortAddress(address);
 
-    // What the label says: the name as is, or its text form for places with no chip.
-    const shownLabel = isResolvedName(title) && text ? formatAddressText(title) : title?.label;
-
-    const chipName = !text && title?.source === 'other-workspace' ? title.sourceLabel : undefined;
+    const label = title?.label;
 
     let content: React.ReactNode;
-    if (shownLabel != null) {
+    if (label != null) {
         content = (
             <>
                 <WarningIcons texts={texts} warnings={warnings} />
-                {chipName != null && (
-                    <>
-                        <span className="sr-only">{texts.sourceOtherWorkspace(chipName)}, </span>
-                        <AddressChip name={chipName} />
-                    </>
-                )}
                 {warnings.includes('address-like-name') ? (
-                    <EndKeptName name={shownLabel} ref={labelRef} />
+                    <EndKeptName name={label} ref={labelRef} />
                 ) : (
                     <bdi className="truncate" ref={labelRef}>
-                        {shownLabel}
+                        {label}
                     </bdi>
                 )}
             </>
@@ -387,12 +369,11 @@ export const AddressOutput: React.FC<IAddressOutputProps> = (props) => {
         <AddressPopoverBody address={address} chainId={chainId} close={close} name={name} />
     );
 
-    // The name says where the label comes from and what to check, since it replaces the content of the trigger.
+    // The name says what to check, since it replaces the content of the trigger.
     const triggerName =
-        shownLabel != null
+        label != null
             ? texts.showAddress([
-                  ...(title?.source === 'other-workspace' ? [texts.sourceOtherWorkspace(title.sourceLabel ?? '')] : []),
-                  title?.label ?? shownLabel,
+                  label,
                   ...sortWarnings(warnings).map((warning) => `${texts.warning}: ${texts[warningTextKey[warning]]}`),
               ])
             : undefined;

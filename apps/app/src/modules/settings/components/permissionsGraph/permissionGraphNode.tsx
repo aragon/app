@@ -90,14 +90,14 @@ export const PermissionGraphNode: React.FC<NodeProps<IPermissionFlowNode>> = ({
             )}
             <div
                 className={classNames(
-                    'flex min-w-64 cursor-pointer items-center justify-between gap-group border bg-surface-primary px-inset-item-flat py-inset-item-flat transition-colors hover:border-surface-hover-graph-node',
+                    'flex min-w-64 cursor-pointer items-center justify-between gap-group border bg-surface-primary px-inset-item-flat py-inset-item-flat transition-state hover:border-surface-hover-graph-node',
                     // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the lg size
                     isSelected && 'border-surface-selected shadow-primary-lg',
                     selectionRole != null
-                        ? 'rounded-xl rounded-tl-none'
-                        : 'rounded-xl',
+                        ? 'rounded-surface rounded-tl-none'
+                        : 'rounded-surface',
                     !isSelected &&
-                        'border-surface-default-graph-node shadow-surface-sm',
+                        'border-surface-default-graph-node shadow-raised',
                 )}
             >
                 <InteractiveAncestorContext.Provider value={true}>

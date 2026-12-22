@@ -1,7 +1,7 @@
 import classNames from 'classnames';
-import type { HTMLAttributes } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 
-export interface ICardProps extends HTMLAttributes<HTMLDivElement> {}
+export interface ICardProps extends ComponentPropsWithRef<'div'> {}
 
 /**
  * Usage notes:
@@ -17,7 +17,7 @@ export const Card: React.FC<ICardProps> = (props) => {
     return (
         <div
             className={classNames(
-                'rounded-xl border border-surface-secondary bg-surface-primary shadow-surface-default',
+                'rounded-surface border border-surface-secondary bg-surface-primary shadow-raised-strong',
                 className,
             )}
             {...otherProps}

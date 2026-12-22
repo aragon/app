@@ -10,6 +10,12 @@
 @source "../../../../../../node_modules/@aragon/gov-ui-kit/dist";
 @source "../../../../../../node_modules/@aragon/assistant-chat/src";
 
+/* The Sio colour themes give the page a default text colour, so text without a colour class follows the theme
+   (light text on Sio dark). Without one of them the page keeps the browser's default, as it always has. */
+:root:is([data-theme="next-v3-sio"], [data-theme="dark-v3-sio"]) body {
+    @apply text-surface-primary;
+}
+
 /* The app's values for the kit's stacking and positioning hooks. */
 :root {
     --guk-avatar-container-position: relative;
@@ -23,4 +29,24 @@
     --guk-text-area-rich-text-expanded-z-index: 35;
 
     --guk-dropdown-container-content-z-index: 40;
+
+    /* Height of the top bar, for elements that stick beneath it. The bar writes its measured height over this, and
+       a layout without one (the sidebar) keeps 0. */
+    --app-top-bar-height: 0px;
+}
+
+/* The action composer's search opening in place of its "Add action" zone. */
+@theme {
+    --animate-action-zone-open: action-zone-open 160ms ease-out;
+
+    @keyframes action-zone-open {
+        from {
+            opacity: 0.4;
+            transform: scaleY(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
 }

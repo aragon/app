@@ -200,4 +200,40 @@ export const FEATURE_FLAG_DEFINITIONS: FeatureFlagDefinition[] = [
             occ: true,
         },
     },
+    {
+        key: 'sioColour',
+        name: 'Sio colours',
+        description:
+            'Makes the Sio – Light colour theme the default instead of the current one. On PR previews, the development environment (dev.app.aragon.org) and OCC (new.app.aragon.org); off locally, on staging and in production. With the debug panel, a colour theme picked there wins.',
+        defaultValue: false,
+        environments: {
+            preview: true,
+            development: true,
+            occ: true,
+        },
+    },
+    {
+        key: 'sioTypography',
+        name: 'Sio typography',
+        description:
+            'Makes the Sio typography the default instead of the current one. On PR previews, the development environment (dev.app.aragon.org) and OCC (new.app.aragon.org); off locally, on staging and in production. With the debug panel, a typography picked there wins.',
+        defaultValue: false,
+        environments: {
+            preview: true,
+            development: true,
+            occ: true,
+        },
+    },
+    {
+        key: 'sioSpacing',
+        name: 'Sio spacing',
+        description:
+            'Makes the Sio spacing the default instead of the current one. On PR previews, the development environment (dev.app.aragon.org) and OCC (new.app.aragon.org); off locally, on staging and in production. With the debug panel, a spacing picked there wins.',
+        defaultValue: false,
+        environments: {
+            preview: true,
+            development: true,
+            occ: true,
+        },
+    },
 ];

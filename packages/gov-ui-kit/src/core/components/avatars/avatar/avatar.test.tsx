@@ -78,14 +78,14 @@ describe('<Avatar /> component', () => {
 
     it.each([undefined, null, false, true, [], [null]])('renders no badge wrapper when the badge is %p', (badge) => {
         const { container } = render(createTestComponent({ badge }));
-        expect(container.firstElementChild).toHaveClass('rounded-full');
+        expect(container.firstElementChild).toHaveClass('rounded-round');
     });
 
     it('renders the badge next to the avatar in a wrapper sized to the avatar', () => {
         const { container } = render(createTestComponent({ badge: <span data-testid="badge" /> }));
         const wrapper = container.firstElementChild;
         expect(wrapper).toHaveClass('relative', 'flex', 'size-fit');
-        expect(wrapper?.firstElementChild).toHaveClass('rounded-full');
+        expect(wrapper?.firstElementChild).toHaveClass('rounded-round');
         expect(screen.getByTestId('badge')).toBeInTheDocument();
     });
 

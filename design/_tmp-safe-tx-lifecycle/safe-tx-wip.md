@@ -6,8 +6,10 @@ The recommendations live in `safe-tx-lifecycle-recommendations.md`, the analysis
 ## The passes
 
 1. **By surface** (in progress). Go through the brief's surfaces S1–S12 and design each one.
-   - Built, with open points below: S9 Safe transaction stepper
-   - Not started: S1 list structure, S2 row header, S3 approval card, S4 card buttons, S5 status line, S6 simulation, S7 actions area, S8 Transaction details, S10 create flow, S11 eligibility, S12 executed row
+   - Done: S9 Safe transaction stepper, S7 actions area
+   - Temporary solution: S8 Transaction details (Settings tab)
+   - Not started, sections below: S3 approval card, S4 card buttons, S5 status line, S10 create flow
+   - Not started: S1 list structure, S2 row header, S6 simulation, S11 eligibility, S12 executed row
 2. **By flow.** Walk F1–F7 end to end on the proposed page and fix what breaks between surfaces.
 3. **Contradictions.** Go through the brief's section 6, plus "Recommendations we went back on" below.
 4. **Coverage.** Check every line of the checklist below is solved, moved, or dropped on purpose, and every frame on the proposed page shows it.
@@ -18,7 +20,7 @@ One dialog, `SafeTxStepperDialog`, mounted by every frame of the proposed page. 
 
 - **Signing variant** (create, reject, approve): Prepare transaction → Sign message → Submit signature.
 - **Transaction variant** (execute, approve on chain #31, approve and execute #12): the standard four steps.
-- Titles: "Create transaction", "Approve transaction", "Reject transaction", "Execute transaction" (no "Safe").
+- Titles: "Queue transaction", "Approve transaction", "Reject transaction", "Execute transaction" (no "Safe").
 - Same as the standard dialog: header, "Switch network" card, "Transaction not yet confirmed" card (after 90 seconds unconfirmed), the transaction variant's step labels, "Rejected by wallet", "Taking longer than expected", "Awaiting signature" / "Resend to wallet" / "Retry" / "Close", and the "Details" block explorer link, which stays once the transaction is sent.
 - Different from the standard dialog:
   - the card shows the transaction (Safe name, NCS number), not a proposal
@@ -45,17 +47,14 @@ One dialog, `SafeTxStepperDialog`, mounted by every frame of the proposed page. 
 **Found while building the stepper, but belonging to other surfaces**
 
 - [ ] List (S2): if the backend call after signing fails, the owner sees "Done" but the row can show the old approval count for a short while. The list should show the owner's own approval or new transaction at once, without waiting for the backend.
-- [ ] #12: entry point, not stepper. The stepper has an "Approve and execute" mode, but no button on the voting card opens it (S4).
 - [x] #42, #51: the row says "Failed" (S2).
-- [ ] #2: nothing offers to execute after creating on a one-approval Safe (S10).
-- [ ] #13, #37: a non-owner sees no Approve or Execute button at all, so the stepper never opens. The recommendations want the buttons kept (#13) and Execute for anyone (#37) (S4, S11).
 - [ ] The yellow panel text in each frame still describes today's dialogs.
 - [ ] The standard-dialog prototype (`TxFlowDialog`, used by the DAO prototypes) hides the "Details" link after confirming. The app keeps it. Not fixed, since it is a current prototype.
 
 **Decided in review (18 December)**
 
 - #5: the number updates silently, like Safe{Wallet}.
-- #6, #29: automatic check first, orange fallback after.
+- #6, #29: the app checks by itself; no orange state.
 - #8: renamed "The Safe could not be read from the chain". It is the prepare step failing, not the queue.
 - #44: Reject adds your approval to the queued rejection.
 - Seven canvas comments from 18 December are answered in chat and are still open as threads on the canvas.
@@ -65,7 +64,7 @@ One dialog, `SafeTxStepperDialog`, mounted by every frame of the proposed page. 
 - [ ] This file, the recommendations list and the brief exist only in the session's temporary folder. They need a durable home.
 - [ ] The brief (`safe-tx-ux-brief.md`) predates the stepper: its S9 section and step names are out of date.
 
-## Action array and Transaction details (S7, S8): next surface
+## Action array and Transaction details (S7, S8): done, Transaction details temporary
 
 Everything here is on the Transactions page, inside the expanded transaction. Nothing is built yet.
 
@@ -97,6 +96,63 @@ Moved out of this section, because they are not about the array or its actions:
 - [ ] **#26, the proper place.** The Settings tab is not the right home (it describes the Safe, not one transaction, and an executed transaction has no approval card). Not designed.
 - [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
 
+## Approval card (S3, S4, S5): not started
+
+The card inside the expanded transaction: the approval count, the Breakdown, Votes and Settings tabs, the Approve, Reject and Execute buttons, and the line under the card. Built so far: the yellow buttons, the eligibility check behind the buttons, and the temporary rows in the Settings tab.
+
+**The count and the tabs**
+
+- [ ] **Every frame: the count.** The card counts against the approvals needed, not all owners: "1 of 3 approvals" where it says "1 of 5 members" today.
+- [ ] **Every frame: the Votes tab.** Hide the pagination "x of y Confirmations" under the list when every approval fits on one page. With its full bar it looks like an approval count.
+- [ ] **#9, #16, #17.** Nothing changes apart from the count above. #16 then reads "3 of 4 approvals" and #17 "2 of 3 approvals", which already says one more is needed; the card does not say why.
+- [x] **#15, #38.** Keep as is. An approval made on chain counts exactly like a signed one (#15), and the card shows the current requirement (#38).
+- [ ] **#10.** Show "Proposed by dmitri.eth for kofi-mensah.eth" on the row or on the card. Which of the two is open.
+- [ ] **#39.** Stop counting and showing Ops Safe's approval, as for an owner who left. The card reads 2 of 3 and the row is not Executable.
+- [x] **#26.** The Settings tab lists the transaction's fields and hashes for now. Same as "#26, temporary" under Transaction details; its proper place is still open there.
+- [ ] **#49.** An executed transaction has no approval card, so who approved it is gone. Review what it shows; the audit log (#34, #49 under Transaction details) could cover it.
+
+**The buttons**
+
+- [x] **#33.** Keep as is.
+- [x] **#22, #23, #24, #25.** Approve and Execute are yellow when an action carries a warning. Same as "To approving" under the action array.
+- [x] **#14, #32.** Approve and Reject connect a wallet if there is none, then check eligibility before any dialog. Same as #32 in the stepper checklist.
+- [x] **#31.** Approve stays enabled for an owner that is a smart contract wallet and sends the approval on chain. Built in the stepper's transaction variant.
+- [x] **#44.** When a rejection is already queued, Reject adds your approval to it. Same as #44 in the stepper checklist.
+- [ ] **#13.** A connected wallet that is not an owner keeps the buttons, and Approve opens the eligibility dialog built for #32. Today that wallet sees no buttons, so nothing opens.
+- [ ] **#37.** Once the approvals are in, Execute is offered to any connected wallet, owner or not. Today a non-owner sees no Execute button.
+- [ ] **#12.** When your approval is the last one needed, the card offers "Approve and execute" as one wallet transaction instead of approving and then executing. The stepper has this mode, but no button on the card opens it.
+
+**Under the card**
+
+- [ ] **#11.** After you approved, a line says how many more are needed and who can give them: "Waiting for 2 more approvals, from kofi-mensah.eth, lenaweber.eth, tomas-ruiz.eth or yuki-sato.eth".
+- [ ] **#12.** "Your approval is the last one needed."
+- [ ] **#34.** Do not add "You have not approved". Explore whether #33 shows "You approved" instead. The audit log it also asks for is the #34, #49 line under Transaction details.
+- [ ] **#35.** A warning, "NCS-12 must run first.", linking the transaction the Safe runs next (not the one directly in front). The recommendation does not say where it sits. Its "Blocked" tag belongs to the row header (S2) and the Queue and History split to the list (S1).
+- [ ] **#36.** Same as #35, reading "Transaction 12 must run first" with no link.
+- [ ] **#44, #45, #46.** How transactions that compete for one number are shown is an open exploration and belongs to the list (S1). One of its options keeps today's orange alert in the card, "A rejection of this transaction is queued."
+
+## Create flow (S10): not started
+
+The "Create transaction" wizard page, the dialog it opens, and what the owner sees right after creating. Built so far: the dialog (the stepper's signing variant) and the eligibility check on "New transaction".
+
+**The wizard page**
+
+- [x] **#1.** Keep as is: the page with the actions filled in and its "Create transaction" button.
+- [x] **#14, #32.** "New transaction" connects a wallet if there is none, then checks eligibility; a non-owner gets "Not eligible to create a transaction" and the wizard's dialog never opens. Same as #32 in the stepper checklist.
+- [ ] **#2.** On a Safe that needs one approval, the wizard says your approval is the only one needed. The copy is not written.
+- [ ] **#3.** "kofi-mensah.eth already approved this transaction on chain (1 of 3)." was written for the review dialog, which is gone. Decide whether the wizard shows it or nothing does.
+- [ ] **#46.** Once people can choose a number, the create flow shows when a number is already taken and warns before skipping one (#36). Choosing a number is not designed.
+
+**The dialog**
+
+- [x] **Every create frame.** The dialog is titled "Queue transaction", with "To queue the transaction, sign the message in your wallet." The wizard button that opens it stays "Create transaction".
+- [x] **#4, #5, #6, #7, #8.** What goes wrong while creating is handled in the stepper: see the stepper checklist and the status table.
+
+**Right after creating**
+
+- [ ] **#2.** On a Safe that needs one approval, offer to execute right after creating. Today nothing offers it and the owner executes from the Transactions list as a second step. Creating and executing in one step is not designed yet.
+- [ ] **The new row.** The list shows the new transaction at once. Same as the List (S2) line under "Found while building the stepper".
+
 ## Recommendations we went back on
 
 Add to this list whenever a recommendation is dropped or changed during design. These also go to the brief's section 6.
@@ -112,6 +168,14 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 - **Review dialog: the hardware wallet guidance** (the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line, the hash tool tip). Dropped on purpose (22 December): the hashes are shown, and the app does not tell owners how to use them.
 - **Review dialog: its own list of calls, split in the browser from the signed data.** Not carried over (22 December): Safe's own app reads the batch's actions from its backend as our page does, the list sat in a collapsed section, and it does not protect the names and parameters owners read.
 - **#20: the block and message when two readings of the transaction disagree.** Removed (22 December): the page shows one reading, and Safe's own app does not compare two.
+
+**Contradictions to look through at the end**
+
+Recommendations that contradict each other or a decision above. Not resolved here.
+
+- **#2 and #12** answer the same situation, your approval is the last one needed, in two ways: #2 offers to execute as a second step right after creating, and #12 merges approving and executing into one wallet transaction.
+- **#13 and #32** name the same dialog differently: #13 says Approve opens the "Not eligible to vote" dialog, and #32 titles it "Not eligible to approve", which is what is built.
+- **#39 and #34** pull apart: #39 stops showing an approval that no longer counts, and the audit log #34 asks to explore lists each approval in order.
 
 ## Checklist: every recommendation
 

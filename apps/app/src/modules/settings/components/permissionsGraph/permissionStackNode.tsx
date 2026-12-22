@@ -25,7 +25,7 @@ export const PermissionStackNode: React.FC<
                     <button
                         className={classNames(
                             // biome-ignore lint/plugin/noPrimitiveTypography: node labels follow the node size, not a type role
-                            'pointer-events-auto flex max-w-60 cursor-pointer flex-col items-center gap-tight--fixed-2 rounded border px-inset-tight--fixed-6 py-inset-tight text-center type-mono text-[10px] shadow-surface-sm transition-colors',
+                            'pointer-events-auto flex max-w-60 cursor-pointer flex-col items-center gap-tight--fixed-2 rounded border px-inset-tight--fixed-6 py-inset-tight text-center type-mono text-[10px] shadow-raised transition-state',
                             permission.conditionLabel != null &&
                                 'pb-inset-tight--fixed-4',
                             isSelected

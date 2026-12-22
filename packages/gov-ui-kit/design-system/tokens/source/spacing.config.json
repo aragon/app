@@ -15,32 +15,9 @@
     },
     "preview": {
         "spacing.css": {
-            ":root[data-spacing=\"new\"], [data-spacing=\"new\"]": [
-                "modes/spacing.new.tokens.json",
-                {
-                    "space.exception.control-*--*": "space.size.control-$1",
-                    "space.exception.*--*": "space.role.$1"
-                }
-            ],
-            ":root[data-spacing=\"looser\"], [data-spacing=\"looser\"]": [
-                "modes/spacing.looser.tokens.json",
-                {
-                    "space.exception.control-*--*": "space.size.control-$1",
-                    "space.exception.*--*": "space.role.$1"
-                }
-            ],
-            ":root[data-spacing=\"compact\"], [data-spacing=\"compact\"]": [
-                "modes/spacing.compact.tokens.json",
-                {
-                    "space.exception.control-*--*": "space.size.control-$1",
-                    "space.exception.*--*": "space.role.$1"
-                }
-            ],
-            "@media (pointer: coarse)": {
-                ":root[data-spacing=\"compact\"], [data-spacing=\"compact\"]": [
-                    "modes/spacing.compact.coarse.tokens.json"
-                ]
-            }
+            ":root[data-spacing=\"simple-sio-updated\"], [data-spacing=\"simple-sio-updated\"]": [
+                "modes/spacing.simple-sio-updated.tokens.json"
+            ]
         }
     }
 }

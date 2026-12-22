@@ -9,6 +9,7 @@ import {
     IconType,
 } from '@aragon/gov-ui-kit';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
+import { FooterInfo } from '@/shared/components/footerInfo';
 import { ResourceLink } from '@/shared/components/resourceLink';
 import { StatCard } from '@/shared/components/statCard';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -28,8 +29,9 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
 
     const resolvedNetwork = linkedAccount?.network ?? dao?.network ?? network;
     const resolvedAddress = linkedAccount?.address ?? dao?.address ?? '';
+    // A linked account without a description shows none, not its parent's.
     const description = (
-        linkedAccount?.description ?? dao?.description
+        linkedAccount != null ? linkedAccount.description : dao?.description
     )?.trim();
     const links = linkedAccount?.links ?? dao?.links ?? [];
 
@@ -86,7 +88,7 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
                     </DefinitionList.Item>
                 </DefinitionList.Container>
 
-                <div className="flex flex-col gap-related">
+                <div className="flex flex-col gap-group--fixed-12">
                     {links.map((link) => (
                         <ResourceLink
                             isExternal={true}
@@ -108,11 +110,11 @@ export const DaoInfoAside: React.FC<IDaoInfoAsideProps> = (props) => {
                         >
                             {t('app.finance.financeDetailsList.octavLabel')}
                         </Button>
-                        <p className="type-supporting--compact-detail text-surface-secondary">
-                            {t(
+                        <FooterInfo
+                            text={t(
                                 'app.finance.financeDetailsList.octavDescription',
                             )}
-                        </p>
+                        />
                     </div>
                 )}
             </>

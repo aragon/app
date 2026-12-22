@@ -121,7 +121,7 @@ const TRIGGER_LABEL = {
 
 // ---------------------------------------------------------------- the situations (one frame each on the life cycle page)
 const SITUATIONS = [
-  { id: 'draft', base: null, vary: [], differs: "Built in your browser, not yet in the Safe queue; no approvals (0 of 3).", openCreate: true, title: "Built but not yet sent to the Safe — DRAFT", focus: 'a', summary: "You built a transfer of 2,500 USDC to lenaweber.eth on the \"Create transaction\" page. It exists only in your browser: none of the other 4 owners can see it, and the Safe's Transactions list does not have it. The app saves no drafts, so closing the page (its X) loses it. Create transaction (then Simulate actions or Skip simulation) opens the \"Create Safe transaction\" dialog; its Sign and create signs it and sends it to the Safe queue, where all 5 owners see it waiting for approvals (AWAITING_CONFIRMATIONS, yours is the first of the 3 needed: 1 of 3); Done then goes to the Transactions list.",
+  { id: 'draft', base: null, vary: [], differs: "Built in your browser, not yet in the Safe queue; no approvals (0 of 3).", openCreate: true, title: "Built but not yet sent to the Safe — DRAFT", focus: 'a', summary: "You built a transfer of 2,500 USDC to lenaweber.eth on the \"Create transaction\" page. It exists only in your browser: none of the other 4 owners can see it, and the Safe's Transactions list does not have it. The app saves no drafts, so closing the page (its X) loses it. Create transaction opens the \"Create Safe transaction\" dialog; its Sign and create signs it and sends it to the Safe queue, where all 5 owners see it waiting for approvals (AWAITING_CONFIRMATIONS, yours is the first of the 3 needed: 1 of 3); Done then goes to the Transactions list.",
     build: () => W({ txs: [T({ inService: false, proposer: 'nadia' })] }) },
   { id: 'draftThreshold1', base: "draft", vary: ["safe"], differs: "The Safe needs only 1 approval of its 5 owners instead of 3.", openCreate: true, title: "Your approval alone is enough — DRAFT", focus: 'a', summary: "The same draft, but this Safe needs only 1 approval of its 5 owners. Your signature on Sign and create (in the \"Create Safe transaction\" dialog that Create transaction opens) is that approval, so the transfer goes straight to ready to execute (AWAITING_EXECUTION), and the dialog then says it can be executed from the Transactions list: a second step, where Safe{Wallet} executes in one. Before you sign, the screen is the same as the other draft, and the dialog's intro still says it waits for \"the other owners' approvals\", which is wrong for this Safe: none of the other 4 owners needs to approve.",
     build: () => W({ threshold: 1, txs: [T({ inService: false, proposer: 'nadia' })] }) },
@@ -464,7 +464,13 @@ class Component extends DCLogic {
     e.preventDefault();
     this.setState({ wizard: false, createOpen: false });
   };
-  wizardCallbacks = { openMenu() {}, closeMenu() {}, query() {}, pick() {}, openAsset() {}, amount() {}, max() {}, recipient() {}, accept() {}, blur() {}, edit() {}, remove() {}, move() {}, removeAll() {} };
+  // The wizard is shown filled in and is not editable here: the callbacks of ActionsEditor (actions.js) do nothing.
+  wizardCallbacks = { pick() {}, importActions() {}, patch() {}, touch() {}, openAsset() {}, openOwner() {}, recipient() {}, accept() {}, remove() {}, move() {} };
+  // One Transfer, as AppActions' controller hands it to ActionsEditor (its errors, the Safe's owners, its encoding).
+  wizardView(amount, name, address) {
+    const actions = [{ id: 'lc1', kind: 'transfer', asset: TOKEN_USDC, amount, recipient: name, accepted: address, ens: name }];
+    return window.AppActions.controller({ state: { ...window.AppActions.initialState(), actions }, setState() {} }, 'safe').view();
+  }
   created = (info) => {
     const you = this.world().you.who;
     const { createKind, createNonce, createId } = this.state;
@@ -722,7 +728,7 @@ class Component extends DCLogic {
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
       unreadCopy: (unread || code) && kit.modulesCopy ? { copy: { ...kit.modulesCopy, proposalActionsItem: { ...kit.modulesCopy.proposalActionsItem, decodeWarningAlert: FLAG[1], decodeWarningDescription: FLAG[2] } } } : undefined,
-      unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0x006b175474e89094c44da98b954eedeac495271d0f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000144a9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } }
+      unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0xa9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } }
         // the delegate call, decoded like any other action (Safe's own SignMessageLib, which is not on the app's list); the same in #23, #24 and #25
         : code ? { type: 'Unknown', from: SAFE, to: '0xd53cd0aB83D845Ac265BE939c57F53AD838012c9', data: '0x85a5affe00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90', value: '0', inputData: { function: 'signMessage', contract: 'SignMessageLib', parameters: [{ name: '_data', type: 'bytes', value: '0xa1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90' }] } } : null,
       lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
@@ -862,9 +868,8 @@ class Component extends DCLogic {
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,
       wizard: this.state.wizard, notWizard: !this.state.wizard, wizardExit: this.wizardExit, wizardNext: this.wizardNext, wizardCallbacks: this.wizardCallbacks,
-      wizardActions: [this.state.createKind === 'new'
-        ? { asset: TOKEN_USDC, locked: false, amount: '400', recipient: NAME.ines, recipientAddress: ADDR.ines, recipientResolved: true, errors: {} }
-        : { asset: TOKEN_USDC, locked: false, amount: '2500', recipient: NAME.lena, recipientAddress: ADDR.lena, recipientResolved: true, errors: {} }],
+      noop: () => {},
+      wizardActions: !this.state.wizard ? [] : this.state.createKind === 'new' ? this.wizardView('400', NAME.ines, ADDR.ines) : this.wizardView('2500', NAME.lena, ADDR.lena),
     });
   }
 }

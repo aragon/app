@@ -4,7 +4,7 @@
   "differs": "Built in your browser, not yet in the Safe queue; no approvals (0 of 3)."
  },
  "draftThreshold1": {
-  "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction → Simulate actions or Skip simulation:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\".",
+  "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• Offer to execute right after \"Sign and create\".",
   "differs": "The Safe needs only 1 approval of its 5 owners instead of 3."
  },
  "hashApproved": {

@@ -55,7 +55,7 @@ export const ProposalDataListItemStatus: React.FC<IProposalDataListItemStatusPro
                     <span
                         className={classNames('type-supporting', {
                             'text-info-primary': isActive,
-                            'text-surface-primary': !isActive,
+                            'text-surface-secondary': !isActive,
                         })}
                     >
                         {isActive && voted && copy.proposalDataListItemStatus.voted}

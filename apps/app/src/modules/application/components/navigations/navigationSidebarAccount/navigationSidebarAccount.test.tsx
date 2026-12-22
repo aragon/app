@@ -142,7 +142,7 @@ describe('<NavigationSidebarAccount /> component', () => {
 
         expect(screen.getByRole('button', { name: /0x251D…96B8/ })).toHaveClass(
             'hover:bg-surface-hover',
-            'hover:shadow-surface-default',
+            'hover:shadow-raised-strong',
             'active:border-surface-active',
             'active:bg-surface-active',
         );

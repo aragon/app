@@ -58,13 +58,13 @@ export const Switch: React.FC<ISwitchProps> = (props) => {
 
     const switchClassNames = classNames(
         // biome-ignore lint/plugin/noPrimitiveSpacing: the switch track around its thumb
-        'group peer w-10 cursor-default rounded-[40px] border border-surface-default-switch bg-surface-default p-1 shadow-surface-sm ring-accent-focus focus-ring', // Default
-        'data-[state=checked]:border-surface-selected data-[state=checked]:shadow-accent-default', // Checked
+        'group peer w-10 cursor-default rounded-[40px] border border-surface-default-switch bg-surface-default p-1 shadow-raised ring-accent-focus focus-ring', // Default
+        'data-[state=checked]:border-surface-selected data-[state=checked]:shadow-raised-accent-strong', // Checked
         'disabled:bg-surface-disabled disabled:data-[state=checked]:border-surface-disabled disabled:data-[state=checked]:shadow-none', // Disabled
     );
 
     const thumbClassNames = classNames(
-        'block size-4 rounded-full bg-(--guk-icon-surface-secondary) transition-transform duration-100 will-change-transform', // Default
+        'block size-4 rounded-round bg-(--guk-icon-surface-secondary) transition-motion will-change-transform', // Default
         'data-[state=checked]:translate-x-[14px] data-[state=checked]:bg-(--guk-icon-accent-primary)', // Checked
         'group-disabled:bg-(--guk-icon-surface-disabled-control) data-[state=checked]:group-disabled:bg-(--guk-icon-surface-secondary)', // Disabled
     );

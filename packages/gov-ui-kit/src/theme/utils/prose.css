@@ -35,14 +35,16 @@
         @apply mt-0 mb-0 type-body-compact--markdown;
     }
 
+    /* As the app's links: link colours, no underline, the weight of the text around them. */
     a {
-        @apply text-primary-400 hover:text-primary-600 active:text-primary-800 no-underline;
+        @apply text-link-default hover:text-link-hover active:text-link-active no-underline;
+        font-weight: inherit;
     }
 
-    /* Inline emphasis takes the paragraph's size and line height only: its weight stays the plugin's or the parent's. */
+    /* Inline emphasis takes the paragraph's colour, size and line height: it stands out by weight, never by fading. */
     strong,
     em {
-        @apply text-neutral-500;
+        color: inherit;
         font-size: var(--guk-type-font-size-body-compact--markdown);
         line-height: var(--guk-type-line-height-body-compact--markdown);
 
@@ -50,6 +52,32 @@
             font-size: var(--guk-type-md-font-size-body-compact--markdown);
             line-height: var(--guk-type-md-line-height-body-compact--markdown);
         }
+    }
+
+    /* Lists: one line height with the paragraphs, spaced by relationship: 16 between paragraphs, 8 around a list, 4
+       between its items and before a nested list. */
+    p + p {
+        @apply mt-group;
+    }
+
+    ol,
+    ul {
+        @apply mt-related--fixed-8 mb-0;
+    }
+
+    ol + *,
+    ul + * {
+        @apply mt-related--fixed-8;
+    }
+
+    li {
+        @apply my-0 type-body-compact--markdown;
+    }
+
+    li + li,
+    li > ol,
+    li > ul {
+        @apply mt-tight;
     }
 
     blockquote p {
@@ -78,10 +106,16 @@
     }
 }
 
+/* The plugin's colours from the semantic roles: text, headings and emphasis primary, list numbers secondary, bullets
+   tertiary, links the app's link colour. `!important` because the plugin's own `prose-neutral` sets the same
+   variables and comes later in the output. */
 @utility prose-neutral {
-    --tw-prose-body: var(--color-neutral-500);
-    --tw-prose-headings: var(--color-neutral-800);
-    --tw-prose-lead: var(--color-neutral-600);
-    --tw-prose-links: var(--color-primary-400);
-    --tw-prose-quotes: var(--color-neutral-800);
+    --tw-prose-body: var(--guk-text-surface-primary) !important;
+    --tw-prose-headings: var(--guk-text-surface-primary) !important;
+    --tw-prose-lead: var(--guk-text-surface-secondary) !important;
+    --tw-prose-links: var(--guk-text-link-default) !important;
+    --tw-prose-bold: var(--guk-text-surface-primary) !important;
+    --tw-prose-counters: var(--guk-text-surface-secondary) !important;
+    --tw-prose-bullets: var(--guk-text-surface-tertiary) !important;
+    --tw-prose-quotes: var(--guk-text-surface-primary) !important;
 }

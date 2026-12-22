@@ -5,7 +5,7 @@ const SUF = process.env.LC_SUFFIX || '';
 const CARD = 'SafeTxVotingCard' + SUF;
 const row = (k) => {
   const r = 'r' + k;
-  return `<sc-if value="{{show.${r}}}" hint-placeholder-val="{{${k === 0 ? 'true' : 'false'}}}"><x-import ${K}Accordion.Item" value="${r}"><x-import ${K}Accordion.ItemHeader">${SUF ? `<div class="ws-summary"><x-import ${K}AvatarIcon" icon="{{${r}.icon}}" variant="{{${r}.iconVariant}}" responsive-size="{{mdSize}}"></x-import><div class="ws-summary__text"><div class="ws-summary__title"><span class="ws-tip"><x-import ${K}Tooltip" content="0x515feC2E8F6553948b1D57C14c1243a1405C02e2">Northstar Council Safe</x-import></span><sc-if value="{{${r}.hasIdentifier}}" hint-placeholder-val="{{true}}"><span class="ws-summary__identifier">{{${r}.identifier}}</span></sc-if></div><p class="ws-summary__description">{{${r}.description}}</p></div><x-import ${K}Tag" label="{{${r}.statusLabel}}" variant="{{${r}.statusVariant}}" class-name="shrink-0"></x-import></div>` : `<div class="ws-sum-host"><dc-import name="WsListItemSummary" icon="{{${r}.icon}}" icon-variant="{{${r}.iconVariant}}" icon-tooltip="{{${r}.iconTooltip}}" title="Northstar Council Safe" tooltip="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" identifier="{{${r}.summaryIdentifier}}" description="{{${r}.description}}" tag-label="{{${r}.statusLabel}}" tag-variant="{{${r}.statusVariant}}" hint-size="100%,48px"></dc-import></div>`}</x-import><x-import ${K}Accordion.ItemContent"><div class="ws-safe-tx">
+  return `<sc-if value="{{show.${r}}}" hint-placeholder-val="{{${k === 0 ? 'true' : 'false'}}}"><x-import ${K}Accordion.Item" value="${r}"><x-import ${K}Accordion.ItemHeader">${SUF ? `<div class="ws-summary"><span class="ws-summary__avatar"><x-import ${K}AvatarIcon" icon="{{${r}.icon}}" variant="{{${r}.iconVariant}}" responsive-size="{{mdSize}}"></x-import></span><div class="ws-summary__text"><div class="ws-summary__title"><span class="ws-tip"><x-import ${K}AddressOutput" address="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" has-interactive-ancestor="{{yes}}"></x-import></span><sc-if value="{{${r}.hasIdentifier}}" hint-placeholder-val="{{true}}"><span class="ws-summary__identifier">{{${r}.identifier}}</span></sc-if></div><p class="ws-summary__description">{{${r}.description}}</p></div><span class="ws-summary__tag"><span aria-hidden="true">&#8203;</span><x-import ${K}Tag" label="{{${r}.statusLabel}}" variant="{{${r}.statusVariant}}" class-name="shrink-0"></x-import></span></div>` : `<div class="ws-sum-host"><dc-import name="WsListItemSummary" icon="{{${r}.icon}}" icon-variant="{{${r}.iconVariant}}" icon-tooltip="{{${r}.iconTooltip}}" title="Northstar Council Safe" tooltip="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" identifier="{{${r}.summaryIdentifier}}" description="{{${r}.description}}" tag-label="{{${r}.statusLabel}}" tag-variant="{{${r}.statusVariant}}" hint-size="100%,48px"></dc-import></div>`}</x-import><x-import ${K}Accordion.ItemContent"><div class="ws-safe-tx">
 <sc-if value="{{${r}.pending}}" hint-placeholder-val="{{true}}">
 <dc-import name="${CARD}" v="{{${r}}}" hint-size="100%,420px"></dc-import>
 <sc-if value="{{${r}.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import ${K}ActionSimulation" total-actions="{{${r}.actionsCount}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{${r}.lastSimulation}}"></x-import></sc-if>
@@ -14,7 +14,7 @@ const row = (k) => {
 <sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><x-import ${K}CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
 <sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></sc-if>
 <sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import><x-import ${K}ProposalActions.Footer" dropdown-items="{{noItems}}"></x-import></x-import></sc-if>
-<sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}"><x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}"><x-import ${K}ProposalActions.Item" action="{{${r}.action}}" action-function-selector="{{${r}.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></sc-if>${SUF ? '' : `<sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if>`}</x-import><x-import ${K}ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></sc-if>
+<sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}"><x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="ActionViews.Item" action="{{${r}.action}}" action-function-selector="{{${r}.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import></sc-if>${SUF ? '' : `<sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if>`}</x-import><x-import ${K}ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import></x-import></sc-if>
 </div></x-import></x-import></sc-if>`;
 };
 const logic = fs.readFileSync(__dirname + '/logic.js', 'utf8');
@@ -34,12 +34,18 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <title>Safe transaction life cycle${SUF ? ' (app today)' : ''}</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -93,10 +99,10 @@ body{margin:0}
 <main class="wizard-main">
 <div class="wizard-form">
 <dc-import name="WizardProgress" step="{{one}}" total="{{one}}" hint-size="100%,36px"></dc-import>
-<div class="wizard-step">
-<dc-import name="SafeTransactionFlowActions" actions="{{wizardActions}}" contract="{{no}}" menu-open="{{no}}" menu-query="" callbacks="{{wizardCallbacks}}" hint-size="100%,500px"></dc-import>
+<div class="wizard-step wizard-step--compact">
+<dc-import name="SafeTransactionFlowActions" actions="{{wizardActions}}" contract="{{no}}" open-request="{{zero}}" callbacks="{{wizardCallbacks}}" hint-size="100%,500px"></dc-import>
 <div class="wizard-step__footer">
-<dc-import name="CreateProposalFlowNext" label="Create transaction" has-back="{{no}}" variant="primary" on-simulate="{{wizardNext}}" on-skip="{{wizardNext}}" hint-size="100%,48px"></dc-import>
+<dc-import name="WizardActions" is-last="{{yes}}" is-invalid="{{no}}" disabled="{{no}}" submit-label="Create transaction" has-actions="{{yes}}" simulate-label="Simulate transaction" on-simulate="{{wizardNext}}" on-download="{{noop}}" on-remove-all="{{noop}}" on-next="{{wizardNext}}" hint-size="100%,48px"></dc-import>
 </div>
 </div>
 </div>

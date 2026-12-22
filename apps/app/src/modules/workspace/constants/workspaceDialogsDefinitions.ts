@@ -3,6 +3,8 @@ import { AddWorkspaceDialog } from '../dialogs/addWorkspaceDialog';
 import { WorkspaceAddAccountsDialog } from '../dialogs/workspaceAddAccountsDialog';
 import { WorkspaceAliasDialog } from '../dialogs/workspaceAliasDialog';
 import { WorkspaceCreateAccountDialog } from '../dialogs/workspaceCreateAccountDialog';
+import { WorkspaceDeleteConfirmDialog } from '../dialogs/workspaceDeleteConfirmDialog';
+import { WorkspaceDeleteExportDialog } from '../dialogs/workspaceDeleteExportDialog';
 import { WorkspaceEditDetailsDialog } from '../dialogs/workspaceEditDetailsDialog';
 import { WorkspaceRemoveAliasDialog } from '../dialogs/workspaceRemoveAliasDialog';
 import { WorkspaceSelectAccountDialog } from '../dialogs/workspaceSelectAccountDialog';
@@ -32,6 +34,15 @@ export const workspaceDialogsDefinitions: Record<
         Component: WorkspaceCreateAccountDialog,
         size: 'lg',
         requiresWallet: true,
+    },
+    // Not `requiresWallet`: workspaces are stored locally.
+    [WorkspaceDialogId.DELETE_CONFIRM]: {
+        Component: WorkspaceDeleteConfirmDialog,
+        variant: 'critical',
+    },
+    // Not `requiresWallet`: workspaces are stored locally.
+    [WorkspaceDialogId.DELETE_EXPORT]: {
+        Component: WorkspaceDeleteExportDialog,
     },
     // Not `requiresWallet`: workspaces are stored locally.
     [WorkspaceDialogId.EDIT_DETAILS]: {

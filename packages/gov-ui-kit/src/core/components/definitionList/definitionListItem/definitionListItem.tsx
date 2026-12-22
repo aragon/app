@@ -1,5 +1,5 @@
 import classNames from 'classnames';
-import type { ComponentPropsWithRef } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { Clipboard } from '../../clipboard';
 import { DefinitionListItemContent, type IDefinitionListItemContentProps } from './definitionListItemContent';
 
@@ -16,9 +16,9 @@ export interface IDefinitionListItemProps
      */
     copyValue?: string;
     /**
-     * Optional description text for the definition list item.
+     * Optional description under the value, e.g. a resolved name; a node, so a caller can set it in `type-mono`.
      */
-    description?: string;
+    description?: ReactNode;
 }
 
 export const DefinitionListItem: React.FC<IDefinitionListItemProps> = (props) => {
@@ -46,7 +46,9 @@ export const DefinitionListItem: React.FC<IDefinitionListItemProps> = (props) =>
                     <Clipboard copyValue={copyValue}>{definitionContent}</Clipboard>
                 )}
                 {description != null && (
-                    <p className="truncate type-caption--definition-description text-surface-tertiary">{description}</p>
+                    <p className="truncate type-caption--definition-description text-surface-secondary">
+                        {description}
+                    </p>
                 )}
             </dd>
         </div>

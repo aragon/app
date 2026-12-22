@@ -7,6 +7,7 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import {
     type ISetupStrategyForm,
     RouterType,
@@ -68,7 +69,7 @@ export const CreatePolicyStrategyDetails: React.FC<
     const routerAsset =
         'asset' in distribution ? distribution.asset : undefined;
 
-    const sourceVaultLabel = sourceVaultDao.name;
+    const sourceVaultLabel = daoUtils.getDaoDisplayName(sourceVaultDao);
 
     const renderRecipients = () => {
         if (strategy.routerType === RouterType.MULTI_DISPATCH) {
@@ -123,7 +124,7 @@ export const CreatePolicyStrategyDetails: React.FC<
     };
 
     return (
-        <DefinitionList.Container className="rounded-xl border border-surface-secondary bg-surface-primary px-inset-surface-wide py-inset-surface-flat--fixed-16">
+        <DefinitionList.Container className="rounded-surface border border-surface-secondary bg-surface-primary px-inset-surface-wide py-inset-surface-flat--fixed-16">
             <DefinitionList.Item
                 description={routerTypeDescription}
                 term={t(

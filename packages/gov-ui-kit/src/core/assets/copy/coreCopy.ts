@@ -41,7 +41,6 @@ export const coreCopy = {
         sameNameAsYours: 'You saved this name for a different address. Check the address below.',
         warning: 'Warning',
         sourceWorkspace: 'Your workspace',
-        sourceOtherWorkspace: (name: string) => `Workspace “${name}”`,
         inWorkspace: (name: string) => `in ${name}`,
         // Where a name comes from, after it: the resolver's DAO and ENS names, and the sources a caller gives.
         nameSource: {
@@ -54,8 +53,7 @@ export const coreCopy = {
         },
         showAddress: (parts: string[]) => `${parts.join(', ')}, show address`,
         unnamedAddress: 'Unnamed address',
-        nameThisAddress: 'Name this address',
-        rename: 'Rename',
+        editName: 'Edit name',
         copyAddress: 'Copy address',
         openInExplorer: 'Open in block explorer',
         copied: 'Copied',

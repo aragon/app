@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Workspace members, all accounts</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -17,19 +18,18 @@
       <div class="page-container" onClick="{{onClick}}">
         <div class="app-container page-content">
           <main class="page-main page-main--titled">
-            <header class="page-main__header">
+            <header class="page-main__header page-main__header--actions">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Members</x-import>
-            </header>
-            <div class="flex flex-col gap-related--8-12">
-<sc-if value="{{hasDropdown}}" hint-placeholder-val="{{true}}">
-              <div>
-                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="{{filterLabel}}">
+              <sc-if value="{{hasDropdown}}" hint-placeholder-val="{{true}}">
+              <div class="page-main__actions">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Container" size="md" label="{{filterLabel}}">
                   <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="7">
                     <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{tab.selected}}" on-select="{{tab.pick}}">{{tab.label}}</x-import>
                   </sc-for>
                 </x-import>
               </div>
-</sc-if>
+              </sc-if>
+            </header>
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 lg:grid-cols-2">
 <sc-if value="{{show.r0}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.MemberDataListItem.Structure" address="0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a" ens-name="nadia.eth" class-name="min-w-0" href="{{m0.href}}" target="{{m0.target}}"></x-import></sc-if>
@@ -52,24 +52,54 @@
 </x-import>
                 <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
               </x-import>
-            </div>
           </main>
 
           <aside class="page-aside">
             <sc-if value="{{isSafe}}" hint-placeholder-val="{{false}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Northstar Council Safe</x-import>
               </div>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" copy-value="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" description="Safe 1.4.1" link="{{safeLink}}" children="0x515f…02e2"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" description="Safe 1.4.1"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515feC2E8F6553948b1D57C14c1243a1405C02e2" href="{{safeLink.href}}" mode="address"></x-import></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations"><p class="text-surface-secondary">3 of 5</p></x-import></div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce"><p class="text-surface-secondary">{{nonceText}}</p></x-import>
               </x-import>
             </x-import>
             </sc-if>
-            <sc-if value="{{notSafe}}" hint-placeholder-val="{{true}}">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <sc-if value="{{isBody}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{asideTitle}}</x-import>
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
+                <sc-if value="{{info.link}}" hint-placeholder-val="{{false}}">
+                <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
+                  <p class="page-aside__text">{{info.text}}</p>
+                  <x-import component-from-global-scope="GovUiKit.Link" href="{{info.link}}" is-external="{{yes}}" show-url="{{yes}}">{{info.linkName}}</x-import>
+                </div>
+                </sc-if>
+                <sc-if value="{{info.noLink}}" hint-placeholder-val="{{true}}"><p class="page-aside__text">{{info.text}}</p></sc-if>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="{{info.version}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{info.address}}" chain-id="{{chainId}}" href="{{info.addressHref}}" mode="address"></x-import></x-import></div>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{info.launchLink}}">{{info.launched}}</x-import>
+                </x-import>
+                <sc-if value="{{info.href}}" hint-placeholder-val="{{true}}">
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="{{info.href}}">View governance process</x-import>
+                </sc-if>
+              </div>
+            </x-import>
+            </sc-if>
+            <sc-if value="{{isSafeBody}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{asideTitle}}</x-import>
+              <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Safe address" description="Safe 1.4.1"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{info.address}}" chain-id="{{chainId}}" href="{{info.addressHref}}" mode="address"></x-import></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Required confirmations"><p class="text-surface-secondary">{{info.conf}}</p></x-import></div>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Current Safe nonce"><p class="text-surface-secondary">{{info.nonce}}</p></x-import>
+              </x-import>
+            </x-import>
+            </sc-if>
+            <sc-if value="{{isAll}}" hint-placeholder-val="{{true}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{asideTitle}}</x-import>
               </div>
@@ -94,6 +124,8 @@
 // PART of the workspace prototype (mounted by Workspace.dc.html). Props: onNav(target), wallet, onConnect (unused), scope ('all', or 'safe' for the Safe account's own Members page: the Safe's five owners, no dropdown, and the Safe settings card as aside), safe (the Safe's state, for the nonce).
 // All-accounts members (apps/app: modules/workspace/pages/workspaceMembersPage, components workspaceMemberList (PluginFilterComponent, variant "dropdown": "All members" +
 // one entry per body, "<DAO>: <body>", and a Safe account's own entry), workspaceMemberListDefault (rows without voting power; page size 18), workspaceMembersAsideCard).
+// The dropdown sits in the page header. Under "All members" the aside shows the counts; under a body it shows that body as the DAO pages do (plugin address, launch month and, for
+// a process, "View governance process"; a Safe body its Safe settings); under the Safe account it shows the Safe settings card.
 // 17 distinct members of the four accounts (data.cjs / data-spp.cjs), merged by address. A row opens account:<id>:member:<address> of the first DAO that has the member
 // (under a body's filter, of that body's DAO). Safe owners are members of the workspace too: under the Safe account's own entry their rows link to the block explorer, as in the
 // app (only DAO accounts have a member page). Rows sit one per line at column 0, each in its own <sc-if>: the kit's pagination counts the direct children.
@@ -114,15 +146,17 @@ class Component extends DCLogic {
     const A = ADDR;
     // bodies: key, dropdown label, account id, member indexes
     const BODIES = [
-      { key: 'mer', label: 'Meridian DAO: Meridian Token Voting', acc: 'meridian', idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
-      { key: 'atl', label: 'Atlas Grants Council: Grants Council Multisig', acc: 'atlas', idx: [0, 2, 4, 5, 8] },
-      { key: 'nstv', label: 'Northstar Protocol: NSP Token Holders', acc: 'northstar', idx: [0, 1, 2, 12, 4, 3, 13, 5, 14, 8] },
-      { key: 'nscore', label: 'Northstar Protocol: Core Team', acc: 'northstar', idx: [0, 4, 5] },
-      { key: 'nscouncil', label: 'Northstar Protocol: Safe 0x515f…02e2', acc: 'northstar', idx: [0, 1, 2, 12, 13] },
-      { key: 'nsguard', label: 'Northstar Protocol: Safe 0xf361…465e', acc: 'northstar', idx: [8, 15, 16, 2] },
+      { key: 'mer', label: 'Meridian DAO: Meridian Token Voting', acc: 'meridian', idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], info: { text: 'Token-weighted governance for all MRD holders and their delegates. Proposals pass with a simple majority and 15% quorum.', link: 'https://docs.meridian.xyz/governance', linkName: 'Governance docs', address: '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', version: 'Token Voting v1.3', launched: 'October 2025', tx: '0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412', href: '#nav:account:meridian:process:mgp' } },
+      { key: 'atl', label: 'Atlas Grants Council: Grants Council Multisig', acc: 'atlas', idx: [0, 2, 4, 5, 8], info: { text: 'Five elected council members approve grant disbursements. Three approvals are required to execute.', address: '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae', version: 'Multisig v1.3', launched: 'March 2026', tx: '0x145a7ae04cba403de6e76cd3eb13de56deb884cdfb97af3e9de4f224aa7952c3', href: '#nav:account:atlas:process:agc' } },
+      { key: 'nstv', label: 'Northstar Protocol: NSP Token Holders', acc: 'northstar', idx: [0, 1, 2, 12, 4, 3, 13, 5, 14, 8], info: { text: 'Every NSP holder and delegate can veto a council-approved proposal during the 7-day community window.', link: 'https://docs.northstar.fi/governance/delegates', linkName: 'Delegate guide', address: '0x65bcf0e7d2a74d45fe702135d19f954d59658f36', version: 'Token Voting v1.3', launched: 'January 2026', tx: '0x3995ecdb4ac48b1d2129986ea48b2668d1fc8f8f4cb3fb59dad4f99f4e868c6e' } },
+      { key: 'nscore', label: 'Northstar Protocol: Core Team', acc: 'northstar', idx: [0, 4, 5], info: { text: 'Three core contributors review every proposal for technical soundness. Two approvals clear the council stage.', address: '0x566805a83e872e67a32d84596b81d16faa7ba6a2', version: 'Multisig v1.3', launched: 'January 2026', tx: '0x350264a8296d3b22cb75d8c310e9991fd9fab80bd18d85b9fa0148c3be5a955f' } },
+      { key: 'nscouncil', label: 'Northstar Protocol: Safe 0x515f…02e2', acc: 'northstar', idx: [0, 1, 2, 12, 13], info: { safe: true, address: '0x515feC2E8F6553948b1D57C14c1243a1405C02e2', conf: '3 of 5', nonce: this.props.safe && this.props.safe.nonceText ? this.props.safe.nonceText : '5' } },
+      { key: 'nsguard', label: 'Northstar Protocol: Safe 0xf361…465e', acc: 'northstar', idx: [8, 15, 16, 2], info: { safe: true, address: '0xf361d5ca8adAa59365A6A6144db5FA7d0b4f465e', conf: '2 of 4', nonce: '1' } },
       { key: 'safe', label: 'Northstar Council Safe', acc: 'safe', idx: [0, 1, 2, 12, 13], explorer: true }
     ];
     const cur = BODIES.find((b) => b.key === f);
+    const own = (cur && cur.info) || {};
+    const info = Object.assign({}, own, { noLink: !own.link, addressHref: 'https://etherscan.io/address/' + own.address, launchLink: { href: 'https://etherscan.io/tx/' + own.tx } });
     const show = {}; const vals = {};
     let count = 0;
     A.forEach((addr, i) => {
@@ -138,11 +172,11 @@ class Component extends DCLogic {
     });
     return Object.assign({
       onClick: this.click, show, count, pageSize: 18,
-      isSafe, notSafe: !isSafe, hasDropdown: !isSafe, nonceText: this.props.safe && this.props.safe.nonceText ? this.props.safe.nonceText : '5',
+      isSafe: f === 'safe', isAll: !cur, isBody: !!(cur && cur.info && !cur.info.safe), isSafeBody: !!(cur && cur.info && cur.info.safe), info, chainId: 1, yes: true, hasDropdown: !isSafe, nonceText: this.props.safe && this.props.safe.nonceText ? this.props.safe.nonceText : '5',
       safeLink: { href: 'https://etherscan.io/address/0x515feC2E8F6553948b1D57C14c1243a1405C02e2', isExternal: true, isOnchainEntity: true },
       filterLabel: cur ? cur.label : 'All members',
       asideTitle: cur ? cur.label : 'All members',
-      accountsCount: cur ? 1 : 4,
+      accountsCount: 4,
       tabs: [{ key: 'all', label: 'All members' }].concat(BODIES).map((b) => ({ label: b.label, selected: (b.key === f), pick: () => this.setState({ filter: b.key }) }))
     }, vals);
   }

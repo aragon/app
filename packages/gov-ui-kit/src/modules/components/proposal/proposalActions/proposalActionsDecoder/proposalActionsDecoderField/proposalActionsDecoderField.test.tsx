@@ -46,7 +46,7 @@ describe('<ProposalActionsDecoderField /> component', () => {
     it('returns a simple text field when parameter type is not a nested type', () => {
         const parameter = { name: 'boolParam', type: 'bool', value: undefined };
         render(createTestComponent({ parameter }));
-        expect(screen.getByRole('textbox', { name: `${parameter.name} (${parameter.type})` })).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: `${parameter.name} ${parameter.type}` })).toBeInTheDocument();
     });
 
     it('renders a radio group instead of a text field for boolean parameters when mode is edit', () => {
@@ -74,7 +74,7 @@ describe('<ProposalActionsDecoderField /> component', () => {
         const parameter = { name: 'tupleType', type: 'tuple', value: ['0x00', true, '2231'], components };
         render(createTestComponent({ parameter }));
         components.forEach((component, index) => {
-            const textField = screen.getByRole('textbox', { name: `${component.name} (${component.type})` });
+            const textField = screen.getByRole('textbox', { name: `${component.name} ${component.type}` });
             expect(textField).toBeInTheDocument();
             expect(textField).toHaveDisplayValue(parameter.value[index].toString());
         });
@@ -84,16 +84,15 @@ describe('<ProposalActionsDecoderField /> component', () => {
         const parameter = { name: 'arrayType', type: 'uint[]', value: ['12', '777', '465413', '0'] };
         render(createTestComponent({ parameter }));
         expect(screen.getAllByText(parameter.name)).toHaveLength(2); // 2 because of the hidden array input
-        parameter.value.forEach((_, index) =>
-            expect(screen.getByText(`[${index.toString()}]:`)).toHaveClass('text-surface-secondary'),
-        );
+        parameter.value.forEach((_, index) => expect(screen.getByText(`[${index.toString()}]`)).toBeInTheDocument());
         const [, ...textInputs] = screen.getAllByRole('textbox');
         expect(textInputs).toHaveLength(parameter.value.length);
         // eslint-disable-next-line testing-library/no-node-access
-        expect(screen.getByText('[0]:').parentElement).toContainElement(textInputs[0]);
+        expect(screen.getByText('[0]').closest('div')).toContainElement(textInputs[0]);
         // eslint-disable-next-line testing-library/no-node-access
-        expect(screen.getByText('[0]:').parentElement).toHaveClass('items-start');
-        expect(screen.getByText('[0]:')).toHaveClass('items-center');
+        expect(screen.getByText('[0]').closest('div')).toHaveClass('items-start');
+        // eslint-disable-next-line testing-library/no-node-access
+        expect(screen.getByText('[0]').closest('span.shrink-0')).toHaveClass('items-center');
         textInputs.forEach((input, index) => expect(input).toHaveDisplayValue(parameter.value[index]));
     });
 
@@ -163,22 +162,21 @@ describe('<ProposalActionsDecoderField /> component', () => {
             .filter((button) => within(button).queryByTestId(IconType.CLOSE) != null);
         expect(removeButtons).toHaveLength(parameter.value.length);
         removeButtons.forEach((button) => expect(button).toHaveClass('h-control-sm', 'w-control-sm'));
-        parameter.value.forEach((_, index) =>
-            expect(screen.getByText(`[${index.toString()}]:`)).toHaveClass('text-surface-secondary'),
-        );
+        parameter.value.forEach((_, index) => expect(screen.getByText(`[${index.toString()}]`)).toBeInTheDocument());
         // eslint-disable-next-line testing-library/no-node-access
-        expect(screen.getByText('[0]:').parentElement).toContainElement(
+        expect(screen.getByText('[0]').closest('div')).toContainElement(
             screen.getAllByRole('textbox', {
-                name: `${parameterComponents[0].name} (${parameterComponents[0].type})`,
+                name: `${parameterComponents[0].name} ${parameterComponents[0].type}`,
             })[0],
         );
+        // A nested card: the index badge sits on the baseline of its first label.
         // eslint-disable-next-line testing-library/no-node-access
-        expect(screen.getByText('[0]:').parentElement).toHaveClass('items-start');
+        expect(screen.getByText('[0]').closest('div')).toHaveClass('items-baseline');
         await userEvent.click(removeButtons[1]);
 
         expect(
             screen.getAllByRole('textbox', {
-                name: `${parameterComponents[0].name} (${parameterComponents[0].type})`,
+                name: `${parameterComponents[0].name} ${parameterComponents[0].type}`,
             }),
         ).toHaveLength(parameter.value.length - 1);
         expect(unregister).toHaveBeenCalledWith(`${formPrefix}.${fieldName}.2`);

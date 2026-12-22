@@ -14,6 +14,7 @@ import type { IDao } from '@/shared/api/daoService';
 import { PluginSingleComponent } from '@/shared/components/pluginSingleComponent';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import type {
     IGetWorkspaceProposalListParams,
     IWorkspaceProposalListFilters,
@@ -168,7 +169,11 @@ export const WorkspaceProposalListDefault: React.FC<
                                 slotId={
                                     GovernanceSlotId.GOVERNANCE_DAO_PROPOSAL_LIST_ITEM
                                 }
-                                tag={isSingleAccount ? undefined : dao.name}
+                                tag={
+                                    isSingleAccount
+                                        ? undefined
+                                        : daoUtils.getDaoDisplayName(dao)
+                                }
                             />
                         </AddressNetworkProvider>
                     );

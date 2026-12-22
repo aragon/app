@@ -2,14 +2,16 @@
 
 import {
     AddressNetworkProvider,
+    AddressPickerProvider,
     AddressResolutionProvider,
     ChainEntityType,
-    MemberAvatar,
+    type IAddressPickerAddValue,
+    type IAddressPickerContext,
     useBlockExplorer,
 } from '@aragon/gov-ui-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams, useSearchParams } from 'next/navigation';
-import { type ReactNode, useCallback, useEffect } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo } from 'react';
 import { wagmiConfig } from '@/modules/application/constants/wagmi';
 import { permissionEntityUtils } from '@/modules/settings/utils/permissionEntityUtils';
 import {
@@ -18,15 +20,16 @@ import {
 } from '@/modules/workspace/api/workspaceService';
 import { WorkspaceDialogId } from '@/modules/workspace/constants/workspaceDialogId';
 import type { IWorkspaceAliasDialogParams } from '@/modules/workspace/dialogs/workspaceAliasDialog';
-import { workspaceAliasUtils } from '@/modules/workspace/utils/workspaceAliasUtils';
 import { scopeParam } from '@/modules/workspace/utils/workspaceUrlUtils';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useFeatureFlags } from '@/shared/components/featureFlagsProvider';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
-import { networkUtils } from '@/shared/utils/networkUtils';
+import { useTranslations } from '@/shared/components/translationsProvider';
 import { useAddressBookEntries } from '../../hooks/useAddressBookEntries';
+import { useRecentAddresses } from '../../hooks/useRecentAddresses';
 import { addressBookUtils } from '../../utils/addressBookUtils';
+import { recentAddressesUtils } from '../../utils/recentAddressesUtils';
 import { createAddressResolver } from '../../utils/resolveAddress';
+import { AddressPopoverAvatar } from '../addressPopoverAvatar';
 
 // One resolver for the app: the kit clears what it resolved when the function changes.
 const resolve = createAddressResolver(wagmiConfig);
@@ -34,6 +37,11 @@ const resolve = createAddressResolver(wagmiConfig);
 // The zero address and the permission sentinels stand for no address or for any: never named.
 const canEdit = (address: string) =>
     !permissionEntityUtils.isUnnameable(address);
+
+// The avatar left of a popover title.
+const renderAvatar = (address: string, chainId?: number) => (
+    <AddressPopoverAvatar address={address} chainId={chainId} />
+);
 
 export interface IAddressBookProviderProps {
     children?: ReactNode;
@@ -54,9 +62,13 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
 
     // A name is saved to the workspace of the page. Elsewhere, the dialog saves to the only workspace, or asks which
     // one when there are several.
-    const { entries, workspace, pageWorkspaceId } = useAddressBookEntries();
+    const { entries, workspace, pageWorkspaceId, pickerGroups } =
+        useAddressBookEntries();
     const { open } = useDialogContext();
     const { isEnabled } = useFeatureFlags();
+    const { t } = useTranslations();
+    const isWorkspacesEnabled = isEnabled('workspaces');
+    const recentAddresses = useRecentAddresses();
     // Both are null outside the App Router, e.g. in tests that do not mock the route.
     const network = useParams<{ network?: string }>()?.network;
     const scope = useSearchParams()?.get(scopeParam) ?? undefined;
@@ -103,28 +115,61 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
         [open, pageWorkspaceId],
     );
 
-    // The avatar left of a popover title: the one you saved for the address here, else its ENS avatar, else its blockie.
-    const renderAvatar = useCallback(
-        (address: string, avatarChainId?: number) => {
-            const savedAvatar = workspaceAliasUtils.find(
-                workspace?.aliases,
-                address,
-                avatarChainId == null
-                    ? undefined
-                    : networkUtils.getNetworkByChainId(avatarChainId),
-            )?.avatar;
-
-            return (
-                <MemberAvatar
-                    address={address}
-                    avatarSrc={ipfsUtils.cidToSrc(savedAvatar)}
-                    className="shrink-0"
-                    size="md"
-                />
-            );
-        },
-        [workspace],
+    // "Add address" in an address field: the dialog that names an address, filled with what was typed; the field then
+    // picks the saved address.
+    const handleAdd = useCallback(
+        (value: IAddressPickerAddValue) =>
+            new Promise<string | undefined>((resolve) => {
+                const dialogParams: IWorkspaceAliasDialogParams = {
+                    workspaceId: pageWorkspaceId,
+                    address: value.address,
+                    name: value.name,
+                    chainId: value.chainId,
+                    onDone: resolve,
+                };
+                open(WorkspaceDialogId.ALIAS, {
+                    params: dialogParams,
+                    stack: true,
+                });
+            }),
+        [open, pageWorkspaceId],
     );
+
+    // What address fields offer to pick from: the addresses last used on this device, and the names of the workspaces
+    // with the `workspaces` flag on. Recent addresses hold no workspace data, so they show with the flag off too.
+    const picker = useMemo<IAddressPickerContext>(() => {
+        const groups = isWorkspacesEnabled ? pickerGroups : [];
+
+        return {
+            recent: {
+                rows: recentAddresses,
+                onRecord: ({ address, chainId }) =>
+                    recentAddressesUtils.record(address, chainId),
+                onRemove: ({ address, chainId }) =>
+                    recentAddressesUtils.remove(address, chainId),
+            },
+            groups: groups.map((group) => ({
+                ...group,
+                // Only the current workspace is tagged: another named like it is told apart.
+                info: group.isCurrent
+                    ? t(
+                          'app.workspace.addressBook.addressPicker.currentWorkspace',
+                      )
+                    : undefined,
+            })),
+            onAdd:
+                isWorkspacesEnabled && workspace != null
+                    ? handleAdd
+                    : undefined,
+        };
+    }, [
+        recentAddresses,
+        isWorkspacesEnabled,
+        pickerGroups,
+        workspace,
+        handleAdd,
+        t,
+    ]);
 
     return (
         <AddressResolutionProvider
@@ -141,7 +186,9 @@ export const AddressBookProvider: React.FC<IAddressBookProviderProps> = (
             resolve={resolve}
         >
             <AddressNetworkProvider chainId={chainId}>
-                {children}
+                <AddressPickerProvider value={picker}>
+                    {children}
+                </AddressPickerProvider>
             </AddressNetworkProvider>
         </AddressResolutionProvider>
     );

@@ -2,6 +2,8 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
+import { safeActionComposerUtils } from '@/actions/safe';
+import { ActionsFooterTools } from '@/modules/governance/components/actionsFooterTools';
 import {
     CreateExecuteActionsForm,
     type IExecuteActionsFormData,
@@ -15,7 +17,9 @@ import type {
     ISimulatedActions,
     SimulateActionsTarget,
 } from '@/modules/governance/dialogs/simulateActionsDialog';
-import { useSimulateActionsDropdown } from '@/modules/governance/hooks/useSimulateActionsDropdown';
+import { useProposalActionsEditor } from '@/modules/governance/hooks/useProposalActionsEditor';
+import { useProposalActionsPreset } from '@/modules/governance/hooks/useProposalActionsPreset';
+import { useSimulateActions } from '@/modules/governance/hooks/useSimulateActions';
 import type { Network } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { Page } from '@/shared/components/page';
@@ -78,35 +82,54 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
     >({ name: 'actions' });
     const [actionsStep] = safeCreateTransactionWizardSteps;
 
+    // The Safe's own actions, e.g. the ones changing its owners, only run on the Safe the transaction is created on.
+    const accountActions = useMemo(
+        () => safeActionComposerUtils.getActions({ safeAddress, t }),
+        [safeAddress, t],
+    );
+
     // The Safe runs the actions from one of its owners, so the simulation needs no connected wallet.
     const simulationTarget = useMemo<SimulateActionsTarget>(
         () => ({ type: 'safe', safeAddress }),
         [safeAddress],
     );
-    const simulateDropdownItems = useSimulateActionsDropdown({
+    // One instance of the actions, for the editor and for the tools of the footer (More, Simulate).
+    const editor = useProposalActionsEditor();
+    const simulate = useSimulateActions({
         network,
         target: simulationTarget,
         formId: safeCreateTransactionWizardId,
+        prepare: editor.prepare,
         onSimulated,
     });
 
     return (
         <WizardPage.Step
+            compactFooter={true}
             description={t(
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.description`,
             )}
             disableNext={actions?.length ? undefined : true}
-            nextDropdownItems={simulateDropdownItems}
+            footerTools={
+                <ActionsFooterTools
+                    editor={editor}
+                    simulate={simulate}
+                    simulateLabel={t(`${translationKey}.simulate`)}
+                />
+            }
             title={t(
                 `${translationKey}.steps.${SafeCreateTransactionWizardStep.ACTIONS}.title`,
             )}
             {...actionsStep}
         >
             {/* Without a DAO the composer offers the actions any account can run: transfers from the Safe, contract calls,
-            raw calldata and WalletConnect requests made as the Safe. */}
+            raw calldata and WalletConnect requests made as the Safe. It adds the Safe's own owner actions. */}
             <ProposalActionsEditor
+                accountActions={accountActions}
                 accountAddress={safeAddress}
+                editor={editor}
                 network={network}
+                showMoreMenu={false}
             />
         </WizardPage.Step>
     );
@@ -124,6 +147,9 @@ export const SafeCreateTransactionWizard: React.FC<
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const presetActions = useProposalActionsPreset({
+        accountAddress: safeAddress,
+    });
 
     const [prepareActions, setPrepareActions] =
         useState<PrepareProposalActionMap>({});
@@ -186,7 +212,7 @@ export const SafeCreateTransactionWizard: React.FC<
                     flow: analyticsFlow,
                     privateProps: analyticsPrivateProps,
                 }}
-                defaultValues={{ actions: [] }}
+                defaultValues={{ actions: presetActions }}
                 id={safeCreateTransactionWizardId}
                 initialSteps={processedSteps}
                 onSubmit={handleFormSubmit}

@@ -7,22 +7,22 @@ import type { IInputContainerProps, InputVariant } from './inputContainer.api';
 
 const variantToClassNames: Record<InputVariant | 'disabled', string[]> = {
     default: [
-        'border-surface-default bg-surface-default shadow-surface-sm', // Default state
-        'hover:border-surface-hover hover:shadow-surface-default', // Hover state
-        'focus-within:border-accent-active focus-within:shadow-accent-default', // Focus state
-        'focus-within:hover:border-accent-active focus-within:hover:shadow-accent-default', // Focus + Hover state
+        'border-surface-default bg-surface-default shadow-raised', // Default state
+        'hover:border-surface-hover hover:shadow-raised-strong', // Hover state
+        'focus-within:border-accent-active focus-within:shadow-raised-accent-strong', // Focus state
+        'focus-within:hover:border-accent-active focus-within:hover:shadow-raised-accent-strong', // Focus + Hover state
     ],
     warning: [
-        'border-warning-default-input bg-surface-default shadow-warning-sm', // Default state
-        'hover:border-warning-hover-input hover:shadow-warning-default', // Hover state
-        'focus-within:border-warning-active focus-within:shadow-warning-default', // Focus state
-        'focus-within:hover:border-warning-active-control focus-within:hover:shadow-warning-default', // Focus + Hover state
+        'border-warning-default-input bg-surface-default shadow-raised-warning', // Default state
+        'hover:border-warning-hover-input hover:shadow-raised-warning-strong', // Hover state
+        'focus-within:border-warning-active focus-within:shadow-raised-warning-strong', // Focus state
+        'focus-within:hover:border-warning-active-control focus-within:hover:shadow-raised-warning-strong', // Focus + Hover state
     ],
     critical: [
-        'border-critical-default-input bg-surface-default shadow-critical-sm', // Default state
-        'hover:border-critical-hover-input hover:shadow-critical-default', // Hover state
-        'focus-within:border-critical-active focus-within:shadow-critical-default', // Focus state
-        'focus-within:hover:border-critical-active-control focus-within:hover:shadow-critical-default', // Focus + Hover state
+        'border-critical-default-input bg-surface-default shadow-raised-critical', // Default state
+        'hover:border-critical-hover-input hover:shadow-raised-critical-strong', // Hover state
+        'focus-within:border-critical-active focus-within:shadow-raised-critical-strong', // Focus state
+        'focus-within:hover:border-critical-active-control focus-within:hover:shadow-raised-critical-strong', // Focus + Hover state
     ],
     disabled: ['border-surface-disabled bg-surface-disabled'],
 };
@@ -54,7 +54,7 @@ export const InputContainer = forwardRef<HTMLDivElement, IInputContainerProps>((
     const processedVariant = disabled ? 'disabled' : variant;
     const containerClasses = classNames(
         'flex min-h-control-lg w-full flex-row items-center', // Layout
-        'rounded-xl border text-surface-secondary transition-all', // Styling
+        'rounded-control border text-surface-secondary transition-state', // Styling
         'type-control', // Typography
         variantToClassNames[processedVariant],
         wrapperClassName,
@@ -77,7 +77,7 @@ export const InputContainer = forwardRef<HTMLDivElement, IInputContainerProps>((
                             {isOptional && <Tag label={copy.inputContainer.optionalLabel} variant="neutral" />}
                         </div>
                     )}
-                    {helpText && <p className="type-body-compact text-surface-secondary">{helpText}</p>}
+                    {helpText && <p className="type-caption text-surface-secondary">{helpText}</p>}
                 </label>
             )}
             <InputWrapper {...containerProps}>{children}</InputWrapper>

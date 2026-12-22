@@ -87,10 +87,12 @@ export const AdvancedDateInputDuration: React.FC<
     return (
         <Card
             className={classNames(
-                'flex flex-col gap-group p-inset-surface-wide shadow-surface-sm',
+                'flex flex-col gap-group p-inset-surface-wide shadow-raised',
                 className,
             )}
             {...otherProps}
+            // The field's element: a failed submit scrolls to the card and focuses its first input.
+            ref={durationField.ref}
         >
             <div className="flex flex-col justify-between gap-group md:flex-row">
                 <InputNumber

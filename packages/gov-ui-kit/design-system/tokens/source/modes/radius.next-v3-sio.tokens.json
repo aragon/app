@@ -1,0 +1,35 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "semantic": {
+        "radius": {
+            "$type": "dimension",
+            "surface": {
+                "$value": "{radius.xl}"
+            },
+            "control": {
+                "$value": "{radius.base}"
+            },
+            "control-sm": {
+                "$value": "{radius.md}"
+            },
+            "control-avatar": {
+                "$value": "{radius.full}"
+            },
+            "tooltip": {
+                "$value": "{radius.md}"
+            },
+            "nested-xs": {
+                "$value": "{radius.lg}"
+            },
+            "nested-sm": {
+                "$value": "{radius.md}"
+            },
+            "nested-md": {
+                "$value": {
+                    "value": 0,
+                    "unit": "px"
+                }
+            }
+        }
+    }
+}

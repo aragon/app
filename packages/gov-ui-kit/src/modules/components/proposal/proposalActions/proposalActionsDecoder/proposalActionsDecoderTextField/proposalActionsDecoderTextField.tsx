@@ -1,9 +1,8 @@
-import { InputText, TextArea } from '../../../../../../core';
+import { InputText, Tag, TextArea } from '../../../../../../core';
 import { ProposalActionsDecoderMode } from '../proposalActionsDecoder.api';
 import { proposalActionsDecoderUtils } from '../proposalActionsDecoderUtils';
 import type { IProposalActionsDecoderTextFieldProps } from './proposalActionsDecoderTextField.api';
 import { ProposalActionsDecoderTextFieldEdit } from './proposalActionsDecoderTextFieldEdit';
-import { ProposalActionsDecoderTextFieldWatch } from './proposalActionsDecoderTextFieldWatch';
 
 export const ProposalActionsDecoderTextField: React.FC<IProposalActionsDecoderTextFieldProps> = (props) => {
     const { parameter, mode, hideLabels, component = 'input', fieldName, formPrefix, className } = props;
@@ -11,7 +10,7 @@ export const ProposalActionsDecoderTextField: React.FC<IProposalActionsDecoderTe
 
     const label = (
         <>
-            {name} <span className="text-surface-secondary">({type})</span>
+            {name} <Tag className="inline-flex! align-baseline" label={type} variant="neutral" />
         </>
     );
     const inputLabels = hideLabels ? undefined : { label, helpText: notice };
@@ -20,14 +19,11 @@ export const ProposalActionsDecoderTextField: React.FC<IProposalActionsDecoderTe
     const commonProps = { className, ...inputLabels };
     const fieldProps = { parameter, component, fieldName: formFieldName, ...commonProps };
 
-    if (mode === ProposalActionsDecoderMode.WATCH) {
-        return <ProposalActionsDecoderTextFieldWatch {...fieldProps} />;
-    }
-
     if (mode === ProposalActionsDecoderMode.EDIT) {
         return <ProposalActionsDecoderTextFieldEdit {...fieldProps} />;
     }
 
+    // READ and WATCH: the value of the action given, which may be derived for display and differ from the form.
     const Component = component === 'textarea' ? TextArea : InputText;
 
     return <Component disabled={true} value={value?.toString()} {...commonProps} />;

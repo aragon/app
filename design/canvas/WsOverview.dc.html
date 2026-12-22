@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>Workspace overview, all accounts</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -20,22 +22,22 @@
             <div class="page-header__row">
               <div class="page-header__text">
                 <div class="page-header__title">
-                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Meridian Ecosystem</x-import>
-                  <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">Treasury and governance of Meridian DAO, the Atlas Grants Council, Northstar Protocol and the Northstar Council Safe in one place.</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Heading" size="h1">{{wsName}}</x-import>
+                  <sc-if value="{{hasDescription}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{two}}" class-name="type-body--framework-leading text-surface-secondary">{{description}}</x-import></sc-if>
                 </div>
                 <div class="page-header__stats">
                   <div class="page-stat">
-                    <div class="page-stat__value"><p>$14.35M</p></div>
+                    <div class="page-stat__value"><p>{{balance}}</p></div>
                     <p class="page-stat__label">All balances</p>
                   </div>
                   <div class="page-stat">
-                    <div class="page-stat__value"><p>4</p></div>
+                    <div class="page-stat__value"><p>{{count}}</p></div>
                     <p class="page-stat__label">Accounts</p>
                   </div>
                 </div>
               </div>
               <div class="page-header__avatar">
-                <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Meridian Ecosystem" size="2xl"></x-import>
+                <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="2xl"></x-import>
               </div>
             </div>
           </div>
@@ -83,12 +85,12 @@
               </div>
               <div class="ws-account-list">
                 <sc-for list="{{accounts}}" as="a" hint-placeholder-count="4">
-                  <x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{a.href}}" class-name="flex items-center gap-related p-inset-surface">
+                  <x-import component-from-global-scope="GovUiKit.DataList.Item" href="{{a.href}}" class-name="flex items-center gap-related--12-16 px-inset-item py-inset-item--16-24">
                     <sc-if value="{{a.isDao}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{a.name}}" src="{{a.avatar}}" size="md" class-name="shrink-0" badge="{{netBadge}}"></x-import></sc-if>
                     <sc-if value="{{a.isSafe}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Avatar" alt="Safe" src="assets/safeWallet.png" size="md" class-name="shrink-0" badge="{{netBadge}}"></x-import></sc-if>
                     <div class="ws-account-item__text">
                       <span class="ws-account-item__name">{{a.name}}</span>
-                      <span class="ws-account-item__meta"><span class="ws-account-item__network">{{a.network}}</span><span>{{a.address}}</span></span>
+                      <span class="ws-account-item__meta"><span class="ws-account-item__network">{{a.network}}</span><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{a.full}}" chain-id="{{a.chainId}}" mode="address" name="{{a.given}}"></x-import></span>
                     </div>
                     <x-import component-from-global-scope="GovUiKit.Tag" label="{{a.tag}}" variant="{{a.tagVariant}}" class-name="shrink-0"></x-import>
                   </x-import>
@@ -98,14 +100,14 @@
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <sc-if value="{{hasLinks}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Resources</x-import>
               </div>
               <div class="aside-links">
-                <x-import component-from-global-scope="GovUiKit.Link" href="https://meridian.xyz" is-external="{{yes}}" show-url="{{yes}}">Website</x-import>
+                <sc-for list="{{links}}" as="l" hint-placeholder-count="1"><x-import component-from-global-scope="GovUiKit.Link" href="{{l.href}}" is-external="{{yes}}" show-url="{{yes}}">{{l.name}}</x-import></sc-for>
               </div>
-            </x-import>
+            </x-import></sc-if>
           </aside>
         </div>
       </div>
@@ -121,6 +123,9 @@
 // derived from the DAO prototypes' shared state (window.__atlasDao /
 // window.__nspState (what the visitor did on the proposal pages).
 // Links: href="#nav:<target>" and one delegated click handler on the root.
+// wsName, wsDescription, wsLinks, wsAvatar and accounts come from the shell: Edit details, Add account and "Remove from workspace" change them.
+// What each account holds, in USD (the figures of WsAssets); an account added in the session counts as 0.
+const BALANCES = { meridian: 4804800, atlas: 612600, northstar: 8297900, safe: 633800 };
 class Component extends DCLogic {
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#nav:"]') : null;
@@ -140,6 +145,8 @@ class Component extends DCLogic {
     });
   }
   renderVals() {
+    const p = this.props, K = window.GovUiKit, AB = window.AddressBook;
+    const links = Array.isArray(p.wsLinks) ? p.wsLinks : [], list = Array.isArray(p.accounts) ? p.accounts : AB.workspace('meridian') ? AB.workspace('meridian').accounts.map((a) => ({ ...a, fullAddress: a.address, network: 'Ethereum' })) : [];
     const connected = this.props.wallet === 'connected';
     const all = connected ? this.todos() : [];
     // The network logo is the Avatar's `badge` prop, which takes an element, so it is built here.
@@ -151,12 +158,14 @@ class Component extends DCLogic {
       connectButton: { label: 'Connect', onClick: () => { if (typeof this.props.onConnect === 'function') this.props.onConnect(); } },
       disconnected: !connected, empty: connected && all.length === 0, hasTodos: all.length > 0,
       preview: all.slice(0, 3), hasMore: all.length > 3,
-      accounts: [
-        { name: 'Meridian DAO', network: 'Ethereum', address: '0xC8C3…BCde', href: '#nav:account:meridian:overview', isDao: true, isSafe: false, avatar: 'assets/mock/avatar/meridian.svg', tag: 'DAO', tagVariant: 'primary' },
-        { name: 'Atlas Grants Council', network: 'Ethereum', address: '0x3115…d368', href: '#nav:account:atlas:overview', isDao: true, isSafe: false, avatar: 'assets/mock/avatar/atlas.svg', tag: 'DAO', tagVariant: 'primary' },
-        { name: 'Northstar Protocol', network: 'Ethereum', address: '0xA767…A063', href: '#nav:account:northstar:overview', isDao: true, isSafe: false, avatar: 'assets/mock/avatar/northstar.svg', tag: 'DAO', tagVariant: 'primary' },
-        { name: 'Northstar Council Safe', network: 'Ethereum', address: '0x515f…02e2', href: '#nav:account:safe:overview', isDao: false, isSafe: true, avatar: '', tag: 'Safe', tagVariant: 'neutral' }
-      ]
+      wsName: p.wsName || 'Meridian Ecosystem', wsAvatar: p.wsAvatar, description: p.wsDescription || '', hasDescription: !!p.wsDescription,
+      links: links.map((l) => ({ name: l.name || l.url, href: /^https?:/.test(l.url) ? l.url : 'https://' + l.url })), hasLinks: links.length > 0,
+      count: String(list.length), balance: K.formatterUtils.formatNumber(list.reduce((sum, a) => sum + (BALANCES[a.id] || 0), 0), { format: K.NumberFormat.FIAT_TOTAL_SHORT }),
+      accounts: list.map((a) => ({
+        name: a.name, full: a.fullAddress, chainId: AB.chainIdOf(a.network), given: K.addressName(a.name, 'osx'), network: a.network, avatar: a.avatar,
+        href: BALANCES[a.id] ? '#nav:account:' + a.id + ':overview' : undefined,
+        isDao: a.type !== 'safe', isSafe: a.type === 'safe', tag: a.type === 'safe' ? 'Safe' : 'DAO', tagVariant: a.type === 'safe' ? 'neutral' : 'primary'
+      }))
     };
   }
 }

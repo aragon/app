@@ -86,7 +86,7 @@ export const GaugeVoterCreateGaugeActionDetails: React.FC<
                         'app.actions.gaugeVoter.gaugeVoterCreateGaugeActionDetails.resourcesTerm',
                     )}
                 >
-                    <div className="flex flex-col gap-related">
+                    <div className="flex flex-col gap-group--fixed-12">
                         {links.map((link) => (
                             <ResourceLink
                                 isExternal={true}

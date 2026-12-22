@@ -124,7 +124,7 @@ export const PermissionsGraph: React.FC<IPermissionsGraphProps> = (props) => {
                 'overflow-hidden border border-surface-secondary-panel bg-surface-primary',
                 isFullScreen
                     ? 'fixed top-0 left-0 z-[var(--guk-text-area-rich-text-expanded-z-index)] h-screen w-screen rounded-none'
-                    : 'relative h-[640px] rounded-lg',
+                    : 'relative h-[640px] rounded-surface',
             )}
             data-testid="permissions-graph-container"
         >
@@ -144,7 +144,7 @@ export const PermissionsGraph: React.FC<IPermissionsGraphProps> = (props) => {
                         ? 'app.settings.daoPermissionsPage.graphView.fullscreen.close'
                         : 'app.settings.daoPermissionsPage.graphView.fullscreen.open',
                 )}
-                className="absolute right-4 bottom-4 z-10 shadow-surface-sm"
+                className="absolute right-4 bottom-4 z-10 shadow-raised"
                 iconLeft={isFullScreen ? IconType.SHRINK : IconType.EXPAND}
                 onClick={() => setIsFullScreen((current) => !current)}
                 size="sm"

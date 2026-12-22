@@ -10,10 +10,12 @@ design-system/tokens/source/
   spacing.tokens.json           the spacing roles, the component sizes and their exceptions of the default theme
   app.tokens.json               the tokens only the app uses (colour aliases, type and spacing exceptions no kit component takes)
   <layer>.config.json           not tokens: the CSS name of each token, the layout of the generated files, the previews
-  modes/                        the preview modes (Next, Dark, the spacing densities): documents merged over the default theme
+  modes/                        the documents of the preview modes (Sio – Light, Sio – Dark, Sio type, Sio spacing), merged over the default theme
   schema/format.2025.10.json    the published DTCG schema, unmodified
 design-system/tokens/app/       the generated CSS of app.tokens.json (do not edit)
 design-system/tokens/preview/   the generated preview CSS (do not edit)
+design-system/tokens/variables.json  per layer, every generated CSS variable and the token path it holds, and the
+                                     utilities of the role CSS with the variables they read (do not edit)
 design-system/tokens/nextTypographyFonts.css   the faces of the Next typography preview, loaded with the preview
 scripts/tokens/                 generate.mjs and lib/ (the generator), generate.test.mjs
 src/theme/tokens/<layer>/       the generated CSS (do not edit)
@@ -29,7 +31,9 @@ imports `design-system/tokens/app/index.css` from its `layoutRoot.css`; the docs
 
 1. Edit `source/<layer>.tokens.json` (a value), `source/modes/` (a preview value) or `source/<layer>.config.json` (a
    name, the layout).
-2. Run `pnpm tokens:generate` in the kit and review the CSS diff.
+2. Run `pnpm tokens:generate` in the kit and review the CSS diff. The generated CSS carries each token's
+   `$description` as a comment above its variable (a role group's once, above its first part); the preview CSS holds
+   values only. `build.css` drops the comments.
 3. Commit the JSON and the CSS together. A change under `src/` needs a kit changeset.
 
 `pnpm tokens:check` fails when a file on disk is stale and writes nothing. `pnpm test` runs the generator tests
@@ -82,13 +86,13 @@ Components take colours from roles, not from the primitive ramps. Three tiers:
   one. An alias that no kit component uses (only the app or the assistant chat) goes in `app.tokens.json`, so the
   published kit CSS does not carry it.
 
-The variables are `--guk-<family>-<group>-<role>` theme variables; shadows are `--shadow-<group>-<size>` on Tailwind's
-own namespace. Tailwind emits only the variables a class or a `var()` in the scanned source uses.
+The variables are `--guk-<family>-<group>-<role>` theme variables; shadows are `--shadow-<role>` on Tailwind's own
+namespace, named by elevation (`--shadow-raised`, `--shadow-overlay-critical`). Tailwind emits only the variables a
+class or a `var()` in the scanned source uses.
 
 Shadow classes: the neutral and primary primitives keep their Tailwind names, and their classes (`shadow-neutral-sm`)
 inline the default value, so they ignore a preview mode. The status primitives are `--guk-shadow-<status>-<size>`,
-which no utility reads, so `shadow-success-sm` is the class of the `semantic.shadow.success.sm` role and follows the
-mode.
+which no utility reads, so a status shadow class is always a role (`shadow-raised-success`) and follows the mode.
 
 Classes: `src/theme/tokens/colorRoles.css` declares one functional utility per family and property (`bg-*`, `text-*`,
 `icon-*`, `border-*` and its sides, `ring-*`) that reads those variables, so `bg-surface-primary` sets
@@ -100,10 +104,12 @@ To add or change a role, edit `semantic.tokens.json` (the default value), then `
 `modes/semantic.dark.tokens.json` if the preview modes differ, and run `pnpm tokens:generate`. A new family or group
 needs a `cssNames` rule in `semantic.config.json`; a new family also needs its utility in `colorRoles.css`.
 
-Modes: `semantic.config.json` `preview` defines Next and Dark as documents merged over the default theme (`modes/`
-holds the designer's palette, its primitives, shadows and roles). The generator writes, per mode selector, every token
+Modes: `semantic.config.json` `preview` defines Sio – Light (`next-v3-sio`: the Next documents with
+`semantic.next-v3-sio` on top) and Sio – Dark (`dark-v3-sio`: the Dark documents with `semantic.dark-v3-sio` on top)
+as documents merged over the default theme (`modes/` holds the designer's palette, its primitives, shadows, radius and
+roles). The generator writes, per mode selector, every token
 whose value differs from the default as a literal to `design-system/tokens/preview/`. The file is not in the npm
-package: Storybook switches it from `.storybook/tokenPreviews.json`, the app loads it with its debug panel.
+package: Storybook switches it from `.storybook/tokenPreviews.json`, the app loads it on every page, where a mode applies under the debug panel or a feature flag (`sioColour`, `sioTypography`, `sioSpacing` make the Sio modes the default on PR previews, dev.app.aragon.org and new.app.aragon.org).
 
 Lint: `biome-plugins/{js,css}/noPrimitiveColors.grit` flag primitive colour classes and variables in kit and app
 source outside the theme. A class kept on purpose takes `biome-ignore lint/plugin/noPrimitiveColors: <reason>` on the
@@ -163,11 +169,13 @@ variables of the roles in use.
 - **Order**: a role sorts before raw `text-*`, `leading-*`, `font-*` and `tracking-*` classes and the modifiers, so
   those win over it at every width; a raw `text-*` brings its own line height. Between two roles on one element the
   later name in the alphabet wins.
-- **A new role or exception**: add it to `typography.tokens.json` (an exception only the app uses to
-  `app.tokens.json`; a role also to `modes/typography.next.tokens.json`), run `pnpm tokens:generate`, use the class.
+- **A new role**: add it to `typography.tokens.json` (a role only the app uses to `app.tokens.json`; also to
+  `modes/typography.next.tokens.json`), run `pnpm tokens:generate`, use the class. Don't add an exception or a new
+  use of one: see "Exceptions stay where they are" below.
   Reuse a role or an exception with the same bundle before adding one.
-- **Next**: `modes/typography.next.tokens.json` holds the designer's 15 role bundles and the two faces they use;
-  `design-system/tokens/preview/typography.css` sets them under `data-typography="next"`. Storybook (toolbar) and the
+- **Sio**: `modes/typography.next.tokens.json` holds the designer's 15 role bundles and the two faces they use, and
+  `modes/typography.next-v3-sio.tokens.json` the changes on top of them;
+  `design-system/tokens/preview/typography.css` sets them under `data-typography="next-v3-sio"`. Storybook (toolbar) and the
   app's debug panel load it with `nextTypographyFonts.css`; nothing of Next ships in the kit's CSS.
 
 Lint: `biome-plugins/{js,css}/noPrimitiveTypography.grit` flag primitive type classes (`text-sm`, `md:text-lg`,
@@ -212,17 +220,16 @@ Padding, margins, gaps and control heights take a role by its job, not a number.
   Between two roles on one element the later name in the alphabet wins (`gap-related--8-12` over `gap-related`), so a
   caller that overrides the role a kit component sets passes its role with the important modifier (`gap-related!`).
   `generate.test.mjs` pins this order.
-- **A new role, size or exception**: add it to `spacing.tokens.json` (or `app.tokens.json`), run
-  `pnpm tokens:generate`, use the class; a family not yet in `spacingRoles.css` needs its utility there. Reuse a role
-  or an exception with the same value before adding one.
-- **Previews**: `modes/spacing.new.tokens.json`, `spacing.looser.tokens.json` and `spacing.compact.tokens.json` hold the
-  values that differ from the default theme, `spacing.compact.coarse.tokens.json` the controls that keep their New size
-  on a touch screen (written inside `@media (pointer: coarse)`). To change a preview value, edit or add it in its mode
-  document (a `base` or `md` a role or size leaves out keeps the default) and run `pnpm tokens:generate`. An exception follows its role,
-  a `control-*` one its size, unless its mode document sets it: the navigation chrome and the density-invariant
-  exceptions have their own values there, and an exception its role would move the wrong way (tighter than the
-  default in looser, looser in compact) keeps its default value there; `generate.test.mjs` checks the direction.
-  `design-system/tokens/preview/spacing.css` sets the modes under `data-spacing="new|looser|compact"`; Storybook
+- **A new role or size**: add it to `spacing.tokens.json` (or `app.tokens.json`), run `pnpm tokens:generate`, use
+  the class; a family not yet in `spacingRoles.css` needs its utility there. Reuse a role with the same value before
+  adding one. Don't add an exception or a new use of one: see "Exceptions stay where they are" below.
+- **Previews**: `modes/spacing.simple-sio-updated.tokens.json` (Sio) holds the values that differ from the default
+  theme, every spacing name snapped to the step model of the design review (`$extensions` record the step of each
+  dimension). To change a preview value, edit or add it in its mode document (a `base` or `md` a role or size leaves out
+  keeps the default) and run `pnpm tokens:generate`. A mode may also map exceptions onto their role or size with a rule
+  in `spacing.config.json` (`"space.exception.*--*": "space.role.$1"`), and add a block inside an at-rule (such as
+  `@media (pointer: coarse)`) that writes only what differs from the same mode outside it.
+  `design-system/tokens/preview/spacing.css` sets the mode under `data-spacing="simple-sio-updated"`; Storybook
   (toolbar) and the app's debug panel load it.
 
 Lint: `biome-plugins/{js,css}/noPrimitiveSpacing.grit` flag number, `px`, arbitrary and variable values of padding,
@@ -235,6 +242,36 @@ class kept on purpose takes `biome-ignore lint/plugin/noPrimitiveSpacing: <reaso
   included), every resolved value against the schema of its type; the same for every preview mode.
 - Every token has a CSS name of its own and is placed exactly once; a mode has no token the default theme lacks.
 - Every colour's `hex` agrees with its components.
+- Every token of `semantic`, `typography`, `spacing` and `app.tokens.json` has a `$description` of its own or on its
+  role group (`generate.test.mjs`). Exempt: the primitives, the mode documents and the spacing exceptions whose name
+  spells their value (`gap-related--8-12`, `control-lg--fixed-8`).
+
+## Exceptions stay where they are
+
+A type or spacing exception keeps an old Current value in the one place it was made for, and the Sio themes already
+replace it with its role. So new code takes the role, never an exception. `design-system/tokens/exception-uses.json`
+lists, for each exception, the names of the files that use it (in the kit, the app, `assistant-chat` and the docs
+site), and root `pnpm test` runs `scripts/tokens/exceptionUses.mjs --check`, which fails on a use the list doesn't have
+and on a listed use that is gone. The list holds file names, not paths, so a file that moves to another folder keeps
+its uses and needs nothing; a renamed or copied file counts as a new one. Run it with `--write` to drop uses that are
+gone, when a file that already used an exception is renamed, or when a design needs a value that no role has; the
+change to the list shows in the review. The exceptions are removed with Current
+(APP-1623).
+
+## Removing or renaming a role
+
+A role is a public class and variable of the npm package: `bg-surface-primary` reads `--guk-bg-surface-primary`, and
+consumers use both by name. So keep a role's name stable and change its value instead. Remove or rename a role only in
+a major release:
+
+1. Move every use in the kit, the app, `assistant-chat` and `apps/docs` to the replacement first.
+2. Add a kit changeset that bumps `"@aragon/gov-ui-kit": major` and maps each old name to the new one in a table.
+3. The canvas prototypes load the kit from the design-system artifact built from `main`, so `design/canvas` moves to
+   the new names when the prototypes catch up after the release, not in your PR.
+
+Root `pnpm test` runs `test:removed-tokens` (`scripts/tokens/removedTokens.mjs`): it compares the variables of the
+published layers (primitives, semantic, spacing, typography) at the merge base with `origin/main` with the working
+tree, and fails on a removed one unless a pending changeset bumps the kit as `major`. A rename shows as a removal.
 
 ## Representation boundaries
 

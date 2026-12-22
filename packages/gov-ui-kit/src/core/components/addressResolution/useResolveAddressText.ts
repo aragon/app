@@ -1,8 +1,9 @@
 import { useContext, useMemo } from 'react';
 import { addressUtils } from '../../utils';
-import { formatAddressText, formatShortAddress } from './addressLabelUtils';
+import { formatShortAddress } from './addressLabelUtils';
 import { AddressResolutionContext } from './addressResolutionProvider';
-import { checkGivenName, getAddressTitle, type IAddressTitle, isResolvedName } from './addressTitle';
+import type { AddressResolutionStore, IResolvedAddress } from './addressResolutionStore';
+import { checkGivenName, getAddressTitle, type IAddressTitle } from './addressTitle';
 import { type IAddressItem, useResolveAddresses } from './useResolveAddress';
 
 export interface IUseResolveAddressTextOptions {
@@ -24,7 +25,7 @@ const getNameText = (name: IAddressTitle | undefined) => {
         return undefined;
     }
 
-    return isResolvedName(name) ? formatAddressText(name) : name.label;
+    return name.label;
 };
 
 export interface IAddressTextItem extends IAddressItem {
@@ -34,6 +35,25 @@ export interface IAddressTextItem extends IAddressItem {
      */
     name?: string;
 }
+
+/**
+ * The text of one address its caller resolved itself (`useResolveAddresses`), as `useResolveAddressTexts` gives it.
+ */
+export const getResolvedAddressText = (
+    resolved: IResolvedAddress | undefined,
+    item: IAddressTextItem | undefined,
+    store: AddressResolutionStore | null,
+): string | undefined => {
+    const { address, name } = item ?? {};
+    const { title } = getAddressTitle({
+        names: resolved?.names ?? [],
+        given: checkGivenName(name == null ? undefined : { label: name }, 'useResolveAddressTexts'),
+        address,
+        store,
+    });
+
+    return getNameText(title);
+};
 
 /**
  * The names of many addresses as plain text, undefined for an address with none, for places that build text for a list
@@ -47,26 +67,14 @@ export const useResolveAddressTexts = (items: readonly IAddressTextItem[]): (str
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: the results and the given names stand for the items.
     return useMemo(
-        () =>
-            results.map((resolved, index) => {
-                const { address, name } = items[index] ?? {};
-                const { title } = getAddressTitle({
-                    names: resolved.names,
-                    given: checkGivenName(name == null ? undefined : { label: name }, 'useResolveAddressTexts'),
-                    address,
-                    store,
-                });
-
-                return getNameText(title);
-            }),
+        () => results.map((resolved, index) => getResolvedAddressText(resolved, items[index], store)),
         [results, names, store],
     );
 };
 
 /**
  * The name of an address as a string, for places that cannot draw a component (native select options, chart text, the
- * page title). It is the label, `<workspace> › <label>` for a name from another workspace, or the short address when
- * there is no label, or one that needs a warning.
+ * page title). It is the label, or the short address when there is no label, or one that needs a warning.
  */
 export const useResolveAddressText = (
     address: string | undefined,

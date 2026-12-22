@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>DAO prototype navigation</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -18,7 +19,7 @@
     <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="xl"></x-import>
     <div class="app-sidebar__dao">
       <p class="app-sidebar__dao-name">{{daoName}}</p>
-      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
+      <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" mode="address" name="{{daoGiven}}" href="{{explorerUrl}}" is-external="{{yes}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
     </div>
   </div>
 
@@ -33,7 +34,7 @@
 
   <div class="app-sidebar__footer">
     <sc-if value="{{disconnected}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="w-full" href="#" on-click="{{connectClick}}">Connect</x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" class-name="w-full" href="#" on-click="{{connectClick}}">Connect</x-import>
     </sc-if>
     <sc-if value="{{connected}}">
       <div class="um-wrap">
@@ -43,7 +44,7 @@
           <span class="app-account__name">{{user.name}}</span>
           <span class="app-account__address">{{user.short}}</span>
         </span>
-        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="shrink-0 text-surface-secondary"></x-import>
+        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="{{chevronUserClass}}"></x-import>
       </a>
         <sc-if value="{{userMenuOpen}}" hint-placeholder-val="{{false}}">
         <div class="um-scrim" onClick="{{closeUserMenu}}"></div>
@@ -52,7 +53,7 @@
             <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
             <span class="um-identity__text">
               <span class="um-identity__name">{{user.name}}</span>
-              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{user.address}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" mode="address" popover="{{no}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import></x-import>
             </span>
           </div>
           <div class="um-sep"></div>
@@ -87,7 +88,7 @@
             <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
             <span class="um-identity__text">
               <span class="um-identity__name">{{user.name}}</span>
-              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{user.address}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" mode="address" popover="{{no}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import></x-import>
             </span>
           </div>
           <div class="um-sep"></div>
@@ -112,15 +113,15 @@
 <sc-if value="{{navOpen}}" hint-placeholder-val="{{false}}">
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" dc-props="{{rootProps}}" hidden-title="DAO navigation menu" hidden-description="This dialog provides key DAO details and links to governance, treasury, and community pages">
 <x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
-<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:32px 0 16px">
-<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-related);padding:0 32px">
+<div class="flex flex-col gap-nav-group py-inset-nav-bar--fixed-16">
+<div class="flex flex-col gap-nav-related--fixed-12 px-inset-nav-bar--fixed-32">
 <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{daoName}}" src="{{daoAvatar}}" size="lg"></x-import>
 <div class="app-sidebar__dao">
-<p class="app-sidebar__dao-name" style="font-size:18px;line-height:28px;margin:0">{{daoName}}</p>
-<x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" href="{{explorerUrl}}" is-external="{{yes}}" copy="{{no}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
+<p class="app-sidebar__dao-name">{{daoName}}</p>
+<x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{daoAddress}}" mode="address" name="{{daoGiven}}" href="{{explorerUrl}}" is-external="{{yes}}" class-name="w-full type-supporting--compact-detail sm:type-body--unstepped text-surface-secondary"></x-import>
 </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:var(--guk-space-gap-group);padding:0 16px">
+<div class="flex flex-col gap-nav-group px-inset-nav-bar--fixed-16">
 <div class="app-nav-links">
 <sc-for list="{{links}}" as="l" hint-placeholder-count="7">
 <a class="app-nav-link" href="#" onClick="{{l.go}}" aria-current="{{l.current}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{l.icon}}" class-name="{{l.iconClass}}"></x-import>{{l.label}}</a>
@@ -146,7 +147,7 @@ class Component extends DCLogic {
     const link = (id, label, icon) => ({
       label, icon,
       current: id === active ? 'page' : undefined,
-      iconClass: id === active ? 'icon-accent-selected' : 'icon-surface-default',
+      iconClass: id === active ? 'icon-surface-selected' : 'icon-surface-default',
       go: (e) => {
         stop(e);
         this.setState({ navOpen: false });
@@ -160,6 +161,7 @@ class Component extends DCLogic {
     return {
       sidebarClass: 'app-sidebar' + (this.state.userMenu ? ' app-sidebar--menu-open' : ''),
       userMenuOpen: !!this.state.userMenu,
+      chevronUserClass: 'shrink-0 ws-chevron' + (this.state.userMenu ? ' ws-chevron--open' : ''),
       closeUserMenu: (e) => { stop(e); this.setState({ userMenu: false }); },
       editProfile: (e) => { stop(e); this.setState({ userMenu: false }); },
       disconnectClick: (e) => { stop(e); this.setState({ userMenu: false }); if (typeof this.props.onDisconnect === 'function') this.props.onDisconnect(); },
@@ -170,7 +172,7 @@ class Component extends DCLogic {
       yes: true, no: false, stop, openNav: open,
       navOpen: this.state.navOpen,
       rootProps: { onOpenAutoFocus: (e) => e.preventDefault(), onOpenChange: (o) => { if (!o) this.setState({ navOpen: false }); } },
-      daoName: this.props.daoName || 'Meridian DAO',
+      daoName: this.props.daoName || 'Meridian DAO', daoGiven: window.GovUiKit.addressName(this.props.daoName || 'Meridian DAO', 'osx'),
       daoAddress: address,
       daoAvatar: this.props.daoAvatar || 'assets/mock/avatar/meridian.svg',
       explorerUrl: 'https://etherscan.io/address/' + address,

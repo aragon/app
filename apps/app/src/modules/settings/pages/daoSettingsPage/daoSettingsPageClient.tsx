@@ -220,44 +220,44 @@ export const DaoSettingsPageClient: React.FC<IDaoSettingsPageClientProps> = (
                         action={
                             supportsAddProcess ? addProcessAction : undefined
                         }
-                        className="gap-related"
                         id="governance"
-                        inset={false}
                         title={t(
                             'app.settings.daoSettingsPage.main.governanceInfoTitle',
                         )}
                     >
-                        {processPlugins.map((process) => (
-                            <ProcessDataListItem
-                                dao={dao}
-                                href={getAccountPageUrl(
-                                    `settings/${process.meta.slug}`,
-                                )}
-                                key={process.uniqueId}
-                                process={process.meta}
-                            />
-                        ))}
+                        <div className="flex flex-col gap-related">
+                            {processPlugins.map((process) => (
+                                <ProcessDataListItem
+                                    dao={dao}
+                                    href={getAccountPageUrl(
+                                        `settings/${process.meta.slug}`,
+                                    )}
+                                    key={process.uniqueId}
+                                    process={process.meta}
+                                />
+                            ))}
+                        </div>
                     </Page.MainSection>
                 )}
                 {isAutomationEnabled && (
                     <Page.MainSection
                         action={addPolicyAction}
-                        className="gap-related"
-                        inset={false}
                         title={t(
                             'app.settings.daoSettingsPage.main.automationInfoTitle',
                         )}
                     >
-                        {policies.map((policy) => (
-                            <PolicyDataListItem
-                                dao={dao}
-                                href={getAccountPageUrl(
-                                    `settings/automations/${policy.address}`,
-                                )}
-                                key={policy.address}
-                                policy={policy}
-                            />
-                        ))}
+                        <div className="flex flex-col gap-related">
+                            {policies.map((policy) => (
+                                <PolicyDataListItem
+                                    dao={dao}
+                                    href={getAccountPageUrl(
+                                        `settings/automations/${policy.address}`,
+                                    )}
+                                    key={policy.address}
+                                    policy={policy}
+                                />
+                            ))}
+                        </div>
                     </Page.MainSection>
                 )}
             </Page.Main>

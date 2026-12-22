@@ -1,0 +1,290 @@
+{
+    "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+    "semantic": {
+        "$type": "color",
+        "icon": {
+            "surface": {
+                "default": {
+                    "$value": "{palette.gray.400}"
+                },
+                "hover": {
+                    "$value": "{palette.gray.600}"
+                },
+                "active": {
+                    "$value": "{palette.gray.800}"
+                },
+                "secondary": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.gray.700}"
+                }
+            },
+            "success": {
+                "primary": {
+                    "$value": "{palette.green.600}"
+                },
+                "default": {
+                    "$value": "{palette.green.600}"
+                },
+                "hover": {
+                    "$value": "{palette.green.700}"
+                },
+                "active": {
+                    "$value": "{palette.green.700}"
+                }
+            },
+            "warning": {
+                "primary": {
+                    "$value": "{palette.orange.600}"
+                },
+                "default": {
+                    "$value": "{palette.orange.600}"
+                },
+                "hover": {
+                    "$value": "{palette.orange.700}"
+                },
+                "active": {
+                    "$value": "{palette.orange.700}"
+                }
+            },
+            "critical": {
+                "primary": {
+                    "$value": "{palette.red.600}"
+                },
+                "default": {
+                    "$value": "{palette.red.600}"
+                },
+                "hover": {
+                    "$value": "{palette.red.700}"
+                },
+                "active": {
+                    "$value": "{palette.red.700}"
+                }
+            },
+            "info": {
+                "primary": {
+                    "$value": "{palette.blue.600}"
+                }
+            }
+        },
+        "text": {
+            "surface": {
+                "placeholder": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected-label": {
+                    "$value": "{palette.gray.900}"
+                },
+                "primary": {
+                    "$value": "{palette.gray.800}"
+                }
+            },
+            "warning": {
+                "default": {
+                    "$value": "{palette.orange.800}"
+                },
+                "active": {
+                    "$value": "{palette.orange.800}"
+                }
+            },
+            "link": {
+                "secondary-hover-nav": {
+                    "$value": "{palette.gray.800}"
+                },
+                "secondary-active": {
+                    "$value": "{palette.gray.900}"
+                },
+                "secondary-default": {
+                    "$value": "{palette.gray.600}"
+                }
+            }
+        },
+        "bg": {
+            "surface": {
+                "primary-inverse": {
+                    "$value": "{palette.gray.500}"
+                },
+                "selected": {
+                    "$value": "{palette.gray.100}"
+                },
+                "hover": {
+                    "$value": "{palette.gray.50}"
+                }
+            },
+            "success": {
+                "solid": {
+                    "$value": "{palette.green.600}"
+                },
+                "solid-progress": {
+                    "$value": "{palette.green.700}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.green.300}"
+                }
+            },
+            "warning": {
+                "solid": {
+                    "$value": "{palette.orange.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.orange.300}"
+                }
+            },
+            "critical": {
+                "solid": {
+                    "$value": "{palette.red.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.red.300}"
+                }
+            },
+            "info": {
+                "solid": {
+                    "$value": "{palette.blue.600}"
+                },
+                "solid-tooltip": {
+                    "$value": "{palette.blue.300}"
+                }
+            },
+            "body": {
+                "$value": "{palette.gray.100}"
+            },
+            "body-sidebar": {
+                "$value": "{palette.gray.100}"
+            }
+        },
+        "border": {
+            "warning": {
+                "default-input": {
+                    "$value": "{palette.orange.600}"
+                },
+                "hover-input": {
+                    "$value": "{palette.orange.700}"
+                },
+                "active": {
+                    "$value": "{palette.orange.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.orange.900}"
+                }
+            },
+            "critical": {
+                "default-input": {
+                    "$value": "{palette.red.600}"
+                },
+                "hover-input": {
+                    "$value": "{palette.red.700}"
+                },
+                "active": {
+                    "$value": "{palette.red.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.red.900}"
+                }
+            },
+            "success": {
+                "active": {
+                    "$value": "{palette.green.700}"
+                },
+                "secondary": {
+                    "$value": "{palette.green.900}"
+                }
+            },
+            "accent": {
+                "primary-inverse": {
+                    "$value": "{palette.aragon.300}"
+                }
+            },
+            "surface": {
+                "primary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    }
+                },
+                "default": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.1
+                    }
+                },
+                "hover": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.16
+                    }
+                },
+                "secondary": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            0,
+                            0,
+                            0
+                        ],
+                        "hex": "#000000",
+                        "alpha": 0.08
+                    }
+                },
+                "selected-tab": {
+                    "$value": "{palette.gray.500}"
+                }
+            }
+        },
+        "ring": {
+            "success": {
+                "focus": {
+                    "$value": "{palette.green.600}"
+                }
+            },
+            "warning": {
+                "focus": {
+                    "$value": "{palette.orange.600}"
+                }
+            },
+            "critical": {
+                "focus": {
+                    "$value": "{palette.red.600}"
+                }
+            }
+        },
+        "gradient": {
+            "surface": {
+                "primary": {
+                    "$value": "{palette.gray.0}"
+                },
+                "primary-transparent": {
+                    "$value": {
+                        "colorSpace": "srgb",
+                        "components": [
+                            1,
+                            1,
+                            1
+                        ],
+                        "hex": "#ffffff",
+                        "alpha": 0
+                    }
+                }
+            }
+        }
+    }
+}

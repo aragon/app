@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useController } from 'react-hook-form';
-import { Radio, RadioGroup } from '../../../../../../core';
+import { Radio, RadioGroup, Tag } from '../../../../../../core';
 import { useGukModulesContext } from '../../../../gukModulesProvider';
 import type { IProposalActionInputDataParameter } from '../../proposalActionsDefinitions';
 import type { IProposalActionsDecoderProps } from '../proposalActionsDecoder.api';
@@ -52,7 +52,7 @@ export const ProposalActionsDecoderBooleanField: React.FC<IProposalActionsDecode
 
     const label = hideLabels ? undefined : (
         <>
-            {name} <span className="text-surface-secondary">({type})</span>
+            {name} <Tag className="inline-flex! align-baseline" label={type} variant="neutral" />
         </>
     );
 

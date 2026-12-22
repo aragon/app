@@ -222,7 +222,11 @@ class GovernanceService extends AragonBackendService {
             data: result.data.map((vote) => ({
                 ...vote,
                 proposal: vote.proposal
-                    ? this.normalizeMetadata(vote.proposal)
+                    ? {
+                          ...vote.proposal,
+                          title: vote.proposal.title ?? '',
+                          summary: vote.proposal.summary ?? '',
+                      }
                     : undefined,
                 parentProposal: vote.parentProposal
                     ? {

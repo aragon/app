@@ -88,9 +88,9 @@ export const GaugeVoterVotingTerminal: React.FC<
         'flex flex-col gap-group-stepped--12-24 md:flex-row md:items-center md:justify-between',
         // biome-ignore lint/plugin/noPrimitiveSpacing: the sticky terminal bleeds past the column from lg
         'sticky bottom-3 md:bottom-6 lg:-mx-4',
-        'rounded-xl border border-b-0 bg-surface-primary px-inset-surface-flat--12-16 md:h-[64px] max-md:py-inset-surface-flat',
+        'rounded-surface border border-b-0 bg-surface-primary px-inset-surface-flat--12-16 md:h-[64px] max-md:py-inset-surface-flat',
         {
-            'border-surface-secondary shadow-surface-md': !showVoteButton,
+            'border-surface-secondary shadow-overlay': !showVoteButton,
             // biome-ignore lint/plugin/noPrimitiveColors: no shadow role has the xl size
             'border-accent-primary-terminal shadow-primary-xl': showVoteButton,
         },
@@ -99,7 +99,7 @@ export const GaugeVoterVotingTerminal: React.FC<
     return (
         <div className={wrapperClassName}>
             <div className="flex flex-col md:flex-row md:items-center md:gap-section">
-                <p className="type-caption--framework-leading type-strong text-surface-primary uppercase">
+                <p className="type-caption type-strong text-surface-primary uppercase">
                     {t(
                         'app.plugins.gaugeVoter.gaugeVoterVotingTerminal.yourVotes',
                     )}
