@@ -99,7 +99,7 @@ Check with Kay if this is excessive. Otherwise just improve the messaging
 
 ### #20 Two readings of what it does disagree — AWAITING_CONFIRMATIONS
 
-Check with Kay if this is needed.
+- Remove the block and the red message. Nothing goes on the page: the page shows one reading of the actions, and Safe's own app does not compare two.
 
 ### #21 Its hash cannot be checked — AWAITING_CONFIRMATIONS
 

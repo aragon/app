@@ -111,10 +111,11 @@ Add to this list whenever a recommendation is dropped or changed during design. 
 - **#42, #51: "These actions didn't execute." next to the actions.** Dropped: "Failed" on the transaction covers its actions, so nothing inside the row changes.
 - **Review dialog: the hardware wallet guidance** (the "Recommended, especially with a hardware wallet…" card, the "Compare the domain hash and message hash…" line, the hash tool tip). Dropped on purpose (22 December): the hashes are shown, and the app does not tell owners how to use them.
 - **Review dialog: its own list of calls, split in the browser from the signed data.** Not carried over (22 December): Safe's own app reads the batch's actions from its backend as our page does, the list sat in a collapsed section, and it does not protect the names and parameters owners read.
+- **#20: "Check with Kay if this is needed."** Decided without that check (22 December): removed, for the reasons in the frame's note.
 
 ## Checklist: every recommendation
 
-DONE: 36 · Not started: 12 · In progress: 3 · Needs a check: 3 · Moved: 1
+DONE: 37 · Not started: 12 · In progress: 3 · Needs a check: 2 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -139,7 +140,7 @@ DONE: 36 · Not started: 12 · In progress: 3 · Needs a check: 3 · Moved: 1
 | #17 | DONE | An owner who approved it was removed | Recommendation is "keep as is". |
 | #18 | Needs a check | The details from the queue or our backend do not match its hash | Hash check fails the first step. Check with Kay. |
 | #19 | DONE | The Safe and the Safe queue disagree on its version | Removed with the review dialog. Nothing goes on the page: the app already computes the hashes with the version read on chain. |
-| #20 | Needs a check | Two readings of what it does disagree | Warning gone from the dialog, no place on the page yet. Check with Kay. |
+| #20 | DONE | Two readings of what it does disagree | Removed with the review dialog. Nothing goes on the page: the page shows one reading, and Safe's own app does not compare two. |
 | #21 | DONE | Its hash cannot be checked | Removed with the review dialog. Nothing goes on the page. (To look through at the end: its reason relies on the hash check before signing, see #18.) |
 | #22 | DONE | Part of it could not be read | Built: the incomplete action as an item in the list, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
 | #23 | DONE | It delegate-calls an address whose code could not be read | One state with #24 and #25. Built: the marked action, yellow Approve and Sign, the warning card in the dialog, the warning icon on the row header. |
@@ -180,14 +181,13 @@ DONE: 36 · Not started: 12 · In progress: 3 · Needs a check: 3 · Moved: 1
 
 Everything the review dialog did was checked against the proposed design. What is left:
 
-- [ ] **#20, two readings of the transaction disagree.** Today it blocks signing; proposed shows nothing. Review with Kay (also under "Questions for other people").
+- [x] **#20, two readings of the transaction disagree.** Dropped on purpose (22 December): the second reading exists only in the review dialog, so the page has nothing to compare, and Safe's own app does not do this.
 - [x] **#26, the gas refund is not said before signing.** Accepted: it is a row in the Settings tab only.
 - [x] **Out of scope: voting on a DAO proposal through a Safe multisig.** That dialog keeps today's review content, so the review component stays in the app for it.
 
 ## Questions for other people
 
 - [ ] Kay, #18: the hash check fails the first step with "Unable to prepare transaction". Is that the right place and wording?
-- [ ] Kay, #20: does "two readings of the transaction disagree" need any message? If yes, it goes in the actions area.
 
 <!-- changes:start -->
 ## What "proposed" changes from the app today
@@ -211,7 +211,7 @@ Every difference between the canvas pages "app today" and "proposed" that has be
 - The inner action fails on chain: the dialog finishes as normal. (#42)
 - Rejecting when a rejection is already queued: the dialog, titled "Reject transaction", adds your approval to that rejection. (#44)
 - A warning card above the transaction, and a yellow sign button, when the transaction has an incomplete action or runs code from an external contract address. No checkbox. (#22, #23, #24, #25)
-- The other review warnings no longer show in the dialog. Their place on the page is not designed yet. (#19, #20, #21)
+- The other review warnings are removed and nothing replaces them on the page. Two of them blocked approval, and they no longer do. (#19, #20, #21)
 - When the flow finishes, the main button reads "Done" and Close is disabled, as in the standard dialog. (every frame)
 
 ### Eligibility check (new, before any dialog opens)
