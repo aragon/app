@@ -346,6 +346,32 @@ describe('<NestedActionsDialog /> component', () => {
         );
     });
 
+    it('composes the actions of another chain on its network, tied to no DAO', async () => {
+        const network = daoService.Network.BASE_MAINNET;
+        const initialAction = generateRawActionData({ daoId: undefined });
+        decodeActionsSpy.mockResolvedValue([
+            generateActionData({ to: '0xdecoded', daoId: undefined }),
+        ] as unknown as DecodedActions);
+        await createTestComponent({
+            crossChainNetwork: network,
+            excludeActionTypes: ['ForwardMessage'],
+            initialActions: [initialAction],
+        });
+
+        expect(await screen.findByText('0xdecoded')).toBeInTheDocument();
+        const [, decodeNetwork, decodeDao] = decodeActionsSpy.mock.lastCall!;
+        expect(decodeNetwork).toEqual(network);
+        expect(decodeDao).toBeUndefined();
+
+        const editorProps = proposalActionsEditorSpy.mock.lastCall![0];
+        expect(editorProps.daoId).toBeUndefined();
+        expect(editorProps.network).toEqual(network);
+        expect(editorProps.excludeActionTypes).toEqual(['ForwardMessage']);
+        expect(
+            screen.getByTestId('actions-editor').dataset.actionDaoIds,
+        ).toEqual(JSON.stringify([null]));
+    });
+
     it('forwards the allowed actions of the plugin to the editor', async () => {
         mockAllowedActions([generateAllowedAction({ target: '0xallowed' })]);
 

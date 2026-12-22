@@ -1,0 +1,639 @@
+import {
+    GukModulesProvider,
+    IconType,
+    type IProposalActionInputDataParameter,
+} from '@aragon/gov-ui-kit';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useWatch } from 'react-hook-form';
+import { toFunctionSelector } from 'viem';
+import * as wagmi from 'wagmi';
+import { initPermissionManagerActionViews } from '@/actions/core/permissionManager';
+import { permissionActionAbis } from '@/actions/core/permissionManager/constants/permissionActionSelectors';
+import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
+import { safeActionComposerUtils } from '@/actions/safe/utils/safeActionComposerUtils';
+import * as financeService from '@/modules/finance/api/financeService';
+import * as daoService from '@/shared/api/daoService';
+import { Network } from '@/shared/api/daoService';
+import * as dialogProvider from '@/shared/components/dialogProvider';
+import * as useTokenModule from '@/shared/hooks/useToken/useToken';
+import {
+    FormWrapper,
+    generateDao,
+    generateDaoPermission,
+    generateDaoPlugin,
+    generateDialogContext,
+    generateReactQueryResultLoading,
+    generateReactQueryResultSuccess,
+} from '@/shared/testUtils';
+import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
+import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
+import {
+    type IProposalAction,
+    ProposalActionType,
+} from '../../api/governanceService';
+import { smartContractService } from '../../api/smartContractService';
+import { GovernanceDialogId } from '../../constants/governanceDialogId';
+import { GovernanceSlotId } from '../../constants/moduleSlots';
+import type { IVerifySmartContractDialogParams } from '../../dialogs/verifySmartContractDialog';
+import {
+    generateAllowedAction,
+    generateProposalAction,
+    generateSmartContractAbi,
+} from '../../testUtils';
+import {
+    CreateProposalFormProvider,
+    type IProposalActionData,
+} from '../createProposalForm';
+import { ImportedContractAbisProvider } from '../importedContractAbisProvider';
+import {
+    type IProposalActionsEditorProps,
+    ProposalActionsEditor,
+} from './proposalActionsEditor';
+
+// What the editor offers, mounts and writes to the form for each account the actions run from: a DAO, a Safe, and
+// none (the actions forwarded to another chain).
+describe('<ProposalActionsEditor /> component', () => {
+    const useDaoSpy = jest.spyOn(daoService, 'useDao');
+    const useAllDaoPermissionsSpy = jest.spyOn(
+        daoService,
+        'useAllDaoPermissions',
+    );
+    const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
+    const decodeSpy = jest.spyOn(
+        smartContractService,
+        'decodeTransactionsLight',
+    );
+    const useTokenSpy = jest.spyOn(useTokenModule, 'useToken');
+    const useTokenInfoSpy = jest.spyOn(financeService, 'useTokenInfo');
+    const useReadContractSpy = jest.spyOn(wagmi, 'useReadContract');
+    const useBalanceSpy = jest.spyOn(wagmi, 'useBalance');
+
+    const network = Network.ETHEREUM_SEPOLIA;
+    const daoAddress = '0x1111111111111111111111111111111111111111';
+    const daoId = `${network}-${daoAddress}`;
+    const pluginAddress = '0x2222222222222222222222222222222222222222';
+    const safeAddress = '0x3333333333333333333333333333333333333333';
+    const receiver = '0x4444444444444444444444444444444444444444';
+
+    const pluginId = 'proposal-actions-editor-test-plugin';
+    const gatedPermissionId = '0xgated';
+
+    const transferItem = /nativeItem.Transfer$/;
+    const daoMetadataItem = /nativeItem.MetadataUpdate/;
+    const openPluginItem = /Open plugin action/;
+    const gatedPluginItem = /Gated plugin action/;
+    const connectItem = /customItem.CONNECT_APP/;
+    const uploadItem = /customItem.UPLOAD_ACTIONS/;
+    const safeItem = /actions.safe.composer.addOwnerActionName/;
+    const loadingText = 'app.governance.createProposalForm.actions.loading';
+    const moreButton = /actionComposer.moreActions/;
+
+    const PluginActionForm = () => <p>plugin action form</p>;
+    const GatedActionForm = () => <p>gated action form</p>;
+    const DaoRegistryForm = () => <p>DAO registry form</p>;
+    const OwnerActionForm = () => <p>owner action form</p>;
+
+    const buildPluginItem = (
+        name: string,
+        type: string,
+        requiredPermissionId?: string,
+    ) => ({
+        id: name,
+        name,
+        icon: IconType.SETTINGS,
+        groupId: pluginAddress,
+        requiredPermissionId,
+        defaultValue: generateProposalAction({
+            type,
+            to: pluginAddress,
+            inputData: { function: 'run', contract: 'Plugin', parameters: [] },
+        }),
+    });
+
+    beforeAll(() => {
+        Element.prototype.scrollIntoView = jest.fn();
+        initPermissionManagerActionViews();
+        // As the gauge and capital distributor forms: from the registry, and needing a DAO.
+        actionViewRegistry.register({
+            actionType: 'DaoRegistryAction',
+            functionSelector: toFunctionSelector(
+                'function daoRegistryAction()',
+            ),
+            componentCreate: DaoRegistryForm,
+        });
+        pluginRegistryUtils.registerSlotFunction({
+            slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
+            pluginId,
+            function: () => ({
+                groups: [{ id: pluginAddress, name: 'Plugin', indexData: [] }],
+                items: [
+                    buildPluginItem('Open plugin action', 'PluginAction'),
+                    buildPluginItem(
+                        'Gated plugin action',
+                        'GatedAction',
+                        gatedPermissionId,
+                    ),
+                ],
+                components: {
+                    PluginAction: PluginActionForm,
+                    GatedAction: GatedActionForm,
+                },
+            }),
+        });
+    });
+
+    beforeEach(() => {
+        const plugin = generateDaoPlugin({
+            address: pluginAddress,
+            interfaceType: pluginId as daoService.PluginInterfaceType,
+        });
+        const dao = generateDao({
+            id: daoId,
+            address: daoAddress,
+            network,
+            plugins: [plugin],
+        });
+        // As the actual query: no data while disabled, which is how the editor runs outside a DAO.
+        useDaoSpy.mockImplementation(({ urlParams }) =>
+            urlParams.id === daoId
+                ? generateReactQueryResultSuccess({ data: dao })
+                : (generateReactQueryResultLoading() as ReturnType<
+                      typeof daoService.useDao
+                  >),
+        );
+        mockPermissions();
+        useDialogContextSpy.mockReturnValue(generateDialogContext());
+        useTokenSpy.mockReturnValue({
+            data: null,
+            isLoading: true,
+            isError: false,
+        });
+        useTokenInfoSpy.mockReturnValue(
+            generateReactQueryResultLoading() as ReturnType<
+                typeof financeService.useTokenInfo
+            >,
+        );
+        useReadContractSpy.mockReturnValue({
+            data: undefined,
+        } as unknown as wagmi.UseReadContractReturnType);
+        useBalanceSpy.mockReturnValue({
+            data: undefined,
+        } as unknown as wagmi.UseBalanceReturnType);
+    });
+
+    afterEach(() => {
+        useDaoSpy.mockReset();
+        useAllDaoPermissionsSpy.mockReset();
+        useDialogContextSpy.mockReset();
+        decodeSpy.mockReset();
+        useTokenSpy.mockReset();
+        useTokenInfoSpy.mockReset();
+        useReadContractSpy.mockReset();
+        useBalanceSpy.mockReset();
+    });
+
+    const mockPermissions = (data?: daoService.IDaoPermission[]) =>
+        useAllDaoPermissionsSpy.mockReturnValue({
+            data,
+        } as ReturnType<typeof daoService.useAllDaoPermissions>);
+
+    const formContext = { prepareActions: {}, addPrepareAction: jest.fn() };
+
+    let formActions: IProposalActionData[] = [];
+    const FormActionsProbe = () => {
+        formActions = useWatch<Record<string, IProposalActionData[]>>({
+            name: 'actions',
+        });
+        return null;
+    };
+
+    const createTestComponent = (
+        props: IProposalActionsEditorProps,
+        actions: unknown[] = [],
+    ) => (
+        <GukModulesProvider>
+            <FormWrapper defaultValues={{ actions }}>
+                <ImportedContractAbisProvider>
+                    <CreateProposalFormProvider value={formContext}>
+                        <ProposalActionsEditor {...props} />
+                    </CreateProposalFormProvider>
+                    <FormActionsProbe />
+                </ImportedContractAbisProvider>
+            </FormWrapper>
+        </GukModulesProvider>
+    );
+
+    const renderDao = (props?: Partial<IProposalActionsEditorProps>) =>
+        render(createTestComponent({ daoId, ...props }));
+
+    const renderCrossChain = (props?: Partial<IProposalActionsEditorProps>) =>
+        render(createTestComponent({ network, ...props }));
+
+    // The items of the Safe as they are, with the form of the add-owner action replaced.
+    const renderSafe = () => {
+        const actions = safeActionComposerUtils.getActions({
+            safeAddress,
+            t: (key) => key,
+        });
+        const accountActions = {
+            ...actions,
+            components: {
+                ...actions.components,
+                [SafeActionType.ADD_OWNER]: OwnerActionForm,
+            },
+        };
+        return render(
+            createTestComponent({
+                network,
+                accountAddress: safeAddress,
+                accountActions,
+            }),
+        );
+    };
+
+    const openSearch = () =>
+        userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.governance.actionComposer.addAction',
+            }),
+        );
+
+    const queryItem = (name: RegExp) => screen.queryByRole('option', { name });
+
+    const pickItem = async (name: RegExp) => {
+        await openSearch();
+        await userEvent.click(screen.getByRole('option', { name }));
+    };
+
+    const importAction = async (
+        container: HTMLElement,
+        action: IProposalAction,
+    ) => {
+        decodeSpy.mockResolvedValue([action]);
+        const { to, value, data } = action;
+        const file = new File(
+            [JSON.stringify([{ to, value, data }])],
+            'actions.json',
+            { type: 'application/json' },
+        );
+        await userEvent.upload(
+            container.querySelector<HTMLInputElement>('input[type="file"]')!,
+            file,
+        );
+        await waitFor(() => expect(formActions).toHaveLength(1));
+    };
+
+    const nativeSend = generateProposalAction({
+        type: ProposalActionType.TRANSFER_NATIVE,
+        to: receiver,
+        data: '0x',
+        value: '1000000000000000000',
+        inputData: null,
+    });
+
+    const daoRegistryAction = generateProposalAction({
+        type: 'Unknown',
+        to: receiver,
+        data: '0x12345678',
+        value: '0',
+        inputData: {
+            function: 'daoRegistryAction',
+            contract: 'Contract',
+            parameters: [],
+        },
+    });
+
+    it('needs either a DAO or a network', () => {
+        const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+        expect(() => render(createTestComponent({}))).toThrow(
+            /either daoId or network must be set/,
+        );
+        consoleSpy.mockRestore();
+    });
+
+    it.each([
+        { account: 'a DAO', props: { daoId }, expectedDaoId: daoId },
+        { account: 'no account', props: { network }, expectedDaoId: undefined },
+    ])(
+        'adds a call of a contract imported for $account',
+        async ({ props, expectedDaoId }) => {
+            const open = jest.fn();
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+            render(createTestComponent(props));
+
+            await pickItem(/customItem.ADD_CONTRACT/);
+            const [id, { params }] = open.mock.lastCall as [
+                string,
+                { params: IVerifySmartContractDialogParams },
+            ];
+            expect(id).toEqual(GovernanceDialogId.VERIFY_SMART_CONTRACT);
+            expect(params.network).toEqual(network);
+
+            const abi = generateSmartContractAbi({
+                address: receiver,
+                network,
+                functions: [
+                    {
+                        name: 'pause',
+                        parameters: [],
+                        stateMutability: 'payable',
+                    },
+                ],
+            });
+            act(() => params.onSubmit?.(abi));
+            await pickItem(/^pause/);
+
+            expect(formActions).toHaveLength(1);
+            expect(formActions[0].to).toEqual(receiver);
+            expect(formActions[0].daoId).toEqual(expectedDaoId);
+        },
+    );
+
+    describe('for a DAO', () => {
+        it('shows a loading text in place of the composer until the DAO is loaded', () => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultLoading() as ReturnType<
+                    typeof daoService.useDao
+                >,
+            );
+            renderDao();
+
+            expect(screen.getByText(loadingText)).toBeInTheDocument();
+            expect(
+                screen.queryByTestId('action-composer-zone'),
+            ).not.toBeInTheDocument();
+        });
+
+        it('does not wait for the permissions, and offers the actions needing one once they are loaded', async () => {
+            const { rerender } = renderDao();
+            await openSearch();
+            expect(queryItem(openPluginItem)).toBeInTheDocument();
+            expect(queryItem(gatedPluginItem)).not.toBeInTheDocument();
+
+            mockPermissions([
+                generateDaoPermission({
+                    permissionId: gatedPermissionId,
+                    whoAddress: daoAddress,
+                    whereAddress: pluginAddress,
+                }),
+            ]);
+            rerender(createTestComponent({ daoId }));
+            expect(queryItem(gatedPluginItem)).toBeInTheDocument();
+        });
+
+        it('adds the action picked for the DAO, edited with the form of its plugin', async () => {
+            renderDao();
+            await pickItem(openPluginItem);
+
+            expect(formActions).toEqual([
+                expect.objectContaining({ to: pluginAddress, daoId }),
+            ]);
+            expect(screen.getByText('plugin action form')).toBeInTheDocument();
+        });
+
+        it('keeps the form of an action no longer offered, such as one of a draft', () => {
+            mockPermissions([]);
+            const action = generateProposalAction({
+                type: 'GatedAction',
+                to: pluginAddress,
+            });
+            render(createTestComponent({ daoId }, [{ ...action, daoId }]));
+
+            expect(screen.getByText('gated action form')).toBeInTheDocument();
+        });
+
+        it('edits an imported action with its registered form, even one needing the DAO', async () => {
+            const { container } = renderDao();
+            await importAction(container, daoRegistryAction);
+
+            expect(formActions[0].daoId).toEqual(daoId);
+            expect(screen.getByText('DAO registry form')).toBeInTheDocument();
+        });
+
+        describe('with authorized actions', () => {
+            const allowedActions = [
+                generateAllowedAction({
+                    id: 'plugin',
+                    target: pluginAddress,
+                    selector: toFunctionSelector('function run()'),
+                }),
+                generateAllowedAction({
+                    id: 'dao',
+                    target: daoAddress,
+                    selector: toFunctionSelector(
+                        'function setMetadata(bytes _metadata)',
+                    ),
+                }),
+                generateAllowedAction({
+                    id: 'verified',
+                    target: receiver,
+                    selector: '0x11111111',
+                    decoded: {
+                        contractName: 'Vault',
+                        functionName: 'harvest',
+                        inputs: [],
+                    },
+                }),
+                generateAllowedAction({
+                    id: 'unverified',
+                    target: safeAddress,
+                    selector: '0x22222222',
+                }),
+            ];
+
+            it('offers only these, each under its own contract', async () => {
+                renderDao({ allowedActions });
+                await openSearch();
+
+                const offered = screen.getAllByRole('option').map((option) => ({
+                    group: option.parentElement?.querySelector('p')
+                        ?.textContent,
+                    name: option.textContent?.replace(/0x[0-9a-f]{8}.*$/, ''),
+                }));
+                expect(offered).toEqual([
+                    {
+                        group: 'app.governance.actionComposer.unverifiedContract',
+                        name: 'Open plugin action',
+                    },
+                    {
+                        group: 'app.governance.actionComposer.nativeGroup.DAO',
+                        name: 'app.governance.actionComposer.nativeItem.MetadataUpdate',
+                    },
+                    { group: 'Vault', name: 'harvest' },
+                    {
+                        group: 'app.governance.actionComposer.unverifiedContract',
+                        name: 'app.governance.actionComposer.unknownFunction',
+                    },
+                ]);
+            });
+
+            it('offers every action once the switch is off', async () => {
+                renderDao({ allowedActions });
+                await userEvent.click(screen.getByRole('switch'));
+                await openSearch();
+
+                expect(queryItem(transferItem)).toBeInTheDocument();
+                expect(queryItem(openPluginItem)).toBeInTheDocument();
+                expect(queryItem(/harvest/)).not.toBeInTheDocument();
+            });
+        });
+
+        it('hides the excluded action types', async () => {
+            renderDao({ excludeActionTypes: ['PluginAction'] });
+            await openSearch();
+
+            expect(queryItem(transferItem)).toBeInTheDocument();
+            expect(queryItem(openPluginItem)).not.toBeInTheDocument();
+        });
+
+        it.each([
+            { showMoreMenu: undefined, isShown: true },
+            { showMoreMenu: false, isShown: false },
+        ])(
+            'shows the More menu under the actions: $isShown when showMoreMenu is $showMoreMenu',
+            async ({ showMoreMenu, isShown }) => {
+                renderDao({ showMoreMenu });
+                await pickItem(openPluginItem);
+
+                expect(
+                    screen.queryAllByRole('button', { name: moreButton }),
+                ).toHaveLength(isShown ? 1 : 0);
+            },
+        );
+    });
+
+    describe('for a Safe', () => {
+        it('offers the transfer and the owner actions of the Safe, and nothing of a DAO', async () => {
+            renderSafe();
+            await openSearch();
+
+            expect(queryItem(transferItem)).toBeInTheDocument();
+            expect(queryItem(safeItem)).toBeInTheDocument();
+            expect(queryItem(connectItem)).toBeInTheDocument();
+            expect(queryItem(daoMetadataItem)).not.toBeInTheDocument();
+            expect(queryItem(openPluginItem)).not.toBeInTheDocument();
+        });
+
+        it('adds the owner action picked, run by the Safe outside any DAO, edited with its own form', async () => {
+            renderSafe();
+            await pickItem(safeItem);
+
+            expect(formActions).toEqual([
+                expect.objectContaining({
+                    type: SafeActionType.ADD_OWNER,
+                    from: safeAddress,
+                    to: safeAddress,
+                }),
+            ]);
+            expect(formActions[0].daoId).toBeUndefined();
+            expect(screen.getByText('owner action form')).toBeInTheDocument();
+        });
+
+        it('sends the transfer picked from the Safe', async () => {
+            renderSafe();
+            await pickItem(transferItem);
+
+            expect(formActions).toEqual([
+                expect.objectContaining({
+                    type: ProposalActionType.TRANSFER,
+                    from: safeAddress,
+                }),
+            ]);
+            expect(formActions[0].daoId).toBeUndefined();
+        });
+
+        it('sends an imported transfer from the Safe', async () => {
+            const { container } = renderSafe();
+            await importAction(container, nativeSend);
+
+            expect(formActions[0]).toEqual(
+                expect.objectContaining({
+                    type: ProposalActionType.TRANSFER,
+                    from: safeAddress,
+                }),
+            );
+        });
+    });
+
+    describe('with no account, such as for another chain', () => {
+        it('offers only what needs no account', async () => {
+            renderCrossChain();
+            await openSearch();
+
+            expect(queryItem(uploadItem)).toBeInTheDocument();
+            expect(queryItem(transferItem)).not.toBeInTheDocument();
+            expect(queryItem(daoMetadataItem)).not.toBeInTheDocument();
+            expect(queryItem(openPluginItem)).not.toBeInTheDocument();
+            expect(queryItem(connectItem)).not.toBeInTheDocument();
+        });
+
+        it('shows an imported transfer decoded, as nothing tells who sends it', async () => {
+            const { container } = renderCrossChain();
+            await importAction(container, nativeSend);
+
+            expect(formActions[0].type).toEqual('Unknown');
+            expect(formActions[0].daoId).toBeUndefined();
+        });
+
+        it.each(Object.values(permissionActionAbis))(
+            'edits $name with its registered form, which needs no DAO',
+            async (abi) => {
+                const { container } = renderCrossChain();
+                await importAction(
+                    container,
+                    generateProposalAction({
+                        type: 'Unknown',
+                        to: receiver,
+                        data: toFunctionSelector(abi),
+                        value: '0',
+                        inputData: {
+                            function: abi.name,
+                            contract: 'DAO',
+                            parameters: abi.inputs.map((input) => ({
+                                ...input,
+                                name: input.name ?? '',
+                                value: input.type.endsWith('[]') ? [] : '',
+                            })) as IProposalActionInputDataParameter[],
+                        },
+                    }),
+                );
+
+                expect(
+                    actionViewRegistry.getViewBySelector(
+                        toFunctionSelector(abi),
+                    )?.isDaoIndependent,
+                ).toBe(true);
+                expect(
+                    screen.getByText(
+                        'app.actions.core.permissionManager.riskWarning',
+                    ),
+                ).toBeInTheDocument();
+            },
+        );
+
+        it('offers the authorized calls under their contract, tied to no DAO', async () => {
+            renderCrossChain({
+                allowedActions: [
+                    generateAllowedAction({
+                        target: receiver,
+                        selector: '0x11111111',
+                        decoded: {
+                            contractName: 'Vault',
+                            functionName: 'harvest',
+                            inputs: [],
+                        },
+                    }),
+                ],
+            });
+            await pickItem(/harvest/);
+
+            expect(formActions).toEqual([
+                expect.objectContaining({ to: receiver }),
+            ]);
+            expect(formActions[0].daoId).toBeUndefined();
+        });
+    });
+});
