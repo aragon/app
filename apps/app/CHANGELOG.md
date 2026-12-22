@@ -1,5 +1,33 @@
 # @aragon/app
 
+## 1.50.0
+
+### Minor Changes
+
+- [#1692](https://github.com/aragon/app/pull/1692) [`668293b`](https://github.com/aragon/app/commit/668293b90453f66207b69cf0d8aa4e9dbd4fa9fa) Thanks [@brickpop](https://github.com/brickpop)! - Adding actions starts from one "Add action" zone: it opens the action search, which also offers WalletConnect, file upload and, for a pasted address, "Transfer to this address", and it takes a dropped JSON file of actions. The actions steps end with More ("Download actions as JSON", "Remove all actions"), Simulate and a plain submit. Invalid fields stop Next, Publish and Simulate: the page scrolls to the first one and focuses it, or to its error message when the field has no element. A field shows its error once the user touched or changed it, or a submit ran since it appeared, so a just-added action shows none; a check that another field triggers shows on such a field from then on. Every form follows this rule: a saved name opens with no error until it is edited or saved, and the process form shows "no body can create proposals" as a notice while the settings have that problem. The nested actions dialog's Save is no longer disabled by invalid actions: it shows their errors and scrolls to the first.
+
+- [#1704](https://github.com/aragon/app/pull/1704) [`1c73ad6`](https://github.com/aragon/app/commit/1c73ad6c41538090653f3d309e7a4ce9ae6ee2c2) Thanks [@brickpop](https://github.com/brickpop)! - Address fields offer the addresses you used last on this device (five per network, each removable) and, with workspaces on, the names of your address books: the current workspace first, then each other workspace. Type to filter by name or address, or pick "Add address" to name what you typed. Fields that only take a contract, a plugin or a condition, and the field that names a new address, stay plain. The action search shares the address list's keys and key hints, Tab closes its menu, Arrow up no longer opens a closed one, and a closed menu forgets its active item.
+
+- [#1706](https://github.com/aragon/app/pull/1706) [`6171835`](https://github.com/aragon/app/commit/61718356094a1f6156aa7ea2fdcb09b3c4badd9c) Thanks [@tyhonchik](https://github.com/tyhonchik)! - "New transaction" and "Send" in a workspace no longer list a DAO as not eligible when your wallet cannot execute on it: choosing it creates a proposal instead, starting on the actions (with the transfer already added for "Send") and then asking for the description.
+
+- [#1696](https://github.com/aragon/app/pull/1696) [`b6fce36`](https://github.com/aragon/app/commit/b6fce369eb10bd80ea43c4a5dc577df847421b8c) Thanks [@milosh86](https://github.com/milosh86)! - Show the value held on its network next to each suggested Safe when selecting accounts for a workspace
+
+- [#1720](https://github.com/aragon/app/pull/1720) [`1cd5f67`](https://github.com/aragon/app/commit/1cd5f67ec03d2176dbe0de0b541852dd29519653) Thanks [@evanaronson](https://github.com/evanaronson)! - Add Sio's color, typography and spacing designs behind three feature flags, on for previews, dev and new.app and off in production. With the flags off, the footer fits on one line, help text and tags are smaller, page sections are further apart and Markdown text is darker.
+
+- [#1710](https://github.com/aragon/app/pull/1710) [`91acb6e`](https://github.com/aragon/app/commit/91acb6e8062bf8b5a714add6b5bfd3d801add594) Thanks [@milosh86](https://github.com/milosh86)! - Add a Delete workspace section to the workspace settings page. It offers to export the workspace first, asks to confirm, then deletes the workspace from this browser and opens the first workspace left, or Getting started when none is.
+
+### Patch Changes
+
+- [#1705](https://github.com/aragon/app/pull/1705) [`a2d489c`](https://github.com/aragon/app/commit/a2d489cfaf32b7472efd6a65055be2d0901d4d55) Thanks [@milosh86](https://github.com/milosh86)! - Show ENS names for picked Safe owners and report an unresolved new owner as invalid instead of mandatory
+
+- [#1646](https://github.com/aragon/app/pull/1646) [`f090d80`](https://github.com/aragon/app/commit/f090d80c26865acefa10f369efaf12404f961cd2) Thanks [@evanaronson](https://github.com/evanaronson)! - Add a role inspector to the debug panel that shows an element's color, text and spacing roles on hover and lets designers flag the role it should have.
+
+- [#1702](https://github.com/aragon/app/pull/1702) [`a3e0273`](https://github.com/aragon/app/commit/a3e02730f13f92bb38298a0c6c2e4d8565534e7f) Thanks [@milosh86](https://github.com/milosh86)! - Fix the min and max form error messages to state that the limit itself is allowed
+
+- [#1703](https://github.com/aragon/app/pull/1703) [`8458235`](https://github.com/aragon/app/commit/8458235533742f62924a2dc2f37c4417dfd76ac7) Thanks [@brickpop](https://github.com/brickpop)! - Fix native-token transfers that could be encoded as a token transfer to the recipient: a transfer holds the token, recipient and amount picked, and its call is built from them when the actions are published, executed, simulated or downloaded. An amount that is empty, too large or more precise than the token is refused, never sent rounded, and downloading and simulating check the actions first.
+
+- [#1722](https://github.com/aragon/app/pull/1722) [`4eb9021`](https://github.com/aragon/app/commit/4eb9021823602ad52840cf482b0c6e65aa0a043a) Thanks [@tyhonchik](https://github.com/tyhonchik)! - A vote's proposal is typed as the fields the votes endpoint returns, so a link built from a missing field no longer compiles.
+
 ## 1.49.0
 
 ### Minor Changes
