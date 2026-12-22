@@ -46,7 +46,7 @@ One dialog, `SafeTxStepperDialog`, mounted by every frame of the proposed page. 
 
 - [ ] List (S2): if the backend call after signing fails, the owner sees "Done" but the row can show the old approval count for a short while. The list should show the owner's own approval or new transaction at once, without waiting for the backend.
 - [ ] #12: entry point, not stepper. The stepper has an "Approve and execute" mode, but no button on the voting card opens it (S4).
-- [ ] #42, #51: the row still says "Executed", not "Failed" (S2).
+- [x] #42, #51: the row says "Failed" (S2).
 - [ ] #2: nothing offers to execute after creating on a one-approval Safe (S10).
 - [ ] #13, #37: a non-owner sees no Approve or Execute button at all, so the stepper never opens. The recommendations want the buttons kept (#13) and Execute for anyone (#37) (S4, S11).
 - [ ] The yellow panel text in each frame still describes today's dialogs.
