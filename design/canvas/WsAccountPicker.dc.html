@@ -96,8 +96,7 @@ body{margin:0}
 // nothing is listed); the Add accounts dialog shows it bare with no create button (the dialog footer has it).
 // valuationPending: the values of the Safes are still being read, so each Safe shows a skeleton bar where its TVL will stand
 // (workspaceSelectAccountDialogItem.tsx, isTvlPending). No prototype sets it: the sample values are there at once; FormStates shows it.
-// The wrapper is a flex box here so that the bar has a size. The app's wrapper is a plain inline span, in which the kit's bar (an inline
-// span itself) gets no width or height: there the bar is in the page and can not be seen.
+// The wrapper is a flex box here so that the bar has a size in the prototype.
 // Props: selected (picked ids), extra (kept accounts: created or added by address, listed first), inWorkspace (ids), framed, showCreate,
 //   onChange(ids), onCreated(account) for an account created or added by address: { id, name, networkName, network, short, avatar, role }.
 // Not built: the wallet scan's loading rows, the partial-scan alert and the lookup's loading / error states.

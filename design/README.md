@@ -190,8 +190,7 @@ on a canvas", says what to do when a canvas's copy falls behind.
   IPFS), an imported transfer whose token could not be read, and the bar a Safe shows in the account list while its
   value loads, on one reference frame. Each is a prop of the part the flows use (`ActionsEditor`, `WizardActions`,
   `WsAccountPicker`) that no flow sets: preparing never fails here, a file's transfer of an unknown token is imported
-  as a plain contract call, and the sample values are there at once. The loading bar is drawn as it is meant to
-  look; the app's own markup gives it no size. Built from source; no screenshot was compared.
+  as a plain contract call, and the sample values are there at once. Built from source; no screenshot was compared.
 - **Forwarded actions.** The nested dialog of the cross-chain "Forward message" action is not drawn: the action
   composer has no such action.
 - **First error on a failed submit** (`canvas/form-errors.js`): the wizards and the process dialogs scroll to the first
