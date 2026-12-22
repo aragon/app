@@ -38,7 +38,7 @@ import type {
 import { publishProposalDialogUtils } from '../../dialogs/publishProposalDialog/publishProposalDialogUtils';
 import { useProposalActionsField } from '../../hooks/useProposalActionsField';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
-import { ActionItemId } from '../actionComposer';
+import { ActionItemId, type IActionComposerAccount } from '../actionComposer';
 import {
     CreateProposalFormProvider,
     type IProposalActionData,
@@ -573,6 +573,12 @@ describe('<ProposalActionsEditList /> component, with a call that has a register
     const pickedGauge = '0x2222222222222222222222222222222222222222';
     const gaugeForm = /gaugeVoterActivateGaugeActionCreate.emptyCard.heading/;
 
+    // Offers no action of its own, so that the form can only come from the registry.
+    const gaugeAccount: IActionComposerAccount = {
+        network: daoService.Network.ETHEREUM_MAINNET,
+        actions: { items: [], groups: [], components: {} },
+    };
+
     const buildData = (gauge: Hex) =>
         encodeFunctionData({ abi: [activateGaugeAbi], args: [gauge] });
     const buildAction = (type: string, gauge?: Hex) => ({
@@ -625,8 +631,8 @@ describe('<ProposalActionsEditList /> component, with a call that has a register
 
             return (
                 <ProposalActionsEditList
+                    account={gaugeAccount}
                     actionsMerged={actionsMerged}
-                    customActionComponents={{}}
                     getArrayControls={getArrayControls}
                 />
             );

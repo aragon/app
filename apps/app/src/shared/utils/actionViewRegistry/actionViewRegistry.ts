@@ -112,21 +112,6 @@ export class ActionViewRegistry {
         return view?.componentCreate;
     };
 
-    /**
-     * Resolves the create component of an action for contexts without a DAO, by the function it calls: among the views
-     * flagged as `isDaoIndependent` only, as the others read the DAO of the action and crash without one.
-     */
-    getDaoIndependentCreateComponent = (
-        selector?: Hex,
-    ): ActionViewCreateComponent | undefined =>
-        this.views.find(
-            (view) =>
-                selector != null &&
-                view.isDaoIndependent &&
-                view.componentCreate != null &&
-                view.functionSelector === selector,
-        )?.componentCreate;
-
     getViewsByPermissionId = (permissionId: string): IActionViewDescriptor[] =>
         this.views.filter((view) => view.permissionId === permissionId);
 

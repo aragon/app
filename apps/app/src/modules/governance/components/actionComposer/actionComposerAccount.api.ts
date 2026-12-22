@@ -1,8 +1,6 @@
 import type { ProposalActionComponent } from '@aragon/gov-ui-kit';
-import type { Hex } from 'viem';
 import type { Network } from '@/shared/api/daoService';
 import type { IAutocompleteInputGroup } from '@/shared/components/forms/autocompleteInput';
-import type { ActionViewCreateComponent } from '@/shared/utils/actionViewRegistry';
 import type { IProposalAction } from '../../api/governanceService';
 import type { IProposalActionData } from '../createProposalForm';
 import type { IActionComposerInputItem } from './actionComposerInput';
@@ -54,11 +52,4 @@ export interface IActionComposerAccount {
      * Every action is left to the decoded view when omitted.
      */
     normalizeDecodedActions?: (actions: IProposalAction[]) => IProposalAction[];
-    /**
-     * Resolves the form of an action that `actions.components` has none for, by the function it calls. Only the
-     * registered forms that need no DAO are used when omitted.
-     */
-    resolveCreateComponent?: (
-        selector?: Hex,
-    ) => ActionViewCreateComponent | undefined;
 }

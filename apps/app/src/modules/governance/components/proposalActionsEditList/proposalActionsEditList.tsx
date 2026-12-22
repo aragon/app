@@ -49,10 +49,6 @@ export const ProposalActionsEditList: React.FC<
     const { id: chainId } = networkDefinitions[account.network];
     const customActionComponents: IActionComposerAccountActions['components'] =
         { ...coreCustomActionComponents, ...account.actions.components };
-    // With no resolver the account has no DAO, and a form reading one would crash.
-    const resolveCreateComponent =
-        account.resolveCreateComponent ??
-        actionViewRegistry.getDaoIndependentCreateComponent;
 
     const expandedActions = actionsMerged
         .map((action) => action.fieldId)
@@ -82,7 +78,10 @@ export const ProposalActionsEditList: React.FC<
                             arrayControls={getArrayControls(index)}
                             CustomComponent={
                                 customActionComponents[action.type] ??
-                                resolveCreateComponent(functionSelector)
+                                actionViewRegistry.getCreateComponent(
+                                    action.type,
+                                    functionSelector,
+                                )
                             }
                             chainId={chainId}
                             editMode={true}

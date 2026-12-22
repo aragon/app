@@ -422,12 +422,12 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(screen.getByText('gated action form')).toBeInTheDocument();
         });
 
-        it('edits an imported action with its registered form, even one needing the DAO', async () => {
+        it('edits an imported action whose form prepares the calldata in its decoded view', async () => {
             const { container } = renderDao();
             await importAction(container, activateGauge);
 
             expect(formActions[0].daoId).toEqual(daoId);
-            expect(screen.getByText(gaugeForm)).toBeInTheDocument();
+            await expectDecodedGaugeAction();
         });
 
         describe('with authorized actions', () => {

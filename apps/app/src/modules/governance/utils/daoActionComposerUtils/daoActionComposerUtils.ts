@@ -1,7 +1,6 @@
 import { IconType } from '@aragon/gov-ui-kit';
 import type { IDao, IDaoPermission } from '@/shared/api/daoService';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
-import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { ProposalActionType } from '../../api/governanceService';
 import {
@@ -92,8 +91,6 @@ class DaoActionComposerUtils {
                     actions,
                     dao,
                 ),
-            resolveCreateComponent: (selector) =>
-                actionViewRegistry.getViewBySelector(selector)?.componentCreate,
         };
     };
 
