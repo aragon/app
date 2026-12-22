@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "536380804bfcb507d1e4d37d7d1b5ddacae5c221ce1cf47d3fa007dd9d881248",
+            "sha256": "81da499bcad17a724c5db8f22c734569e339883adefe5e37e0bf0cae95769085",
             "totalRecords": 459,
             "entryCount": 157,
             "uiEntryCount": 150,
@@ -282,7 +282,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:284",
+                "source": "kit:src/core/components/addressOutput/addressOutput.tsx:286",
                 "stories": [
                     "kit:src/core/components/addressOutput/addressOutput.stories.tsx:1"
                 ]
@@ -4049,7 +4049,7 @@
                 "'looks-like-ens'",
                 "'confusing-word'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:73"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:78"
         },
         {
             "name": "AddressNameSource",
@@ -4081,7 +4081,7 @@
                 "'address-like-name'",
                 "'same-name-as-yours'"
             ],
-            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:63"
+            "source": "kit:src/core/components/addressResolution/addressLabelUtils.ts:68"
         },
         {
             "name": "AlertVariant",

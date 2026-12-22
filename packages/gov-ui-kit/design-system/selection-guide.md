@@ -155,7 +155,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:284`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:286`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressPair

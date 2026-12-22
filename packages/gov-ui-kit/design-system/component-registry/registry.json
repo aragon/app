@@ -6,10 +6,12 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "5884fad22c4701f30973134b2aa363ce59fa78b5",
+            "commit": "9e31cfa229d079fe2ba67b87343ccc07a991b489",
             "dirty": [
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.test.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.tsx"
+                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
+                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutputResolution.test.tsx",
+                "packages/gov-ui-kit/src/core/components/addressResolution/addressLabelUtils.ts",
+                "packages/gov-ui-kit/src/core/components/addressResolution/addressResolutionStore.ts"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -884,8 +886,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 146,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 151,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -1296,7 +1298,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
                 "line": 33,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -1347,8 +1349,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 73,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 78,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -1410,8 +1412,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 84,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 89,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -1463,7 +1465,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
                 "line": 19,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -1574,15 +1576,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressOutput/addressOutput.tsx",
-                "line": 284,
-                "sha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                "line": 286,
+                "sha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutput.tsx",
                     "line": 26,
-                    "sha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                    "sha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
                 }
             ],
             "stories": [
@@ -1604,7 +1606,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "921957873b9ab157ded077b44d8cd5226052d131d3b4fb26406c382d4410cc5a"
+                    "sha256": "a430fd7e671945364781e3aea6d979c1bccd09c86fca49866dafc74ee483276b"
                 },
                 {
                     "repository": "kit",
@@ -1699,35 +1701,35 @@
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                        "actualSha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                        "actualSha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                        "actualSha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                        "actualSha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/addressOutput/addressOutput.tsx",
                         "status": "changed",
                         "expectedSha256": "465e6640095bb707e3cd6d5a8b160598dcf65966df9226e61f168e58227d313e",
-                        "actualSha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                        "actualSha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
                     },
                     {
                         "repository": "kit",
@@ -1963,7 +1965,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressResolutionStore.ts",
                 "line": 16,
-                "sha256": "979e11e38bec0bd07f296f3bc60288f6b017573ec16c64701d802af2b03d8249"
+                "sha256": "04f32fca1c7d22475c0795a90ce859c9c9e329711d3052caa186d448bc98dfab"
             },
             "props": [],
             "stories": [],
@@ -2008,7 +2010,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
                 "line": 13,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -2225,8 +2227,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 63,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 68,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -4357,7 +4359,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
                 "line": 46,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -5405,8 +5407,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 254,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 259,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -11556,7 +11558,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
                 "line": 48,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -11771,7 +11773,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
                 "line": 25,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -11868,7 +11870,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressOutput/addressOutput.tsx",
                 "line": 26,
-                "sha256": "d7f701b88c45e5b7f291af277d7148337a55f1db28d181c3b439abc7525519ae"
+                "sha256": "5b71e89b678f5e1964e1975906996795121e1592d7bd60871d347cfbc8c03c6a"
             },
             "props": [],
             "stories": [
@@ -11890,7 +11892,7 @@
                     "repository": "kit",
                     "path": "src/core/components/addressOutput/addressOutputResolution.test.tsx",
                     "line": 1,
-                    "sha256": "921957873b9ab157ded077b44d8cd5226052d131d3b4fb26406c382d4410cc5a"
+                    "sha256": "a430fd7e671945364781e3aea6d979c1bccd09c86fca49866dafc74ee483276b"
                 },
                 {
                     "repository": "kit",
@@ -21750,8 +21752,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressResolutionStore.ts",
-                "line": 33,
-                "sha256": "979e11e38bec0bd07f296f3bc60288f6b017573ec16c64701d802af2b03d8249"
+                "line": 37,
+                "sha256": "04f32fca1c7d22475c0795a90ce859c9c9e329711d3052caa186d448bc98dfab"
             },
             "props": [],
             "stories": [],
@@ -21796,7 +21798,7 @@
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressResolutionStore.ts",
                 "line": 18,
-                "sha256": "979e11e38bec0bd07f296f3bc60288f6b017573ec16c64701d802af2b03d8249"
+                "sha256": "04f32fca1c7d22475c0795a90ce859c9c9e329711d3052caa186d448bc98dfab"
             },
             "props": [],
             "stories": [],
@@ -25318,8 +25320,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 363,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 368,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -29687,8 +29689,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 132,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 137,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],
@@ -34659,8 +34661,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/core/components/addressResolution/addressLabelUtils.ts",
-                "line": 326,
-                "sha256": "16f105cd16f149461226ddba20f4be1a6bf0358e23a69ea93bf69b0caee42fba"
+                "line": 331,
+                "sha256": "3a95dc989fa1c6fd001d92634d59bbc99326f24a61632ee914657a51d5279ae5"
             },
             "props": [],
             "stories": [],

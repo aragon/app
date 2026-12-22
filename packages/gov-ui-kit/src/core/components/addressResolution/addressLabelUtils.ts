@@ -50,6 +50,11 @@ export interface IAddressEntry {
      * Name of the address. An entry without a label is ignored.
      */
     label: string;
+    /**
+     * The name in full, when `label` is a shorter form of it: an Aragon profile name shows inline as `alice` and in the
+     * popover as `alice.aragon.eth`. Used only when it passes the checks too.
+     */
+    fullLabel?: string;
     source: AddressSource;
     /**
      * Name of the workspace, only for the `other-workspace` source. Untrusted text.
