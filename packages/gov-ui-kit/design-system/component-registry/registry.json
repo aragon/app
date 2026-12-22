@@ -6,46 +6,10 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "9e1b0856481bfdc91db882bb28d6ef20a43bf03c",
+            "commit": "608faf7a7e8887f4d5d75a322cc5b9a08e6869b3",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/accordion/accordionContainer/accordionContainer.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/accordion/accordionItem/accordionItem.tsx",
-                "packages/gov-ui-kit/src/core/components/addressResolution/addressPickerProvider.tsx",
-                "packages/gov-ui-kit/src/core/components/addressResolution/index.ts",
-                "packages/gov-ui-kit/src/core/components/addressResolution/useResolveAddressText.ts",
-                "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.test.tsx",
-                "packages/gov-ui-kit/src/core/components/alerts/alertCard/alertCard.tsx",
-                "packages/gov-ui-kit/src/core/components/alerts/alertInline/alertInline.test.tsx",
-                "packages/gov-ui-kit/src/core/components/alerts/alertInline/alertInline.tsx",
-                "packages/gov-ui-kit/src/core/components/cards/card/card.tsx",
-                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItem.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/definitionList/definitionListItem/definitionListItemContent.tsx",
-                "packages/gov-ui-kit/src/core/components/index.ts",
-                "packages/gov-ui-kit/src/core/components/listbox/index.ts",
-                "packages/gov-ui-kit/src/core/components/listbox/listbox.stories.tsx",
-                "packages/gov-ui-kit/src/core/components/listbox/listboxFooter.tsx",
-                "packages/gov-ui-kit/src/core/components/listbox/listboxMenu.test.tsx",
-                "packages/gov-ui-kit/src/core/components/listbox/listboxMenu.tsx",
-                "packages/gov-ui-kit/src/core/components/listbox/useListbox.test.tsx",
-                "packages/gov-ui-kit/src/core/components/listbox/useListbox.ts",
-                "packages/gov-ui-kit/src/modules/assets/copy/modulesCopy.ts",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.stories.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.test.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInput.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressInputPicker.tsx",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressPickerUtils.test.ts",
-                "packages/gov-ui-kit/src/modules/components/addressInput/addressPickerUtils.ts",
-                "packages/gov-ui-kit/src/modules/components/addressInput/useAddressInputPicker.ts",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoder.api.ts",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoderTextField/proposalActionsDecoderTextField.test.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoderTextField/proposalActionsDecoderTextField.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoderTextField/proposalActionsDecoderTextFieldWatch.test.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsDecoder/proposalActionsDecoderTextField/proposalActionsDecoderTextFieldWatch.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.api.ts",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.test.tsx",
-                "packages/gov-ui-kit/src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx",
-                "packages/gov-ui-kit/src/theme/tokens/focusRing.css"
+                "packages/gov-ui-kit/src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
+                "packages/gov-ui-kit/src/modules/components/member/memberAvatar/memberAvatar.tsx"
             ],
             "sourceVersion": "4.1.0",
             "entrypoints": {
@@ -18408,7 +18372,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                 "line": 12,
-                "sha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
             },
             "props": [],
             "stories": [
@@ -18424,7 +18388,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "dcfd497d14f75389c655e34fdefffcc07054e4338826f65ad64f70b4abee2c3d"
+                    "sha256": "cb3d87a74a004046ccebf638377bdafe3d4148ea0281c5c61f421d9b0c42dcc8"
                 }
             ],
             "docs": [],
@@ -24683,15 +24647,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                "line": 38,
-                "sha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                "line": 48,
+                "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                     "line": 12,
-                    "sha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                    "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                 }
             ],
             "stories": [
@@ -24707,7 +24671,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "dcfd497d14f75389c655e34fdefffcc07054e4338826f65ad64f70b4abee2c3d"
+                    "sha256": "cb3d87a74a004046ccebf638377bdafe3d4148ea0281c5c61f421d9b0c42dcc8"
                 }
             ],
             "docs": [],
@@ -24721,7 +24685,7 @@
                     "Displaying a member/wallet identity image"
                 ],
                 "constraints": [
-                    "avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet).",
+                    "avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet). A name ENS normalization rejects is ignored: the blockies identicon of the address shows.",
                     "Review question (maintainer discussion): Does rendering a supplied avatar justify invoking the ENS hooks even when their queries are disabled? Review provider requirements, the mainnet metadata URL and browser-only fallback against the goal of easy reusable identity presentation; preserve an easy automatic-resolution path."
                 ],
                 "related": [
@@ -24747,20 +24711,20 @@
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 35,
-                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
+                        "line": 48,
+                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 11,
-                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
+                        "line": 12,
+                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 15,
-                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
+                        "line": 18,
+                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     },
                     {
                         "repository": "kit",
@@ -24771,31 +24735,31 @@
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 41,
-                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
+                        "line": 60,
+                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     }
                 ],
                 "evidenceStatus": [
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "changed",
-                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                        "status": "current",
+                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
+                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "changed",
-                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                        "status": "current",
+                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
+                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "changed",
-                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                        "status": "current",
+                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
+                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     },
                     {
                         "repository": "kit",
@@ -24807,9 +24771,9 @@
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "changed",
-                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
-                        "actualSha256": "f87a71a05b5a8acde3996e23eb3a63dc2cc94e0c55d742dab62d20937cc2a3e8"
+                        "status": "current",
+                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
+                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
                     }
                 ],
                 "review": {
@@ -24817,7 +24781,7 @@
                     "by": null,
                     "at": null
                 },
-                "stale": true,
+                "stale": false,
                 "keyProps": [
                     {
                         "name": "address/ensName",

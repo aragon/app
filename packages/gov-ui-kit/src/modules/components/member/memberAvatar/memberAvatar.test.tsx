@@ -127,6 +127,22 @@ describe('<MemberAvatar /> component', () => {
         expect(screen.getByRole('img')).toHaveAttribute('src', blockiesUrl);
     });
 
+    it.each([
+        { type: 'reverse name of the address', name: 'bad…name.eth', ensName: undefined },
+        { type: 'ensName prop', name: null, ensName: 'foo_bar.eth' },
+    ])('falls back to the blockies image when the $type cannot be normalized', ({ name, ensName }) => {
+        const blockiesUrl = 'blockies-src-test';
+        blockiesCreateMock.mockReturnValue({ toDataURL: () => blockiesUrl } as HTMLCanvasElement);
+        useEnsNameMock.mockReturnValue({ data: name, isLoading: false } as wagmi.UseEnsNameReturnType);
+        const address = '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7';
+        render(createTestComponent({ address, ensName }));
+
+        expect(useEnsAvatarMock).toHaveBeenCalledWith(
+            expect.objectContaining({ name: undefined, query: { enabled: false } }),
+        );
+        expect(screen.getByRole('img')).toHaveAttribute('src', blockiesUrl);
+    });
+
     it('does not create a blockies image on server environment', () => {
         const address = '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7';
         isServerMock.mockReturnValue(true);

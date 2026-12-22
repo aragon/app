@@ -1231,11 +1231,11 @@ Avatar for a member/address that resolves the ENS avatar via web3.
 
 **Constraints**
 
-- avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet).
+- avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet). A name ENS normalization rejects is ignored: the blockies identicon of the address shows.
 
 **References**
 
-- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:38`
+- `kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:48`
 - `kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1`
 
 ### MemberDataListItem.Skeleton
