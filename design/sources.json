@@ -1087,6 +1087,37 @@
                 "packages/gov-ui-kit/src/modules/components/addressInput/**",
                 "apps/app/src/modules/addressBook/**"
             ]
+        },
+        "DaoTransactionDialog": {
+            "sources": [
+                "apps/app/src/modules/finance/dialogs/transactionDetailDialog/**",
+                "apps/app/src/modules/finance/components/transactionExecution*/**"
+            ]
+        },
+        "PermissionsGraph": {
+            "sources": [
+                "apps/app/src/modules/settings/components/permissionsGraph/**"
+            ]
+        },
+        "DaoSettingsDialogs": {
+            "sources": [
+                "apps/app/src/modules/createDao/dialogs/createProcessDetailsDialog/**",
+                "apps/app/src/shared/components/wizardDetailsDialog/**",
+                "apps/app/src/modules/settings/dialogs/updateDaoContractsListDialog/**",
+                "apps/app/src/modules/settings/dialogs/prepareDaoContractsUpdateDialog/**",
+                "apps/app/src/modules/settings/dialogs/uninstallPluginAlertDialog/**",
+                "apps/app/src/modules/settings/dialogs/governanceProcessRequiredDialog/**",
+                "apps/app/src/modules/settings/dialogs/preparePluginUninstallationDialog/**"
+            ]
+        },
+        "WorkspaceStates": {
+            "sources": [
+                "apps/app/src/modules/workspace/components/workspaceGate/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountStateCard/**",
+                "apps/app/src/modules/workspace/components/workspaceExternalAccountBanner/**",
+                "apps/app/src/shared/components/banner/**",
+                "apps/app/src/shared/components/errorFeedback/**"
+            ]
         }
     }
 }

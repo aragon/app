@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DAO settings dialogs</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<sc-if value="{{is.intro}}" hint-placeholder-val="{{no}}">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" size="lg" hidden-title="Create governance process" hidden-description="What the wizard asks">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" no-inset="{{yes}}">
+    <div class="wizd">
+      <div class="wizd__head">
+        <h3 class="wizd__title">Create governance process</h3>
+        <p class="wizd__text">Governance should suit your DAO's needs. Whether it's for asset management, protocol upgrades, or team coordination, you can propose adding a new governance process at any time.</p>
+        <x-import component-from-global-scope="GovUiKit.Link" href="https://app.aragon.org/help" is-external="{{yes}}">Learn more</x-import>
+      </div>
+      <div>
+        <div class="wizd__step">
+          <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="LABELS" class-name="wizd__art"></x-import>
+          <p class="wizd__step-label">Describe new proposal type</p>
+          <p class="wizd__text">Step 1</p>
+        </div>
+        <div class="wizd__step">
+          <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="USERS" class-name="wizd__art"></x-import>
+          <p class="wizd__step-label">Design the governance process</p>
+          <p class="wizd__text">Step 2</p>
+        </div>
+        <div class="wizd__step">
+          <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="SETTINGS" class-name="wizd__art"></x-import>
+          <p class="wizd__step-label">Set proposal creation rules</p>
+          <p class="wizd__text">Step 3</p>
+        </div>
+        <div class="wizd__step">
+          <x-import component-from-global-scope="GovUiKit.IllustrationObject" object="SMART_CONTRACT" class-name="wizd__art"></x-import>
+          <p class="wizd__step-label">Set permissions</p>
+          <p class="wizd__text">Step 4</p>
+        </div>
+      </div>
+      <div class="wizd__actions">
+        <x-import component-from-global-scope="GovUiKit.Button" href="{{startHref}}" on-click="{{start}}">Get started</x-import>
+        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" on-click="{{close}}">Cancel</x-import>
+      </div>
+    </div>
+  </x-import>
+</x-import>
+</sc-if>
+<sc-if value="{{is.updates}}" hint-placeholder-val="{{no}}">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" size="lg" hidden-title="Review contracts to upgrade" hidden-description="New versions of the following contracts have been released by the Aragon team. To perform an upgrade, you will have to create a proposal and execute it.">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Review contracts to upgrade" description="New versions of the following contracts have been released by the Aragon team. To perform an upgrade, you will have to create a proposal and execute it." on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="upg-list">
+      <sc-for list="{{updates}}" as="u" hint-placeholder-count="2">
+        <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="upg-card">
+          <div class="upg-card__text">
+            <div class="upg-card__row"><p class="upg-card__name">{{u.name}}</p><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{u.address}}" class-name="text-surface-secondary"></x-import></div>
+            <p class="upg-card__version">Update {{u.from}} → {{u.to}}</p>
+          </div>
+          <x-import component-from-global-scope="GovUiKit.Link" href="{{u.notes}}" is-external="{{yes}}">Release notes</x-import>
+        </x-import>
+      </sc-for>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{propose}}" secondary-action="{{cancel}}"></x-import>
+</x-import>
+</sc-if>
+<sc-if value="{{is.required}}" hint-placeholder-val="{{no}}">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" size="lg" hidden-title="Uninstall process" hidden-description="Create a governance process to uninstall a plugin">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Uninstall process" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="flex flex-col items-center gap-group">
+    <x-import component-from-global-scope="GovUiKit.EmptyState" heading="No valid governance process found" description="To uninstall a process, you must first create at least one governance process that can execute any actions on behalf of the DAO." object-illustration="{{usersArt}}" primary-button="{{createProcess}}"></x-import>
+  </x-import>
+</x-import>
+</sc-if>
+<sc-if value="{{is.confirm}}" hint-placeholder-val="{{no}}">
+<x-import component-from-global-scope="GovUiKit.DialogAlert.Root" open="{{yes}}" variant="critical" size="lg" on-open-auto-focus="{{noFocus}}" on-escape-key-down="{{close}}" container-class-name="dlg-container--static">
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Header" title="{{confirmTitle}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Content">
+    <div class="wizd__text flex flex-col gap-y-group pb-group">
+      <p>You have to create and pass a proposal in another governance process to uninstall this process.</p>
+      <p>Once uninstalled, this process will no longer be able to govern the DAO. This should only be done when you are certain it is not needed and have the other processes needed by the DAO.</p>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Footer" action-button="{{selectAction}}" cancel-button="{{cancel}}"></x-import>
+</x-import>
+</sc-if>
+<sc-if value="{{is.select}}" hint-placeholder-val="{{no}}">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{yes}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" on-interact-outside="{{outside}}" container-class-name="dlg-container--static" size="lg" hidden-title="Select process" hidden-description="Select the governance process to use for creating the proposal.">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Select process" description="Select the governance process to use for creating the proposal." on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="wsy-pick-list">
+      <sc-for list="{{others}}" as="p" hint-placeholder-count="1">
+        <x-import component-from-global-scope="GovUiKit.DataList.Item" class-name="{{p.cls}}" on-click="{{p.pick}}">
+          <div class="process-item">
+            <div class="process-item__title">
+              <p class="process-item__name">{{p.name}}</p>
+              <p class="process-item__key">{{p.key}}</p>
+            </div>
+            <p class="process-item__description">{{p.description}}</p>
+          </div>
+        </x-import>
+      </sc-for>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{pickPrimary}}" secondary-action="{{cancel}}"></x-import>
+</x-import>
+</sc-if>
+<sc-if value="{{is.tx}}" hint-placeholder-val="{{no}}">
+<dc-import name="TxFlowDialog" open="{{yes}}" title="{{tx.title}}" description="{{tx.description}}" steps="{{tx.steps}}" submit-label="{{tx.submit}}" info="{{tx.info}}" summary="{{tx.summary}}" auto-continue="{{tx.auto}}" success-label="View proposal" on-close="{{close}}" on-success="{{tx.done}}" hint-size="0px,0px"></dc-import>
+</sc-if>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"flow":{"editor":"enum","options":["","process","upgrade","uninstall","uninstall-other"],"default":"process"},"account":{"editor":"enum","options":["meridian","atlas","northstar"],"default":"meridian"},"wallet":{"editor":"enum","options":["","connected"],"default":""},"onConnect":{"editor":null},"onClose":{"editor":null},"onNav":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// The dialogs behind the buttons of the DAO settings and process pages. PART of the three *DaoSettings and *DaoProcess pages; it draws
+// nothing while `flow` is empty. Sources (apps/app): modules/createDao/dialogs/createProcessDetailsDialog + shared wizardDetailsDialog,
+// modules/settings/dialogs/{updateDaoContractsListDialog,prepareDaoContractsUpdateDialog,uninstallPluginAlertDialog,
+// governanceProcessRequiredDialog,preparePluginUninstallationDialog}.
+// Props: flow, account, wallet, onConnect(), onClose(), onNav(target). Flows:
+//   process          "+ Process": what the wizard asks, then CreateProcessFlow.dc.html.
+//   upgrade          "Upgrade contracts": the list of updates, then the two transactions.
+//   uninstall        "Uninstall process" on a DAO with one process, as every mock DAO has: another process is needed first.
+//   uninstall-other  the same button on a DAO with a second process that can execute anything: confirm, select it, two transactions.
+//                    Only WorkspaceStates.dc.html shows it.
+// Without a wallet, the step that creates a proposal asks to connect one, as the app's guard does.
+const OSX = 'https://github.com/aragon/osx/releases/tag/v1.4.0', TV = 'https://github.com/aragon/token-voting-plugin/releases/tag/v1.5';
+const UPDATES = {
+  meridian: [
+    { name: 'Operating system', address: '0xc8c322384903ee8f11f511b71d0504237886bcde', from: 'Aragon OSx v1.3', to: 'Aragon OSx v1.4', notes: OSX },
+    { name: 'Meridian Token Voting', address: '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', from: 'Token Voting v1.3', to: 'Token Voting v1.5', notes: TV }
+  ],
+  northstar: [{ name: 'NSP Token Holders', address: '0x65bcf0e7d2a74d45fe702135d19f954d59658f36', from: 'Token Voting v1.3', to: 'Token Voting v1.5', notes: TV }]
+};
+const PROCESS = { meridian: ['Meridian Token Voting', 'MGP'], atlas: ['Grants Council Multisig', 'AGC'], northstar: ['Northstar Staged Governance', 'NSP'] };
+// Only for uninstall-other: the second process of the sample DAO.
+const OTHER = { id: 'mcm', name: 'Meridian Council', key: 'mcm', description: 'Seven elected council members act on routine upkeep. Four approvals are required to execute.' };
+const FIRST = { process: 'intro', upgrade: 'updates', uninstall: 'required', 'uninstall-other': 'confirm' };
+class Component extends DCLogic {
+  state = { step: '', picked: '' };
+  componentDidUpdate(prev) { if (prev.flow !== this.props.flow) this.setState({ step: '', picked: '' }); }
+  close = () => { this.setState({ step: '', picked: '' }); if (typeof this.props.onClose === 'function') this.props.onClose(); };
+  // Runs the step with a wallet; without one it asks to connect and the dialog stays.
+  guard = (go) => { if (this.props.wallet === 'connected') go(); else if (typeof this.props.onConnect === 'function') this.props.onConnect(); };
+  to = (step) => () => this.setState({ step });
+  done = () => { this.close(); if (typeof this.props.onNav === 'function') this.props.onNav('proposals'); };
+  transaction(step) {
+    const [name, key] = PROCESS[this.props.account] || PROCESS.meridian, second = step === 'tx2', upgrade = this.props.flow === 'upgrade';
+    const label = name + ' (' + key + ')', other = OTHER.name + ' (' + OTHER.key.toUpperCase() + ')';
+    const info = (title) => ({ title, current: second ? 2 : 1, total: 2 });
+    const base = { steps: second ? ['Pin data on IPFS'] : [], auto: !second, done: second ? this.done : this.to('tx2') };
+    if (upgrade) return {
+      ...base, title: 'Publish contract upgrades', description: 'To publish the contract upgrades, confirm the two onchain transactions in your wallet.',
+      submit: second ? 'Propose contract upgrades' : 'Prepare installation', info: info(second ? 'Propose contract upgrades' : 'Prepare installation'),
+      summary: second ? { type: 'proposal', title: 'Aragon contract upgrade', summary: 'This proposal is for a smart contract upgrade. The title, summary, and description text are automatically generated by Aragon.' } : undefined
+    };
+    return {
+      ...base, title: second ? 'Publish process uninstallation' : 'Uninstall process', description: 'To uninstall your governance process, confirm the two onchain transactions in your wallet.',
+      submit: second ? 'Propose uninstall' : 'Prepare uninstall', info: info(second ? 'Propose uninstallation' : 'Prepare uninstallation'),
+      summary: second ? { type: 'proposal', title: 'Uninstall ' + label + ' process', summary: 'If approved, this proposal will uninstall the ' + label + " plugin. It will revoke the plugin's permission to execute actions on the DAO's behalf. Vote in favor only if you're confident this change is safe for the DAO. The current " + other + ' process will not be affected.' } : undefined
+    };
+  }
+  renderVals() {
+    const p = this.props, s = this.state, connected = p.wallet === 'connected', step = p.flow ? s.step || FIRST[p.flow] || '' : '';
+    const is = {}; ['intro', 'updates', 'required', 'confirm', 'select'].forEach((k) => { is[k] = step === k; });
+    is.tx = step === 'tx1' || step === 'tx2';
+    const [name, key] = PROCESS[p.account] || PROCESS.meridian, wizard = 'CreateProcessFlow.dc.html';
+    const connect = () => this.guard(() => {});
+    return {
+      yes: true, no: false, is, close: this.close, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); },
+      // The wallet window opens on top of these dialogs and is not a kit dialog: using it must not close them.
+      outside: (e) => { if (document.querySelector('.wc-scrim')) e.preventDefault(); },
+      startHref: connected ? wizard : undefined, start: connected ? undefined : connect,
+      updates: UPDATES[p.account] || UPDATES.meridian,
+      propose: { label: 'Propose', onClick: () => this.guard(this.to('tx1')) }, cancel: { label: 'Cancel', onClick: this.close },
+      usersArt: { object: 'USERS' }, createProcess: { label: 'Create governance process', ...(connected ? { href: wizard } : { onClick: connect }) },
+      confirmTitle: 'Uninstall ' + name + ' (' + key + ') process', selectAction: { label: 'Select process', onClick: this.to('select') },
+      others: [{ ...OTHER, cls: 'wsy-pick wsy-pick--process' + (s.picked ? ' wsy-pick--active' : ''), pick: () => this.setState({ picked: OTHER.id }) }],
+      pickPrimary: { label: 'Create proposal', disabled: !s.picked, onClick: () => this.guard(this.to('tx1')) },
+      tx: is.tx ? this.transaction(step) : {}
+    };
+  }
+}
+</script>
+</body>
+</html>

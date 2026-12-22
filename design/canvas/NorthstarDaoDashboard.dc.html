@@ -90,8 +90,8 @@ body{margin:0}
                 <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{body}}" on-change="{{setBody}}">
                     <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="NSP Token Holders"></x-import>
                     <x-import component-from-global-scope="GovUiKit.Toggle" value="ms" label="Core Team"></x-import>
-                    <x-import component-from-global-scope="GovUiKit.Toggle" value="c" label="Safe 0x515f…02e2"></x-import>
-                    <x-import component-from-global-scope="GovUiKit.Toggle" value="g" label="Safe 0xf361…465e"></x-import>
+                    <x-import component-from-global-scope="GovUiKit.Toggle" value="c" label="{{safeC}}"></x-import>
+                    <x-import component-from-global-scope="GovUiKit.Toggle" value="g" label="{{safeG}}"></x-import>
                 </x-import>
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Members" items-count="{{memberCount}}" page-size="{{memberCount}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container" layout-class-name="grid grid-cols-1 lg:grid-cols-2">
@@ -171,7 +171,11 @@ class Component extends DCLogic {
   };
   state = { body: 'tv', deposit: false };
   setBody = (v) => { if (typeof v === 'string' && v) this.setState({ body: v }); };
+  // A Safe body takes the name saved for it in the address book, as the app does; without one, "Safe" and its short address.
+  componentDidMount() { this.offNames = AddressBook.subscribe(() => this.setState({ names: Date.now() })); }
+  componentWillUnmount() { if (this.offNames) this.offNames(); }
   renderVals() {
+    const safeC = AddressBook.accountName('0x515fec2e8f6553948b1d57c14c1243a1405c02e2', 1, 'Safe 0x515f…02e2'), safeG = AddressBook.accountName('0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e', 1, 'Safe 0xf361…465e');
     const hour = 3600000;
     const day = 24 * hour;
     const now = Date.now();
@@ -195,6 +199,7 @@ class Component extends DCLogic {
     const showYou = connected && list.some((x) => x.address === NADIA);
     const shown = list.filter((x) => !(showYou && x.address === NADIA));
     return {
+      safeC, safeG,
       // empty states (from the Alex feedback pass): kit small variant, action-first help, the create action in the secondary slot; with content the action sits in the section header
       emptyProposals: { heading: 'No proposals found', description: 'Create a proposal to put a decision to a vote.', objectIllustration: { object: 'MAGNIFYING_GLASS' }, isStacked: false, secondaryButton: { label: 'Proposal', iconLeft: 'PLUS', href: 'CreateProposalFlow.dc.html' } },
       emptyAssets: { heading: 'No assets found', description: 'Send tokens to the account’s address to fund it.', objectIllustration: { object: 'WALLET' }, isStacked: false, secondaryButton: { label: 'Deposit', iconLeft: 'DEPOSIT', onClick: () => this.setState({ deposit: true }) } },

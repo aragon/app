@@ -51,12 +51,12 @@ body{margin:0}
 <sc-if value="{{contractDialog}}" hint-placeholder-val="{{no}}">
   <dc-import name="SafeTransactionFlowContractDialog" initial-value="{{contractQuery}}" on-close="{{closeContract}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
 </sc-if>
-<a id="cpr-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View settings</a>
+<a id="cpr-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View proposal</a>
 <sc-if value="{{tx1Open}}" hint-placeholder-val="{{no}}">
-<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="Step 1 of 2: prepare the installation of your governance process. Confirm the onchain transaction in your wallet." steps="{{txSteps}}" submit-label="Prepare installation" success-label="Continue" on-close="{{closeTx}}" on-success="{{tx1Done}}" hint-size="0px,0px"></dc-import>
+<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="To publish your governance process, confirm the two onchain transactions in your wallet." info="{{txInfo1}}" auto-continue="{{yes}}" steps="{{txSteps}}" submit-label="Prepare installation" on-close="{{closeTx}}" on-success="{{tx1Done}}" hint-size="0px,0px"></dc-import>
 </sc-if>
 <sc-if value="{{tx2Open}}" hint-placeholder-val="{{no}}">
-<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="Step 2 of 2: create the proposal that installs your governance process. Confirm the onchain transaction in your wallet." steps="{{txSteps2}}" summary="{{txSummary}}" submit-label="Propose process" success-label="View settings" on-close="{{closeTx}}" on-success="{{tx2Done}}" hint-size="0px,0px"></dc-import>
+<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="To publish your governance process, confirm the two onchain transactions in your wallet." info="{{txInfo2}}" steps="{{txSteps2}}" summary="{{txSummary}}" submit-label="Propose process" success-label="View proposal" on-close="{{closeTx}}" on-success="{{tx2Done}}" hint-size="0px,0px"></dc-import>
 </sc-if>
 <dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
@@ -509,7 +509,7 @@ class Component extends DCLogic {
       bodyDialogVm: this.bodyDialogVm(), stageDialogVm: this.stageDialogVm(),
       tx1Open: !!s.tx1, tx2Open: !!s.tx2, txSteps,
       txSummary: { type: 'proposal', title: 'Create ' + processName + ' process', summary: 'Install the ' + processName + ' governance process and grant it permission to execute on behalf of the DAO.' },
-      closeTx: () => this.setState({ tx1: false, tx2: false }), tx1Done: () => this.setState({ tx1: false, tx2: true }), tx2Done: () => { this.setState({ tx2: false }); const a = document.getElementById('cpr-dao-link'); if (a) a.click(); }, txSteps2: [] };
+      closeTx: () => this.setState({ tx1: false, tx2: false }), tx1Done: () => this.setState({ tx1: false, tx2: true }), tx2Done: () => { this.setState({ tx2: false }); const a = document.getElementById('cpr-dao-link'); if (a) a.click(); }, txSteps2: ['Pin data on IPFS'], txInfo1: { title: 'Prepare installation', current: 1, total: 2 }, txInfo2: { title: 'Propose process', current: 2, total: 2 } };
   }
 }
 </script>

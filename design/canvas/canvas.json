@@ -102,6 +102,16 @@
       "expand": "fill",
       "is_interactive": true
     },
+    "WorkspaceStates.dc.html": {
+      "x": 6080,
+      "y": 3100,
+      "w": 1440,
+      "h": 900,
+      "title": "Workspace and settings: states the samples never reach",
+      "page": "prototypes",
+      "expand": "fill",
+      "is_interactive": true
+    },
     "CreateDaoFlow.dc.html": {
       "x": 0,
       "y": 4500,
@@ -200,8 +210,16 @@
       "title": "Footer",
       "page": "parts"
     },
-    "TransactionStatus.dc.html": {
+    "PermissionsGraph.dc.html": {
       "x": 5310,
+      "y": 300,
+      "w": 1100,
+      "h": 640,
+      "title": "PermissionsGraph",
+      "page": "parts"
+    },
+    "TransactionStatus.dc.html": {
+      "x": 6490,
       "y": 300,
       "w": 1440,
       "h": 900,
@@ -209,15 +227,15 @@
       "page": "parts"
     },
     "WizardActions.dc.html": {
-      "x": 6830,
-      "y": 300,
+      "x": 0,
+      "y": 1320,
       "w": 800,
       "h": 48,
       "title": "WizardActions",
       "page": "parts"
     },
     "WizardNav.dc.html": {
-      "x": 0,
+      "x": 880,
       "y": 1320,
       "w": 1440,
       "h": 91,
@@ -225,15 +243,31 @@
       "page": "parts"
     },
     "WizardProgress.dc.html": {
-      "x": 1520,
+      "x": 2400,
       "y": 1320,
       "w": 800,
       "h": 40,
       "title": "WizardProgress",
       "page": "parts"
     },
+    "DaoSettingsDialogs.dc.html": {
+      "x": 3280,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "DaoSettingsDialogs",
+      "page": "parts"
+    },
+    "DaoTransactionDialog.dc.html": {
+      "x": 4800,
+      "y": 1320,
+      "w": 1440,
+      "h": 900,
+      "title": "DaoTransactionDialog",
+      "page": "parts"
+    },
     "DaoWalletConnect.dc.html": {
-      "x": 2400,
+      "x": 6320,
       "y": 1320,
       "w": 480,
       "h": 400,
@@ -241,7 +275,7 @@
       "page": "parts"
     },
     "DaoWalletUser.dc.html": {
-      "x": 2960,
+      "x": 6880,
       "y": 1320,
       "w": 480,
       "h": 400,
@@ -249,7 +283,7 @@
       "page": "parts"
     },
     "SafeTransactionFlowContractDialog.dc.html": {
-      "x": 3520,
+      "x": 7440,
       "y": 1320,
       "w": 1440,
       "h": 900,
@@ -257,24 +291,24 @@
       "page": "parts"
     },
     "TxFlowDialog.dc.html": {
-      "x": 5040,
-      "y": 1320,
+      "x": 0,
+      "y": 2340,
       "w": 1440,
       "h": 900,
       "title": "TxFlowDialog",
       "page": "parts"
     },
     "WsAddressNameDialogs.dc.html": {
-      "x": 6560,
-      "y": 1320,
+      "x": 1520,
+      "y": 2340,
       "w": 1440,
       "h": 900,
       "title": "WsAddressNameDialogs",
       "page": "parts"
     },
     "XeDepositDialog.dc.html": {
-      "x": 8080,
-      "y": 1320,
+      "x": 3040,
+      "y": 2340,
       "w": 1280,
       "h": 800,
       "title": "XeDepositDialog",
@@ -282,7 +316,7 @@
     },
     "DaoAssets.dc.html": {
       "x": 0,
-      "y": 2840,
+      "y": 3860,
       "w": 1440,
       "h": 900,
       "title": "DaoAssets",
@@ -290,7 +324,7 @@
     },
     "DaoDashboard.dc.html": {
       "x": 1520,
-      "y": 2840,
+      "y": 3860,
       "w": 1100,
       "h": 2300,
       "title": "DaoDashboard",
@@ -298,7 +332,7 @@
     },
     "DaoMember.dc.html": {
       "x": 2700,
-      "y": 2840,
+      "y": 3860,
       "w": 1440,
       "h": 2400,
       "title": "DaoMember",
@@ -306,7 +340,7 @@
     },
     "DaoMembers.dc.html": {
       "x": 4220,
-      "y": 2840,
+      "y": 3860,
       "w": 1440,
       "h": 1382,
       "title": "DaoMembers",
@@ -314,7 +348,7 @@
     },
     "DaoPermissions.dc.html": {
       "x": 5740,
-      "y": 2840,
+      "y": 3860,
       "w": 1100,
       "h": 900,
       "title": "DaoPermissions",
@@ -322,7 +356,7 @@
     },
     "DaoProcess.dc.html": {
       "x": 6920,
-      "y": 2840,
+      "y": 3860,
       "w": 1100,
       "h": 900,
       "title": "DaoProcess",
@@ -330,7 +364,7 @@
     },
     "DaoProposal.dc.html": {
       "x": 8100,
-      "y": 2840,
+      "y": 3860,
       "w": 1440,
       "h": 900,
       "title": "DaoProposal",
@@ -338,7 +372,7 @@
     },
     "DaoProposalVote.dc.html": {
       "x": 9620,
-      "y": 2840,
+      "y": 3860,
       "w": 1440,
       "h": 900,
       "title": "DaoProposalVote",
@@ -346,7 +380,7 @@
     },
     "DaoProposals.dc.html": {
       "x": 0,
-      "y": 5360,
+      "y": 6380,
       "w": 1440,
       "h": 900,
       "title": "DaoProposals",
@@ -354,7 +388,7 @@
     },
     "DaoSettings.dc.html": {
       "x": 1520,
-      "y": 5360,
+      "y": 6380,
       "w": 1100,
       "h": 900,
       "title": "DaoSettings",
@@ -362,7 +396,7 @@
     },
     "DaoTransactions.dc.html": {
       "x": 2700,
-      "y": 5360,
+      "y": 6380,
       "w": 1440,
       "h": 1347,
       "title": "DaoTransactions",
@@ -370,7 +404,7 @@
     },
     "DaoDelegateDialog.dc.html": {
       "x": 4220,
-      "y": 5360,
+      "y": 6380,
       "w": 600,
       "h": 600,
       "title": "DaoDelegateDialog",
@@ -378,7 +412,7 @@
     },
     "WsAddWorkspaceDialog.dc.html": {
       "x": 4900,
-      "y": 5360,
+      "y": 6380,
       "w": 1440,
       "h": 900,
       "title": "WsAddWorkspaceDialog",
@@ -386,7 +420,7 @@
     },
     "AtlasDaoAssets.dc.html": {
       "x": 0,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 900,
       "title": "AtlasDaoAssets",
@@ -394,7 +428,7 @@
     },
     "AtlasDaoDashboard.dc.html": {
       "x": 1180,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 2100,
       "title": "AtlasDaoDashboard",
@@ -402,7 +436,7 @@
     },
     "AtlasDaoMember.dc.html": {
       "x": 2360,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 1778,
       "title": "AtlasDaoMember",
@@ -410,7 +444,7 @@
     },
     "AtlasDaoMembers.dc.html": {
       "x": 3540,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 900,
       "title": "AtlasDaoMembers",
@@ -418,7 +452,7 @@
     },
     "AtlasDaoPermissions.dc.html": {
       "x": 4720,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 900,
       "title": "AtlasDaoPermissions",
@@ -426,7 +460,7 @@
     },
     "AtlasDaoProcess.dc.html": {
       "x": 5900,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 900,
       "title": "AtlasDaoProcess",
@@ -434,7 +468,7 @@
     },
     "AtlasDaoProposal.dc.html": {
       "x": 7080,
-      "y": 7327,
+      "y": 8347,
       "w": 1440,
       "h": 900,
       "title": "AtlasDaoProposal",
@@ -442,7 +476,7 @@
     },
     "AtlasDaoProposals.dc.html": {
       "x": 8600,
-      "y": 7327,
+      "y": 8347,
       "w": 1100,
       "h": 1531,
       "title": "AtlasDaoProposals",
@@ -450,7 +484,7 @@
     },
     "AtlasDaoSettings.dc.html": {
       "x": 0,
-      "y": 9547,
+      "y": 10567,
       "w": 1100,
       "h": 900,
       "title": "AtlasDaoSettings",
@@ -458,7 +492,7 @@
     },
     "AtlasDaoTransactions.dc.html": {
       "x": 1180,
-      "y": 9547,
+      "y": 10567,
       "w": 1100,
       "h": 900,
       "title": "AtlasDaoTransactions",
@@ -466,7 +500,7 @@
     },
     "NorthstarDaoAssets.dc.html": {
       "x": 0,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoAssets",
@@ -474,7 +508,7 @@
     },
     "NorthstarDaoDashboard.dc.html": {
       "x": 1520,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoDashboard",
@@ -482,7 +516,7 @@
     },
     "NorthstarDaoMember.dc.html": {
       "x": 3040,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoMember",
@@ -490,7 +524,7 @@
     },
     "NorthstarDaoMembers.dc.html": {
       "x": 4560,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoMembers",
@@ -498,7 +532,7 @@
     },
     "NorthstarDaoPermissions.dc.html": {
       "x": 6080,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoPermissions",
@@ -506,7 +540,7 @@
     },
     "NorthstarDaoProcess.dc.html": {
       "x": 7600,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoProcess",
@@ -514,7 +548,7 @@
     },
     "NorthstarDaoProposal.dc.html": {
       "x": 9120,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoProposal",
@@ -522,7 +556,7 @@
     },
     "NorthstarDaoProposals.dc.html": {
       "x": 10640,
-      "y": 11067,
+      "y": 12087,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoProposals",
@@ -530,7 +564,7 @@
     },
     "NorthstarDaoSettings.dc.html": {
       "x": 0,
-      "y": 12087,
+      "y": 13107,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoSettings",
@@ -538,7 +572,7 @@
     },
     "NorthstarDaoTransactions.dc.html": {
       "x": 1520,
-      "y": 12087,
+      "y": 13107,
       "w": 1440,
       "h": 900,
       "title": "NorthstarDaoTransactions",
@@ -546,7 +580,7 @@
     },
     "SafeFlowPage.dc.html": {
       "x": 3040,
-      "y": 12087,
+      "y": 13107,
       "w": 1440,
       "h": 1900,
       "title": "SafeFlowPage",
@@ -554,7 +588,7 @@
     },
     "SafeFlowReviewContent.dc.html": {
       "x": 4560,
-      "y": 12087,
+      "y": 13107,
       "w": 432,
       "h": 520,
       "title": "SafeFlowReviewContent",
@@ -562,7 +596,7 @@
     },
     "SafeFlowTxDialog.dc.html": {
       "x": 5072,
-      "y": 12087,
+      "y": 13107,
       "w": 1440,
       "h": 900,
       "title": "SafeFlowTxDialog",
@@ -570,7 +604,7 @@
     },
     "SafeTransactionFlowDialog.dc.html": {
       "x": 6592,
-      "y": 12087,
+      "y": 13107,
       "w": 1440,
       "h": 900,
       "title": "SafeTransactionFlowDialog",
@@ -578,7 +612,7 @@
     },
     "WsAccountOverview.dc.html": {
       "x": 0,
-      "y": 14607,
+      "y": 15627,
       "w": 1100,
       "h": 2100,
       "title": "WsAccountOverview",
@@ -586,7 +620,7 @@
     },
     "WsAccountPicker.dc.html": {
       "x": 1180,
-      "y": 14607,
+      "y": 15627,
       "w": 800,
       "h": 800,
       "title": "WsAccountPicker",
@@ -594,7 +628,7 @@
     },
     "WsAccountSafe.dc.html": {
       "x": 2060,
-      "y": 14607,
+      "y": 15627,
       "w": 1100,
       "h": 900,
       "title": "WsAccountSafe",
@@ -602,7 +636,7 @@
     },
     "WsAccountTodos.dc.html": {
       "x": 3240,
-      "y": 14607,
+      "y": 15627,
       "w": 1100,
       "h": 700,
       "title": "WsAccountTodos",
@@ -610,7 +644,7 @@
     },
     "WsAssets.dc.html": {
       "x": 4420,
-      "y": 14607,
+      "y": 15627,
       "w": 1440,
       "h": 900,
       "title": "WsAssets",
@@ -618,7 +652,7 @@
     },
     "WsMembers.dc.html": {
       "x": 5940,
-      "y": 14607,
+      "y": 15627,
       "w": 1100,
       "h": 1100,
       "title": "WsMembers",
@@ -626,7 +660,7 @@
     },
     "WsNav.dc.html": {
       "x": 7120,
-      "y": 14607,
+      "y": 15627,
       "w": 1024,
       "h": 900,
       "title": "WsNav",
@@ -634,7 +668,7 @@
     },
     "WsNewWorkspace.dc.html": {
       "x": 8224,
-      "y": 14607,
+      "y": 15627,
       "w": 1100,
       "h": 900,
       "title": "WsNewWorkspace",
@@ -642,7 +676,7 @@
     },
     "WsOverview.dc.html": {
       "x": 0,
-      "y": 16827,
+      "y": 17847,
       "w": 1100,
       "h": 1100,
       "title": "WsOverview",
@@ -650,7 +684,7 @@
     },
     "WsProposals.dc.html": {
       "x": 1180,
-      "y": 16827,
+      "y": 17847,
       "w": 1100,
       "h": 1300,
       "title": "WsProposals",
@@ -658,7 +692,7 @@
     },
     "WsTodos.dc.html": {
       "x": 2360,
-      "y": 16827,
+      "y": 17847,
       "w": 1100,
       "h": 900,
       "title": "WsTodos",
@@ -666,7 +700,7 @@
     },
     "WsTransactions.dc.html": {
       "x": 3540,
-      "y": 16827,
+      "y": 17847,
       "w": 1440,
       "h": 1900,
       "title": "WsTransactions",
@@ -674,7 +708,7 @@
     },
     "WsWorkspaceAdmin.dc.html": {
       "x": 5060,
-      "y": 16827,
+      "y": 17847,
       "w": 1100,
       "h": 1500,
       "title": "WsWorkspaceAdmin",
@@ -682,7 +716,7 @@
     },
     "WsAddAccountsDialog.dc.html": {
       "x": 6240,
-      "y": 16827,
+      "y": 17847,
       "w": 1440,
       "h": 900,
       "title": "WsAddAccountsDialog",
@@ -690,7 +724,7 @@
     },
     "WsCreateAccountDialog.dc.html": {
       "x": 7760,
-      "y": 16827,
+      "y": 17847,
       "w": 1440,
       "h": 900,
       "title": "WsCreateAccountDialog",
@@ -698,7 +732,7 @@
     },
     "WsDeleteWorkspaceDialogs.dc.html": {
       "x": 9280,
-      "y": 16827,
+      "y": 17847,
       "w": 1440,
       "h": 900,
       "title": "WsDeleteWorkspaceDialogs",
@@ -706,7 +740,7 @@
     },
     "WsEditDetailsDialog.dc.html": {
       "x": 0,
-      "y": 18847,
+      "y": 19867,
       "w": 1440,
       "h": 900,
       "title": "WsEditDetailsDialog",
@@ -714,7 +748,7 @@
     },
     "WsSelectProcessDialog.dc.html": {
       "x": 1520,
-      "y": 18847,
+      "y": 19867,
       "w": 1440,
       "h": 900,
       "title": "WsSelectProcessDialog",
@@ -722,7 +756,7 @@
     },
     "WsTransactionsAccountDialog.dc.html": {
       "x": 3040,
-      "y": 18847,
+      "y": 19867,
       "w": 1440,
       "h": 900,
       "title": "WsTransactionsAccountDialog",
@@ -730,7 +764,7 @@
     },
     "WsWelcomeDialog.dc.html": {
       "x": 4560,
-      "y": 18847,
+      "y": 19867,
       "w": 1024,
       "h": 760,
       "title": "WsWelcomeDialog",
@@ -738,7 +772,7 @@
     },
     "SafeTransactionFlowActions.dc.html": {
       "x": 0,
-      "y": 20367,
+      "y": 21387,
       "w": 800,
       "h": 460,
       "title": "SafeTransactionFlowActions",
@@ -746,7 +780,7 @@
     },
     "ActionOwnerDialog.dc.html": {
       "x": 880,
-      "y": 20367,
+      "y": 21387,
       "w": 1440,
       "h": 900,
       "title": "ActionOwnerDialog",
@@ -754,7 +788,7 @@
     },
     "CreateDaoFlowMetadata.dc.html": {
       "x": 0,
-      "y": 21887,
+      "y": 22907,
       "w": 800,
       "h": 1500,
       "title": "CreateDaoFlowMetadata",
@@ -762,7 +796,7 @@
     },
     "CreateDaoFlowNetwork.dc.html": {
       "x": 880,
-      "y": 21887,
+      "y": 22907,
       "w": 800,
       "h": 1600,
       "title": "CreateDaoFlowNetwork",
@@ -770,7 +804,7 @@
     },
     "ActionsEditor.dc.html": {
       "x": 0,
-      "y": 24107,
+      "y": 25127,
       "w": 800,
       "h": 420,
       "title": "ActionsEditor",
@@ -778,7 +812,7 @@
     },
     "CreateProposalFlowActions.dc.html": {
       "x": 880,
-      "y": 24107,
+      "y": 25127,
       "w": 800,
       "h": 460,
       "title": "CreateProposalFlowActions",
@@ -786,7 +820,7 @@
     },
     "CreateProposalFlowMetadata.dc.html": {
       "x": 1760,
-      "y": 24107,
+      "y": 25127,
       "w": 1216,
       "h": 1500,
       "title": "CreateProposalFlowMetadata",
@@ -794,7 +828,7 @@
     },
     "CreateProposalFlowSettings.dc.html": {
       "x": 3056,
-      "y": 24107,
+      "y": 25127,
       "w": 1216,
       "h": 800,
       "title": "CreateProposalFlowSettings",
@@ -802,7 +836,7 @@
     },
     "ActionConnectDialog.dc.html": {
       "x": 4352,
-      "y": 24107,
+      "y": 25127,
       "w": 1440,
       "h": 900,
       "title": "ActionConnectDialog",
@@ -810,7 +844,7 @@
     },
     "CreateProposalFlowAssetDialog.dc.html": {
       "x": 5872,
-      "y": 24107,
+      "y": 25127,
       "w": 1440,
       "h": 900,
       "title": "CreateProposalFlowAssetDialog",
@@ -818,7 +852,7 @@
     },
     "CreateProposalFlowSimulateDialog.dc.html": {
       "x": 7392,
-      "y": 24107,
+      "y": 25127,
       "w": 1440,
       "h": 900,
       "title": "CreateProposalFlowSimulateDialog",
@@ -826,7 +860,7 @@
     },
     "CreateProcessFlowBodyCard.dc.html": {
       "x": 0,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowBodyCard",
@@ -834,7 +868,7 @@
     },
     "CreateProcessFlowDesigner.dc.html": {
       "x": 1520,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowDesigner",
@@ -842,7 +876,7 @@
     },
     "CreateProcessFlowDuration.dc.html": {
       "x": 3040,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowDuration",
@@ -850,7 +884,7 @@
     },
     "CreateProcessFlowMetadata.dc.html": {
       "x": 4560,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowMetadata",
@@ -858,7 +892,7 @@
     },
     "CreateProcessFlowNumberInput.dc.html": {
       "x": 6080,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowNumberInput",
@@ -866,7 +900,7 @@
     },
     "CreateProcessFlowPermissions.dc.html": {
       "x": 7600,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowPermissions",
@@ -874,7 +908,7 @@
     },
     "CreateProcessFlowProposalCreation.dc.html": {
       "x": 9120,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowProposalCreation",
@@ -882,7 +916,7 @@
     },
     "ResourcesInput.dc.html": {
       "x": 10640,
-      "y": 26227,
+      "y": 27247,
       "w": 1440,
       "h": 900,
       "title": "ResourcesInput",
@@ -890,7 +924,7 @@
     },
     "CreateProcessFlowBodyDialog.dc.html": {
       "x": 0,
-      "y": 27247,
+      "y": 28267,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowBodyDialog",
@@ -898,7 +932,7 @@
     },
     "CreateProcessFlowStageDialog.dc.html": {
       "x": 1520,
-      "y": 27247,
+      "y": 28267,
       "w": 1440,
       "h": 900,
       "title": "CreateProcessFlowStageDialog",
@@ -906,7 +940,7 @@
     },
     "LockFlowAmountField.dc.html": {
       "x": 0,
-      "y": 28767,
+      "y": 29787,
       "w": 400,
       "h": 150,
       "title": "LockFlowAmountField",
@@ -914,7 +948,7 @@
     },
     "LockFlowLockForm.dc.html": {
       "x": 480,
-      "y": 28767,
+      "y": 29787,
       "w": 400,
       "h": 420,
       "title": "LockFlowLockForm",
@@ -922,7 +956,7 @@
     },
     "LockFlowMembers.dc.html": {
       "x": 960,
-      "y": 28767,
+      "y": 29787,
       "w": 1440,
       "h": 900,
       "title": "LockFlowMembers",
@@ -930,7 +964,7 @@
     },
     "LockFlowProposal.dc.html": {
       "x": 2480,
-      "y": 28767,
+      "y": 29787,
       "w": 1440,
       "h": 1500,
       "title": "LockFlowProposal",
@@ -938,7 +972,7 @@
     },
     "WrapFlowForm.dc.html": {
       "x": 4000,
-      "y": 28767,
+      "y": 29787,
       "w": 380,
       "h": 520,
       "title": "WrapFlowForm",
@@ -946,7 +980,7 @@
     },
     "WrapFlowMembers.dc.html": {
       "x": 4460,
-      "y": 28767,
+      "y": 29787,
       "w": 1440,
       "h": 1000,
       "title": "WrapFlowMembers",
@@ -954,7 +988,7 @@
     },
     "LockFlowBlockedDialog.dc.html": {
       "x": 5980,
-      "y": 28767,
+      "y": 29787,
       "w": 480,
       "h": 380,
       "title": "LockFlowBlockedDialog",
@@ -962,7 +996,7 @@
     },
     "LockFlowFeedbackDialog.dc.html": {
       "x": 6540,
-      "y": 28767,
+      "y": 29787,
       "w": 480,
       "h": 420,
       "title": "LockFlowFeedbackDialog",
@@ -970,7 +1004,7 @@
     },
     "LockFlowLockDialog.dc.html": {
       "x": 0,
-      "y": 30387,
+      "y": 31407,
       "w": 480,
       "h": 420,
       "title": "LockFlowLockDialog",
@@ -978,7 +1012,7 @@
     },
     "LockFlowTxDialog.dc.html": {
       "x": 560,
-      "y": 30387,
+      "y": 31407,
       "w": 1440,
       "h": 900,
       "title": "LockFlowTxDialog",
@@ -986,7 +1020,7 @@
     },
     "WrapFlowOnboardDialog.dc.html": {
       "x": 2080,
-      "y": 30387,
+      "y": 31407,
       "w": 600,
       "h": 500,
       "title": "WrapFlowOnboardDialog",
@@ -994,7 +1028,7 @@
     },
     "WrapFlowTxDialog.dc.html": {
       "x": 2760,
-      "y": 30387,
+      "y": 31407,
       "w": 1440,
       "h": 900,
       "title": "WrapFlowTxDialog",
@@ -1058,7 +1092,7 @@
       "y": 2800,
       "text": "Workspace and Safe",
       "kind": "title1",
-      "maxW": 6000,
+      "maxW": 7520,
       "page": "prototypes"
     },
     "proto-creating-things": {
@@ -1094,7 +1128,7 @@
     },
     "parts-meridian-dao": {
       "x": 0,
-      "y": 2540,
+      "y": 3560,
       "text": "Meridian DAO",
       "kind": "title1",
       "maxW": 8000,
@@ -1102,7 +1136,7 @@
     },
     "parts-atlas-multisig": {
       "x": 0,
-      "y": 7027,
+      "y": 8047,
       "text": "Atlas (multisig)",
       "kind": "title1",
       "maxW": 8000,
@@ -1110,7 +1144,7 @@
     },
     "parts-northstar-multi-stage": {
       "x": 0,
-      "y": 10767,
+      "y": 11787,
       "text": "Northstar (multi-stage)",
       "kind": "title1",
       "maxW": 8000,
@@ -1118,7 +1152,7 @@
     },
     "parts-workspace": {
       "x": 0,
-      "y": 14307,
+      "y": 15327,
       "text": "Workspace",
       "kind": "title1",
       "maxW": 8000,
@@ -1126,7 +1160,7 @@
     },
     "parts-safe": {
       "x": 0,
-      "y": 20067,
+      "y": 21087,
       "text": "Safe",
       "kind": "title1",
       "maxW": 8000,
@@ -1134,7 +1168,7 @@
     },
     "parts-create-dao": {
       "x": 0,
-      "y": 21587,
+      "y": 22607,
       "text": "Create DAO",
       "kind": "title1",
       "maxW": 8000,
@@ -1142,7 +1176,7 @@
     },
     "parts-create-proposal": {
       "x": 0,
-      "y": 23807,
+      "y": 24827,
       "text": "Create proposal",
       "kind": "title1",
       "maxW": 8000,
@@ -1150,7 +1184,7 @@
     },
     "parts-governance-designer": {
       "x": 0,
-      "y": 25927,
+      "y": 26947,
       "text": "Governance designer",
       "kind": "title1",
       "maxW": 8000,
@@ -1158,7 +1192,7 @@
     },
     "parts-wrap-and-lock": {
       "x": 0,
-      "y": 28467,
+      "y": 29487,
       "text": "Wrap and lock",
       "kind": "title1",
       "maxW": 8000,
@@ -1176,6 +1210,7 @@
     "SafeFlow.dc.html",
     "SafeTransactionFlow.dc.html",
     "AddressStates.dc.html",
+    "WorkspaceStates.dc.html",
     "CreateDaoFlow.dc.html",
     "CreateProposalFlow.dc.html",
     "CreateProcessFlow.dc.html",
@@ -1187,10 +1222,13 @@
     "DaoDelegateForm.dc.html",
     "DaoNav.dc.html",
     "Footer.dc.html",
+    "PermissionsGraph.dc.html",
     "TransactionStatus.dc.html",
     "WizardActions.dc.html",
     "WizardNav.dc.html",
     "WizardProgress.dc.html",
+    "DaoSettingsDialogs.dc.html",
+    "DaoTransactionDialog.dc.html",
     "DaoWalletConnect.dc.html",
     "DaoWalletUser.dc.html",
     "SafeTransactionFlowContractDialog.dc.html",

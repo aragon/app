@@ -76,8 +76,8 @@ body{margin:0}
               <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{vbody}}" on-change="{{setVbody}}">
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="tv" label="NSP Token Holders"></x-import>
                   <x-import component-from-global-scope="GovUiKit.Toggle" value="ms" label="Core Team"></x-import>
-                  <x-import component-from-global-scope="GovUiKit.Toggle" value="c" label="Safe 0x515f…02e2"></x-import>
-                  <x-import component-from-global-scope="GovUiKit.Toggle" value="g" label="Safe 0xf361…465e"></x-import>
+                  <x-import component-from-global-scope="GovUiKit.Toggle" value="c" label="{{safeC}}"></x-import>
+                  <x-import component-from-global-scope="GovUiKit.Toggle" value="g" label="{{safeG}}"></x-import>
               </x-import>
               <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Votes" items-count="{{vCount}}" page-size="{{five}}" state="idle">
                 <x-import component-from-global-scope="GovUiKit.DataList.Container" empty-state="{{emptyVotes}}">
@@ -168,7 +168,11 @@ class Component extends DCLogic {
     super(props);
     this.state = { vbody: 'tv', txOpen: false, delegated: false, daoMore: false };
   }
+  // A Safe body takes the name saved for it in the address book, as the app does; without one, "Safe" and its short address.
+  componentDidMount() { this.offNames = AddressBook.subscribe(() => this.setState({ names: Date.now() })); }
+  componentWillUnmount() { if (this.offNames) this.offNames(); }
   renderVals() {
+    const safeC = AddressBook.accountName('0x515fec2e8f6553948b1d57c14c1243a1405c02e2', 1, 'Safe 0x515f…02e2'), safeG = AddressBook.accountName('0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e', 1, 'Safe 0xf361…465e');
     const hour = 3600000, day = 24 * hour, now = Date.now();
     const connected = this.props.wallet === 'connected';
     const nav = (t) => { if (this.props.onNav) this.props.onNav(t); };
@@ -219,6 +223,7 @@ class Component extends DCLogic {
       pr['r' + i] = n != null ? { id: 'NSP-' + n, title: NSM_TITLES[n], summary: NSM_SUMMARIES[n], status: st[0], ctx: st[1], date: now + DATES[n], publisher: { address: row[1], name: row[3] || undefined, link: '#nav:member:' + row[1] }, href: '#nav:proposal:NSP-' + n } : { id: '', title: '', summary: '', status: 'PENDING', date: now, publisher: { address: row[1] }, href: '#' };
     }
     return {
+      safeC, safeG,
       click: this.click, m, title, btn, yes: true, no: false, noSteps: [], two: 2, three: 3, five: 5, four: 4,
       breadcrumbs: [{ href: '#nav:members', label: 'Members' }, { label: title }],
       vbody: vb, setVbody: (x) => { if (typeof x === 'string' && x) this.setState({ vbody: x }); },

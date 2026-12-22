@@ -57,7 +57,7 @@
               <div class="page-section__title">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Governance</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProcessFlow.dc.html">Process</x-import>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{open.process}}">Process</x-import>
             </div>
             <div class="flex flex-col gap-related">
             <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:mgp" class-name="px-inset-item py-inset-item--12-24">
@@ -79,26 +79,28 @@
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Contracts</x-import>
             </div>
             <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-              <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Operating system" description="Aragon OSx v1.4.0" link="{{osLink}}" children="0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></div>
+              <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Operating system" description="Aragon OSx v1.3.0" link="{{osLink}}" children="0xc8c322384903ee8f11f511b71d0504237886bcde"></x-import></div>
               <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Meridian Token Voting" description="Token Voting v1.3" link="{{pluginLink}}" children="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda"></x-import>
             </x-import>
             <div class="update-contracts">
-              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="RELOAD">Upgrade contracts</x-import>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="RELOAD" on-click="{{open.upgrade}}">Upgrade contracts</x-import>
               <p class="update-contracts__text">There are updates available for Aragon OSx and its plugin contracts.</p>
             </div>
           </x-import>
         </aside>
       </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="meridian" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
-// Props: onNav(target), wallet, onConnect(). Permissions item -> permissions page; process row -> process:mgp; + Process -> CreateProcessFlow.dc.html.
+// Props: onNav(target), wallet, onConnect(). Permissions item -> permissions page; process row -> process:mgp; + Process and Upgrade contracts -> DaoSettingsDialogs.
 // DAO settings (apps/app: modules/settings/pages/daoSettingsPage/daoSettingsPageClient.tsx). linkedAccount flag on, so
 // the Account section is DaoHierarchy (a Card with DaoInfo; Meridian has no linked accounts); no Automation section
 // (capitalFlowAutomation off, as on new.app.aragon.org). Aside: DaoVersionInfo + UpdateDaoContracts (osxUpdates on).
 // Process item: shared/components/processDataListItem. Mock data: design/baseline-check/data.cjs (Meridian DAO).
 class Component extends DCLogic {
+  state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -109,6 +111,9 @@ class Component extends DCLogic {
   };
   renderVals() {
     return {
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); },
       click: this.click,
       yes: true,
       four: 4,

@@ -53,6 +53,10 @@
                 {
                     "file": "AddressStates.dc.html",
                     "title": "Address popover and address field: every state"
+                },
+                {
+                    "file": "WorkspaceStates.dc.html",
+                    "title": "Workspace and settings: states the samples never reach"
                 }
             ]
         },

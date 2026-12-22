@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
 </head>
@@ -33,6 +34,12 @@ body{margin:0}
         <x-import component-from-global-scope="GovUiKit.DaoDataListItem.Structure" name="{{summary.name}}" description="{{summary.description}}" network="{{summary.network}}" address="{{summary.address}}" logo-src="{{summary.logoSrc}}"></x-import>
       </sc-if>
       <ul class="tx-steps">
+        <sc-if value="{{showInfo}}" hint-placeholder-val="{{no}}">
+          <div class="tx-steps__info">
+            <x-import component-from-global-scope="GovUiKit.Heading" size="h4">{{info.title}}</x-import>
+            <div class="tx-info__step"><span class="tx-info__current">Step {{info.current}}</span><span class="tx-info__total">of {{info.total}}</span></div>
+          </div>
+        </sc-if>
         <sc-for list="{{rows}}" as="row" hint-placeholder-count="5">
           <li class="tx-step">
             <div class="tx-step__main">
@@ -65,7 +72,7 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"indexing":{"editor":"boolean","default":true},"open":{"editor":"boolean","default":true},"simulateRejection":{"editor":"boolean","default":false},"title":{"editor":"text","default":"Submit vote"},"description":{"editor":"text","default":"To submit your vote, confirm the onchain transaction in your wallet."},"submitLabel":{"editor":"text","default":"Submit vote"},"successLabel":{"editor":"text","default":"View proposal"},"steps":{"editor":null},"summary":{"editor":null},"onClose":{"editor":null},"onSuccess":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"indexing":{"editor":"boolean","default":true},"open":{"editor":"boolean","default":true},"simulateRejection":{"editor":"boolean","default":false},"title":{"editor":"text","default":"Submit vote"},"description":{"editor":"text","default":"To submit your vote, confirm the onchain transaction in your wallet."},"submitLabel":{"editor":"text","default":"Submit vote"},"successLabel":{"editor":"text","default":"View proposal"},"steps":{"editor":null},"summary":{"editor":null},"info":{"editor":null},"autoContinue":{"editor":"boolean","default":false},"onClose":{"editor":null},"onSuccess":{"editor":null},"$preview":{"width":1440,"height":900}}'>
 // TxFlowDialog: the app's TransactionDialog (apps/app: shared/components/transactionDialog/{transactionDialog,
 // transactionDialogShell,transactionDialogFooter}.tsx + shared/components/transactionStatus/transactionStatusStep),
 // as an interactive part with a SIMULATED wallet (no chain). Mount it inside a flow and drive `open` from the flow's state:
@@ -83,6 +90,8 @@ body{margin:0}
 //   summary            optional object drawn above the steps like the dialog `children` in the app:
 //                      { type: 'vote', proposalId, proposalTitle, voteIndicator: 'yes'|'no'|'abstain', voteIndicatorDescription }
 //                      or { type: 'proposal', title, summary } or { type: 'dao', name, description, network, address?, logoSrc? } (DaoDataListItem.Structure).
+//   info               optional { title, current, total }: the "Step 1 of 2" header above the steps (the app's transactionInfo).
+//   autoContinue       bool: onSuccess runs by itself on success. The app opens the second of two transactions this way.
 //   simulateRejection  bool (tweak): the wallet rejects the signature -> "Rejected by wallet" and primary "Resend to wallet".
 //                      Retry repeats it while the tweak is on; switch it off and retry to reach success.
 //   onClose            function, called by Close, Escape and a click on the overlay. (Without it the part resets itself.)
@@ -103,7 +112,13 @@ class Component extends DCLogic {
   componentWillUnmount() { this.clear(); }
   clear() { this.timers.forEach((t) => clearTimeout(t)); this.timers = []; }
   reset() { this.clear(); this.setState({ phase: 'idle' }); }
-  later(phase, ms) { this.timers.push(setTimeout(() => this.setState({ phase }), ms)); }
+  later(phase, ms) {
+    this.timers.push(setTimeout(() => {
+      // the next transaction may be shown by this same dialog: it starts again
+      if (phase === 'success' && this.props.autoContinue && typeof this.props.onSuccess === 'function') { this.setState({ phase: 'idle' }); this.props.onSuccess(); }
+      else this.setState({ phase });
+    }, ms));
+  }
   sign() {
     this.clear();
     this.setState({ phase: 'awaiting' });
@@ -164,6 +179,7 @@ class Component extends DCLogic {
       showVote: !!sum && sum.type === 'vote',
       showProposal: !!sum && sum.type === 'proposal',
       showDao: !!sum && sum.type === 'dao',
+      info: p.info || {}, showInfo: !!p.info,
       publisher: { address: '0xa4e7a4d9a6a8dd1b7d7e0f6a6b6e0c3d6a7e8f90', name: 'You' },
       explorerHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
       noFocus: (e) => e.preventDefault(),

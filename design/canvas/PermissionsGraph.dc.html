@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Permissions graph</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div id="{{rootId}}" class="pg-container {{fullClass}}">
+  <div class="pg-flow {{dragClass}}" onPointerDown="{{paneDown}}" onPointerMove="{{paneMove}}" onPointerUp="{{paneUp}}" onPointerCancel="{{paneCancel}}">
+    <svg class="pg-background" aria-hidden="true"><defs><pattern id="{{dotsId}}" x="{{dots.x}}" y="{{dots.y}}" width="{{dots.gap}}" height="{{dots.gap}}" patternUnits="userSpaceOnUse"><circle cx="{{dots.r}}" cy="{{dots.r}}" r="{{dots.r}}"></circle></pattern></defs><rect x="0" y="0" width="100%" height="100%" fill="{{dotsFill}}"></rect></svg>
+    <div class="pg-world" style="{{world}}">
+      <svg class="pg-edges" width="1" height="1" aria-hidden="true">
+        <defs>
+          <marker id="{{arrowId}}" markerWidth="18" markerHeight="18" viewBox="-10 -10 20 20" orient="auto-start-reverse" refX="0" refY="0"><polyline class="pg-arrow" points="-5,-4 0,0 -5,4 -5,-4"></polyline></marker>
+          <marker id="{{dotId}}" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" viewBox="0 0 8 8" refX="4" refY="4"><circle class="pg-dot" cx="4" cy="4" r="3.5"></circle></marker>
+        </defs>
+        <sc-for list="{{paths}}" as="p" hint-placeholder-count="4"><path class="{{p.cls}}" d="{{p.d}}" marker-start="{{p.start}}" marker-end="{{p.end}}"></path></sc-for>
+      </svg>
+      <sc-for list="{{stacks}}" as="k" hint-placeholder-count="3">
+        <div class="pg-stack {{k.cls}}" data-pg="{{k.id}}" style="{{k.pos}}">
+          <sc-for list="{{k.items}}" as="i" hint-placeholder-count="2">
+            <button type="button" class="pg-stack__item {{i.cls}}" title="{{i.name}}" onClick="{{i.click}}"><span>{{i.label}}</span><sc-if value="{{i.hasCondition}}" hint-placeholder-val="{{no}}"><span class="pg-stack__cond">if {{i.condition}}</span></sc-if></button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <sc-for list="{{nodes}}" as="n" hint-placeholder-count="3">
+        <div class="pg-node {{n.cls}}" data-pg="{{n.id}}" style="{{n.pos}}">
+          <sc-if value="{{n.role}}" hint-placeholder-val="{{no}}"><span class="pg-node__role">{{n.role}}</span></sc-if>
+          <div class="pg-node__body" onClick="{{n.click}}">
+            <div class="pg-node__text"><span class="truncate text-surface-primary">{{n.label}}</span><span class="pg-node__subtitle">{{n.subtitle}}</span></div>
+            <sc-if value="{{n.isDao}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{n.label}}" size="sm" src="{{n.avatar}}"></x-import></sc-if>
+            <sc-if value="{{n.tag}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{n.tag}}" variant="primary" class-name="self-start"></x-import></sc-if>
+            <sc-if value="{{n.isSafe}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Avatar" size="sm" alt="Safe account" src="assets/safeWallet.png"></x-import></sc-if>
+            <sc-if value="{{n.isAnyone}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="APP_MEMBERS" size="sm" variant="primary"></x-import></sc-if>
+            <sc-if value="{{n.isActor}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div class="pg-controls" aria-label="Control Panel">
+        <button type="button" class="pg-controls__button" onClick="{{zoomIn}}" disabled="{{atMax}}" title="Zoom In" aria-label="Zoom In"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z"></path></svg></button>
+        <button type="button" class="pg-controls__button" onClick="{{zoomOut}}" disabled="{{atMin}}" title="Zoom Out" aria-label="Zoom Out"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 5"><path d="M0 0h32v4.2H0z"></path></svg></button>
+        <button type="button" class="pg-controls__button" onClick="{{fit}}" title="Fit View" aria-label="Fit View"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30"><path d="M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z"></path></svg></button>
+      </div>
+  <div class="pg-expand">
+    <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="{{expandIcon}}" aria-label="{{expandLabel}}" class-name="shadow-raised" on-click="{{toggleFull}}"></x-import>
+  </div>
+  <sc-if value="{{hasEdge}}" hint-placeholder-val="{{no}}">
+    <div class="pg-panel" data-pg-panel="edge" style="{{panelPos}}">
+      <div class="pg-panel__head" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerCancel="{{dragEnd}}">
+        <div class="pg-panel__title">
+          <p class="pg-panel__permission">{{edge.name}}</p>
+          <sc-if value="{{edge.condition}}" hint-placeholder-val="{{no}}"><p class="pg-panel__condition">if {{edge.condition}}</p></sc-if>
+        </div>
+        <div onPointerDown="{{stop}}"><x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="CLOSE" aria-label="Close" on-click="{{clear}}"></x-import></div>
+      </div>
+      <div class="pg-panel__body">
+        <div class="pg-panel__tabs">
+          <p class="text-surface-primary">Details</p>
+          <sc-if value="{{edge.condition}}" hint-placeholder-val="{{no}}">
+            <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{tab}}" on-change="{{setTab}}">
+              <x-import component-from-global-scope="GovUiKit.Toggle" label="Permission" value="permission"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Toggle" label="Condition" value="condition"></x-import>
+            </x-import>
+          </sc-if>
+        </div>
+        <sc-if value="{{isPermissionTab}}" hint-placeholder-val="{{yes}}">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="{{edge.whoText}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{edge.who.address}}" name="{{edge.whoName}}" href="{{edge.whoHref}}"></x-import></x-import>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="{{edge.whereText}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{edge.where.address}}" href="{{edge.whereHref}}"></x-import></x-import>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="{{edge.name}}"><x-import component-from-global-scope="GovUiKit.HashOutput" value="{{edge.hash}}"></x-import></x-import>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition">{{edge.conditionText}}</x-import>
+          </x-import>
+        </sc-if>
+        <sc-if value="{{isConditionTab}}" hint-placeholder-val="{{no}}">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{conditionAddress}}" href="{{conditionHref}}"></x-import></x-import>
+          </x-import>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasNode}}" hint-placeholder-val="{{no}}">
+    <div class="pg-panel pg-panel--node" data-pg-panel="node" style="{{panelPos}}">
+      <div class="pg-panel__head" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerCancel="{{dragEnd}}">
+        <div class="pg-panel__title">
+          <div class="pg-panel__name"><p class="truncate">{{node.label}}</p><sc-if value="{{node.tag}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Tag" label="{{node.tag}}" variant="primary"></x-import></sc-if></div>
+          <p class="pg-node__subtitle">{{node.subtitle}}</p>
+        </div>
+        <div onPointerDown="{{stop}}"><x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="CLOSE" aria-label="Close" on-click="{{clear}}"></x-import></div>
+      </div>
+      <div class="pg-panel__body">
+        <sc-if value="{{nodeAnyone}}" hint-placeholder-val="{{no}}">
+          <x-import component-from-global-scope="GovUiKit.AlertCard" variant="info" message="Open to anyone">Any wallet or contract can act here — these permission flows have no on-chain requirement for who calls them.</x-import>
+        </sc-if>
+        <sc-if value="{{nodeKnown}}" hint-placeholder-val="{{no}}">
+          <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Type">{{node.typeText}}</x-import>
+            <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Address"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{node.address}}" href="{{nodeHref}}" mode="address"></x-import></x-import>
+          </x-import>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dao":{"editor":"enum","options":["meridian","atlas","northstar"],"default":"meridian"},"hideDao":{"editor":"boolean","default":false},"$preview":{"width":1100,"height":640}}'>
+// The permissions graph (apps/app: modules/settings/components/permissionsGraph/*). PART of the three *DaoPermissions pages.
+// Props: dao (whose graph), hideDao ("Hide permissions granted to DAO": the grants whose Who is the DAO are left out).
+// The app draws it with React Flow, which is not in the kit; this part does the same by hand: drag to pan, wheel or pinch to zoom
+// (0.2 to 2.5), the zoom and fit buttons, full screen (Escape leaves it), and a panel for the clicked permission or node that can be
+// dragged by its header. A second click on the same thing, or a click on the background, closes the panel.
+// GRAPHS: nodes have the x of their centre and the y of their top in the app's own layout pixels; a permission stack is centred
+// between the rows it joins (dagre, ranksep 220, nodesep 96) unless it has its own x; edges are React Flow's smooth steps.
+const HASH = {
+  ADVANCE_PERMISSION: '0xb014ce248804cab6a144581acce1eeb70ce5d54f08433b989d73bb0ccee3d3f9',
+  CREATE_PROPOSAL_PERMISSION: '0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90',
+  EXECUTE_PERMISSION: '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d',
+  EXECUTE_PROPOSAL_PERMISSION: '0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889',
+  MINT_PERMISSION: '0xb737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c',
+  REGISTER_STANDARD_CALLBACK_PERMISSION: '0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc',
+  ROOT_PERMISSION: '0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33',
+  SET_METADATA_PERMISSION: '0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b',
+  SET_TARGET_CONFIG_PERMISSION: '0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7',
+  SET_TRUSTED_FORWARDER_PERMISSION: '0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c',
+  UPDATE_MULTISIG_SETTINGS_PERMISSION: '0xb1750e46d35a0069c8465b8643e7838d2149a842a2db8ee233d9835590040cad',
+  UPDATE_RULES_PERMISSION: '0xd3d98e95f3486fc234d80c098cf0d2a0a3fb187833d7e9cc930f8c4f8335a0e7',
+  UPDATE_STAGES_PERMISSION: '0x6f36f8bf0398781285f5a40c489dbf3268ce3e205aba87f21e49e6805391b5a1',
+  UPDATE_VOTING_SETTINGS_PERMISSION: '0xbba35d41610b7d25c8e486006535c76bd423091563e694d206ae3d71ce949fe5',
+  UPGRADE_DAO_PERMISSION: '0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc',
+  UPGRADE_PLUGIN_PERMISSION: '0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5'
+};
+const osx = { subtitle: 'Aragon OSx Plugin', typeText: 'Aragon OSx Plugin' };
+const actor = { subtitle: 'Address', typeText: 'Address', isActor: true };
+const DAO_SELF = ['ROOT', 'UPGRADE_DAO', 'SET_METADATA', 'REGISTER_STANDARD_CALLBACK', 'SET_TRUSTED_FORWARDER'];
+const daoNode = (label, address, avatar) => ({ id: 'dao', label, address, avatar, isDao: true, subtitle: 'Primary DAO', typeText: 'Primary DAO', detail: label });
+const plugin = (id, label, address, version) => ({ ...osx, id, label, address, tag: 'OSx', subtitle: version, detail: version });
+// groups: { who, where, names, x (all grants), hx (DAO grants hidden), condition }
+const GRAPHS = {
+  meridian: {
+    nodes: [
+      { ...daoNode('Meridian DAO', '0xc8c322384903ee8f11f511b71d0504237886bcde', 'assets/mock/avatar/meridian.svg'), x: 270, y: 0, hx: 0 },
+      { ...actor, id: 'token', label: 'Meridian (MRD)', address: '0xc6cf3058f8fd5eb7074109b3b531364a4af59dae', detail: 'Meridian (MRD)', x: 0, row: 1 },
+      { ...plugin('process', 'Meridian Token Voting', '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', 'Token Voting v1.3'), x: 368, row: 1, hx: 0 }
+    ],
+    groups: [
+      { who: 'dao', where: 'dao', names: DAO_SELF },
+      { who: 'dao', where: 'token', names: ['MINT'], x: 0 },
+      { who: 'dao', where: 'process', names: ['UPDATE_VOTING_SETTINGS', 'UPGRADE_PLUGIN', 'SET_TARGET_CONFIG', 'SET_METADATA'], x: 270 },
+      { who: 'process', where: 'dao', names: ['EXECUTE'], x: 467, hx: 0 }
+    ]
+  },
+  atlas: {
+    nodes: [
+      { ...daoNode('Atlas Grants Council', '0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368', 'assets/mock/avatar/atlas.svg'), x: 0, y: 0, hx: 0 },
+      { ...plugin('process', 'Grants Council Multisig', '0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae', 'Multisig v1.3'), x: 0, row: 1, hx: 0 }
+    ],
+    groups: [
+      { who: 'dao', where: 'dao', names: DAO_SELF },
+      { who: 'dao', where: 'process', names: ['UPDATE_MULTISIG_SETTINGS', 'UPGRADE_PLUGIN', 'SET_TARGET_CONFIG', 'SET_METADATA'], x: -101 },
+      { who: 'process', where: 'dao', names: ['EXECUTE'], x: 101, hx: 0 }
+    ]
+  },
+  northstar: {
+    nodes: [
+      { ...daoNode('Northstar Protocol', '0xa767846912853e30403f3efb946a5250e8e6a063', 'assets/mock/avatar/northstar.svg'), x: 118, y: 0, hx: 0 },
+      { ...plugin('process', 'Northstar Staged Governance', '0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', 'SPP v1.3'), x: 0, row: 1, hx: 0 },
+      { ...actor, id: 'token', label: 'Northstar (NSP)', address: '0x384915d45e1807d6d3875540263d2801b9309e70', detail: 'Northstar (NSP)', x: 381, row: 1 },
+      { id: 'anyone', label: 'Anyone', address: '0xffffffffffffffffffffffffffffffffffffffff', subtitle: 'Address', typeText: 'Address', isAnyone: true, x: -352, row: 2 },
+      { ...osx, id: 'safe', label: 'Safe', address: '0x515fec2e8f6553948b1d57c14c1243a1405c02e2', isSafe: true, detail: 'Safe', x: 0, row: 2 },
+      { ...actor, id: 'core', label: 'Members of Core Team', address: '0x566805a83e872e67a32d84596b81d16faa7ba6a2', detail: 'Multisig v1.3', x: 352, row: 2 }
+    ],
+    groups: [
+      { who: 'dao', where: 'dao', names: DAO_SELF },
+      { who: 'dao', where: 'process', names: ['UPDATE_STAGES', 'UPDATE_RULES', 'SET_METADATA', 'SET_TARGET_CONFIG', 'UPGRADE_PLUGIN'], x: -92 },
+      { who: 'process', where: 'dao', names: ['EXECUTE'], x: 118, hx: 0 },
+      { who: 'dao', where: 'token', names: ['MINT'], x: 381 },
+      { who: 'anyone', where: 'process', names: ['ADVANCE', 'EXECUTE_PROPOSAL'], x: -352 },
+      { who: 'safe', where: 'process', names: ['CREATE_PROPOSAL'], x: 0, condition: 'SafeOwner' },
+      { who: 'core', where: 'process', names: ['CREATE_PROPOSAL'], x: 352 }
+    ]
+  }
+};
+const CONDITION_ADDRESS = '0x7d3b1f0a9c5e2846b0d2f4a6c8e01b3d5f7a9c1e';
+const MIN = 0.2, MAX = 2.5, READABLE = 0.45, RANK = 220, SELF_GAP = 48, FIT_PADDING = 0.037;
+const sentence = (n) => { const t = n.replace(/_/g, ' ').toLowerCase(); return t[0].toUpperCase() + t.slice(1); };
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+// getSmoothStepPath between a bottom or top edge and the facing one: down (or up), across at half way, down (or up).
+const step = (x1, y1, x2, y2) => {
+  const dx = x2 - x1, mid = (y1 + y2) / 2, dir = Math.sign(y2 - y1) || 1, r = Math.min(12, Math.abs(dx) / 2, Math.abs(mid - y1)), side = Math.sign(dx);
+  if (Math.abs(dx) < 1) return 'M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2;
+  return 'M' + x1 + ',' + y1 + ' V' + (mid - dir * r) + ' Q' + x1 + ',' + mid + ' ' + (x1 + side * r) + ',' + mid + ' H' + (x2 - side * r) + ' Q' + x2 + ',' + mid + ' ' + x2 + ',' + (mid + dir * r) + ' V' + y2;
+};
+let count = 0;
+class Component extends DCLogic {
+  uid = 'pg' + (++count);
+  state = { edge: '', node: '', tab: 'permission', full: false, view: null, smooth: false, sizes: {}, panel: { x: 16, y: 16 }, dragging: false };
+  pointers = new Map();
+  root() { return document.getElementById(this.uid); }
+  flow() { const r = this.root(); return r && r.querySelector('.pg-flow'); }
+  componentDidMount() {
+    this.wheelTarget = this.flow();
+    if (this.wheelTarget) this.wheelTarget.addEventListener('wheel', this.wheel, { passive: false });
+    window.addEventListener('keydown', this.key, true);
+    this.measure();
+  }
+  componentDidUpdate(prev) { this.measure(prev && (prev.hideDao !== this.props.hideDao || prev.dao !== this.props.dao)); }
+  componentWillUnmount() {
+    if (this.wheelTarget) this.wheelTarget.removeEventListener('wheel', this.wheel);
+    window.removeEventListener('keydown', this.key, true);
+    if (this.state.full) document.body.style.overflow = this.overflow || '';
+  }
+  // The layout needs the real sizes of the nodes and stacks; the graph is fitted whenever they or the grants change.
+  measure(changed) {
+    const r = this.root();
+    if (!r) return;
+    const sizes = {};
+    r.querySelectorAll('[data-pg]').forEach((el) => { sizes[el.getAttribute('data-pg')] = [el.offsetWidth, el.offsetHeight]; });
+    const sig = JSON.stringify(sizes);
+    if (!changed && sig === this.sig) return;
+    this.sig = sig;
+    this.setState({ sizes }, () => this.fit(!this.fitted));
+    this.fitted = true;
+  }
+  layout() {
+    const g = GRAPHS[this.props.dao] || GRAPHS.meridian, hide = !!this.props.hideDao, z = this.state.sizes;
+    const groups = g.groups.filter((k) => !(hide && k.who === 'dao')).map((k) => ({ ...k, id: k.who + '-' + k.where, x: hide && k.hx != null ? k.hx : k.x }));
+    const used = new Set(groups.flatMap((k) => [k.who, k.where]));
+    const w = (id) => (z[id] || [256, 72])[0], ht = (id) => (z[id] || [160, 72])[1];
+    const nodes = g.nodes.filter((n) => used.has(n.id)).map((n) => ({ ...n, x: hide && n.hx != null ? n.hx : n.x }));
+    const by = {}; nodes.forEach((n) => { by[n.id] = n; });
+    // rows, top to bottom: nodes, the stacks below them, the next nodes, ...
+    const rowOf = (id) => (by[id].row || 0);
+    let y = 0; const tops = [], mids = [];
+    for (let row = 0; row <= 2; row++) {
+      const here = nodes.filter((n) => (n.row || 0) === row);
+      if (!here.length) break;
+      tops[row] = y; y += Math.max(...here.map((n) => ht(n.id))) + RANK;
+      const below = groups.filter((k) => k.who !== k.where && Math.min(rowOf(k.who), rowOf(k.where)) === row);
+      if (!below.length) break;
+      const tall = Math.max(...below.map((k) => ht(k.id)));
+      mids[row] = y + tall / 2; y += tall + RANK;
+    }
+    nodes.forEach((n) => { n.top = tops[n.row || 0]; n.h = ht(n.id); n.w = w(n.id); });
+    groups.forEach((k) => {
+      k.h = ht(k.id); k.w = w(k.id);
+      if (k.who === k.where) { k.x = by[k.who].x; k.top = by[k.who].top - k.h - SELF_GAP; }
+      else k.top = mids[Math.min(rowOf(k.who), rowOf(k.where))] - k.h / 2;
+    });
+    const all = nodes.concat(groups);
+    const x0 = Math.min(...all.map((n) => n.x - n.w / 2)), x1 = Math.max(...all.map((n) => n.x + n.w / 2)), y0 = Math.min(...all.map((n) => n.top)), y1 = Math.max(...all.map((n) => n.top + n.h));
+    return { nodes, groups, by, bounds: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } };
+  }
+  fit = (now) => {
+    const el = this.flow(); if (!el || !el.clientWidth) return;
+    const b = this.layout().bounds, cw = el.clientWidth, ch = el.clientHeight;
+    const min = Math.min(cw / b.w, ch / b.h) < READABLE ? MIN : READABLE;
+    const z = clamp(Math.min(cw * (1 - 2 * FIT_PADDING) / b.w, ch * (1 - 2 * FIT_PADDING) / b.h), min, MAX);
+    this.setState({ view: { z, x: cw / 2 - (b.x + b.w / 2) * z, y: ch / 2 - (b.y + b.h / 2) * z }, smooth: now !== true });
+  };
+  zoomAt(factor, px, py) {
+    this.setState((s) => {
+      const v = s.view || { z: 1, x: 0, y: 0 }, z = clamp(v.z * factor, MIN, MAX), k = z / v.z;
+      return { view: { z, x: px - (px - v.x) * k, y: py - (py - v.y) * k }, smooth: false };
+    });
+  }
+  zoomBy = (f) => { const el = this.flow(); if (el) this.zoomAt(f, el.clientWidth / 2, el.clientHeight / 2); };
+  local(e) { const el = this.flow(), r = el.getBoundingClientRect(), k = r.width / el.clientWidth || 1; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k, k]; }
+  wheel = (e) => {
+    e.preventDefault();
+    const [x, y] = this.local(e), unit = e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002;
+    this.zoomAt(2 ** (-e.deltaY * unit * (e.ctrlKey ? 10 : 1)), x, y);
+  };
+  // Drag on anything but a permission pans; two fingers zoom. A press that did not move is a click.
+  paneDown = (e) => {
+    if (e.button > 0 || (e.target.closest && e.target.closest('.pg-stack'))) return;
+    this.pointers.set(e.pointerId, this.local(e)); this.moved = false; this.pressed = e.target;
+  };
+  paneMove = (e) => {
+    const last = this.pointers.get(e.pointerId); if (!last) return;
+    const at = this.local(e), dx = at[0] - last[0], dy = at[1] - last[1];
+    if (!this.moved && Math.hypot(dx, dy) < 3) return;
+    if (!this.moved) { this.moved = true; e.currentTarget.setPointerCapture(e.pointerId); this.setState({ dragging: true }); }
+    if (this.pointers.size === 2) {
+      const other = [...this.pointers].find(([id]) => id !== e.pointerId)[1], d = (a) => Math.hypot(a[0] - other[0], a[1] - other[1]) || 1;
+      this.zoomAt(d(at) / d(last), (at[0] + other[0]) / 2, (at[1] + other[1]) / 2);
+    } else this.setState((s) => ({ view: s.view && { ...s.view, x: s.view.x + dx, y: s.view.y + dy }, smooth: false }));
+    this.pointers.set(e.pointerId, at);
+  };
+  paneUp = (e) => {
+    if (!this.pointers.delete(e.pointerId)) return;
+    if (this.moved) { this.setState({ dragging: false }); return; }
+    if (!(this.pressed && this.pressed.closest && this.pressed.closest('.pg-node'))) this.clear();
+  };
+  paneCancel = (e) => { this.pointers.delete(e.pointerId); this.setState({ dragging: false }); };
+  clear = () => this.setState({ edge: '', node: '' });
+  // Another permission keeps the panel where it is; a panel that opens starts in the corner.
+  pickEdge = (id) => this.setState((s) => ({ edge: s.edge === id ? '' : id, node: '', tab: 'permission', panel: s.edge ? s.panel : { x: 16, y: 16 } }));
+  pickNode = (id) => { if (this.moved) return; this.setState((s) => ({ node: s.node === id ? '' : id, edge: '', panel: s.node ? s.panel : { x: 16, y: 16 } })); };
+  setFull(full) {
+    if (full) { this.overflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; } else document.body.style.overflow = this.overflow || '';
+    this.setState({ full });
+  }
+  key = (e) => { if (e.key === 'Escape' && this.state.full) { e.preventDefault(); e.stopPropagation(); this.setFull(false); } };
+  dragStart = (e) => { const p = this.state.panel, [x, y] = this.local(e); this.grab = [x - p.x, y - p.y]; e.currentTarget.setPointerCapture(e.pointerId); };
+  dragMove = (e) => {
+    if (!this.grab) return;
+    const r = this.root(), panel = r.querySelector('.pg-panel'), [x, y] = this.local(e), most = (box, size) => Math.max(16, box - size - 16);
+    this.setState({ panel: { x: clamp(x - this.grab[0], 16, most(r.clientWidth, panel.offsetWidth)), y: clamp(y - this.grab[1], 16, most(r.clientHeight, panel.offsetHeight)) } });
+  };
+  dragEnd = () => { this.grab = null; };
+  renderVals() {
+    const s = this.state, { nodes, groups, by } = this.layout(), v = s.view || { x: 0, y: 0, z: 1 }, px = (n) => n + 'px';
+    const explorer = (a) => 'https://etherscan.io/address/' + a;
+    const edges = groups.flatMap((k) => k.names.map((n) => ({ id: k.id + '-' + n, name: n + '_PERMISSION', group: k })));
+    const e = edges.find((x) => x.id === s.edge), node = nodes.find((n) => n.id === s.node);
+    const ids = { arrow: this.uid + '-arrow', dot: this.uid + '-dot', dots: this.uid + '-dots' };
+    const paths = [];
+    groups.forEach((k) => {
+      const active = !!e && e.group === k, a = by[k.who], b = by[k.where], cls = active ? 'pg-edge--active' : '';
+      const end = active ? 'url(#' + ids.arrow + ')' : undefined, start = active ? 'url(#' + ids.dot + ')' : undefined;
+      if (a === b) { paths.push({ active, cls: 'pg-edge--self ' + cls, d: step(k.x, k.top + k.h, b.x, b.top), end }); return; }
+      const down = a.top < k.top, from = down ? a.top + a.h : a.top, into = down ? k.top : k.top + k.h, out = down ? k.top + k.h : k.top, to = down ? b.top : b.top + b.h;
+      paths.push({ active, cls, d: step(a.x, from, k.x, into), start }, { active, cls, d: step(k.x, out, b.x, to), end });
+    });
+    return {
+      yes: true, no: false, rootId: this.uid, arrowId: ids.arrow, dotId: ids.dot, dotsId: ids.dots, dotsFill: 'url(#' + ids.dots + ')',
+      dots: { x: v.x, y: v.y, gap: 20 * v.z, r: 0.5 * v.z },
+      world: { transform: 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.z + ')', transition: s.smooth ? 'transform 250ms ease' : 'none', visibility: s.view ? 'visible' : 'hidden' },
+      // the active edge is drawn last, over the others
+      paths: paths.sort((a, b) => a.active - b.active),
+      stacks: groups.map((k) => {
+        const on = !!e && e.group === k, dim = (!!e && !on) || (!!node && k.who !== node.id && k.where !== node.id);
+        return {
+          id: k.id, cls: dim ? 'pg-stack--dimmed' : '', pos: { left: px(k.x), top: px(k.top) },
+          items: k.names.map((n) => { const id = k.id + '-' + n; return { label: sentence(n), name: n + '_PERMISSION', hasCondition: !!k.condition, condition: k.condition, cls: (k.condition ? 'pg-stack__item--cond ' : '') + (s.edge === id ? 'pg-stack__item--active' : ''), click: () => this.pickEdge(id) }; })
+        };
+      }),
+      nodes: nodes.map((n) => {
+        const role = e ? (e.group.who === n.id ? 'Who' : e.group.where === n.id ? 'Where' : '') : '', on = !!role || s.node === n.id;
+        return { ...n, role, pos: { left: px(n.x), top: px(n.top) }, click: () => this.pickNode(n.id), cls: (on ? 'pg-node--active ' : '') + (role ? 'pg-node--role ' : '') + ((e || node) && !on ? 'pg-node--dimmed' : '') };
+      }),
+      hasEdge: !!e, hasNode: !!node, node: node || {}, nodeAnyone: !!node && !!node.isAnyone, nodeKnown: !!node && !node.isAnyone, nodeHref: node ? explorer(node.address) : '',
+      edge: e ? {
+        name: e.name, hash: HASH[e.name], condition: e.group.condition || '', conditionText: e.group.condition || '-', who: by[e.group.who], where: by[e.group.where],
+        whoText: by[e.group.who].detail, whereText: by[e.group.where].detail,
+        whoName: by[e.group.who].isAnyone ? { label: 'Anyone' } : undefined,
+        whoHref: by[e.group.who].isAnyone ? undefined : explorer(by[e.group.who].address), whereHref: explorer(by[e.group.where].address)
+      } : { who: {}, where: {} },
+      tab: s.tab, setTab: (t) => { if (typeof t === 'string' && t) this.setState({ tab: t }); }, isPermissionTab: s.tab !== 'condition', isConditionTab: s.tab === 'condition',
+      conditionAddress: CONDITION_ADDRESS, conditionHref: explorer(CONDITION_ADDRESS),
+      panelPos: { left: px(s.panel.x), top: px(s.panel.y) }, dragStart: this.dragStart, dragMove: this.dragMove, dragEnd: this.dragEnd, stop: (ev) => ev.stopPropagation(),
+      paneDown: this.paneDown, paneMove: this.paneMove, paneUp: this.paneUp, paneCancel: this.paneCancel, clear: this.clear,
+      zoomIn: () => this.zoomBy(1.2), zoomOut: () => this.zoomBy(1 / 1.2), fit: () => this.fit(), atMax: v.z >= MAX, atMin: v.z <= MIN,
+      fullClass: s.full ? 'pg-container--full' : '', dragClass: s.dragging ? 'pg-flow--dragging' : '',
+      expandIcon: s.full ? 'SHRINK' : 'EXPAND', expandLabel: s.full ? 'Exit full screen' : 'Expand graph', toggleFull: () => this.setFull(!s.full)
+    };
+  }
+}
+</script>
+</body>
+</html>

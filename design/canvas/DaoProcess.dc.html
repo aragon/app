@@ -124,7 +124,7 @@ body{margin:0}
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="October 2025"></x-import>
                 </x-import>
                 <div class="process-details__uninstall">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" href="#">Uninstall process</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{open.uninstall}}">Uninstall process</x-import>
                   <p class="process-details__info">Proposals of this type can't be executed once this process is uninstalled.</p>
                 </div>
               </div>
@@ -132,13 +132,15 @@ body{margin:0}
           </aside>
         </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="meridian" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"process":{"editor":"text","default":"mgp"},"on-nav":{"editor":null},"wallet":{"editor":null},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
 // DAO governance process details (apps/app: modules/settings/pages/daoProcessDetailsPage/daoProcessDetailsPageClient.tsx).
 // Lifted from SettingsProcess. Prop `process` is the slug; Meridian has one process (mgp), so any slug shows it, with the
-// slug upper-cased as the breadcrumb and Process key. The Uninstall button leads nowhere (href="#"): flow not built.
+// slug upper-cased as the breadcrumb and Process key. The Uninstall button opens DaoSettingsDialogs.
 class Component extends DCLogic {
+  state = { flow: '' };
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
     if (!a) return;
@@ -152,6 +154,9 @@ class Component extends DCLogic {
     const [lastValue, unit] = rel.split(' ');
     const key = String(this.props.process || 'mgp').toUpperCase();
     return {
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); },
       click: this.click,
       yes: true,
       no: false,

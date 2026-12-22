@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace and settings states</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="address-book.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="AddressBook.Provider" workspace-id="meridian" chain-id="{{one}}">
+<div class="app-shell states-page">
+  <div class="app-container states-page__inner">
+    <header class="states-page__head">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Workspace and settings: states the samples never reach</x-import>
+      <p class="type-body text-surface-secondary">What the app shows when a workspace or an account can't be opened, when a list is empty or fails, and when a DAO has a second process to uninstall with. The sample workspace and DAOs always load, so these are gathered here. A reference, not a screen of the app.</p>
+    </header>
+    <section class="states-page__group">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">An account that is not in the workspace</x-import>
+      <p class="type-body text-surface-secondary">The banner sits above the page when a link opens an account the workspace does not hold. The account menu then reads "Not in this workspace".</p>
+      <sc-if value="{{showBanner}}" hint-placeholder-val="{{yes}}">
+        <div class="ws-banner">
+          <div class="ws-banner__inner">
+            <div class="ws-banner__message">
+              <x-import component-from-global-scope="GovUiKit.Icon" icon="WARNING" class-name="ws-banner__icon"></x-import>
+              <p class="ws-banner__text">{{bannerText}}</p>
+            </div>
+            <div class="ws-banner__actions">
+              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="sm" icon-left="PLUS" is-loading="{{adding}}" disabled="{{adding}}" on-click="{{add}}">Add to this workspace</x-import>
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Add to another workspace" size="sm" variant="tertiary" disabled="{{adding}}">
+                <x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-select="{{add}}">Northstar Contributors</x-import>
+              </x-import>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+      <div class="states-page__pair">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" on-click="{{toggleFail}}">{{failLabel}}</x-import>
+        <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" on-click="{{resetBanner}}">Show the banner again</x-import>
+      </div>
+    </section>
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+      <section class="states-page__group">
+        <x-import component-from-global-scope="GovUiKit.Heading" size="h2">{{g.title}}</x-import>
+        <p class="type-body text-surface-secondary">{{g.note}}</p>
+        <div class="states-grid">
+          <sc-for list="{{g.cards}}" as="c" hint-placeholder-count="3">
+            <div class="states-grid__cell">
+              <p class="type-supporting text-surface-secondary">{{c.when}}</p>
+              <sc-if value="{{c.isPage}}" hint-placeholder-val="{{no}}">
+                <div class="states-grid__page"><x-import component-from-global-scope="GovUiKit.EmptyState" heading="{{c.heading}}" description="{{c.description}}" object-illustration="{{c.art}}" primary-button="{{c.primary}}" secondary-button="{{c.secondary}}"></x-import></div>
+              </sc-if>
+              <sc-if value="{{c.isCard}}" hint-placeholder-val="{{yes}}">
+                <x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="{{c.cls}}" heading="{{c.heading}}" description="{{c.description}}" object-illustration="{{c.art}}" primary-button="{{c.primary}}" secondary-button="{{c.secondary}}"></x-import>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+    <section class="states-page__group">
+      <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Uninstall a process with another one</x-import>
+      <p class="type-body text-surface-secondary">Each sample DAO has one process, so "Uninstall process" there says another is needed first. With a second process that can execute anything, the app asks to confirm, to select that process, and then for two transactions.</p>
+      <div><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" on-click="{{openUninstall}}">Uninstall process</x-import></div>
+    </section>
+  </div>
+</div>
+<dc-import name="DaoSettingsDialogs" account="meridian" flow="{{flow}}" wallet="connected" on-close="{{closeFlow}}" on-nav="{{closeFlow}}" hint-size="1px,1px"></dc-import>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// States of the workspace and the DAO settings that the sample data never reaches, side by side: a reference, not a screen of the app.
+// Sources (apps/app): modules/workspace/components/{workspaceGate,workspaceAccountStateCard,workspaceExternalAccountBanner} with
+// shared/components/banner, the empty and error states of the workspace lists (workspaceAssetList, workspaceMemberList,
+// workspaceTransactionList, workspaceProposalList, workspaceTodoList), pages/workspaceEntryPage, and
+// modules/settings/dialogs/uninstallPluginAlertDialog (through DaoSettingsDialogs, flow uninstall-other). Copy: en.json app.workspace.*.
+const ACCOUNT = 'Harbor Treasury', WORKSPACE = 'Meridian Ecosystem';
+const none = () => undefined;
+class Component extends DCLogic {
+  state = { added: false, adding: false, fail: false, failed: false, flow: '' };
+  componentWillUnmount() { clearTimeout(this.timer); }
+  // "Add to this workspace": the banner goes once the account is in the workspace, or says the account could not be added.
+  add = () => { this.setState({ adding: true }); this.timer = setTimeout(() => this.setState((s) => (s.fail ? { adding: false, failed: true } : { adding: false, added: true })), 900); };
+  renderVals() {
+    const s = this.state;
+    const card = (when, heading, description, object, more) => ({ when, heading, description, art: { object }, isCard: true, isPage: false, ...more });
+    const page = (when, heading, description, object, more) => ({ ...card(when, heading, description, object, more), isCard: false, isPage: true });
+    const list = (name, empty, error) => [card(name + ', nothing yet', ...empty), card(name + ', failed to load', ...error)];
+    return {
+      yes: true, no: false, one: 1, flow: s.flow, closeFlow: () => this.setState({ flow: '' }), openUninstall: () => this.setState({ flow: 'uninstall-other' }),
+      showBanner: !s.added, adding: s.adding, add: this.add,
+      bannerText: s.failed ? 'The account could not be added to the workspace. Please try again.' : ACCOUNT + " isn't part of " + WORKSPACE + '.',
+      failLabel: s.fail ? 'Adding fails: on' : 'Adding fails: off', toggleFail: () => this.setState((x) => ({ fail: !x.fail })),
+      resetBanner: () => this.setState({ added: false, failed: false }),
+      groups: [
+        { title: 'A workspace that does not open', note: 'These take the whole page. The sidebar then has no navigation.', cards: [
+          page('The link names a workspace this browser does not have', 'Workspace not found', "This workspace isn't on this device. Workspaces are saved in the browser they were created in, so a link from someone else or another device won't open here.", 'NOT_FOUND', { primary: { label: 'Go to my workspaces', href: 'Workspace.dc.html' }, secondary: { label: 'Add workspace', onClick: none } }),
+          page('The workspace could not be read', 'Workspace failed to load', 'Something went wrong while loading the workspace. Please try again later.', 'WARNING', { primary: { label: 'Explore DAOs', href: 'Explore.dc.html' }, secondary: { label: 'Report issue', href: 'https://aragonassociation.atlassian.net/servicedesk/customer/portal/3', target: '_blank' } }),
+          page('Opening the default workspace failed', 'Workspace failed to open', 'Something went wrong while opening your workspace. Please try again later.', 'WARNING', { primary: { label: 'Explore DAOs', href: 'Explore.dc.html' }, secondary: { label: 'Report issue', href: 'https://aragonassociation.atlassian.net/servicedesk/customer/portal/3', target: '_blank' } })
+        ] },
+        { title: 'An account that can not be shown', note: 'On the assets, transactions and proposals pages of an account the workspace does not hold, in place of the content.', cards: [
+          card('The address is neither a DAO nor a Safe', 'Account not found', 'This address is neither a DAO nor a Safe on this network.', 'NOT_FOUND', { cls: 'states-card', primary: { label: 'Go to all accounts', href: 'Workspace.dc.html' } }),
+          card('The lookup did not answer', "Couldn't verify this account", "We couldn't verify this account right now. Please try again in a moment.", 'WARNING', { cls: 'states-card' }),
+          card('Anything else', 'This account could not be loaded', 'This account could not be loaded. Please try again later or open another account.', 'WARNING', { cls: 'states-card' })
+        ] },
+        { title: 'Lists with nothing in them, or that fail', note: 'The lists of the all-accounts pages.', cards: [
+          ...list('Assets', ['No assets', 'This will show the assets of every account in this workspace when available.', 'WALLET'], ['Unable to load assets', 'The assets of this workspace could not be loaded.', 'WARNING']),
+          card('Assets, some accounts could not be read', 'Assets could not be loaded', 'Some accounts could not be read, so their assets are missing from this list. Try again in a moment.', 'WARNING'),
+          ...list('Transactions', ['No transactions found', 'This will show the transactions of every account in this workspace when available.', 'SMART_CONTRACT'], ['Error loading transactions', 'There was an error loading the transactions. Try again later.', 'WARNING']),
+          ...list('Proposals', ['No proposals', 'The accounts of this workspace have no proposals yet.', 'LABELS'], ['Unable to load proposals', 'The proposals of this workspace could not be loaded.', 'WARNING']),
+          ...list('Members', ['No members', 'The accounts of this workspace have no members yet.', 'USERS'], ['Unable to load members', 'The members of this workspace could not be loaded.', 'WARNING']),
+          ...list('To-dos', ['You’re all caught up', 'Check back here when something needs your signature.', 'SUCCESS'], ['Unable to load your to-dos', 'What is waiting for you could not be read. Please try again later.', 'WARNING'])
+        ] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

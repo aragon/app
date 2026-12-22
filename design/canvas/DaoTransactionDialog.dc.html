@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Transaction detail dialog</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isOpen}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static" size="lg" hidden-title="Executed" hidden-description="Details and actions of the transaction">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Executed" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pt-inset-surface-flat--8-12 pb-inset-surface">
+    <div class="ws-safe-tx" onClick="{{click}}">
+      <x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{t.date}}" executed-by="{{t.executedBy}}" proposal-href="{{t.proposalHref}}" proposal-id="{{t.proposalId}}" total-actions="{{one}}" transaction-hash="{{t.hash}}"></x-import>
+      <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{one}}">
+        <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
+          <x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{t.action}}" action-function-selector="{{t.selector}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
+        </x-import>
+        <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}"></x-import>
+      </x-import>
+    </div>
+  </x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tx":{"editor":null},"onNav":{"editor":null},"onClose":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// Detail dialog of an execution (apps/app: modules/finance/dialogs/transactionDetailDialog + components/transactionExecutionDetails,
+// kit TransactionDetail.Root). PART of DaoTransactions and NorthstarDaoTransactions; mount it only while a row is open.
+// Props: tx { date, hash, proposalId, proposalHref ('#nav:proposal:<slug>'), executedBy { address, helptext }, selector, action },
+// onNav(target), onClose(). The proposal link closes the dialog and goes to the proposal, as in the app.
+// TransactionDetail.Root is written out as its header and content, so its parts can be selected on the canvas.
+const EMPTY = { action: { type: 'Unknown', from: '0x', to: '0x', data: '0x', value: '0', inputData: null }, executedBy: { address: '0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda' }, date: 0, hash: '0x', selector: '0x' };
+class Component extends DCLogic {
+  close = () => { if (typeof this.props.onClose === 'function') this.props.onClose(); };
+  renderVals() {
+    const tx = this.props.tx;
+    return {
+      yes: true, one: 1, zero: 0, isOpen: !!tx, t: tx || EMPTY, close: this.close,
+      noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); },
+      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
+      click: (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href^="#nav:"]') : null;
+        if (!a) return;
+        e.preventDefault(); e.stopPropagation();
+        const target = a.getAttribute('href').slice(5);
+        this.close();
+        if (typeof this.props.onNav === 'function') this.props.onNav(target);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

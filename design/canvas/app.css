@@ -1557,19 +1557,19 @@
 
 /* ---- Permissions graph: modules/settings/components/permissionsGraph (permissionsGraph.tsx, permissionsGraphCanvas.tsx,
    permissionGraphNode.tsx, permissionStackNode.tsx, permissionGraphEdge.tsx) and @xyflow/react/dist/style.css.
-   React Flow is not in the kit: the fitted graph is drawn as a static picture. Nodes and stacks keep the app's sizes and
-   are scaled by React Flow's fitted zoom; their left/top (inline) are container pixels of their top centre. ---- */
+   React Flow is not in the kit: PermissionsGraph.dc.html pans and zooms .pg-world by hand. Nodes and stacks keep the app's
+   sizes; their left/top (inline) are layout pixels of their top centre. ---- */
 /* permissionsGraph.tsx: overflow-hidden border relative h-[640px] */
-.pg-container { position: relative; box-sizing: border-box; height: 640px; overflow: hidden; border: 1px solid var(--guk-border-surface-secondary-panel); background: var(--guk-bg-surface-primary); --pg-zoom: 0.6922; border-radius: var(--radius-surface); }
+.pg-container { position: relative; box-sizing: border-box; height: 640px; overflow: hidden; border: 1px solid var(--guk-border-surface-secondary-panel); background: var(--guk-bg-surface-primary); border-radius: var(--radius-surface); }
 /* permissionsGraphCanvas.tsx: size-full; .react-flow */
 .pg-flow { position: relative; width: 100%; height: 100%; overflow: hidden; }
 /* <Background /> (dots, gap 20, size 1, --xy-background-pattern-dots-color-default) */
 .pg-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; fill: #91919a; }
 /* permissionGraphEdge.tsx + getEdgeStyle: stroke neutral-300, strokeWidth 1.4 (x zoom) */
-.pg-edges { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
-.pg-edges path { fill: none; stroke: var(--guk-icon-surface-default); stroke-width: calc(1.4px * 0.6922); }
+.pg-edges { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; }
+.pg-edges path { fill: none; stroke: var(--guk-border-surface-default-graph-node); stroke-width: 1.4px; }
 /* permissionGraphNode.tsx */
-.pg-node { position: absolute; transform: translateX(-50%) scale(var(--pg-zoom)); transform-origin: 50% 0; }
+.pg-node { position: absolute; transform: translateX(-50%); transition: opacity 150ms; }
 /* flex min-w-64 items-center justify-between border */
 .pg-node__body {
     box-sizing: border-box;
@@ -1600,7 +1600,7 @@
 @container app (min-width: 48rem) { .pg-node__subtitle { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
 @media (min-width: 48rem) { .pg-node__subtitle:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
 /* permissionStackNode.tsx: relative flex w-fit flex-col items-center */
-.pg-stack { position: absolute; display: flex; width: fit-content; flex-direction: column; align-items: center; transform: translateX(-50%) scale(var(--pg-zoom)); transform-origin: 50% 0; gap: var(--guk-space-gap-tight--fixed-2); }
+.pg-stack { position: absolute; display: flex; width: fit-content; flex-direction: column; align-items: center; transform: translateX(-50%); gap: var(--guk-space-gap-tight--fixed-2); }
 @container app (min-width: 48rem) { .pg-stack { gap: var(--guk-space-md-gap-tight--fixed-2); } }
 @media (min-width: 48rem) { .pg-stack:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-tight--fixed-2); } }
 /* flex max-w-60 flex-col items-center rounded border text-center 
@@ -1623,6 +1623,8 @@
     padding-block: var(--guk-space-y-inset-tight);
     box-shadow: var(--shadow-raised);
     font-family: var(--guk-type-mono);
+    font-size: 10px;
+    line-height: 1.5;
 }
 @container app (min-width: 48rem) { .pg-stack__item { gap: var(--guk-space-md-gap-tight--fixed-2); padding-inline: var(--guk-space-md-x-inset-tight--fixed-6); padding-block: var(--guk-space-md-y-inset-tight); } }
 @media (min-width: 48rem) { .pg-stack__item:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-tight--fixed-2); padding-inline: var(--guk-space-md-x-inset-tight--fixed-6); padding-block: var(--guk-space-md-y-inset-tight); } }
@@ -1649,6 +1651,72 @@
 .pg-expand { position: absolute; right: 16px; bottom: 16px; z-index: 10; }
 /* permissionGraphEdge.tsx: self edges (a DAO's grants to itself) get opacity-80 */
 .pg-edges .pg-edge--self { opacity: 0.8; }
+
+/* ---- Interactive permissions graph (PermissionsGraph.dc.html): permissionsGraph.tsx, permissionsGraphCanvas.tsx, permissionDetailPanel.tsx,
+   permissionNodeDetailPanel.tsx. The primary-* and neutral-200 colours are the app's own: no kit role has them there either. ---- */
+.pg-container--full { position: fixed; top: 0; left: 0; z-index: 35; width: 100vw; height: 100vh; border-radius: 0; }
+.pg-flow { cursor: grab; touch-action: none; user-select: none; }
+.pg-flow--dragging { cursor: grabbing; }
+.pg-world { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+.pg-world .pg-node, .pg-world .pg-stack { width: max-content; }
+.pg-edges .pg-edge--active { stroke: var(--guk-border-surface-selected); stroke-width: 2px; stroke-dasharray: 5; animation: pg-dash 0.5s linear infinite; }
+@keyframes pg-dash { from { stroke-dashoffset: 10; } }
+.pg-arrow { fill: var(--guk-border-surface-selected); stroke: var(--guk-border-surface-selected); stroke-linecap: round; stroke-linejoin: round; }
+.pg-dot { fill: var(--guk-border-surface-selected); }
+.pg-node__body:hover { border-color: var(--guk-border-surface-hover-graph-node); }
+.pg-node--active .pg-node__body { border-color: var(--guk-border-surface-selected); box-shadow: var(--shadow-primary-lg); }
+.pg-node--role .pg-node__body { border-top-left-radius: 0; }
+.pg-node--dimmed { opacity: 0.3; }
+.pg-stack--dimmed { opacity: 0.5; }
+.pg-stack--dimmed .pg-stack__item { border-color: var(--color-neutral-200); background: var(--color-neutral-200); color: var(--guk-text-surface-secondary); }
+.pg-stack--dimmed .pg-stack__cond { color: var(--guk-text-surface-secondary); }
+.pg-stack__item:hover { border-color: var(--color-primary-300); }
+.pg-stack__item--active, .pg-stack__item--active:hover { border-color: var(--color-primary-500); background: var(--color-primary-500); }
+.pg-stack__item--active .pg-stack__cond { color: var(--color-primary-700); }
+.pg-controls__button:disabled { cursor: default; opacity: 0.4; }
+.pg-node__role { position: absolute; top: 1px; left: 0; transform: translateY(-100%); border: 1px solid var(--guk-border-surface-selected); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-secondary); text-transform: uppercase; }
+.pg-node__role { font-family: var(--guk-type-font-family-caption--unstepped); font-size: var(--guk-type-font-size-caption--unstepped); line-height: var(--guk-type-line-height-caption--unstepped); letter-spacing: var(--guk-type-letter-spacing-caption--unstepped); }
+@container app (min-width: 48rem) { .pg-node__role { font-size: var(--guk-type-md-font-size-caption--unstepped); line-height: var(--guk-type-md-line-height-caption--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-caption--unstepped); } }
+@media (min-width: 48rem) { .pg-node__role:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-caption--unstepped); line-height: var(--guk-type-md-line-height-caption--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-caption--unstepped); } }
+.pg-node__role { padding-inline: var(--guk-space-x-inset-item-flat); padding-block: var(--guk-space-y-inset-tight); }
+@container app (min-width: 48rem) { .pg-node__role { padding-inline: var(--guk-space-md-x-inset-item-flat); padding-block: var(--guk-space-md-y-inset-tight); } }
+@media (min-width: 48rem) { .pg-node__role:where(:not(.app-column *)) { padding-inline: var(--guk-space-md-x-inset-item-flat); padding-block: var(--guk-space-md-y-inset-tight); } }
+.pg-panel { position: absolute; z-index: 30; box-sizing: border-box; display: flex; width: 360px; max-width: calc(100% - 32px); max-height: calc(100% - 32px); flex-direction: column; overflow: hidden; border: 1px solid var(--guk-border-surface-secondary-panel); border-radius: var(--radius-surface); background: var(--guk-bg-surface-primary); box-shadow: var(--shadow-overlay); }
+.pg-panel--node { width: 320px; }
+.pg-panel p { margin: 0; }
+.pg-panel__head { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--guk-border-surface-secondary); cursor: grab; touch-action: none; user-select: none; }
+.pg-panel__head:active { cursor: grabbing; }
+.pg-panel__head { gap: var(--guk-space-gap-related); padding-inline: var(--guk-space-x-inset-surface-flat--fixed-16); padding-block: var(--guk-space-y-inset-surface-flat--fixed-16); }
+@container app (min-width: 48rem) { .pg-panel__head { gap: var(--guk-space-md-gap-related); padding-inline: var(--guk-space-md-x-inset-surface-flat--fixed-16); padding-block: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
+@media (min-width: 48rem) { .pg-panel__head:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related); padding-inline: var(--guk-space-md-x-inset-surface-flat--fixed-16); padding-block: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
+.pg-panel__title { display: flex; min-width: 0; flex-direction: column; }
+.pg-panel__title { gap: var(--guk-space-gap-tight); }
+@container app (min-width: 48rem) { .pg-panel__title { gap: var(--guk-space-md-gap-tight); } }
+@media (min-width: 48rem) { .pg-panel__title:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-tight); } }
+.pg-panel__name { display: flex; min-width: 0; align-items: center; color: var(--guk-text-surface-primary-panel-title); }
+.pg-panel__name { gap: var(--guk-space-gap-related--fixed-8); }
+@container app (min-width: 48rem) { .pg-panel__name { gap: var(--guk-space-md-gap-related--fixed-8); } }
+@media (min-width: 48rem) { .pg-panel__name:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-related--fixed-8); } }
+.pg-panel__permission { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--guk-text-surface-primary-panel-title); }
+.pg-panel__permission { font-family: var(--guk-type-font-family-supporting--compact-detail); font-size: var(--guk-type-font-size-supporting--compact-detail); line-height: var(--guk-type-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-letter-spacing-supporting--compact-detail); }
+@container app (min-width: 48rem) { .pg-panel__permission { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
+@media (min-width: 48rem) { .pg-panel__permission:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-supporting--compact-detail); line-height: var(--guk-type-md-line-height-supporting--compact-detail); letter-spacing: var(--guk-type-md-letter-spacing-supporting--compact-detail); } }
+.pg-panel .pg-panel__permission { font-family: var(--guk-type-mono); }
+.pg-panel__condition { width: fit-content; border-radius: 4px; background: var(--guk-bg-surface-tertiary); color: var(--guk-text-surface-primary-detail); }
+.pg-panel__condition { font-family: var(--guk-type-font-family-caption--unstepped); font-size: var(--guk-type-font-size-caption--unstepped); line-height: var(--guk-type-line-height-caption--unstepped); letter-spacing: var(--guk-type-letter-spacing-caption--unstepped); }
+@container app (min-width: 48rem) { .pg-panel__condition { font-size: var(--guk-type-md-font-size-caption--unstepped); line-height: var(--guk-type-md-line-height-caption--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-caption--unstepped); } }
+@media (min-width: 48rem) { .pg-panel__condition:where(:not(.app-column *)) { font-size: var(--guk-type-md-font-size-caption--unstepped); line-height: var(--guk-type-md-line-height-caption--unstepped); letter-spacing: var(--guk-type-md-letter-spacing-caption--unstepped); } }
+.pg-panel__condition { padding-inline: var(--guk-space-x-inset-tight--fixed-6); padding-block: var(--guk-space-y-inset-tight); }
+@container app (min-width: 48rem) { .pg-panel__condition { padding-inline: var(--guk-space-md-x-inset-tight--fixed-6); padding-block: var(--guk-space-md-y-inset-tight); } }
+@media (min-width: 48rem) { .pg-panel__condition:where(:not(.app-column *)) { padding-inline: var(--guk-space-md-x-inset-tight--fixed-6); padding-block: var(--guk-space-md-y-inset-tight); } }
+.pg-panel__body { display: flex; flex-direction: column; overflow: auto; }
+.pg-panel__body { gap: var(--guk-space-gap-group); padding-inline: var(--guk-space-x-inset-surface-flat--fixed-16); padding-block: var(--guk-space-y-inset-surface-flat--fixed-16); }
+@container app (min-width: 48rem) { .pg-panel__body { gap: var(--guk-space-md-gap-group); padding-inline: var(--guk-space-md-x-inset-surface-flat--fixed-16); padding-block: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
+@media (min-width: 48rem) { .pg-panel__body:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group); padding-inline: var(--guk-space-md-x-inset-surface-flat--fixed-16); padding-block: var(--guk-space-md-y-inset-surface-flat--fixed-16); } }
+.pg-panel__tabs { display: flex; align-items: center; justify-content: space-between; }
+.pg-panel__tabs { gap: var(--guk-space-gap-group); }
+@container app (min-width: 48rem) { .pg-panel__tabs { gap: var(--guk-space-md-gap-group); } }
+@media (min-width: 48rem) { .pg-panel__tabs:where(:not(.app-column *)) { gap: var(--guk-space-md-gap-group); } }
 
 /* ---- Wizards: modules/application/components/layouts/layoutWizard, navigations/navigationWizard/navigationWizard.tsx,
    shared/components/navigation/navigationContainer, shared/components/wizards/wizardPage (wizardPageContainer,
@@ -2245,8 +2313,6 @@
 .stage-head__row { display: flex; align-items: center; justify-content: space-between; }
 
 /* ---- SppPermissionsGraph: modules/settings/components/permissionsGraph/permissionStackNode.tsx (condition pill), fitted zoom of the Northstar graph ---- */
- .pg-container--spp { --pg-zoom: 0.4136; }
-.pg-container--spp .pg-edges path { stroke-width: calc(1.4px * 0.4136); }
 .pg-stack__item--cond { padding-bottom: 4px; }
 .pg-stack__cond { border-radius: 4px; background: var(--guk-bg-surface-primary); color: var(--guk-text-surface-primary); padding-inline: var(--guk-space-x-inset-tight--fixed-4); }
 @container app (min-width: 48rem) { .pg-stack__cond { padding-inline: var(--guk-space-md-x-inset-tight--fixed-4); } }

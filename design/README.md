@@ -15,7 +15,7 @@ into `main`, and `pnpm test` checks, locally and on every pull request, that eac
 
 | Path | What it is |
 | --- | --- |
-| `canvas/*.dc.html` | Fourteen prototypes and the parts they are built from (114 files) |
+| `canvas/*.dc.html` | Sixteen prototypes and the parts they are built from (125 files) |
 | `canvas/app.css` | The app's page layout, transcribed by hand. It came from idea 1 and also holds rules for pages that have no prototype yet |
 | `canvas/proto.css` | The few rules only the prototypes need |
 | `canvas/actions.js` | The actions of the "Add actions" steps: what the composer offers, validation, calldata, the JSON file |
@@ -158,16 +158,27 @@ on a canvas", says what to do when a canvas's copy falls behind.
 - **Address book** (`canvas/address-book.js`, `WsAddressNameDialogs`, `AddressStates`): saved names, the popover, its pencil
   and the list of an address field work in every frame and carry from one to the next until the tab closes. Built from
   source; no screenshot was compared. ENS is made up: a few sample names, any other `.eth` name gets an address, and one
-  starting with "unknown" has none. A Safe body's name in filters and headings stays its short address, where the app
-  puts a saved name.
+  starting with "unknown" has none. A Safe body's name in Northstar's filters and headings is the name saved for it,
+  else its short address, as in the app.
 - **Create proposal from Send and New transaction** (`WsSelectProcessDialog`, `WsTransactionsAccountDialog`) always
   opens Meridian's wizard, whichever DAO was picked: no wizard is drawn for the other two processes. Not drawn: a
   process the wallet is not eligible for, and the direct execute flow of a wallet with execute permission on a DAO.
 - **Workspace admin** (`WsWorkspaceAdmin`, `WsEditDetailsDialog`, `WsDeleteWorkspaceDialogs`, from "Workspace settings" in the
   workspace menu) is built from source; no screenshot was compared. Everything on it works. Not drawn: the errors of
   saving, exporting, removing and deleting. Changes to a workspace are undone by a reload; saved names are not.
-- **DAO transactions** still expand in place. The app lists them as plain rows that open `TransactionDetailDialog`.
-- **DAO settings:** the "Upgrade contracts", "Uninstall process" and "+ Process" dialogs are not drawn.
+- **DAO transactions** (`DaoTransactionDialog`) are plain rows; an execution opens its detail dialog, as in the app.
+  Built from source; no screenshot was compared.
+- **DAO settings** (`DaoSettingsDialogs`): "+ Process", "Upgrade contracts" and "Uninstall process" open the app's
+  dialogs. Each sample DAO has one process, so uninstalling there says another process is needed first; the path with
+  a second process is on the `WorkspaceStates` frame. Meridian's OSx is shown one version behind so that the upgrade
+  list has two entries. Built from source; no screenshot was compared.
+- **Permissions graph** (`PermissionsGraph`) pans, zooms, goes full screen and opens a panel for a node or an edge.
+  The layout is fixed by hand, where the app computes it. The panel covers the zoom buttons on a phone, as in the app.
+- **Workspace states** (`WorkspaceStates`): a workspace or account that does not open, the banner of an account
+  outside the workspace, and the empty and failed lists are gathered on one reference frame. They are not reachable
+  inside the workspace prototype itself, whose sample data always loads.
+- **Forwarded actions.** The nested dialog of the cross-chain "Forward message" action is not drawn: the action
+  composer has no such action.
 - **First error on a failed submit** (`canvas/form-errors.js`): the wizards and the process dialogs scroll to the first
   field with an error and focus it. The app finds the field by the form library; the prototypes find it by its message.
 - **Vote amounts do not reconcile.** On a proposal, the individual votes in the Votes tab do not add up to the totals in

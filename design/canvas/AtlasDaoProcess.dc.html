@@ -107,7 +107,7 @@
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="March 2026"></x-import>
                 </x-import>
                 <div class="process-details__uninstall">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md">Uninstall process</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{open.uninstall}}">Uninstall process</x-import>
                   <p class="process-details__info">Proposals of this type can't be executed once this process is uninstalled.</p>
                 </div>
               </div>
@@ -115,6 +115,7 @@
           </aside>
         </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="atlas" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
@@ -126,6 +127,7 @@
 // they are left out. DaoProcessAllowedActions (no condition = unrestricted empty state); aside: DaoProcessDetailsInfo.
 // Mock data: design/baseline-check/data.cjs (Atlas Grants Council, plugin AGC).
 class Component extends DCLogic {
+  state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -154,7 +156,14 @@ class Component extends DCLogic {
       settingsIllustration: { object: 'SETTINGS' }
     };
   }
-  renderVals() { return Object.assign({ click: this.click }, this.baseVals()); }
+  renderVals() {
+    return Object.assign({
+      click: this.click,
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); }
+    }, this.baseVals());
+  }
 }
 </script>
 </body>
