@@ -115,6 +115,8 @@ export const DropdownItem: React.FC<IDropdownItemProps> = (props) => {
                     'data-highlighted:bg-surface-hover data-highlighted:text-surface-hover-label':
                         !selected && !disabled,
                 }, // Highlighted
+                // With no highlight colour of its own, the selected item shows keyboard focus with a ring inside its edge.
+                { 'ring-accent-focus ring-inset focus-visible:ring-2': selected && !disabled },
                 { 'flex-row justify-between': iconPosition === 'right' },
                 { 'flex-row-reverse justify-end': iconPosition === 'left' && icon != null },
                 className,

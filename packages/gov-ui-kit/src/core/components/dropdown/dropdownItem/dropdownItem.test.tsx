@@ -31,6 +31,14 @@ describe('<Dropdown.Item /> component', () => {
         expect(item).not.toHaveClass('hover:bg-surface-hover', 'data-highlighted:bg-surface-hover');
     });
 
+    it('shows keyboard focus on a selected item with a ring, as it has no highlight colour', () => {
+        const { rerender } = render(createTestComponent({ selected: true }));
+        expect(screen.getByRole('menuitem')).toHaveClass('focus-visible:ring-2', 'ring-inset');
+
+        rerender(createTestComponent());
+        expect(screen.getByRole('menuitem')).not.toHaveClass('focus-visible:ring-2');
+    });
+
     it('gives an unselected item the hover colours', () => {
         render(createTestComponent());
         expect(screen.getByRole('menuitem')).toHaveClass('hover:bg-surface-hover', 'data-highlighted:bg-surface-hover');
