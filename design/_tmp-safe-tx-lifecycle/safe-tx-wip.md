@@ -175,6 +175,15 @@ DONE: 36 · Not started: 12 · In progress: 3 · Needs a check: 3 · Moved: 1
 | #54 | DONE | Deleted from the Safe queue | Recommendation is "keep as is". |
 | #55 | DONE | Deleted while your page was open | Stepper: "No longer executable" on the first step. |
 
+## Scope check: replacing the review dialog (22 December)
+
+Everything the review dialog did was checked against the proposed design. What is left:
+
+- [ ] **#20, two readings of the transaction disagree.** Today it blocks signing; proposed shows nothing. Review with Kay (also under "Questions for other people").
+- [x] **#26, the gas refund is not said before signing.** Accepted: it is a row in the Settings tab only.
+- [ ] **Where the reviewed calls come from.** Open, see the conversation of 22 December.
+- [x] **Out of scope: voting on a DAO proposal through a Safe multisig.** That dialog keeps today's review content, so the review component stays in the app for it.
+
 ## Questions for other people
 
 - [ ] Kay, #18: the hash check fails the first step with "Unable to prepare transaction". Is that the right place and wording?
