@@ -5,7 +5,7 @@
         "sourceRegistry": {
             "path": "registry.json",
             "schemaVersion": "2.0.0",
-            "sha256": "1c44cccc072e93ec7c515acb7ec4e59360c915a025630a8d1bbe1f85aff98d10",
+            "sha256": "8080a5d9441818954c1db076960512268787d1dbd49349df109135f5b8696e10",
             "totalRecords": 459,
             "entryCount": 157,
             "uiEntryCount": 150,
@@ -2379,11 +2379,11 @@
                 "If the image is unavailable after lookup, its fallback is a deterministic blockies identicon seeded from the resolved address, generated only client-side (not during SSR)."
             ],
             "constraints": [
-                "avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet). A name ENS normalization rejects is ignored: the blockies identicon of the address shows."
+                "avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet)."
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:48",
+                "source": "kit:src/modules/components/member/memberAvatar/memberAvatar.tsx:47",
                 "stories": [
                     "kit:src/modules/components/member/memberAvatar/memberAvatar.stories.tsx:1"
                 ]

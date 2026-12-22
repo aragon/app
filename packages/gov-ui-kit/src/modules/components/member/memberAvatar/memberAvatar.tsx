@@ -26,8 +26,7 @@ export interface IMemberAvatarProps extends Omit<IAvatarProps, 'fallback'>, IWeb
     avatarSrc?: string;
 }
 
-// A reverse record is chosen by the owner of the address and can hold any string: `normalize` throws on a name that ENS
-// disallows, which must not break the render. Such a name counts as no name.
+// The owner of an address picks its ENS name, and `normalize` throws on one ENS disallows.
 const normalizeEnsName = (name?: string | null) => {
     try {
         return name ? normalize(name) : undefined;

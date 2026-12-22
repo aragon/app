@@ -6,7 +6,7 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "608faf7a7e8887f4d5d75a322cc5b9a08e6869b3",
+            "commit": "8abdaabaceb780462d85d377367e5ff51fb08bee",
             "dirty": [
                 "packages/gov-ui-kit/src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                 "packages/gov-ui-kit/src/modules/components/member/memberAvatar/memberAvatar.tsx"
@@ -18372,7 +18372,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                 "line": 12,
-                "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                "sha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
             },
             "props": [],
             "stories": [
@@ -18388,7 +18388,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "cb3d87a74a004046ccebf638377bdafe3d4148ea0281c5c61f421d9b0c42dcc8"
+                    "sha256": "6275945ec06ec74c2e9d470ad78cb16d9d21518c00b338eddff1ca9e7d75a37a"
                 }
             ],
             "docs": [],
@@ -24647,15 +24647,15 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                "line": 48,
-                "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                "line": 47,
+                "sha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
                     "line": 12,
-                    "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                    "sha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
                 }
             ],
             "stories": [
@@ -24671,7 +24671,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/member/memberAvatar/memberAvatar.test.tsx",
                     "line": 1,
-                    "sha256": "cb3d87a74a004046ccebf638377bdafe3d4148ea0281c5c61f421d9b0c42dcc8"
+                    "sha256": "6275945ec06ec74c2e9d470ad78cb16d9d21518c00b338eddff1ca9e7d75a37a"
                 }
             ],
             "docs": [],
@@ -24685,7 +24685,7 @@
                     "Displaying a member/wallet identity image"
                 ],
                 "constraints": [
-                    "avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet). A name ENS normalization rejects is ignored: the blockies identicon of the address shows.",
+                    "avatarSrc suppresses ENS queries; otherwise the supplied ensName/address is resolved using chainId (default mainnet).",
                     "Review question (maintainer discussion): Does rendering a supplied avatar justify invoking the ENS hooks even when their queries are disabled? Review provider requirements, the mainnet metadata URL and browser-only fallback against the goal of easy reusable identity presentation; preserve an easy automatic-resolution path."
                 ],
                 "related": [
@@ -24711,20 +24711,20 @@
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 48,
-                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "line": 35,
+                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 12,
-                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "line": 11,
+                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 18,
-                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "line": 15,
+                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
                     },
                     {
                         "repository": "kit",
@@ -24735,31 +24735,31 @@
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "line": 60,
-                        "sha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "line": 41,
+                        "sha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202"
                     }
                 ],
                 "evidenceStatus": [
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "current",
-                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
-                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "status": "changed",
+                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
+                        "actualSha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "current",
-                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
-                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "status": "changed",
+                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
+                        "actualSha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "current",
-                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
-                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "status": "changed",
+                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
+                        "actualSha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
                     },
                     {
                         "repository": "kit",
@@ -24771,9 +24771,9 @@
                     {
                         "repository": "kit",
                         "path": "src/modules/components/member/memberAvatar/memberAvatar.tsx",
-                        "status": "current",
-                        "expectedSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241",
-                        "actualSha256": "648788d752f25bc6806cf45a3e662fcd3352b2a00f9ba1f16479e897bcafb241"
+                        "status": "changed",
+                        "expectedSha256": "bf40533eddf988842b122086c57bc7bd572e5bc7e0d5c6b00fbcde6270fe0202",
+                        "actualSha256": "452af6864431a17b821b1a61d2ae396490b921ef227431b29efa2c04df4d72f8"
                     }
                 ],
                 "review": {
@@ -24781,7 +24781,7 @@
                     "by": null,
                     "at": null
                 },
-                "stale": false,
+                "stale": true,
                 "keyProps": [
                     {
                         "name": "address/ensName",
