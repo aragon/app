@@ -611,6 +611,9 @@ class Component extends DCLogic {
     this.guard(signMode, id, () => this.setState({ signId: id, signMode, signAsReject: false, signOpen: true, sel: id, autoRun: false }));
   };
   signClose = () => this.setState({ signOpen: false, autoRun: false });
+  // proposed: the simulation is a secondary button on the approval card that opens the app's simulate dialog
+  openSim = () => this.setState({ simOpen: true });
+  simClose = () => this.setState({ simOpen: false });
   signDone = () => {
     const id = this.state.signId;
     this.setState({ signOpen: false, autoRun: false });
@@ -907,7 +910,7 @@ class Component extends DCLogic {
       ...(rd === 'READY_TO_EXECUTE' ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
     ];
     return Object.assign({}, voteRows, {
-      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log,
+      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log, simulate: PROPOSED && !rejection ? this.openSim : null,
       // proposed: the Settings tab's content is the collapsed "Transaction details" card under the approval card; #26 opens it
       detailsOpen: PROPOSED && refund && t.id === this.sit().focus ? ['details'] : [],
       id: t.id,
@@ -937,9 +940,12 @@ class Component extends DCLogic {
       rejectMenu: canAct && !rejection && live && !rejected && this.canRejectExecute(w, t), rejectExecute: this.openRejectExecute(t.id), rejectMenuOpen: ['slotRejectionLast', 'rejectThreshold1'].includes(this.sit().id) && t.id === this.sit().focus,
       voteCount: signers.length,
       settings: [
+        // proposed: "Transaction details" holds only what is fixed with the transaction, so not the Safe's version, threshold or current nonce
+        ...(typeof PROPOSED !== 'undefined' && PROPOSED ? [{ term: 'Safe address', definition: '0x515f…02e2', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } }] : [
         { term: 'Safe address', definition: '0x515f…02e2', description: 'Safe 1.4.1', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } },
         { term: 'Required confirmations', definition: w.threshold + ' of ' + n },
         { term: 'Current Safe nonce', definition: String(w.nonce) },
+        ]),
         // Proposed, TEMPORARY: what "Verify transaction details" held in the removed review dialog, parked in the Settings tab so
         // nothing is lost (the hashes are the only way to compare with a hardware wallet). Not the right home: to be replaced
         ...(typeof PROPOSED !== 'undefined' && PROPOSED ? [
@@ -1102,6 +1108,7 @@ class Component extends DCLogic {
       signAsReject: !!this.state.signAsReject, signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       gateOpen: !!this.state.gate, gateLoading: this.state.gate === 'loading', gateKind: this.state.gateKind, gateClose: this.gateClose,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
+      simOpen: !!this.state.simOpen, simClose: this.simClose, simAt: Date.now(),
       createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? (this.state.createExec ? 'rejectExecute' : 'reject') : this.state.createExec ? 'createExecute' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,

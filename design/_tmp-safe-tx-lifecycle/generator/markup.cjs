@@ -9,7 +9,7 @@ const row = (k) => {
 <sc-if value="{{${r}.pending}}" hint-placeholder-val="{{true}}">
 <dc-import name="${CARD}" v="{{${r}}}" hint-size="100%,420px"></dc-import>
 ${SUF ? '' : `<div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><span class="ws-tx-details__title">Transaction details</span></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
-`}<sc-if value="{{${r}.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import ${K}ActionSimulation" total-actions="{{${r}.actionsCount}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{${r}.lastSimulation}}"></x-import></sc-if>
+`}${SUF ? `<sc-if value="{{${r}.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import ${K}ActionSimulation" total-actions="{{${r}.actionsCount}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{${r}.lastSimulation}}"></x-import></sc-if>` : ''}
 </sc-if>
 <sc-if value="{{${r}.executed}}" hint-placeholder-val="{{false}}"><x-import ${K}TransactionDetailSummary" chain-id="{{one}}" date="{{${r}.execDate}}" executed-by="{{${r}.execBy}}" total-actions="{{${r}.totalActions}}" transaction-hash="{{${r}.execHash}}"></x-import></sc-if>
 <sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><x-import ${K}CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
@@ -172,6 +172,7 @@ ${[0, 1, 2].map(row).join('\n')}
 </aside>
 </div>
 ${SUF ? OLD_DIALOGS : `<sc-if value="{{gateOpen}}" hint-placeholder-val="{{no}}"><dc-import name="SafePermissionCheckDialog" kind="{{gateKind}}" loading="{{gateLoading}}" on-close="{{gateClose}}" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{simOpen}}" hint-placeholder-val="{{false}}"><dc-import name="CreateProposalFlowSimulateDialog" open="{{yes}}" status="success" total-actions="{{one}}" timestamp="{{simAt}}" on-close="{{simClose}}" on-continue="{{simClose}}" hint-size="0px,0px"></dc-import></sc-if>
 <dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" as-reject="{{signAsReject}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTxStepperDialog" kind="{{createDlgKind}}" tx="{{createTx}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>

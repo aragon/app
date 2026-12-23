@@ -95,7 +95,7 @@ body{margin:0}
 <sc-if value="{{r0.pending}}" hint-placeholder-val="{{true}}">
 <dc-import name="SafeTxVotingCard" v="{{r0}}" hint-size="100%,420px"></dc-import>
 <div class="ws-tx-details"><x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{yes}}" default-value="{{r0.detailsOpen}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="details"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><span class="ws-tx-details__title">Transaction details</span></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><sc-for list="{{r0.settings}}" as="it"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
-<sc-if value="{{r0.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{r0.actionsCount}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{r0.lastSimulation}}"></x-import></sc-if>
+
 </sc-if>
 <sc-if value="{{r0.executed}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{r0.execDate}}" executed-by="{{r0.execBy}}" total-actions="{{r0.totalActions}}" transaction-hash="{{r0.execHash}}"></x-import></sc-if>
 <sc-if value="{{r0.isRejection}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
@@ -107,7 +107,7 @@ body{margin:0}
 <sc-if value="{{r1.pending}}" hint-placeholder-val="{{true}}">
 <dc-import name="SafeTxVotingCard" v="{{r1}}" hint-size="100%,420px"></dc-import>
 <div class="ws-tx-details"><x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{yes}}" default-value="{{r1.detailsOpen}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="details"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><span class="ws-tx-details__title">Transaction details</span></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><sc-for list="{{r1.settings}}" as="it"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
-<sc-if value="{{r1.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{r1.actionsCount}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{r1.lastSimulation}}"></x-import></sc-if>
+
 </sc-if>
 <sc-if value="{{r1.executed}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{r1.execDate}}" executed-by="{{r1.execBy}}" total-actions="{{r1.totalActions}}" transaction-hash="{{r1.execHash}}"></x-import></sc-if>
 <sc-if value="{{r1.isRejection}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
@@ -119,7 +119,7 @@ body{margin:0}
 <sc-if value="{{r2.pending}}" hint-placeholder-val="{{true}}">
 <dc-import name="SafeTxVotingCard" v="{{r2}}" hint-size="100%,420px"></dc-import>
 <div class="ws-tx-details"><x-import component-from-global-scope="GovUiKit.Accordion.Container" is-multi="{{yes}}" default-value="{{r2.detailsOpen}}"><x-import component-from-global-scope="GovUiKit.Accordion.Item" value="details"><x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader"><span class="ws-tx-details__title">Transaction details</span></x-import><x-import component-from-global-scope="GovUiKit.Accordion.ItemContent"><x-import component-from-global-scope="GovUiKit.DefinitionList.Container"><sc-for list="{{r2.settings}}" as="it"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
-<sc-if value="{{r2.hasSimulation}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{r2.actionsCount}}" is-enabled="{{no}}" is-loading="{{no}}" last-simulation="{{r2.lastSimulation}}"></x-import></sc-if>
+
 </sc-if>
 <sc-if value="{{r2.executed}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.TransactionDetailSummary" chain-id="{{one}}" date="{{r2.execDate}}" executed-by="{{r2.execBy}}" total-actions="{{r2.totalActions}}" transaction-hash="{{r2.execHash}}"></x-import></sc-if>
 <sc-if value="{{r2.isRejection}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.CardEmptyState" class-name="border border-surface-secondary" heading="Onchain rejection" description="This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed." is-stacked="{{no}}" object-illustration="{{rejIllustration}}"></x-import></sc-if>
@@ -176,6 +176,7 @@ body{margin:0}
 </aside>
 </div>
 <sc-if value="{{gateOpen}}" hint-placeholder-val="{{no}}"><dc-import name="SafePermissionCheckDialog" kind="{{gateKind}}" loading="{{gateLoading}}" on-close="{{gateClose}}" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{simOpen}}" hint-placeholder-val="{{false}}"><dc-import name="CreateProposalFlowSimulateDialog" open="{{yes}}" status="success" total-actions="{{one}}" timestamp="{{simAt}}" on-close="{{simClose}}" on-continue="{{simClose}}" hint-size="0px,0px"></dc-import></sc-if>
 <dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" as-reject="{{signAsReject}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTxStepperDialog" kind="{{createDlgKind}}" tx="{{createTx}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
@@ -615,6 +616,9 @@ class Component extends DCLogic {
     this.guard(signMode, id, () => this.setState({ signId: id, signMode, signAsReject: false, signOpen: true, sel: id, autoRun: false }));
   };
   signClose = () => this.setState({ signOpen: false, autoRun: false });
+  // proposed: the simulation is a secondary button on the approval card that opens the app's simulate dialog
+  openSim = () => this.setState({ simOpen: true });
+  simClose = () => this.setState({ simOpen: false });
   signDone = () => {
     const id = this.state.signId;
     this.setState({ signOpen: false, autoRun: false });
@@ -911,7 +915,7 @@ class Component extends DCLogic {
       ...(rd === 'READY_TO_EXECUTE' ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
     ];
     return Object.assign({}, voteRows, {
-      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log,
+      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log, simulate: PROPOSED && !rejection ? this.openSim : null,
       // proposed: the Settings tab's content is the collapsed "Transaction details" card under the approval card; #26 opens it
       detailsOpen: PROPOSED && refund && t.id === this.sit().focus ? ['details'] : [],
       id: t.id,
@@ -941,9 +945,12 @@ class Component extends DCLogic {
       rejectMenu: canAct && !rejection && live && !rejected && this.canRejectExecute(w, t), rejectExecute: this.openRejectExecute(t.id), rejectMenuOpen: ['slotRejectionLast', 'rejectThreshold1'].includes(this.sit().id) && t.id === this.sit().focus,
       voteCount: signers.length,
       settings: [
+        // proposed: "Transaction details" holds only what is fixed with the transaction, so not the Safe's version, threshold or current nonce
+        ...(typeof PROPOSED !== 'undefined' && PROPOSED ? [{ term: 'Safe address', definition: '0x515f…02e2', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } }] : [
         { term: 'Safe address', definition: '0x515f…02e2', description: 'Safe 1.4.1', copyValue: SAFE, link: { href: 'https://etherscan.io/address/' + SAFE, isExternal: true, isOnchainEntity: true } },
         { term: 'Required confirmations', definition: w.threshold + ' of ' + n },
         { term: 'Current Safe nonce', definition: String(w.nonce) },
+        ]),
         // Proposed, TEMPORARY: what "Verify transaction details" held in the removed review dialog, parked in the Settings tab so
         // nothing is lost (the hashes are the only way to compare with a hardware wallet). Not the right home: to be replaced
         ...(typeof PROPOSED !== 'undefined' && PROPOSED ? [
@@ -1106,6 +1113,7 @@ class Component extends DCLogic {
       signAsReject: !!this.state.signAsReject, signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       gateOpen: !!this.state.gate, gateLoading: this.state.gate === 'loading', gateKind: this.state.gateKind, gateClose: this.gateClose,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
+      simOpen: !!this.state.simOpen, simClose: this.simClose, simAt: Date.now(),
       createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? (this.state.createExec ? 'rejectExecute' : 'reject') : this.state.createExec ? 'createExecute' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,
