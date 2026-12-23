@@ -83,9 +83,9 @@ class Component extends DCLogic {
       // v.compact (proposed): no tabs. The Approval heading and the Votes tab give way to a bar with one line under it and an activity log;
       // what the Settings tab held is the "Transaction details" card the parent draws under this one
       compact: !!v.compact, full: !v.compact, hasStat: !v.noStat, logCls: v.noStat ? 'ws-sv-log ws-sv-log--alone' : 'ws-sv-log', simulateButton: !!v.compact && !!v.simulate,
-      // the button stays secondary and keeps its label. A green check when the last simulation succeeded; when it failed the check goes and
-      // the warning is carried by the main button (v.warning), the row's icon and the sign dialog, so the card has one warning, not two
-      simVariant: 'secondary', simIcon: v.simFailed ? undefined : 'CHECKMARK', simClass: v.simFailed ? 'ws-sv-btn' : 'ws-sv-btn ws-sv-sim-ok',
+      // the button is always plain secondary with its label and no icon. A failed simulation is carried by the main button (v.warning),
+      // the row's icon and the sign dialog
+      simVariant: 'secondary', simIcon: undefined, simClass: 'ws-sv-btn',
       showActions: main,
       // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only
       approveButton: !!v.canApprove && !v.approveMenu, approveMenu: !!v.canApprove && !!v.approveMenu, menuOpen: !!v.menuOpen,
