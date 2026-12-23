@@ -176,9 +176,9 @@ A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it
 - the title says what the transaction does, with its status;
 - approving is one card right under it: the count, the log, any alert, the buttons (Approve or Execute, Simulate, Reject);
 - the actions are clickable cards joined into one stack, with "More" as its last row;
-- "Transaction details" is a text button at the bottom.
+- "Transaction details" is a closed card at the bottom; opened, it is a definition list with a line under every row.
 
-Tried and dropped: a grey "record" section holding the log and the details; an "Actions" heading with a count; no cards at all, with the actions above approving and the details under the title (flat, and the approvals were off screen with many actions).
+Tried and dropped: a grey "record" section holding the log and the details; an "Actions" heading with a count; no cards at all, with the actions above approving and the details under the title (flat, and the approvals were off screen with many actions); "Transaction details" as a text link (opened, its fields had nothing to hold them).
 
 ## Create flow (S10): not started
 

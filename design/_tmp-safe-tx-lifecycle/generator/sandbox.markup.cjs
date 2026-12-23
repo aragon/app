@@ -17,8 +17,7 @@ const row = (k) => {
 <sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></sc-if>
 <sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
 </x-import></section>
-<div class="ws-sb-id"><div class="ws-sb-toggle"><x-import ${K}Button" variant="ghost" size="sm" icon-right="{{${r}.factsIcon}}" on-click="{{${r}.toggleFacts}}">Transaction details</x-import></div>
-<sc-if value="{{${r}.factsOpen}}" hint-placeholder-val="{{false}}"><div class="ws-sb-dl"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></div></sc-if></div>
+<div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
 </div></x-import></x-import></sc-if>`;
 };
 const logic = fs.readFileSync(__dirname + '/sandbox.logic.js', 'utf8');
@@ -58,7 +57,7 @@ const html = `<!doctype html>
 body{margin:0}
 .ws-sum-host{flex:1 1 0;min-width:0}
 /* SANDBOX. Three levels, three looks. Approving is a raised card: the one thing with a state and a decision. The actions are one stack: each a
-   clickable card of the kit, joined to the next, with "More" as its last row. The details are a text button on the row itself, last */
+   clickable card of the kit, joined to the next, with "More" as its last row. The details are a card of their own, last: their fields need something to hold them when they are open */
 .ws-sb-tx{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
 .ws-sb-tools{flex-direction:row!important;align-items:center;justify-content:flex-end;padding:8px 16px;border-top:1px solid var(--color-neutral-100)}
 .ws-sb-alert,.ws-sb-none{margin:0;padding:16px}
@@ -70,8 +69,9 @@ body{margin:0}
 .ws-sb-say:empty{display:none!important}
 .ws-sb-say{display:block;position:relative;z-index:1;padding:16px 16px 0;margin-bottom:-12px;font-size:16px;line-height:1.5;color:var(--color-neutral-800);pointer-events:none}
 @media (min-width:900px){.ws-sb-say{position:absolute;z-index:1;right:60px;top:14px;padding:0;margin:0;text-align:right}}
-.ws-sb-toggle{margin:-4px 0 -4px 4px}
-.ws-sb-dl{padding:0 17px}
+/* the kit draws a line under every row of the list except the last. Each row here sits in a wrapper of the canvas, so each one is a last
+   child and loses its line: this puts it back */
+.ws-tx-details dl>:not(:last-child)>div,.ws-tx-details dl>:not(:last-child)>*>div:has(>dt){border-bottom:1px solid var(--guk-border-surface-secondary)}
 /* the title is what the transaction does, so it wraps where there is no room; it is never cut */
 [data-state]>button:has(>* .ws-sb-open),[data-state]>button:has(.ws-sb-open){min-width:0}
 .ws-sum-host .ws-summary__title{flex-wrap:wrap}
