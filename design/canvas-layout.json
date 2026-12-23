@@ -906,6 +906,384 @@
                     ]
                 }
             ]
+        },
+        {
+            "id": "safe-lifecycle-sandbox",
+            "name": "Sandbox",
+            "note": "SANDBOX: a copy of \"proposed\" to explore on. Nothing here changes the other two pages. Same frames in the same places; #60, at the end, is only here.\n\nWHAT IT TRIES\nOne transaction is one card, with no cards inside it. The row is the transaction, and it opens into three parts, top to bottom:\n• Actions: what it does.\n• Approving: the count and the buttons.\n• Its record: who did what and when, and its details. Quiet background, because it is reference.\nA line across the whole card starts a new part. A shorter line separates two actions.\n\nTHE EIGHT PROBLEMS\n1. Actions had no container: they are a part of the card, with a title and a count.\n2. \"More\" had no parent: it is beside the \"Actions\" title.\n3. The log sat with the approving: it is in the record. It lists only what happened, so \"Waiting for…\" and \"Ready to execute\" are gone. The count and the status tag say both.\n4. Simulate sat with the approving: it is beside the \"Actions\" title. A failed simulation is said there too (#59).\n5. Transaction details looked like an action: it is a text button in the record.\n6. Transaction details was a sibling of what it describes: it is in the record, with the history.\n7. The decision came before its subject: Actions first, approving second.\n8. One warning on three levels: with the row open, the warning icon is only on the action. The row's icon carries it only while the row is closed. The yellow button stays.\n\nALSO NEW\n• The row is titled by what the transaction does (\"Transfer 2,500 USDC to lenaweber.eth\", \"3 actions\", \"Onchain rejection\"). The Safe's name moves to the second line. The sign dialog's card follows.\n• With more than one action, each line says what that action does.\n\nNOT SOLVED\nThe titles need a sentence for every kind of action. Only transfers are written. The rest fall back to the function and the contract, as in #25.\n\nLOOK AT\n#60 three actions • #22 an incomplete action, and a closed row below it • #59 a failed simulation • #9 one action • #49 executed • #26 details open • #45 a rejection",
+            "partPage": "parts-safe",
+            "rows": [
+                {
+                    "title": "Before the Safe queue: DRAFT, HASH_APPROVED_ONCHAIN",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxDraft.dc.html",
+                            "title": "#1 Built but not yet sent to the Safe — DRAFT",
+                            "note": "REFERENCE\nYou built a 2,500 USDC transfer to lenaweber.eth.\nIt exists only in your browser, not yet in the Safe queue. 0 of 3 approvals.\n\nNOW\nThe \"Create transaction\" page (heading \"Add actions\") shows the transfer filled in:\n• a \"Create transaction\" button\n• no approval count\n\nRECOMMENDED\nKeep as is."
+                        },
+                        {
+                            "file": "SafeLcSandboxDraftThreshold1.dc.html",
+                            "title": "#2 Your approval alone is enough — DRAFT",
+                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, so your own signature makes the transfer\nready to execute at once (1 of 1).\n\nNOW\nNothing on the opening screen changes. After Create transaction:\n• the \"Create Safe transaction\" dialog's intro wrongly says it waits for \"the other owners' approvals\"\n• after \"Sign and create\", it sends you to execute it from the Transactions list as a second step\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog's intro, say your approval is the only one needed.\n• \"Create transaction\" opens a menu: \"Create and execute\" (one wallet transaction) or \"Create only\"."
+                        },
+                        {
+                            "file": "SafeLcSandboxHashApproved.dc.html",
+                            "title": "#3 An owner approved it on chain before it was proposed — HASH_APPROVED_ONCHAIN",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth already approved this exact transfer on chain, before anyone put it in the Safe queue.\nSo it starts at 1 of 3 approvals, but that approval counts only if you create exactly this transfer\n(same amount, recipient and number 12). With yours it would reach 2 of 3: one more is needed.\n\nNOW\nNothing on screen changes. No hint that the approval of kofi-mensah.eth is waiting: not on the page,\nand, after Create transaction, not in the \"Create Safe transaction\" dialog either.\n\nRECOMMENDED\n• In the \"Create Safe transaction\" dialog, show \"kofi-mensah.eth already approved this transaction on chain (1 of 3).\""
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you create (starts from #1)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxCrWalletReject.dc.html",
+                            "title": "#4 You declined the signature in your wallet — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You clicked Sign and create, then declined the signature in your wallet. The transfer is still only in your browser.\n\nNOW\nThe dialog stays open with \"The signature was rejected in your wallet. Nothing was submitted.\"\nSign and create works again. Sign rejection ends the same way.\n\nRECOMMENDED\nSame as #27."
+                        },
+                        {
+                            "file": "SafeLcSandboxCrQueueChanged.dc.html",
+                            "title": "#5 Another transaction took its number while you reviewed it — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. The dialog built your transfer on number 12 when it opened.\nWhile it was open, another owner queued a transaction on number 12.\n\nNOW\nOn Sign and create the app reads the queue again, re-prepares yours on number 13 and stops:\n\"Another transaction was queued on the Safe since you reviewed this one, so it was rebuilt on the next free nonce. Review it again before signing.\"\n• Nothing was signed; you have to click Sign and create a second time.\n• Why it stops: a new number gives a new hash, and the review's checks and the hashes you compare with your wallet belong to the old one.\n\nRECOMMENDED\nUpdate the number and continue to the wallet, with no message, like Safe{Wallet}."
+                        },
+                        {
+                            "file": "SafeLcSandboxCrUncertain.dc.html",
+                            "title": "#6 Your transaction was sent but no answer came back — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You signed and sent the transfer, but the Safe queue's answer was lost. Nobody knows yet whether it is queued.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with Re-check. Here Re-check finds it and shows success.\n\nRECOMMENDED\nSame as #29."
+                        },
+                        {
+                            "file": "SafeLcSandboxCrFailed.dc.html",
+                            "title": "#7 The Safe queue refused your transaction — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. You signed the transfer, and the Safe queue refused it. It is not queued.\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\". Close returns to the Create transaction page with the transfer still filled in.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\nSame as #30, with this error message in the stepper:\n   \"The Safe queue didn’t accept this transaction. Nothing was queued.\"\nKeep the queue’s own message under it."
+                        },
+                        {
+                            "file": "SafeLcSandboxCrLoadFailed.dc.html",
+                            "title": "#8 The Safe could not be read from the chain — DRAFT",
+                            "note": "WHAT CHANGES\nStarts from #1. On Create transaction the app could not read the Safe from the chain (its number, version and owners), so it cannot build the transaction.\n\nNOW\nThe dialog opens straight on \"The Safe's network can't be reached right now. Try again later.\" before anything can be signed.\n• Two \"Close\" buttons sit side by side: the error's own and the footer's, which the create dialog always shows.\n\nRECOMMENDED\nSame as #30: show the error on its step in the stepper, with Try again, so you don’t have to start again from Create transaction."
+                        }
+                    ]
+                },
+                {
+                    "title": "Waiting for approvals: AWAITING_CONFIRMATIONS",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxAcSign.dc.html",
+                            "title": "#9 You are eligible to approve it — AWAITING_CONFIRMATIONS",
+                            "note": "REFERENCE\nkofi-mensah.eth proposed and approved the transfer (1 of 3).\nYour approval would make 2 of 3; one more is needed after it.\n\nNOW\nThe Transactions list opens with NCS-12 expanded on the Breakdown tab:\n• the card reads \"Approval not reached\" and \"1 of 5 members\", with a mark at 3\n• below it, \"Approve transaction\" and \"Reject transaction\"\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page)."
+                        },
+                        {
+                            "file": "SafeLcSandboxAcDelegate.dc.html",
+                            "title": "#10 Proposed by a delegate so there are no approvals — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\ndmitri.eth, a delegate of kofi-mensah.eth who may propose but not approve, proposed the transfer.\nSo it has no approvals (0 of 3).\n\nNOW\nThe card reads \"0 of 5 members\" with an empty bar, instead of \"1 of 5 members\".\nNothing says who proposed it or why nobody has approved.\n\nRECOMMENDED\n• On the row or the approval card, show \"Proposed by dmitri.eth for kofi-mensah.eth\". The Safe queue reports both."
+                        },
+                        {
+                            "file": "SafeLcSandboxAcApproved.dc.html",
+                            "title": "#11 You approved and waiting for others — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nThe one approval is yours, not one from kofi-mensah.eth.\nYou proposed the transfer, and signing it counted as your approval (1 of 3).\n\nNOW\n• The card reads \"1 of 5 members\", as in the reference.\n• \"Approve transaction\" is replaced by a disabled grey \"Approved\" button.\n• \"Reject transaction\" is offered as before.\n\nRECOMMENDED\n• Under the approval card, say how many more are needed and who can give them:\n  \"Waiting for 2 more approvals, from kofi-mensah.eth, lenaweber.eth, tomas-ruiz.eth or yuki-sato.eth\""
+                        },
+                        {
+                            "file": "SafeLcSandboxAcLast.dc.html",
+                            "title": "#12 You are eligible to approve and execute it at the same time — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nlenaweber.eth has also approved, besides kofi-mensah.eth (2 of 3).\nSo your approval is the last one needed.\n\nNOW\nThe card reads \"2 of 5 members\", one step short of the mark at 3; nothing says yours completes it.\n• \"Approve transaction\" and \"Reject transaction\" are offered as in the reference.\n• After Approve transaction, the dialog ends with \"Your approval was added…\",\n  and you open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• \"Approve transaction\" opens a menu: \"Approve and execute\" (one wallet transaction) or \"Approve only\". The Safe counts the owner who executes as approving.\n• Under the approval card: \"Your approval is the last one needed.\""
+                        },
+                        {
+                            "file": "SafeLcSandboxAcNonOwner.dc.html",
+                            "title": "#13 Viewed by a wallet that is not an owner — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nYou are connected as dmitri.eth, who is not an owner of the Safe and cannot approve or reject.\nkofi-mensah.eth has approved (1 of 3), as in the reference.\n\nNOW\n\"Approve transaction\", \"Reject transaction\" and the \"New transaction\" button are gone.\nNothing says why.\n\nRECOMMENDED\nSame as #32: keep the buttons, and Approve opens the \"Not eligible to vote\" dialog."
+                        },
+                        {
+                            "file": "SafeLcSandboxAcDisconnected.dc.html",
+                            "title": "#14 No wallet connected — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nNo wallet is connected, so the app does not know whether you are an owner.\nkofi-mensah.eth has approved (1 of 3), as in the reference.\n\nNOW\nNothing on screen changes: \"Approve transaction\" and \"Reject transaction\" show as for an owner.\n• Only after Approve transaction does the dialog ask you to connect a wallet.\n• A non-owner then gets \"The connected wallet is not a current Safe owner.\"\n\nRECOMMENDED\nSame as #32: keep the buttons, and Approve connects a wallet first, then checks it."
+                        },
+                        {
+                            "file": "SafeLcSandboxAcOnchain.dc.html",
+                            "title": "#15 An owner approved it on chain — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\ndmitri.eth proposed the transfer on behalf of kofi-mensah.eth.\nkofi-mensah.eth then approved with an on-chain transaction, not a signature. It counts the same (1 of 3).\n\nNOW\nOpens on the Breakdown tab, which looks the same as in #9.\n• Only the Votes tab shows the approver: kofi-mensah.eth, with an \"Approve\" tag and nothing marking it as made on chain.\n\nRECOMMENDED\nKeep as is: an approval made on chain counts exactly like a signed one."
+                        },
+                        {
+                            "file": "SafeLcSandboxAcThresholdRaised.dc.html",
+                            "title": "#16 The Safe now needs 4 approvals instead of 3 — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth approved, which was enough at the time.\nThen another Safe transaction raised the requirement from 3 to 4, so it is one short again (3 of 4).\n\nNOW\nThe card reads \"3 of 5 members\", with the mark moved from 3 to 4.\nBut \"Approval not reached\" gives no sign the requirement rose from 3 to 4.\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page):\n\"3 of 4 approvals\" already says one more is needed. The change is rare and harmless,\nand naming its reason would need the Safe's history for little gain."
+                        },
+                        {
+                            "file": "SafeLcSandboxAcOwnerRemoved.dc.html",
+                            "title": "#17 An owner who approved it was removed — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, tomas-ruiz.eth and lenaweber.eth had approved (3 of 3),\nbut another Safe transaction removed lenaweber.eth as an owner.\nThat approval was dropped, leaving 4 owners and 2 of 3 approvals.\n\nNOW\nOpens on the Breakdown tab like any transfer still missing one approval.\n• Nothing says an approval was lost.\n• Only the Votes tab shows who approved: kofi-mensah.eth and tomas-ruiz.eth.\n\nRECOMMENDED\nKeep as is, apart from the approval card's count (see the note at the top of this page):\n\"2 of 3 approvals\" already says one more is needed. The change is rare and harmless,\nand naming its reason would need the Safe's history for little gain."
+                        }
+                    ]
+                },
+                {
+                    "title": "Warnings in the review (starts from #9)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxWaHashMismatch.dc.html",
+                            "title": "#18 The details from the queue or our backend do not match its hash — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The fields, as the Safe queue describes them, do not produce the hash the transaction is stored under.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction's fields do not match the hash it is stored under, so it cannot be signed.\"\nApprove is disabled.\n\nRECOMMENDED\n• Keep the check: nothing is signed when the fields do not match the hash. Safe's own app does the same.\n• Show it as a failed first step, \"Unable to prepare transaction\" with \"Retry\". Same as #8.\n"
+                        },
+                        {
+                            "file": "SafeLcSandboxWaVersionMismatch.dc.html",
+                            "title": "#19 The Safe and the Safe queue disagree on its version — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The Safe reports version 1.4.1 on chain; the Safe queue says 1.3.0.\n\nNOW\nThe review shows, in red above the Safe row: \"This Safe reports version 1.4.1 onchain, but the service describing this transaction says 1.3.0. …\"\nApprove is disabled.\n\nWHY THIS ISN'T A THREAT\n• The version only decides the header that goes into the transaction's hash. From 1.3.0 up the header is the same, so 1.3.0 and 1.4.1 give exactly the same hash: in this example nothing differs that matters.\n• Before 1.3.0 the header had no network in it, so a signature made under it could be reused on another network. But the wallet never signs with the Safe queue's version. The signing step reads the version from the Safe on chain, rebuilds the transaction with it and checks the hash against the reviewed one before the wallet opens.\n• So a wrong version from the Safe queue can only change what the review shows: \"hash unverifiable\" (#21) or a hash that fails #18. Both already warn or stop on their own.\n• The likely cause is harmless: the Safe was just upgraded and the Safe queue hasn't caught up. Blocking then locks the owners out for nothing.\n• Safe{Wallet} doesn't compare the two: it uses the version its service reports and reads the chain only when there is none.\n\nRECOMMENDED\n• Remove the block and the red message.\n• Compute the hashes with the version read on chain, and ignore the Safe queue’s version."
+                        },
+                        {
+                            "file": "SafeLcSandboxWaDecoderDisagreement.dc.html",
+                            "title": "#20 Two readings of what it does disagree — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The app's own reading of the calls and the remote decoder's disagree about what the transaction does.\n\nNOW\nThe review shows, in red above the Safe row: \"Two independent readings of this transaction's calls disagree about what it does … so it cannot be signed here.\"\nApprove is disabled.\n\nWHY REMOVE IT\n• The second reading exists only inside the review dialog. The Transactions page shows one reading of the actions, so once the review dialog is gone there is nothing to disagree with.\n• Safe's own app does not do this: it shows its service's reading of the actions as it is.\n• The owner cannot act on it: the message does not say which reading is wrong.\n\nRECOMMENDED\n• Remove the block and the red message. Nothing goes on the page.\n"
+                        },
+                        {
+                            "file": "SafeLcSandboxWaHashUnverifiable.dc.html",
+                            "title": "#21 Its hash cannot be checked — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. This Safe's version gives no way to recompute the hash, so the fields cannot be checked against it.\n\nNOW\nThe review shows, in orange above the Safe row: \"The transaction hash could not be recomputed, so its fields could not be checked against it.\"\nApprove stays enabled.\n\nWHY REMOVE IT\n• The owner cannot act on it. It appears when the Safe is older than version 1.3.0, when reading the Safe's version from the chain failed, or when the calculation itself fails. The owner can fix none of these from this dialog, and Approve stays enabled anyway.\n• It reports a check the owner never knew about. \"The hash could not be recomputed\" means nothing unless you know the review rebuilds the hash (#18), so the warning is clicked past, and that teaches owners to click past the warnings that matter.\n• The check is not actually skipped. When the owner presses Approve, the signing step rebuilds the transaction with Safe's own toolkit, which reads the version from the chain and handles old Safes too, and refuses to sign if the hash does not match the reviewed one. If that read fails as well, signing stops with an error; it never signs unchecked.\n\nRECOMMENDED\n• Remove the orange warning. The hash is still checked before anything is signed, so nothing is lost."
+                        },
+                        {
+                            "file": "SafeLcSandboxWaIncompleteBatch.dc.html",
+                            "title": "#22 Part of it could not be read — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. Part of the batched calls could not be read: the calls listed are not the whole transaction.\n\nNOW\nThe review shows, in red above the Safe row: \"Part of this transaction could not be read. … Review it in the Safe app if you intend to approve it.\"\nApprove is disabled.\n\nWHY\n• A bundle packs its actions end to end with no count. The app reads them one by one until the bytes stop fitting the format: a stated length runs past the end, leftover bytes are too short to be another action, or an action is neither a call nor a delegate call. Or the bundle is nested more than four levels deep, which is only our own limit.\n• Malformed bytes come from whoever built the transaction (a buggy tool, a hand-made or deliberately confusing payload). The Safe queue stores them as given, and our backend passes them on; if either had changed them, the hash check (#18) would fire instead.\n• The real danger is not that something can't be read, but that the row shows the readable actions as if they were the whole transaction. A clear warning fixes that, and the app already lets owners sign calls it cannot decode.\n• The problem belongs to the transaction's actions, so it belongs where they are shown, on the row, not first in the dialog.\n\nRECOMMENDED\n• Below the readable actions, one item for the rest: its function name if the first four bytes of its data were read, else \"Unknown\"; the warning icon; its contract's name and address.\n• Inside it: \"Action is incomplete\" / \"Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.\", above the raw bytes.\n• Total actions counts it.\n• Approve and Execute: yellow warning style instead of blue.\n• Sign dialog: a warning card, \"This transaction has an incomplete action\", and a yellow Sign button. Same pattern as #25.\n• Row header: the warning icon in place of the transaction icon.\n• Both warning icons say why on hover.\n• No message above the actions.\n• Engineering: raise or remove the four-level limit, so a well-formed bundle is never reported as malformed."
+                        },
+                        {
+                            "file": "SafeLcSandboxWaDelegateTargetUnresolved.dc.html",
+                            "title": "#23 It delegate-calls an address whose code could not be read — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls an address whose code could not be read.\n\nNOW\nThe review shows, in orange above the Safe row: \"The code at this delegate call's target could not be read … refresh to try again.\"\nApprove is disabled.\n\nRECOMMENDED\nSame as #25: one state.\n• Engineering: skip the code read for Safe’s batching contract, which the app already knows, so ordinary bundles never get the warning."
+                        },
+                        {
+                            "file": "SafeLcSandboxWaCodelessDelegateCall.dc.html",
+                            "title": "#24 It delegate-calls an address with no code — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls an address with no code: it would use up number 12 and run nothing.\n\nNOW\nThe review shows, in red above the Safe row: \"This transaction delegate-calls an address that holds no code. … Do not sign or execute it.\"\nApprove is disabled.\n\nRECOMMENDED\nSame as #25: one state. Nothing is blocked and nothing differs."
+                        },
+                        {
+                            "file": "SafeLcSandboxWaUnrecognisedDelegateCall.dc.html",
+                            "title": "#25 It delegate-calls a contract other than Safe's batching contracts — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction delegate-calls a contract that is not a known Safe batching contract.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction delegate-calls an address that is not a known Safe batching contract. … Check the target before signing.\"\nApprove stays enabled.\n\nRECOMMENDED\nOne state for #23, #24 and #25: any action that runs code from an address that isn't Safe's batching contract, whether the address has code, has none, or its code couldn't be read. Marked the way #22 is.\n• The action: the warning icon, with the tooltip \"Runs code from an external contract address\". Inside it, an alert with that title and \"This action runs another contract's code as if it were the Safe's own.\"\n• Approve and Execute: yellow warning style instead of blue.\n• Sign dialog: a warning card, \"Runs code from an external contract address\" with the same sentence, and a yellow Sign button. No checkbox.\n• Row header: the warning icon in place of the transaction icon, with the card's title as its tooltip."
+                        },
+                        {
+                            "file": "SafeLcSandboxWaGasRefund.dc.html",
+                            "title": "#26 It pays a gas refund out of the Safe — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Remove the orange warning.\n• For now, the approval card's Settings tab lists what \"Verify transaction details\" held in the review dialog: Nonce, Safe tx gas, Base gas, Gas price, Gas token, Refund receiver, Domain hash, Message hash, Transaction hash.\n• If there is a refund, a \"Gas refund\" line comes first: \"Pays up to 0.002 ETH for gas to whoever executes.\"\n• Engineering: this is temporary. The Settings tab is not the right home; it keeps the information available until a proper place is designed."
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you approve (starts from #9)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxApWalletReject.dc.html",
+                            "title": "#27 You declined the approval in your wallet — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9. You clicked Approve, then declined the signature in your wallet. Nothing was sent.\n\nNOW\nThe dialog stays on the review with, in red under it:\n\"The approval was rejected in your wallet. Nothing was submitted.\"\nApprove works again.\n\nRECOMMENDED\nHandle this in the standard transaction dialog stepper we will build for Safe transactions, the same way as every other wallet rejection in the app."
+                        },
+                        {
+                            "file": "SafeLcSandboxApNetworkReject.dc.html",
+                            "title": "#28 You declined the switch to the Safe's network — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9. Your wallet was on another network, and you declined the switch to the Safe's network (Ethereum).\n\nNOW\nThe dialog stays on the review with \"The network switch was rejected. Switch to the Safe's network to continue.\"\nApprove asks for the switch again.\nExecute, Sign and create and Sign rejection end the same way.\n\nRECOMMENDED\nSame as #27: in the Safe transaction stepper, handle a declined network switch the way the app does for other transactions."
+                        },
+                        {
+                            "file": "SafeLcSandboxApUncertain.dc.html",
+                            "title": "#29 Your approval was sent but no answer came back — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9. You signed the approval and it was sent, but the Safe queue's answer was lost.\nNobody knows yet whether your approval is stored.\n\nNOW\n\"The result is not confirmed yet. Re-check before trying again.\" with a Re-check button.\n• Re-check reads the queue and shows success if your approval is there.\n• If it is not, Re-check shows the same sentence again, and nothing says to approve again.\n\nRECOMMENDED\n• The app checks by itself whether the Safe queue holds your signature, and the last step keeps its spinner meanwhile. No message and no button.\n• If that takes long, Close becomes \"Continue in background\", as in the standard transaction dialog, and the app keeps checking."
+                        },
+                        {
+                            "file": "SafeLcSandboxApFailed.dc.html",
+                            "title": "#30 The Safe queue refused your approval — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #9. You signed the approval, and the Safe queue refused it. The approval is not stored (still 1 of 3).\n\nNOW\nThe queue's own error, as it comes. With no message: \"Safe request failed (status=500, url=…)\", a raw URL. Only Close.\n\nRECOMMENDED\nSame design pattern as #29, with an error message in the stepper:\n   \"The Safe queue didn't accept your approval. Nothing was stored.\""
+                        },
+                        {
+                            "file": "SafeLcSandboxApContractOwner.dc.html",
+                            "title": "#31 Your owner wallet is a smart contract, and this Safe's version doesn't accept its signatures — AWAITING_CONFIRMATION",
+                            "note": "WHAT CHANGES\nStarts from #9. You are an owner through a smart contract wallet, and this Safe's version cannot verify a contract's signature.\n\nNOW\nBefore signing: \"This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.\" Only Close.\nThree rare checks end on the same red line with their own text: the wallet provider is unavailable, the Safe returned an invalid threshold, no owner wallet on the Safe's network.\n\nRECOMMENDED\nLet smart contract wallet owners approve on chain, as Safe{Wallet} does. Approve stays enabled and sends an on-chain approval instead of a signature, then follows the on-chain confirmation pattern (#29)."
+                        },
+                        {
+                            "file": "SafeLcSandboxApConnectNonOwner.dc.html",
+                            "title": "#32 You connected a wallet that is not an owner — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #14. With no wallet connected you clicked Approve, and connected dmitri.eth, who is not an owner.\n\nNOW\nThe dialog opens again after the wallet connects and, on Approve, ends in \"The connected wallet is not a current Safe owner.\" Only Close.\nNothing before this point said that only owners can approve.\n\nRECOMMENDED\nDo exactly what token voting and the Aragon multisig do: check eligibility on Approve, before any dialog.\n• No wallet connected: Approve connects one first, then checks it.\n• Not an owner: the standard \"Not eligible\" dialog, titled \"Not eligible to approve\", with \"You don’t meet the approval requirements.\", listing \"Safe ownership: Not an owner of this Safe\". Only OK. The approve dialog never opens.\nThe Safe owner check already exists and is used for Safe bodies in proposals; the Transactions page just doesn’t use it yet."
+                        }
+                    ]
+                },
+                {
+                    "title": "Ready to execute: AWAITING_EXECUTION",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxAeReady.dc.html",
+                            "title": "#33 You are eligible to execute it — AWAITING_EXECUTION",
+                            "note": "REFERENCE\nYou, kofi-mensah.eth and lenaweber.eth approved the 2,500 USDC transfer to lenaweber.eth (3 of 3).\nIt is the Safe's next transaction, number 12, waiting in the Safe queue to be executed.\n\nNOW\nThe row NCS-12 is tagged Executable and opens on the Breakdown tab:\n• approval card at \"3 of 5 members\" (the mark at 3 reached)\n• Execute Safe transaction and Reject transaction buttons; \"Likely to succeed\" in the details\n\nRECOMMENDED\nKeep as is."
+                        },
+                        {
+                            "file": "SafeLcSandboxAeNotConfirmed.dc.html",
+                            "title": "#34 Others approved it and you are eligible to execute it — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nThe 3 approvals (3 of 3) come from kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\nYou have not approved.\n\nNOW\nOpens on the Breakdown tab, which looks the same as in #33:\nExecute Safe transaction and Reject transaction, and no Approve transaction.\n• Nothing says your approval is not among the three.\n• Only the Votes tab shows who approved: kofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth.\n\nRECOMMENDED\nDon’t add \"You have not approved\" here. Explore instead whether #33 should show \"You approved\", which is the more useful thing to know.\nAlso explore an audit log like Safe{Wallet}’s, in the transaction details: a timeline of Created (by whom, when), each approval in order (\"Approved 1 of 3\", who, when), then \"Waiting to execute\" or \"Executed\". It answers who approved without opening the Votes tab, and could cover both."
+                        },
+                        {
+                            "file": "SafeLcSandboxAeWaiting.dc.html",
+                            "title": "#35 Approved, but waiting behind an earlier transaction — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nIt is number 13 (3 of 3), but number 12, another transfer without its 3 approvals yet,\nmust be executed or rejected first.\n\nNOW\nA collapsed NCS-12 row tagged Active sits above the open NCS-13 row:\n• NCS-13 shows an orange warning \"This transaction is queued behind nonce 12.\"\n• Execute Safe transaction is disabled.\n• Yet the row is still tagged Executable, and its details still say \"Likely to succeed\".\n\nRECOMMENDED\n• Tag the row \"Blocked\", not Executable.\n• Warning: \"NCS-12 must run first.\", linking the transaction the Safe runs next (not the one directly in front).\n• Consider splitting Queue and History: the queue reads next-first, history newest-first."
+                        },
+                        {
+                            "file": "SafeLcSandboxAeBlockedEmpty.dc.html",
+                            "title": "#36 Approved, but the transaction before it does not exist — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nThis transfer is number 13 (3 of 3) and the Safe queue has no number 12:\nit cannot run until one is created, approved by 3 owners and executed.\n\nNOW\nThe list shows only NCS-13. Its warning wrongly suggests a number 12 is waiting:\n- \"This transaction is queued behind nonce 12.\"\n- Execute Safe transaction is disabled.\n- Yet the row is still tagged Executable and its details still say \"Likely to succeed\".\n\nRECOMMENDED\n- Same as #35, with nothing to link: \"Transaction 12 must run first\" but no link"
+                        },
+                        {
+                            "file": "SafeLcSandboxAeNonOwner.dc.html",
+                            "title": "#37 Approved, and viewed by a wallet that is not an owner — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nThe connected wallet is dmitri.eth, which is not an owner (the 3 of 3 approvals are from\nkofi-mensah.eth, lenaweber.eth and tomas-ruiz.eth). The Safe lets anyone execute it.\n\nNOW\nThe Breakdown tab shows the approval card at \"3 of 5 members\", but:\n• no Execute Safe transaction and no Reject transaction button, with no reason given\n• the row is still tagged Executable\n• the New transaction button at the top is gone too\n\nRECOMMENDED\nOffer Execute Safe transaction to any connected wallet once the approvals are in, as Safe{Wallet} does."
+                        },
+                        {
+                            "file": "SafeLcSandboxAeThresholdLowered.dc.html",
+                            "title": "#38 The Safe now needs 2 approvals instead of 3 — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nAnother Safe transaction lowered the requirement from 3 approvals to 2.\nkofi-mensah.eth's and lenaweber.eth's approvals are enough (2 of 2), and you have not approved.\n\nNOW\nThe approval card reads \"2 of 5 members\", with the mark moved to 2:\n• the row is tagged Executable, with Execute Safe transaction, as in the reference\n• nothing says the Safe now needs only 2 approvals, or that it needed 3 before\n\nRECOMMENDED\nKeep as is. The card shows the current requirement, the one that counts, as Safe{Wallet} does."
+                        },
+                        {
+                            "file": "SafeLcSandboxAeContractSig.dc.html",
+                            "title": "#39 Ops Safe changed its own owners, so its approval no longer counts — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nOps Safe, another Safe, is an owner in place of lenaweber.eth. You have not approved.\nIts approval was accepted when given, then it changed its own owners:\nonly kofi-mensah.eth's and tomas-ruiz.eth's count (2 of 3).\n\nNOW\nOpens on the Breakdown tab, which looks the same as in #33: the row is tagged Executable, with \"Likely to succeed\" and Execute Safe transaction.\n• Nothing marks one approval as no longer counting, on Breakdown or on the Votes tab (kofi-mensah.eth, Ops Safe, tomas-ruiz.eth).\n• Only Execute Safe transaction reveals it: \"The Safe transaction could not be executed.\", with no reason.\n\nRECOMMENDED\nTreat it like an approval from an owner who left: stop counting and showing Ops Safe’s approval, so the row reads 2 of 3 and isn’t Executable.\nA better Safe-inside-a-Safe experience (like the SPP flow) is a separate feature, not this frame."
+                        }
+                    ]
+                },
+                {
+                    "title": "What can go wrong when you execute (starts from #33)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxExWalletReject.dc.html",
+                            "title": "#40 You declined the execution in your wallet — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, then declined the transaction in your wallet. Nothing was sent, no gas spent.\n\nNOW\nThe dialog stays on the review with \"The execution was rejected in your wallet. Nothing was sent.\"\nExecute works again.\n\nRECOMMENDED\nSame as #27: in the Safe transaction stepper, the wallet step shows the rejection on its line, and Execute can be tried again."
+                        },
+                        {
+                            "file": "SafeLcSandboxExFailed.dc.html",
+                            "title": "#41 Your wallet refused to send the execution — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nStarts from #33. You clicked Execute, and your wallet or its node refused to send it (a failing estimate, too little ETH for gas, a node error). Nothing was sent.\n\nNOW\nThe wallet's own message, as it comes; often \"Internal JSON-RPC error.\", which gives no cause. Only Close. The transfer stays ready to execute.\n\nRECOMMENDED\nSame design pattern as #30, with this error message in the stepper:\n   \"Your wallet didn’t send the execution. Nothing was spent.\""
+                        },
+                        {
+                            "file": "SafeLcSandboxExInnerFailure.dc.html",
+                            "title": "#42 Your execution went through, but the transfer failed — FAILED",
+                            "note": "WHAT CHANGES\nStarts from #33. You executed it and it was mined, but the transfer inside failed. Number 12 is used up and the gas paid: it can never run again (FAILED).\n\nNOW\n\"The Safe transaction could not be executed.\" with Close.\nThe app shows the same words when the transaction reverts and nothing is used up, where executing again is possible.\n\nRECOMMENDED\n• Execute dialog: the stepper finishes as normal.\n• Transaction row: the status tag reads \"Failed\", in red. Nothing inside the row changes."
+                        },
+                        {
+                            "file": "SafeLcSandboxExNotReady.dc.html",
+                            "title": "#43 The Safe raised its requirement before you clicked Execute — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nStarts from #33. While the Execute dialog was open, another Safe transaction raised the requirement from 3 to 4, so the transfer needs one more approval.\n\nNOW\nOn Execute the app reads the Safe again and stops before sending: \"This Safe transaction is no longer ready to execute.\" Only Close.\nIt does not say why. The plugin already has a text for it: \"The Safe's owners or threshold changed after these confirmations were collected…\" (used only in the proposal dialog).\nThe same happens when an owner who approved is removed.\n\nRECOMMENDED\n• Stepper: show the failure on the step that checks the Safe, \"No longer ready to execute.\"\n• On close: refresh the transaction, which then shows its current state (here 3 of 4, as in #16).\n• Same when any of these happens while a dialog is open:\n  – the requirement rises (#16) or an approving owner is removed (#17)\n  – an approval stops counting (#39)\n  – another owner executes it (#48)\n  – another transaction takes its number (#52, #53)\n  – it is deleted (#55)\n  – you are removed as an owner (no frame yet; the row then looks like #13)"
+                        }
+                    ]
+                },
+                {
+                    "title": "Competing for the same number: the slot (EMPTY, SINGLE, CONFLICT, CONSUMED)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxSlotRejectionQueued.dc.html",
+                            "title": "#44 Another owner proposed a rejection — AWAITING_CONFIRMATIONS",
+                            "note": "REFERENCE\nYour 2,500 USDC transfer to lenaweber.eth has 1 of 3 approvals (kofi-mensah.eth).\nlenaweber.eth has queued a rejection of it on the same number 12 (1 of 3).\nOnly one of the two can ever run.\n\nNOW\nThe transfer's row opens expanded:\n• \"Approval not reached\", \"1 of 5 members\", Approve transaction and Reject transaction;\n• the orange alert \"A rejection of this transaction is queued.\" with \"It has 1 of 3 approvals.\";\n• a second \"Onchain rejection\" row tagged Active below.\nAfter Reject transaction, the app wrongly tries to create the same rejection again and the dialog\nstays on \"The result is not confirmed yet\".\n\nRECOMMENDED\n• When a rejection is already queued, Reject transaction adds your approval to it. It no longer tries to create a second one.\n  This may become irrelevant, depending on the exploration below.\nExplore how to show transactions that compete for the same number:\n• Slots (Kay’s idea): the transfer and its rejection sit together in one \"Number 12\" slot, so it’s clear only one can run.\n• One object per number: the rejection lives inside the transfer’s row as the competing option, not as a separate transaction.\n• Today: a separate rejection row plus the orange \"A rejection of this transaction is queued.\" alert."
+                        },
+                        {
+                            "file": "SafeLcSandboxSlotRejectionReady.dc.html",
+                            "title": "#45 The rejection is ready to execute — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\ntomas-ruiz.eth and you approved lenaweber.eth's rejection: it has 3 of 3 and can be executed,\nwhich would cancel the transfer for good. The transfer stays at 1 of 3 (kofi-mensah.eth).\n\nNOW\nOpens on the rejection's row, not the transfer's:\n• Executable tag, \"3 of 5 members\" and Execute Safe transaction.\n• Its \"Onchain rejection\" card only says generally that any other transaction on that nonce can no\n  longer be executed.\n• The collapsed transfer row above is tagged Active, with no sign it is about to be cancelled.\n\nRECOMMENDED\nPart of #44’s exploration. The chosen design must also show that executing the rejection cancels the transaction it rejects."
+                        },
+                        {
+                            "file": "SafeLcSandboxSlotReplacement.dc.html",
+                            "title": "#46 Another transaction was proposed on the same number — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nThe competitor on number 12 is not a rejection but a different transfer: 1,800 USDC to ines-alvarez.eth,\ncreated by lenaweber.eth in Safe{Wallet}, with 1 of 3. Whichever is executed first cancels the other.\n\nNOW\nThe orange rejection alert is gone; the transfer's row shows only \"1 of 5 members\" and the two buttons.\n• The second row, titled \"Northstar Council Safe NCS-12\" and tagged Active like yours, has no red\n  cross and looks like an ordinary transaction.\n• Nothing on screen says the two compete for the same number.\n\nRECOMMENDED\nPart of #44’s exploration. The chosen design must also work when the competitor is another ordinary transaction, not a rejection.\nThis becomes common once we let people choose a number. The create flow should then show when a number is already taken, and warn before skipping one (#36)."
+                        }
+                    ]
+                },
+                {
+                    "title": "Sent, not yet in a block: EXECUTION_PENDING",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxPending.dc.html",
+                            "title": "#47 You sent the execution — EXECUTION_PENDING",
+                            "note": "REFERENCE\nYou sent the execution of NCS-12 (3 of 3) from your wallet. It is waiting for a block.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog over the Transactions list.\n• \"Re-check\" and \"Close\" stand in place of an execute button.\n• The title and intro (\"Review the exact Safe transaction before approving or executing it.\")\n  give no sign that the execution was sent and is waiting.\n\nRECOMMENDED\nSame as #27: the standard transaction stepper we will build for Safe transactions, whose \"waiting for confirmation\" step covers this (on chain, #29)."
+                        },
+                        {
+                            "file": "SafeLcSandboxPendingOther.dc.html",
+                            "title": "#48 Another owner sent the execution — EXECUTION_PENDING",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth, not you, sent the execution of NCS-12 (3 of 3) from their own wallet.\nIt is waiting for a block.\n\nNOW\nOpens on the Transactions list with the NCS-12 row expanded, not on a dialog. Nothing shows\nkofi-mensah.eth's execution, so the app invites a second one:\n• the \"Executable\" tag and the card's \"3 of 5 members\", as if no one had sent it;\n• the \"Execute Safe transaction\" button, ready to click.\n\nRECOMMENDED\nKeep as is. The app can’t see kofi-mensah.eth’s execution until it lands. If you execute too, #43’s pattern covers it."
+                        }
+                    ]
+                },
+                {
+                    "title": "Finished on chain: SUCCESS, FAILED, CANCELLED",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxSuccess.dc.html",
+                            "title": "#49 Executed — SUCCESS",
+                            "note": "REFERENCE\nkofi-mensah.eth executed the 2,500 USDC transfer to lenaweber.eth with 3 of 3 approvals\n(kofi-mensah.eth, nadia.eth, lenaweber.eth). It went through.\n\nNOW\nThe NCS-12 row is tagged \"Executed\" and opens on its details.\n• Executed by, Total actions, Transaction and Executed on.\n• The transfer action card below. No approval card.\n\nRECOMMENDED\nReview what an executed transaction shows. Who approved it is gone (no approval card, no audit log), and some owners may want it."
+                        },
+                        {
+                            "file": "SafeLcSandboxOutside.dc.html",
+                            "title": "#50 Executed without the Safe queue and actions come late — SUCCESS",
+                            "note": "WHAT CHANGES\nThe transfer was signed and executed with 3 of 3 approvals gathered outside the Safe queue.\nThe Safe queue has no record of it; the app knows it only from the chain.\n\nNOW\n• The row has no NCS-12 number.\n• Total actions is empty.\n• The actions show \"The actions of this transaction could not be loaded. Try again later.\"\nThis lasts until Aragon fetches the transaction from the Safe's history, a background job with no fixed delay. Then the actions show when you reopen the row or return to the tab, and the number when the list reloads: returning to the tab a minute after it loaded, coming back to the page, or a reload.\n\nRECOMMENDED\n• Until the actions arrive, show them as loading and check again every 2 seconds, 10 times, as while they decode.\n• If they still have not arrived, show today's message.\n• When they arrive, refresh the row too, so the number fills in."
+                        },
+                        {
+                            "file": "SafeLcSandboxFailed.dc.html",
+                            "title": "#51 Executed, but the transfer failed — FAILED",
+                            "note": "WHAT CHANGES\nThe transaction was executed (3 of 3), but the transfer inside failed.\nNo USDC moved, and number 12 is used up anyway.\n\nNOW\nThe row is tagged \"Executed\", exactly like #49: nothing shows the transfer failed.\n\nRECOMMENDED\nSame as #42: the status tag reads \"Failed\", in red. Nothing inside the row changes."
+                        },
+                        {
+                            "file": "SafeLcSandboxCancelledReplaced.dc.html",
+                            "title": "#52 Replaced by another transaction — CANCELLED",
+                            "note": "WHAT CHANGES\nYour transaction was never executed. While it had 1 of 3 approvals (kofi-mensah.eth), the owners executed\na different transfer (1,800 USDC to ines-alvarez.eth) on the same number 12. Yours can never run.\n\nNOW\nYour transaction is gone from the list. The only NCS-12 row is the other transaction, tagged \"Executed\".\n• A different executor and transaction hash.\n• Its \"transfer\" action card looks like yours. Nothing says yours was cancelled.\n\nRECOMMENDED\nKeep as is, like Safe{Wallet}: a replaced transaction disappears, which keeps the queue clean."
+                        },
+                        {
+                            "file": "SafeLcSandboxCancelledRejected.dc.html",
+                            "title": "#53 Cancelled by a rejection — CANCELLED",
+                            "note": "WHAT CHANGES\nYour transaction was never executed. While it had 1 of 3 approvals (kofi-mensah.eth),\nthe owners executed a rejection on number 12, so your transaction can never run.\n\nNOW\nYour transaction is gone from the list. The only NCS-12 row is the rejection, tagged \"Executed\".\n• A red cross icon and \"Onchain rejection\" with its date under the title.\n• An \"Onchain rejection\" card instead of an action. Nothing says your transaction was cancelled.\n\nRECOMMENDED\nKeep as is, like Safe{Wallet}: the rejection stays as the record, and the transaction it rejected disappears, which keeps the queue clean."
+                        }
+                    ]
+                },
+                {
+                    "title": "Taken out of the queue without running: REMOVED_FROM_SERVICE (compared with #1)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxRemoved.dc.html",
+                            "title": "#54 Deleted from the Safe queue — REMOVED_FROM_SERVICE",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transaction with their approval (1 of 3), then deleted it from the Safe queue outside the app.\nUnlike #52 and #53, nothing happened on chain:\n• Number 12 is still free, and the approval stays valid. It counts again if the identical transaction is proposed on number 12.\n• The transaction is only cancelled for good once another transaction runs on number 12.\n\nNOW\nThe transaction is gone from the list. The frame opens on the Transactions list instead of the \"Create transaction\" page,\nshowing \"No transactions found\", as for a Safe that never had a transaction. Nothing says it was deleted or that its approval stays valid.\n\nRECOMMENDED\nKeep as is, like Safe{Wallet}: a deleted transaction disappears, which keeps the queue clean."
+                        },
+                        {
+                            "file": "SafeLcSandboxRemovedStale.dc.html",
+                            "title": "#55 Deleted while your page was open — REMOVED_FROM_SERVICE",
+                            "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3) before your page loaded,\nthen deleted it from the Safe queue after your page loaded. The approval stays valid.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog instead of the \"Create transaction\" page.\nIt says in red \"This Safe transaction is no longer available from the service.\", with only a Close button:\nno reason, no next step, no word that the approval (1 of 3) stays valid.\n\nRECOMMENDED\nSame as #43: the stepper shows the failure on the step that checks the transaction, and closing refreshes the list."
+                        }
+                    ]
+                },
+                {
+                    "title": "Rejecting when your signature is the last one needed (compare #44 and #33)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxSlotRejectionLast.dc.html",
+                            "title": "#56 Others already created the rejection tx and you are the last of three — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nOthers already rejected. You are the last of three.\nlenaweber.eth created a rejection of the transfer and tomas-ruiz.eth approved it (2 of 3).\nRejecting here adds your approval to their rejection. You create nothing.\nCompare #57, where no rejection exists and you create it alone.\n\nNOW\nThe transfer's row is the same as in #44, with \"It has 2 of 3 approvals.\" in the orange alert.\n• After Reject transaction, the app wrongly tries to create the same rejection again (as in #44).\n• Approving the rejection's own row adds your approval; you then open it again to Execute: two wallet steps (#58).\n• Until the rejection is executed, the transfer can still collect its approvals and run.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" or \"Reject only\".\n• \"Reject and execute\" adds your approval to the queued rejection and executes it, in one wallet transaction.\n• \"Reject only\" adds your approval and leaves the execution for later (#44)."
+                        },
+                        {
+                            "file": "SafeLcSandboxRejectThreshold1.dc.html",
+                            "title": "#57 Nobody created the rejection tx yet and yours is the only approval needed — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nNobody has rejected. Yours is the only approval needed.\nThis Safe needs only 1 approval of its 5 owners, so you create the rejection yourself\nand your signature alone completes it.\nkofi-mensah.eth's transfer is ready to execute (1 of 1).\nCompare #56, where the rejection already exists and you are its last approval.\n\nNOW\nThe row is tagged Executable and offers Execute Safe transaction and Reject transaction.\n• After Reject transaction, a new rejection is queued with your signature (1 of 1).\n• You then open the rejection's row to Execute it: two wallet steps.\n• Until then the transfer can still be executed.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" or \"Reject only\".\n• \"Reject and execute\" creates the rejection and executes it, in one wallet transaction.\n• \"Reject only\" queues the rejection and leaves the execution for later."
+                        },
+                        {
+                            "file": "SafeLcSandboxSlotRejectionLastRow.dc.html",
+                            "title": "#58 The same as #56, from the rejection's own row — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nThe same situation as #56 (others already rejected, you are the last of three),\nopened on the rejection's own row instead of the transfer's.\nThe rejection has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth); yours is the last one it needs.\n\nNOW\nThe rejection's row is tagged Active and offers Approve transaction.\n• After Approve transaction, your approval is added and the row becomes Executable.\n• You then open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• \"Approve transaction\" opens a menu: \"Approve and execute\" (one wallet transaction) or \"Approve only\". Same as #12.\n• It is the same wallet transaction as \"Reject and execute\" on the transfer's row in #56."
+                        }
+                    ]
+                },
+                {
+                    "title": "The simulation's result (compare #33)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxSimFail.dc.html",
+                            "title": "#59 Its simulation is likely to fail — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nThe same transaction as #33, but its last simulation failed.\nExecuting it now would probably spend gas and fail (as in #42).\n\nNOW\nThe simulation card under the approval card reads \"Likely to fail\" in red.\n• Nothing else says so: the row is tagged Executable and Execute Safe transaction is blue.\n• The review dialog opens and signs as for any transaction.\n\nRECOMMENDED\n• \"Simulate transaction\" is a plain secondary button beside the main action, the same whatever the last result.\n• When it failed, the main button is yellow and the sign dialog shows the warning \"Likely to fail\". Same as #22.\n• The row header gets the warning icon."
+                        }
+                    ]
+                },
+                {
+                    "title": "More than one action (sandbox only; compare #9)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSandboxBatch.dc.html",
+                            "title": "#60 Three actions in one transaction — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\nThe same transaction as #9, but it is a batch: three USDC transfers that run together or not at all.\n\nWHY IT IS HERE\nWith one action the page hides its hierarchy problem. With three, the list has to read as one thing: what this transaction does.\nThere is no such frame on \"app today\" or \"proposed\"; #22 is the only other frame with more than one action."
+                        }
+                    ]
+                }
+            ]
         }
     ],
     "partPages": [

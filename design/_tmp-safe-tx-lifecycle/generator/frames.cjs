@@ -8,6 +8,11 @@ const cap = (id) => id[0].toUpperCase() + id.slice(1);
 const file = (id) => 'SafeLc' + cap(id) + '.dc.html';
 const pfile = (id) => 'SafeLcProposed' + cap(id) + '.dc.html';
 const TODAY = '2026-12-11';
+// SANDBOX: a fork of the proposed page to explore on. Its own logic, markup and approval card, so nothing done there reaches the other
+// two pages. It has the same frames in the same places, plus the ones only it needs, at the end
+const sfile = (id) => 'SafeLcSandbox' + cap(id) + '.dc.html';
+const sapi = new Function('DCLogic', 'window', fs.readFileSync(__dirname + '/sandbox.logic.js', 'utf8') + '\nreturn { SITUATIONS };')(class {}, {});
+const ssits = sapi.SITUATIONS.map((x) => ({ id: x.id, title: x.title, base: x.base, vary: x.vary, differs: x.differs }));
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const ROWS = [
   ["Before the Safe queue: DRAFT, HASH_APPROVED_ONCHAIN", ['draft', 'draftThreshold1', 'hashApproved']],
@@ -24,6 +29,7 @@ const ROWS = [
   ["Rejecting when your signature is the last one needed (compare #44 and #33)", ['slotRejectionLast', 'rejectThreshold1', 'slotRejectionLastRow']],
   ["The simulation's result (compare #33)", ['simFail']],
 ];
+const SROWS = [...ROWS, ["More than one action (sandbox only; compare #9)", ['batch']]];
 const all = ROWS.flatMap((r) => r[1]);
 const missing = sits.filter((s) => !all.includes(s.id)).map((s) => s.id);
 if (missing.length || all.length !== sits.length) throw new Error('rows vs situations: ' + missing);
@@ -75,6 +81,7 @@ for (const s of sits) {
   writeFrame(s, file(s.id), 'SafeTxLifecycleToday', 'app today');
   writeFrame(s, pfile(s.id), 'SafeTxLifecycle', 'proposed');
 }
+for (const s of ssits) writeFrame(s, sfile(s.id), 'SafeTxLifecycleSandbox', 'sandbox');
 // what the stepper changes in a frame, for its changelog
 const STEPPER = {
   crWalletReject: '#4: "Rejected by wallet" on the Sign message step, with "Resend to wallet".',
@@ -114,9 +121,10 @@ STEPPER.acLast = '#12: when your approval is the last one needed and the transac
 // canvas-layout.json: the page
 const lp = '/home/user/app/design/canvas-layout.json';
 const layout = JSON.parse(fs.readFileSync(lp, 'utf8'));
-const NUM = Object.fromEntries(ROWS.flatMap(([, ids]) => ids).map((id, i) => [id, i + 1])); // #1.. in reading order, the same on both pages
-const rowsFor = (f, changelog) => ROWS.map(([title, ids]) => ({ title, artboards: ids.map((id) => {
-    const x = byId[id];
+const NUM = Object.fromEntries(SROWS.flatMap(([, ids]) => ids).map((id, i) => [id, i + 1])); // #1.. in reading order, the same on both pages
+const sById = Object.fromEntries(ssits.map((x) => [x.id, x]));
+const rowsFor = (f, changelog, rows = ROWS, by = byId) => rows.map(([title, ids]) => ({ title, artboards: ids.map((id) => {
+    const x = by[id];
     const note = NOTES[id] ? NOTES[id].note : x.base
       ? '◆ Varies: ' + x.vary.map((k) => DIMLABEL[k]).join(', ') + '. Compared with "' + byId[x.base].title + '": ' + x.differs
       : '◆ Baseline: ' + x.differs + ' Other frames are compared with this one.';
@@ -151,6 +159,36 @@ const BODY = [
   '• The approval card counts against all 5 owners ("1 of 5 members"), so only the mark on its bar shows the 3 needed. Count against the 3 needed instead ("1 of 3 approvals").',
   '• Under the Votes tab\'s list, the pagination "x of y Confirmations" with a full bar looks like an approval count. Hide it when every approval fits on one page.',
 ].join('\n');
+const SANDBOX_NOTE = [
+  'SANDBOX: a copy of "proposed" to explore on. Nothing here changes the other two pages. Same frames in the same places; #60, at the end, is only here.',
+  '',
+  'WHAT IT TRIES',
+  'One transaction is one card, with no cards inside it. The row is the transaction, and it opens into three parts, top to bottom:',
+  '• Actions: what it does.',
+  '• Approving: the count and the buttons.',
+  '• Its record: who did what and when, and its details. Quiet background, because it is reference.',
+  'A line across the whole card starts a new part. A shorter line separates two actions.',
+  '',
+  'THE EIGHT PROBLEMS',
+  '1. Actions had no container: they are a part of the card, with a title and a count.',
+  '2. "More" had no parent: it is beside the "Actions" title.',
+  '3. The log sat with the approving: it is in the record. It lists only what happened, so "Waiting for…" and "Ready to execute" are gone. The count and the status tag say both.',
+  '4. Simulate sat with the approving: it is beside the "Actions" title. A failed simulation is said there too (#59).',
+  '5. Transaction details looked like an action: it is a text button in the record.',
+  '6. Transaction details was a sibling of what it describes: it is in the record, with the history.',
+  '7. The decision came before its subject: Actions first, approving second.',
+  '8. One warning on three levels: with the row open, the warning icon is only on the action. The row\'s icon carries it only while the row is closed. The yellow button stays.',
+  '',
+  'ALSO NEW',
+  '• The row is titled by what the transaction does ("Transfer 2,500 USDC to lenaweber.eth", "3 actions", "Onchain rejection"). The Safe\'s name moves to the second line. The sign dialog\'s card follows.',
+  '• With more than one action, each line says what that action does.',
+  '',
+  'NOT SOLVED',
+  'The titles need a sentence for every kind of action. Only transfers are written. The rest fall back to the function and the contract, as in #25.',
+  '',
+  'LOOK AT',
+  '#60 three actions • #22 an incomplete action, and a closed row below it • #59 a failed simulation • #9 one action • #49 executed • #26 details open • #45 a rejection',
+].join('\n');
 const LC_PAGES = [
   {
     id: 'safe-lifecycle',
@@ -165,6 +203,13 @@ const LC_PAGES = [
     note: 'PROPOSED: design here. Each frame shows the same situation as the frame in the same place on "app today". These frames mount SafeTxLifecycle, SafeTxVotingCard (which the Transactions and Safe transaction prototypes mount too, so a change to it shows there as well) SafeTxStepperDialog, the proposed dialog, SafePermissionCheckDialog, the eligibility check before it, and WsListItemSummary, the row summary that both the list row and the dialog\'s card mount; only this page mounts those three. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why.\n\n' + BODY,
     partPage: 'parts-safe',
     rows: rowsFor(pfile, true),
+  },
+  {
+    id: 'safe-lifecycle-sandbox',
+    name: 'Sandbox',
+    note: SANDBOX_NOTE,
+    partPage: 'parts-safe',
+    rows: rowsFor(sfile, false, SROWS, sById),
   },
 ];
 // the layout lists every page in `pages`; ours replace their earlier copies and go after the others
@@ -188,11 +233,15 @@ sources.parts.SafeTxLifecycle = { route: '/workspace/[workspaceId]/all/transacti
 delete sources.parts.SafeLcSlotStartRejection;
 sources.parts.SafeTxLifecycleToday = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
 for (const s of sits) for (const f of [file, pfile]) sources.parts[f(s.id).replace('.dc.html', '')] = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
+sources.parts.SafeTxLifecycleSandbox = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
+for (const s of ssits) sources.parts[sfile(s.id).replace('.dc.html', '')] = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
 const voting = { sources: ['apps/app/src/modules/safe/components/safeTransactionVoting/**'] };
 sources.parts.SafeTxVotingCard = voting;
 sources.parts.SafeTxVotingCardToday = voting;
+sources.parts.SafeTxVotingCardSandbox = voting;
 for (const n of ['SafeFlowTxDialog', 'SafeTransactionFlowDialog', 'SafeFlowReviewContent']) sources.parts[n + 'Today'] = sources.parts[n];
 sources.parts.WsListItemSummary = { sources: ['apps/app/src/modules/workspace/components/workspaceListItemSummary/**'] };
+sources.parts.SafeTxStepperDialogSandbox = { sources: ['apps/app/src/shared/components/transactionDialog/**', 'apps/app/src/shared/components/transactionStatus/**', 'apps/app/src/modules/safe/dialogs/safeTransactionDialog/**', 'apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**'] };
 sources.parts.SafePermissionCheckDialog = { sources: ['apps/app/src/modules/governance/dialogs/permissionCheckDialog/**', 'apps/app/src/modules/governance/hooks/usePermissionCheckGuard/**', 'apps/app/src/modules/governance/components/permissionsDefinitionList/**', 'apps/app/src/plugins/multisigPlugin/hooks/useMultisigPermissionCheckVoteSubmission/**'] };
 sources.parts.SafeTxStepperDialog = { sources: ['apps/app/src/shared/components/transactionDialog/**', 'apps/app/src/shared/components/transactionStatus/**', 'apps/app/src/modules/safe/dialogs/safeTransactionDialog/**', 'apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**'] };
 fs.writeFileSync(sp, JSON.stringify(sources, null, 4) + '\n');

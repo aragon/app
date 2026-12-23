@@ -234,5 +234,9 @@
  "simFail": {
   "differs": "The last simulation of the transaction failed, so executing it is likely to fail.",
   "note": "WHAT CHANGES\nThe same transaction as #33, but its last simulation failed.\nExecuting it now would probably spend gas and fail (as in #42).\n\nNOW\nThe simulation card under the approval card reads \"Likely to fail\" in red.\n• Nothing else says so: the row is tagged Executable and Execute Safe transaction is blue.\n• The review dialog opens and signs as for any transaction.\n\nRECOMMENDED\n• \"Simulate transaction\" is a plain secondary button beside the main action, the same whatever the last result.\n• When it failed, the main button is yellow and the sign dialog shows the warning \"Likely to fail\". Same as #22.\n• The row header gets the warning icon."
+ },
+ "batch": {
+  "differs": "The transaction has three actions instead of one.",
+  "note": "WHAT CHANGES\nThe same transaction as #9, but it is a batch: three USDC transfers that run together or not at all.\n\nWHY IT IS HERE\nWith one action the page hides its hierarchy problem. With three, the list has to read as one thing: what this transaction does.\nThere is no such frame on \"app today\" or \"proposed\"; #22 is the only other frame with more than one action."
  }
 }

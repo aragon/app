@@ -2770,6 +2770,812 @@
                 "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
                 "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
             ]
+        },
+        "SafeTxLifecycleSandbox": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxDraft": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxDraftThreshold1": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxHashApproved": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxRemoved": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxRemovedStale": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcDelegate": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcSign": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcLast": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcApproved": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcNonOwner": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcDisconnected": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcOnchain": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcThresholdRaised": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAcOwnerRemoved": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeReady": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeNotConfirmed": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeWaiting": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeBlockedEmpty": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeNonOwner": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeThresholdLowered": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxAeContractSig": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxPending": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxPendingOther": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSuccess": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxFailed": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCancelledReplaced": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCancelledRejected": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxOutside": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSlotRejectionQueued": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSlotRejectionReady": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSlotReplacement": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSlotRejectionLast": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSlotRejectionLastRow": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxBatch": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxSimFail": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxRejectThreshold1": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxApWalletReject": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxApNetworkReject": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxApUncertain": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxApFailed": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxApContractOwner": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxApConnectNonOwner": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxExWalletReject": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxExFailed": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxExInnerFailure": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxExNotReady": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCrWalletReject": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCrQueueChanged": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCrUncertain": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCrFailed": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxCrLoadFailed": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaHashMismatch": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaVersionMismatch": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaDecoderDisagreement": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaHashUnverifiable": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaIncompleteBatch": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaDelegateTargetUnresolved": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaCodelessDelegateCall": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaUnrecognisedDelegateCall": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcSandboxWaGasRefund": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeTxVotingCardSandbox": {
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/**"
+            ]
+        },
+        "SafeTxStepperDialogSandbox": {
+            "sources": [
+                "apps/app/src/shared/components/transactionDialog/**",
+                "apps/app/src/shared/components/transactionStatus/**",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**"
+            ]
         }
     }
 }

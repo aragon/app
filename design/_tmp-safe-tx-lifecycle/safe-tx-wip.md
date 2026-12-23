@@ -169,6 +169,10 @@ The card inside the expanded transaction: the approval count, the Breakdown, Vot
 - [ ] **#36.** Same as #35, reading "Transaction 12 must run first" with no link.
 - [ ] **#44, #45, #46.** How transactions that compete for one number are shown is an open exploration and belongs to the list (S1). One of its options keeps today's orange alert in the card, "A rejection of this transaction is queued."
 
+## Sandbox: the information hierarchy, exploring
+
+A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it changes "proposed" or "app today", and nothing in it is decided. Its page note says what it tries and how it answers each of the eight hierarchy problems. In short: one transaction is one card with no cards inside it, in three parts: actions, approving, record.
+
 ## Create flow (S10): not started
 
 The "Create transaction" wizard page, the dialog it opens, and what the owner sees right after creating. Built so far: the dialog (the stepper's signing variant) and the eligibility check on "New transaction".

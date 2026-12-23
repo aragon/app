@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your transaction was sent but no answer came back — DRAFT</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
+<script src="action-views.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+<script src="form-errors.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="SafeTxLifecycleSandbox" situation="crUncertain" hint-size="100%,900px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// Safe transaction life cycle (sandbox), situation "crUncertain": Your transaction was sent but no answer came back — DRAFT.
+// The situation, the app view and the model panel live in SafeTxLifecycleSandbox.dc.html. No tweaks: the frame shows this one situation.
+class Component extends DCLogic {}
+</script>
+</body>
+</html>
