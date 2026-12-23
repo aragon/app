@@ -897,7 +897,18 @@ class Component extends DCLogic {
     const named = code; // #23, #24 and #25 are one state and show one screen
     const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['Runs code from an external contract address', 'Runs code from an external contract address', 'This action runs another contract’s code as if it were the Safe’s own.'];
+    // Proposed mock: the activity log that takes the Votes tab's place. Created, then each approval in order, then what it waits for.
+    const who = (o) => window.React ? window.React.createElement(kit.AddressOutput, { address: ADDR[o], name: undefined }) : NAME[o];
+    const at = (ms) => kit.formatterUtils.formatDate(ms, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME });
+    const missing = w.threshold - signers.length;
+    const log = !PROPOSED ? [] : [
+      { cls: 'ws-sv-log-row', text: t.proposedBy ? 'Proposed by' : 'Created by', who: who(t.proposedBy || t.proposer), date: at(when) },
+      ...signers.map((o, k) => ({ o, ms: o === you.who && o !== t.proposer ? Date.now() - 60000 : when + k * 2 * 3600000 })).sort((x, y) => x.ms - y.ms).map((x) => ({ cls: 'ws-sv-log-row', text: 'Approved by', who: who(x.o), date: at(x.ms) })),
+      ...(awaiting ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Waiting for ' + missing + ' more approval' + (missing === 1 ? '' : 's'), who: '', date: '' }] : []),
+      ...(rd === 'READY_TO_EXECUTE' ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
+    ];
     return Object.assign({}, voteRows, {
+      compact: PROPOSED, thresholdCount: w.threshold, log,
       id: t.id,
       icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),

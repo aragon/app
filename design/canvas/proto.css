@@ -522,3 +522,21 @@
 .states-grid__cell > :last-child { flex-grow: 1; }
 .states-grid__page { display: flex; flex-grow: 1; align-items: center; justify-content: center; border: 1px dashed var(--guk-border-surface-secondary); border-radius: var(--radius-surface); padding-block: var(--guk-space-y-inset-surface-wide); }
 .states-card { padding-block: var(--guk-space-y-inset-surface-wide--fixed-40); }
+
+/* Proposed mock, Safe approval card: a low-profile stat (bar, one line, the threshold as a number) and an activity log in place of the Votes tab */
+.ws-sv-stat { display: flex; flex-direction: column; gap: var(--guk-space-gap-related); }
+.ws-sv-stat-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--color-neutral-500); }
+.ws-sv-stat-line b { font-weight: 400; color: var(--color-neutral-800); }
+.ws-sv-thr { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ws-sv-thr i { display: inline-block; width: 2px; height: 12px; background: var(--color-neutral-800); }
+.ws-sv-log { display: flex; flex-direction: column; padding-top: var(--guk-space-gap-section); }
+.ws-sv-log-row { position: relative; display: grid; grid-template-columns: 8px 1fr; align-items: center; column-gap: 12px; padding: 6px 0; font-size: 14px; line-height: 1.5; color: var(--color-neutral-800); }
+.ws-sv-log-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-neutral-400); }
+.ws-sv-log-row:not(:last-child)::after { content: ''; position: absolute; left: 3.5px; top: calc(50% + 8px); height: calc(100% - 16px); width: 1px; background: var(--color-neutral-200); }
+.ws-sv-log-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ws-sv-log-date { grid-column: 2; color: var(--color-neutral-500); }
+.ws-sv-log-date:empty { display: none; }
+@container app (min-width: 48rem) { .ws-sv-log-row { grid-template-columns: 8px 1fr auto; } .ws-sv-log-date { grid-column: 3; } }
+@media (min-width: 48rem) { .ws-sv-log-row:where(:not(.app-column *)) { grid-template-columns: 8px 1fr auto; } .ws-sv-log-date:where(:not(.app-column *)) { grid-column: 3; } }
+.ws-sv-log-pending { color: var(--color-neutral-500); }
+.ws-sv-log-pending .ws-sv-log-dot { background: transparent; border: 1px solid var(--color-neutral-400); }
