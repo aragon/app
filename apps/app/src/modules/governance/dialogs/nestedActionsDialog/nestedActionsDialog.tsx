@@ -10,20 +10,21 @@ import {
     useState,
 } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { type Network, useDao } from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { daoUtils } from '@/shared/utils/daoUtils';
 import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { useAllAllowedActions } from '../../api/executeSelectorsService';
-import type { IActionComposerAccount } from '../../components/actionComposer';
-import type { IProposalActionData } from '../../components/createProposalForm';
+import {
+    actionComposerUtils,
+    type IActionComposerAccount,
+} from '../../components/actionComposer';
 import { CreateProposalFormProvider } from '../../components/createProposalForm';
 import { ProposalActionsEditor } from '../../components/proposalActionsEditor';
 import { useDaoComposerAccount } from '../../hooks/useDaoComposerAccount';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
-import { proposalActionsImportExportUtils } from '../../utils/proposalActionsImportExportUtils';
 import type {
     PrepareProposalActionFunction,
     PrepareProposalActionMap,
@@ -60,9 +61,6 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
-    const { data: hostDao, isError: isHostDaoError } = useDao({
-        urlParams: { id: hostDaoId },
-    });
 
     // The account on another chain is known by its network only, so none of its own actions are offered.
     const { account: daoAccount, isError: hasAccountError } =
@@ -74,25 +72,22 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
             network: crossChainNetwork,
             actions: { items: [], groups: [], components: {} },
         };
+    const account = crossChainAccount ?? daoAccount;
 
-    const resolvedNetwork = crossChainNetwork ?? hostDao?.network;
-
+    const { network: hostNetwork } = daoUtils.parseDaoId(hostDaoId);
     const isActionsRestricted = processPluginAddress != null;
-    const composerChainId =
-        resolvedNetwork != null
-            ? networkDefinitions[resolvedNetwork].id
-            : undefined;
 
     const { data: allowedActions, error: allowedActionsError } =
         useAllAllowedActions(
             {
                 urlParams: {
-                    network: hostDao?.network as Network,
+                    network: hostNetwork,
                     pluginAddress: processPluginAddress ?? '',
                 },
-                chainId: composerChainId,
+                chainId:
+                    networkDefinitions[crossChainNetwork ?? hostNetwork].id,
             },
-            { enabled: hostDao != null && isActionsRestricted },
+            { enabled: isActionsRestricted },
         );
 
     // The composer reads the allowlist on mount only and treats an undefined list as "every action is
@@ -144,7 +139,7 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
             return;
         }
 
-        if (hostDao == null) {
+        if (account == null) {
             return;
         }
 
@@ -152,33 +147,16 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
 
         const decodeInitialActions = async () => {
             try {
-                invariant(
-                    resolvedNetwork != null,
-                    'decodeInitialActions: resolvedNetwork not found',
+                const decodedActions = await actionComposerUtils.decodeActions(
+                    account,
+                    initialActions.map(({ to, value, data }) => ({
+                        to,
+                        value,
+                        data,
+                    })),
                 );
 
-                const decodedActions =
-                    await proposalActionsImportExportUtils.decodeActions(
-                        initialActions.map(({ to, value, data }) => ({
-                            to,
-                            value,
-                            data,
-                        })),
-                        resolvedNetwork,
-                        crossChainNetwork ? undefined : hostDao,
-                    );
-
-                reset({
-                    actions: crossChainNetwork
-                        ? decodedActions
-                        : decodedActions.map(
-                              (action) =>
-                                  ({
-                                      ...action,
-                                      daoId: hostDaoId,
-                                  }) as IProposalActionData,
-                          ),
-                });
+                reset({ actions: decodedActions });
             } catch (error) {
                 monitoringUtils.logError(error, {
                     context: {
@@ -195,19 +173,18 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
 
         void decodeInitialActions();
     }, [
-        hostDao,
+        account,
         hostDaoId,
         crossChainNetwork,
-        resolvedNetwork,
         initialActions,
         requiresDecoding,
         reset,
     ]);
 
     const isLoadingActions = isDecoding || isLoadingAllowedActions;
-    // Both the decoding and the allowed actions wait for the host DAO, so the loading never ends without it.
+    // The decoding waits for the account, so the loading never ends without it.
     const hasLoadError =
-        (hostDao == null && isHostDaoError) ||
+        hasAccountError ||
         (isLoadingAllowedActions && allowedActionsError != null);
     // Not disabled by invalid actions: Save is a submit, which shows their errors and scrolls to the first.
     const isSaveDisabled = isLoadingActions || isPreparing || !isDirty;
@@ -280,7 +257,7 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
                         />
                     ) : (
                         <ProposalActionsEditor
-                            account={crossChainAccount ?? daoAccount}
+                            account={account}
                             allowedActions={allowedActions}
                             excludeActionTypes={excludeActionTypes}
                             hasLoadError={hasAccountError}

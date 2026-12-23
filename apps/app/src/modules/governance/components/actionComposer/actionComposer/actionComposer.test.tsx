@@ -344,6 +344,24 @@ describe('ActionComposer', () => {
         expect(screen.getByRole('switch')).toBeChecked();
     });
 
+    it.each([
+        { name: 'off when the account can offer none', transfer: undefined },
+        { name: 'on when the account can offer one', transfer: {} },
+    ])(
+        'starts the authorized-actions switch $name of the allowed actions',
+        async ({ transfer }) => {
+            const allowedActions = [generateAllowedAction({ selector: null })];
+            const account = createAccount({ transfer });
+            render(createTestComponent({ account, allowedActions }));
+
+            const isOn = transfer != null;
+            expect(screen.getByRole('switch').ariaChecked).toBe(String(isOn));
+            await openSearch();
+            expect(queryEntry(uploadEntry) == null).toBe(isOn);
+            expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+        },
+    );
+
     // The switch also gates the upload and WalletConnect entries, so defaulting it on where the
     // caller cannot afford that takes both away.
     it('honours an overridden initial switch state and keeps the import entries reachable', async () => {

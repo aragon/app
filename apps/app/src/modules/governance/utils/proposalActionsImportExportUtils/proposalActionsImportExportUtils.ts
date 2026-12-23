@@ -18,7 +18,6 @@ import {
     PluginInterfaceType,
 } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { smartContractService } from '../../api/smartContractService';
 
 const erc20TransferSelector = toFunctionSelector(
     'function transfer(address,uint256)',
@@ -159,27 +158,6 @@ class ProposalActionsImportExportUtils {
                     'app.governance.createProposalForm.actionsImportExport.errors.invalidJSON',
             };
         }
-    };
-
-    /**
-     * Decodes imported actions using the smart contract service. The DAO is optional to support decoding
-     * outside a DAO context, see `normalizeDecodedActions` for the views the actions then get.
-     */
-    decodeActions = async (
-        actions: IExportedAction[],
-        network: Network,
-        dao?: IDao,
-        account?: IDecodedActionsAccount,
-    ): Promise<IProposalAction[]> => {
-        const from = dao?.address ?? account?.address;
-        const decodedActions =
-            await smartContractService.decodeTransactionsLight({
-                urlParams: { network },
-                queryParams: from != null ? { from } : undefined,
-                body: actions,
-            });
-
-        return this.normalizeDecodedActions(decodedActions, dao, account);
     };
 
     /**

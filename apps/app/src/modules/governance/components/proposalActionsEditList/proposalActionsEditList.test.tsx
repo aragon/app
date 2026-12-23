@@ -38,7 +38,11 @@ import type {
 import { publishProposalDialogUtils } from '../../dialogs/publishProposalDialog/publishProposalDialogUtils';
 import { useProposalActionsField } from '../../hooks/useProposalActionsField';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
-import { ActionItemId, type IActionComposerAccount } from '../actionComposer';
+import {
+    ActionItemId,
+    actionComposerUtils,
+    type IActionComposerAccount,
+} from '../actionComposer';
 import {
     CreateProposalFormProvider,
     type IProposalActionData,
@@ -536,23 +540,24 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
                     JSON.stringify(exported),
                 );
             const network = daoService.Network.ETHEREUM_MAINNET;
-            const imported =
-                await proposalActionsImportExportUtils.decodeActions(
-                    parsed.actions!,
-                    network,
-                    safe ? undefined : generateDao({ id: 'dao-test', network }),
-                    safe ? { address: safeAddress, network } : undefined,
-                );
+            const imported = await actionComposerUtils.decodeActions(
+                {
+                    ...account,
+                    actionDefaults: safe ? undefined : { daoId: 'dao-test' },
+                    normalizeDecodedActions: (actions) =>
+                        proposalActionsImportExportUtils.normalizeDecodedActions(
+                            actions,
+                            safe
+                                ? undefined
+                                : generateDao({ id: 'dao-test', network }),
+                            { address: safeAddress, network },
+                        ),
+                },
+                parsed.actions!,
+            );
 
             act(() => list.handleRemoveAllActions());
-            act(() =>
-                list.handleAddAction(
-                    imported.map((action) => ({
-                        ...action,
-                        daoId: safe ? undefined : 'dao-test',
-                    })) as never,
-                ),
-            );
+            act(() => list.handleAddAction(imported));
 
             await expectActions(expected);
             expect(

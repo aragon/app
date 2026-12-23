@@ -44,7 +44,7 @@ export interface IProposalActionsEditorProps {
     /**
      * Initial state of the composer's authorized-actions switch, read on mount only. Restricts
      * nothing on its own - `allowedActions` does that. Leave undefined to keep the composer's own
-     * default of `allowedActions != null`.
+     * default.
      */
     initialOnlyShowAuthorizedActions?: boolean;
 }

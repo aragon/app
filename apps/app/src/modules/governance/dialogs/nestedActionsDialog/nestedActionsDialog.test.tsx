@@ -18,13 +18,13 @@ import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { translationUtils } from '@/shared/utils/translationsUtils';
 import type { IAllowedAction } from '../../api/executeSelectorsService';
 import * as executeSelectorsService from '../../api/executeSelectorsService';
+import { smartContractService } from '../../api/smartContractService';
 import type { IProposalActionData } from '../../components/createProposalForm';
 import type { IProposalActionsEditorProps } from '../../components/proposalActionsEditor';
 import * as proposalActionsEditorModule from '../../components/proposalActionsEditor';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
 import { generateAllowedAction, generateProposalAction } from '../../testUtils';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
-import { proposalActionsImportExportUtils } from '../../utils/proposalActionsImportExportUtils';
 import { NestedActionsDialog } from './nestedActionsDialog';
 import type { INestedActionsDialogParams } from './nestedActionsDialog.api';
 
@@ -84,7 +84,7 @@ jest.mock('@aragon/gov-ui-kit', () => {
     return { ...actual, Dialog };
 });
 
-const DAO_ID = 'ethereum-0xdao';
+const DAO_ID = 'ethereum-mainnet-0xdao';
 const DAO = generateDao({ address: '0xdao' });
 
 // The utility narrows `data` to `Hex` on its return type, the generated actions type it as `string`.
@@ -92,7 +92,7 @@ type PreparedActions = Awaited<
     ReturnType<typeof proposalActionPreparationUtils.prepareActions>
 >;
 type DecodedActions = Awaited<
-    ReturnType<typeof proposalActionsImportExportUtils.decodeActions>
+    ReturnType<typeof smartContractService.decodeTransactionsLight>
 >;
 
 // Raw action: no `inputData`, therefore in need of decoding before it can seed the form.
@@ -194,8 +194,8 @@ describe('<NestedActionsDialog /> component', () => {
         'ProposalActionsEditor',
     );
     const decodeActionsSpy = jest.spyOn(
-        proposalActionsImportExportUtils,
-        'decodeActions',
+        smartContractService,
+        'decodeTransactionsLight',
     );
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useAllDaoPermissionsSpy = jest.spyOn(
@@ -379,9 +379,12 @@ describe('<NestedActionsDialog /> component', () => {
         });
 
         expect(await screen.findByText('0xdecoded')).toBeInTheDocument();
-        const [, decodeNetwork, decodeDao] = decodeActionsSpy.mock.lastCall!;
-        expect(decodeNetwork).toEqual(network);
-        expect(decodeDao).toBeUndefined();
+        expect(decodeActionsSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                urlParams: { network },
+                queryParams: undefined,
+            }),
+        );
 
         const editorProps = proposalActionsEditorSpy.mock.lastCall![0];
         expect(editorProps.account).toEqual({
@@ -446,44 +449,34 @@ describe('<NestedActionsDialog /> component', () => {
             expectLoadError();
         });
 
-        it.each([
-            {
-                name: 'the allowed actions wait for the DAO',
-                params: { processPluginAddress: '0xplugin' },
-            },
-            {
-                name: 'the decoding waits for the DAO',
-                params: { initialActions: [generateRawActionData()] },
-            },
-        ])(
-            'shows an error when the DAO failed and $name',
-            async ({ params }) => {
-                useDaoSpy.mockReturnValue(
-                    generateReactQueryResultError({
-                        error: new Error('failed'),
-                    }),
-                );
-                await createTestComponent({
-                    crossChainNetwork: daoService.Network.BASE_MAINNET,
-                    ...params,
-                });
-
-                expectLoadError();
-            },
-        );
-
-        it('still composes for another chain when the DAO failed and nothing waits for it', async () => {
+        it('shows an error when the DAO the decoding waits for failed', async () => {
             useDaoSpy.mockReturnValue(
                 generateReactQueryResultError({ error: new Error('failed') }),
             );
             await createTestComponent({
-                crossChainNetwork: daoService.Network.BASE_MAINNET,
+                initialActions: [generateRawActionData()],
             });
 
+            expectLoadError();
+            expect(decodeActionsSpy).not.toHaveBeenCalled();
+        });
+
+        it('decodes and composes for another chain when the DAO failed, as nothing waits for it', async () => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultError({ error: new Error('failed') }),
+            );
+            mockAllowedActions([generateAllowedAction()]);
+            decodeActionsSpy.mockResolvedValue([
+                generateProposalAction({ to: '0xdecoded' }),
+            ]);
+            await createTestComponent({
+                crossChainNetwork: daoService.Network.BASE_MAINNET,
+                processPluginAddress: '0xplugin',
+                initialActions: [generateRawActionData()],
+            });
+
+            expect(await screen.findByText('0xdecoded')).toBeInTheDocument();
             expect(screen.queryByText(loadErrorText)).not.toBeInTheDocument();
-            expect(
-                screen.getByRole('combobox', { name: 'draft action state' }),
-            ).toBeInTheDocument();
         });
     });
 
@@ -567,11 +560,11 @@ describe('<NestedActionsDialog /> component', () => {
             screen.getByText('app.governance.nestedActionsDialog.decoding'),
         ).toBeInTheDocument();
         expect(getSaveButton()).toBeDisabled();
-        expect(decodeActionsSpy).toHaveBeenCalledWith(
-            [{ to: '0xraw', value: '10', data: '0xcalldata' }],
-            DAO.network,
-            DAO,
-        );
+        expect(decodeActionsSpy).toHaveBeenCalledWith({
+            urlParams: { network: DAO.network },
+            queryParams: { from: DAO.address },
+            body: [{ to: '0xraw', value: '10', data: '0xcalldata' }],
+        });
         await act(() => {
             resolveDecode!([generateProposalAction({ to: '0xdecoded' })]);
             return Promise.resolve();
