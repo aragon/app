@@ -724,7 +724,7 @@ class Component extends DCLogic {
       ...(rd === 'READY_TO_EXECUTE' ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
     ];
     return Object.assign({}, voteRows, {
-      compact: PROPOSED, thresholdCount: w.threshold, log,
+      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log,
       id: t.id,
       icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),

@@ -124,10 +124,10 @@ Both apply only when the transaction being rejected is the next one the Safe run
 
 **Mock 1 (23 December), on every frame of the proposed page that shows the card:**
 
-- The "Approval" heading, "reached / not reached" and its icon are gone. The stat is the bar (all members, the tick at the threshold) and one line: "1 of 5 members" on the left, the tick and "Threshold 3" on the right.
+- The "Approval" heading, "reached / not reached" and its icon are gone. The stat is the bar (all members, the tick at the threshold) and one line: "1 of 5 owners approved" on the left and "3 required" on the right.
 - The Votes tab is gone. An activity log sits under the stat: "Created by" (or "Proposed by" for a delegate), one "Approved by" per approval in time order, each with its date, then a grey last line: "Waiting for 2 more approvals" or "Ready to execute".
 - Tabs left: Breakdown and Settings. The buttons and the alerts are unchanged.
-- New strings, not in the app: "Threshold 3" in this place, "Created by", "Proposed by", "Approved by", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
+- New strings, not in the app: "N of M owners approved", "N required", "Created by", "Proposed by", "Approved by", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
 - "Every frame: the count" below is dropped: the bar spans all members, so "1 of 3 approvals" would contradict it. The threshold is written as a number instead.
 - Not decided: whether the tabs stay, the log on an executed transaction (#49), and what the lines below still need once the log exists.
 
