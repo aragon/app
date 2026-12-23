@@ -18,19 +18,23 @@
 <x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{open}}" on-open-change="{{openChange}}" dc-props="{{rootProps}}" hidden-title="Simulate actions" hidden-description="Simulate the actions">
 <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Simulate actions" on-close="{{close}}"></x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Content" class-name="pb-inset-surface-flat pt-inset-surface-flat--fixed-8">
-<x-import component-from-global-scope="GovUiKit.ActionSimulation" error="{{error}}" is-enabled="{{no}}" is-loading="{{loading}}" last-simulation="{{last}}" total-actions="{{total}}"></x-import>
+<x-import component-from-global-scope="GovUiKit.ActionSimulation" error="{{error}}" is-enabled="{{review}}" on-simulate="{{simulate}}" is-loading="{{loading}}" last-simulation="{{last}}" total-actions="{{total}}"></x-import>
 </x-import>
 <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{primary}}" secondary-action="{{secondary}}"></x-import>
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"status":{"editor":"text","default":"success"},"totalActions":{"editor":"int","default":1},"onClose":{"editor":null},"timestamp":{"editor":null},"onContinue":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"status":{"editor":"text","default":"success"},"totalActions":{"editor":"int","default":1},"onClose":{"editor":null},"timestamp":{"editor":null},"onContinue":{"editor":null},"review":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 // Simulate actions dialog (apps/app: modules/governance/dialogs/simulateActionsDialog), kit Dialog.Root with ActionSimulation.
 //   <dc-import name="CreateProposalFlowSimulateDialog" open="{{yes}}" status="loading" total-actions="{{one}}" on-close="{{fn}}" on-continue="{{fn}}">
 // Props: open (default true); status 'loading' (skeleton, "Continue" disabled) | 'error' (generic error, "Continue anyway") |
 //   (the kit formats the timestamp itself: it takes epoch ms, never a Date object, which crashes it)
+// review (default false): opened from an existing Safe transaction, where there is nothing to continue to. The kit's own
+//   "Simulate again" button shows beside "View on Tenderly" (as on a proposal page), and the footer is a single "Close".
 //   'limitReached' | 'unavailable' (their error strings) | 'success' | 'failed' (a run result); totalActions; timestamp (epoch ms of the run shown for success / failed, default now); onClose(); onContinue().
 class Component extends DCLogic {
+  state = { running: false, at: 0 };
+  simulate = () => { this.setState({ running: true }); setTimeout(() => this.setState({ running: false, at: Date.now() }), 1500); };
   renderVals() {
     const p = this.props, call = (fn, ...a) => (fn ? fn(...a) : undefined), st = p.status ?? 'error';
     const errors = {
@@ -39,12 +43,13 @@ class Component extends DCLogic {
       unavailable: 'Simulation is not available right now. Try again later or continue without it.',
     };
     const failed = st === 'failed' || st in errors;
-    const run = st === 'success' || st === 'failed' ? { status: st, timestamp: Number(p.timestamp) || Date.now() } : undefined;
+    const review = !!p.review;
+    const run = st === 'success' || st === 'failed' ? { status: st, timestamp: this.state.at || Number(p.timestamp) || Date.now(), url: review ? 'https://dashboard.tenderly.co/' : undefined } : undefined;
     return {
       no: false, open: p.open !== false, total: Number(p.totalActions ?? 1),
-      error: errors[st], loading: st === 'loading', last: run,
-      primary: { label: failed ? 'Continue anyway' : 'Continue', disabled: st === 'loading', onClick: () => call(p.onContinue) },
-      secondary: { label: 'Cancel', onClick: () => call(p.onClose) },
+      error: errors[st], loading: st === 'loading' || this.state.running, last: run, review, simulate: this.simulate,
+      primary: review ? { label: 'Close', onClick: () => call(p.onClose) } : { label: failed ? 'Continue anyway' : 'Continue', disabled: st === 'loading', onClick: () => call(p.onContinue) },
+      secondary: review ? undefined : { label: 'Cancel', onClick: () => call(p.onClose) },
       close: () => call(p.onClose), openChange: (o) => { if (!o) call(p.onClose); },
       rootProps: { onOpenAutoFocus: (e) => e.preventDefault() },
     };

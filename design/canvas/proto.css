@@ -542,6 +542,5 @@
 .ws-sv-log-pending .ws-sv-log-dot { background: transparent; border: 1px solid var(--color-neutral-400); }
 /* Proposed: "Transaction details", a collapsed card between the approval card and the simulation (what the Settings tab held) */
 .ws-tx-details { overflow: hidden; }
-.ws-tx-details__title { font-size: 16px; line-height: 1.5; color: var(--color-neutral-800); }
 .ws-sv-log-who { display: inline-flex; align-items: center; gap: 6px; }
 .ws-sv-sim-ok svg { color: var(--color-success-500); }
