@@ -298,8 +298,8 @@ catalogs:
       specifier: ^22.3.0
       version: 22.3.0
     hono:
-      specifier: ^4.13.23
-      version: 4.13.23
+      specifier: ^4.13.26
+      version: 4.13.28
     husky:
       specifier: ^9.1.7
       version: 9.1.7
@@ -711,7 +711,7 @@ importers:
         version: 3.1.18
       '@sentry/hono':
         specifier: 'catalog:'
-        version: 10.78.0(@hono/node-server@2.1.11(hono@4.13.23))(@sentry/node@10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(supports-color@8.1.1))(hono@4.13.23)
+        version: 10.78.0(@hono/node-server@2.1.11(hono@4.13.28))(@sentry/node@10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(supports-color@8.1.1))(hono@4.13.28)
       '@sentry/node':
         specifier: 'catalog:'
         version: 10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(supports-color@8.1.1)
@@ -735,7 +735,7 @@ importers:
         version: 22.3.0(supports-color@8.1.1)
       hono:
         specifier: 'catalog:'
-        version: 4.13.23
+        version: 4.13.28
       pdf-lib:
         specifier: 'catalog:'
         version: 1.17.1
@@ -751,7 +751,7 @@ importers:
         version: 2.6.8
       '@hono/node-server':
         specifier: 'catalog:'
-        version: 2.1.11(hono@4.13.23)
+        version: 2.1.11(hono@4.13.28)
       '@sentry/cli':
         specifier: 'catalog:'
         version: 3.8.2
@@ -9207,8 +9207,8 @@ packages:
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   html-encoding-sniffer@4.0.0:
@@ -14987,9 +14987,9 @@ snapshots:
     dependencies:
       graphql: 16.14.1
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.28)':
     dependencies:
-      hono: 4.13.23
+      hono: 4.13.28
 
   '@hookform/devtools@4.4.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)':
     dependencies:
@@ -17718,14 +17718,14 @@ snapshots:
     dependencies:
       '@sentry/core': 10.78.0
 
-  '@sentry/hono@10.78.0(@hono/node-server@2.1.11(hono@4.13.23))(@sentry/node@10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(supports-color@8.1.1))(hono@4.13.23)':
+  '@sentry/hono@10.78.0(@hono/node-server@2.1.11(hono@4.13.28))(@sentry/node@10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(supports-color@8.1.1))(hono@4.13.28)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@sentry/conventions': 0.16.0
       '@sentry/core': 10.78.0
-      hono: 4.13.23
+      hono: 4.13.28
     optionalDependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.23)
+      '@hono/node-server': 2.1.11(hono@4.13.28)
       '@sentry/node': 10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(supports-color@8.1.1)
 
   '@sentry/nextjs@10.78.0(@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))(next@16.5.0(@babel/core@7.29.17(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@playwright/test@1.65.2)(@types/node@24.19.4)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)(webpack@5.113.0(cssnano@5.1.15(postcss@8.5.34))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.4))(svgo@4.1.0)(uglify-js@3.19.3))':
@@ -22472,7 +22472,7 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  hono@4.13.23: {}
+  hono@4.13.28: {}
 
   html-encoding-sniffer@4.0.0:
     dependencies:

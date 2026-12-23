@@ -54,7 +54,7 @@ catalog:
   classnames: ^2.5.1
   cross-env: ^10.1.0
   file-type: ^22.3.0
-  hono: ^4.13.23
+  hono: ^4.13.26
   husky: ^9.1.7
   # inter-ui: OFL-1.1, the static InterDisplay faces of Inter 4 (Next typography preview, see @fontsource/sora).
   inter-ui: 4.1.1
