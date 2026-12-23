@@ -97,19 +97,17 @@ Moved out of this section, because they are not about the array or its actions:
 - [ ] **#26, the proper place.** The Settings tab is not the right home (it describes the Safe, not one transaction, and an executed transaction has no approval card). Not designed.
 - [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
 
-## Entry points (create, approve or reject and execute): built, two lines open. Ticket: APP-1639
+## Entry points (create, approve or reject and execute): done. Ticket: APP-1639
 
 When the owner's own signature is the last one the transaction needs, the button that would open the dialog opens a menu instead, so the owner chooses between signing and executing in one wallet transaction, or signing only. The button keeps its label and gains a dropdown arrow. It keeps its color too: a yellow button opens the same menu and stays yellow. In every other case the button has no arrow and opens the dialog directly.
 
 **Create and execute (#2)**
 
 - [x] **#2, the button.** In the wizard, "Create transaction" opens a menu: "Create and execute" and "Create only". Shown when the Safe needs one approval and nothing else waits in its queue (Safe's own condition). "Create and execute" opens the transaction dialog titled "Create and execute" ("To create and execute the transaction, confirm the onchain transaction in your wallet."), which ends on "Executed". "Create only" opens "Queue transaction" as before.
-- [ ] **#2, the wizard.** On a Safe that needs one approval, the wizard says your approval is the only one needed. The copy is not written.
 
 **Approve and execute (#12)**
 
 - [x] **#12, the button.** On the card, "Approve transaction" opens a menu: "Approve and execute" and "Approve only". Shown when your approval is the last one needed and the transaction is the next one the Safe runs. It applies to any transaction that meets the condition (#12, #16 and #17 on the page). "Approve and execute" opens the transaction dialog of that name; "Approve only" opens the signing dialog as before.
-- [ ] **#12, the line under the card.** "Your approval is the last one needed."
 
 New strings, not in the app: the six menu labels, and the title and sentence of the "Create and execute" and "Reject and execute" dialogs.
 
@@ -180,6 +178,8 @@ The "Create transaction" wizard page, the dialog it opens, and what the owner se
 Add to this list whenever a recommendation is dropped or changed during design. These also go to the brief's section 6.
 
 - **#2** — the intro and the offer to execute don't belong in the dialog; the create wizard should handle them.
+- **#2: the wizard says your approval is the only one needed.** Dropped: the "Create and execute" item in the menu says it, and Safe's app shows no such sentence.
+- **#12: "Your approval is the last one needed." under the card.** Dropped: the "Approve and execute" item in the menu says it.
 - **#3** — likely out of date; see checklist.
 - **#22: the message above the actions** ("This transaction is malformed and may not do what’s listed. Consider rejecting it."). Dropped: the yellow buttons say it for the whole array and the unread item says it in the list.
 - **#22: "Approve stays enabled, with no message in the dialog."** Reversed: the button is yellow, so clicking it has to show the warning. The dialog now carries the warning card, as for #25.
@@ -201,14 +201,14 @@ Recommendations that contradict each other or a decision above. Not resolved her
 
 ## Checklist: every recommendation
 
-DONE: 41 · Not started: 12 · In progress: 3 · Needs a check: 1 · Moved: 1
+DONE: 43 · Not started: 12 · In progress: 2 · Needs a check: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
 | All | Not started | On every frame: count against the approvals needed ("1 of 3 approvals") |  |
 | All | Not started | On every frame: hide the Votes pagination when all approvals fit on one page |  |
 | #1 | DONE | Built but not yet sent to the Safe | Recommendation is "keep as is". |
-| #2 | Moved | Your approval alone is enough | Not in the dialog. The create wizard says your approval is the only one needed; how to offer execute is open. |
+| #2 | DONE | Your approval alone is enough | Built: the "Create transaction" menu ("Create and execute", "Create only"). |
 | #3 | Needs a check | An owner approved it on chain before it was proposed | Probably out of date: written for the review dialog, which goes away. Decide if the wizard shows it or nothing does. |
 | #4 | DONE | You declined the signature in your wallet | Stepper: "Rejected by wallet", "Resend to wallet". |
 | #5 | DONE | Another transaction took its number while you reviewed it | Stepper: number updates silently. Recommendation changed from the original notice. |
@@ -218,7 +218,7 @@ DONE: 41 · Not started: 12 · In progress: 3 · Needs a check: 1 · Moved: 1
 | #9 | Not started | You are eligible to approve it |  |
 | #10 | Not started | Proposed by a delegate so there are no approvals |  |
 | #11 | Not started | You approved and waiting for others |  |
-| #12 | In progress | You are eligible to approve and execute it at the same time | Stepper strings done ("Approve and execute"). Entry point open: no button on the voting card opens it (S4). |
+| #12 | DONE | You are eligible to approve and execute it at the same time | Built: the "Approve transaction" menu ("Approve and execute", "Approve only"). |
 | #13 | Not started | Viewed by a wallet that is not an owner | A non-owner sees no buttons, so no dialog opens. Buttons and gate not built (S4, S11). |
 | #14 | DONE | No wallet connected | Buttons connect a wallet, then "Checking permissions", then the dialog. Same as #32. |
 | #15 | DONE | An owner approved it on chain | Recommendation is "keep as is". |
