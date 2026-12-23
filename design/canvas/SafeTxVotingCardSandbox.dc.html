@@ -17,13 +17,12 @@
 <style>
 body{margin:0}
 .ws-sb-log{padding-top:10px}
-.ws-sb-approve{display:flex;flex-direction:column}
 .ws-sb-statline{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ws-sb-req{color:var(--color-neutral-500);font-size:16px;line-height:1.5;white-space:nowrap}
 </style>
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
-<div class="ws-sb-approve">
+<x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-raised">
 <sc-if value="{{v.showCard}}" hint-placeholder-val="{{true}}"><div class="ws-sv-stat">
 <div class="ws-sb-statline"><x-import component-from-global-scope="GovUiKit.Heading" size="h4">{{stat}}</x-import><span class="ws-sb-req">{{v.thresholdCount}} required</span></div>
 <x-import component-from-global-scope="GovUiKit.Progress" value="{{v.progress}}" threshold-indicator="{{v.threshold}}" variant="neutral" size="sm"></x-import>
@@ -31,6 +30,7 @@ body{margin:0}
 <div class="{{logCls}}"><sc-for list="{{v.log}}" as="e"><div class="{{e.cls}}"><span class="ws-sv-log-dot"></span><span class="ws-sv-log-text">{{e.text}} {{e.who}}</span><span class="ws-sv-log-date">{{e.date}}</span></div></sc-for></div>
 <sc-if value="{{v.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{v.waitingTitle}}" variant="warning"><p>{{v.waitingText}}</p></x-import></div></sc-if>
 <sc-if value="{{v.rejQueued}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="A rejection of this transaction is queued." variant="warning"><p>{{v.rejQueuedText}}</p></x-import></div></sc-if>
+<sc-if value="{{v.simWarning}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="Likely to fail" variant="warning">The last simulation of this transaction failed.</x-import></div></sc-if>
 <sc-if value="{{showActions}}" hint-placeholder-val="{{true}}">
 <div class="ws-sv-actions">
 <sc-if value="{{approveButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
@@ -38,18 +38,19 @@ body{margin:0}
 <sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
 <sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
 <sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
+<sc-if value="{{v.canSimulate}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="ws-sv-btn" on-click="{{v.simulate}}">Simulate transaction</x-import></sc-if>
 <sc-if value="{{rejectButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
 <sc-if value="{{rejectMenu}}" hint-placeholder-val="{{false}}"><div class="ws-sv-btn"><x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Reject transaction" size="md" variant="critical" align="start" default-open="{{rejectMenuOpen}}"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.rejectExecute}}">Reject and execute</x-import><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.reject}}">Reject only</x-import></x-import></div></sc-if>
 <sc-if value="{{v.rejected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Rejection signed</x-import></sc-if>
 </div>
 </sc-if>
-</div>
+</x-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"v":{"editor":null},"$preview":{"width":640,"height":420}}'>
-// SANDBOX fork of SafeTxVotingCard, mounted only by SafeTxLifecycleSandbox. Approving, as one unit: the count, the log that adds up to it
-// (created, each approval, executed), what stands in the way (queued behind a lower nonce, a rejection queued), and the buttons.
-// Prop v is the row, as for SafeTxVotingCard.
+// SANDBOX fork of SafeTxVotingCard, mounted only by SafeTxLifecycleSandbox. Approving, as one card: the count, the log that adds up to it
+// (created, each approval, executed), what stands in the way (queued behind a lower nonce, a rejection queued, a failed simulation), and
+// the buttons, with Simulate beside the decision it is for. Prop v is the row, as for SafeTxVotingCard.
 class Component extends DCLogic {
   renderVals() {
     const v = this.props.v || {};
