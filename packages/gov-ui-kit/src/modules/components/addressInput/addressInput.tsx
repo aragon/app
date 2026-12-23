@@ -87,9 +87,9 @@ export interface IAddressInputProps
     showCompleteAddress?: boolean;
 }
 
-// The × that clears a field with the list: a plain icon, no border, the colour of the secondary text.
+// The circled × that clears a field with the list: no border, the color of a clear icon.
 const clearIconClassName =
-    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-surface-secondary ring-accent-focus focus-ring hover:text-surface-primary';
+    'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md icon-surface-default-clear ring-accent-focus focus-ring';
 
 /**
  * Usage notes:
@@ -391,14 +391,21 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
                 {isPicked && (
                     <div className="flex min-w-0 flex-row items-center gap-related px-control-md py-inset-tight--fixed-8 type-control">
                         {pickedName != null && <span className="shrink-0 text-surface-primary">{pickedName}</span>}
-                        <span className="min-w-0 text-surface-secondary">
+                        <span
+                            // Gray as the second part after a name, dark when the address is the whole value.
+                            className={classNames('min-w-0', {
+                                'text-surface-secondary': pickedName != null,
+                            })}
+                        >
                             <AddressOutput
                                 address={value}
                                 chainId={picker.chainId}
                                 // The field is the control: a click edits the address, the popover opens on hover.
                                 hasInteractiveAncestor={true}
                                 mode="address"
-                                showCompleteAddress={true}
+                                // After its name the address is short, its full form in the popover; alone it is the
+                                // whole value and shows in full.
+                                showCompleteAddress={pickedName == null}
                             />
                         </span>
                     </div>
@@ -439,25 +446,25 @@ export const AddressInput = forwardRef<HTMLTextAreaElement, IAddressInputProps>(
             {!hideControls && (
                 <div className="mr-control-sm flex flex-row gap-related--fixed-8">
                     {canClearPicked && (
-                        // A plain ×, as in the design: no border, the colour of the secondary text.
+                        // The circled clear icon, as in `InputSearch`.
                         <button
                             aria-label={copy.addressInput.clear}
                             className={clearIconClassName}
                             onClick={handlePickedClear}
                             type="button"
                         >
-                            <Icon icon={IconType.CLOSE} size="md" />
+                            <Icon icon={IconType.REMOVE} size="md" />
                         </button>
                     )}
                     {value.length > 0 && isFocused && (
-                        // The same × as the picked state.
+                        // The same clear icon as the picked state.
                         <button
                             aria-label={copy.addressInput.clear}
                             className={clearIconClassName}
                             onMouseDown={handleClearClick}
                             type="button"
                         >
-                            <Icon icon={IconType.CLOSE} size="md" />
+                            <Icon icon={IconType.REMOVE} size="md" />
                         </button>
                     )}
                     {value.length === 0 && (

@@ -680,7 +680,7 @@
                 "value": 6,
                 "unit": "px"
             },
-            "$description": "6px, between md (4) and lg (8): small controls and tooltips in the Sio radii."
+            "$description": "6px, between md (4) and lg (8): small controls in the Sio radii."
         },
         "lg": {
             "$value": {

@@ -24,6 +24,28 @@ describe('<Dropdown.Item /> component', () => {
         expect(screen.getByRole('menuitem')).toBeInTheDocument();
     });
 
+    it('keeps the colours of a selected item on hover', () => {
+        render(createTestComponent({ selected: true }));
+        const item = screen.getByRole('menuitem');
+        expect(item).toHaveClass('bg-surface-selected');
+        expect(item).not.toHaveClass('hover:bg-surface-hover', 'data-highlighted:bg-surface-hover');
+    });
+
+    it('shows keyboard focus on a selected item with a ring, as it has no highlight colour', () => {
+        const { rerender } = render(createTestComponent({ selected: true }));
+        expect(screen.getByRole('menuitem')).toHaveClass('focus-visible:ring-2', 'ring-inset');
+        // Radix focuses the item under the pointer too, so the ring stays off while the pointer is over it.
+        expect(screen.getByRole('menuitem')).toHaveClass('hover:focus-visible:ring-0');
+
+        rerender(createTestComponent());
+        expect(screen.getByRole('menuitem')).not.toHaveClass('focus-visible:ring-2');
+    });
+
+    it('gives an unselected item the hover colours', () => {
+        render(createTestComponent());
+        expect(screen.getByRole('menuitem')).toHaveClass('hover:bg-surface-hover', 'data-highlighted:bg-surface-hover');
+    });
+
     it('renders the item icon when defined', () => {
         const icon = IconType.BLOCKCHAIN_BLOCKCHAIN;
         render(createTestComponent({ icon }));

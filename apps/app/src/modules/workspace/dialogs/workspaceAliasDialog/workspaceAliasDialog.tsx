@@ -10,6 +10,7 @@ import {
     Dialog,
     ensUtils,
     type IAddressInputResolvedValue,
+    InputContainer,
     InputText,
     invariant,
     Radio,
@@ -508,14 +509,19 @@ const WorkspaceAliasDialogForm: React.FC<IWorkspaceAliasDialogFormProps> = (
                     {/* A fixed address shows once, in full, read-only, with its copy and explorer buttons. A new one
                      * takes an address or an ENS name; focus goes to it when it starts empty, else to the name. */}
                     {isAddressFixed ? (
-                        // The fixed address reads as the address field, locked: avatar, explorer link and copy.
-                        <AddressInput
-                            chainId={explorerChainId ?? 0}
-                            disabled={true}
+                        // The address as text, with copy and explorer: a locked AddressInput would show it as picked, with a
+                        // name and a popover whose pencil opens this dialog again. No label target: the label names a box
+                        // to read, not a field.
+                        <InputContainer
                             label={addressInputField.label}
-                            showCompleteAddress={true}
-                            value={addressUtils.getChecksum(startAddress)}
-                        />
+                            useCustomWrapper={true}
+                        >
+                            <ValueBox
+                                copyLabel={t(`${namespace}.copyAddress`)}
+                                href={getExplorerUrl(startAddress)}
+                                value={addressUtils.getChecksum(startAddress)}
+                            />
+                        </InputContainer>
                     ) : (
                         <>
                             <AddressInput

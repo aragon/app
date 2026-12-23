@@ -731,7 +731,6 @@
         "workspaceSelector.tsx"
     ],
     "inset-item-flat--fixed-8": [
-        "autocompleteInputGroup.tsx",
         "thread.tsx"
     ],
     "inset-nav--6-8": [
@@ -961,6 +960,7 @@
         "addressInput.tsx",
         "addressInputPicker.tsx",
         "attachment.tsx",
+        "autocompleteInputGroup.tsx",
         "dropdownContainer.tsx",
         "gaugeVoterVoteDialogContent.tsx",
         "landingPage.tsx",
@@ -1021,7 +1021,6 @@
     "supporting--compact-detail": [
         "actionComposer.tsx",
         "adminOnboarding.tsx",
-        "autocompleteInputGroup.tsx",
         "autocompleteInputItem.tsx",
         "capitalDistributorCampaignListItem.tsx",
         "chatRequestHistory.tsx",
@@ -1058,6 +1057,7 @@
         "addressInputPicker.tsx",
         "addressOutput.tsx",
         "alchemixSubmitVote.tsx",
+        "autocompleteInputGroup.tsx",
         "capitalDistributorClaimDialogDetailsInfo.tsx",
         "checkboxCard.tsx",
         "landingPage.tsx",
@@ -1148,7 +1148,6 @@
         "markdownText.tsx"
     ],
     "title-group--compact": [
-        "autocompleteInputGroup.tsx",
         "dispatchSimulationDialog.tsx"
     ],
     "title-group--cta-card": [

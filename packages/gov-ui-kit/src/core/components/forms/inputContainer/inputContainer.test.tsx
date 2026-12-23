@@ -49,6 +49,16 @@ describe('<InputContainer /> component', () => {
         expect(screen.getByText(`${inputLength.toString()}/${maxLength.toString()}`)).toBeInTheDocument();
     });
 
+    it('shows the value at full strength, and gray when disabled, as a value that cannot be edited', () => {
+        const { rerender } = render(createTestComponent({ children: <span>value</span> }));
+        const field = screen.getByText('value').parentElement;
+        expect(field).toHaveClass('text-surface-primary');
+        expect(field).not.toHaveClass('text-surface-secondary');
+
+        rerender(createTestComponent({ children: <span>value</span>, disabled: true }));
+        expect(screen.getByText('value').parentElement).toHaveClass('text-surface-secondary');
+    });
+
     it('adds a shake animation when the input length is equal to the max length property', () => {
         const maxLength = 10;
         const inputLength = 10;

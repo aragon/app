@@ -319,6 +319,24 @@ describe('<AddressOutput /> address resolution', () => {
         expect(within(await screen.findByRole('tooltip')).getByText('on ENS')).toBeInTheDocument();
     });
 
+    it('shows a short name inline and its full form in the popover', async () => {
+        const user = userEvent.setup();
+        setup(undefined, { entry: { label: 'alice', fullLabel: 'alice.aragon.eth', source: 'ens' } });
+        await user.hover(screen.getByRole('button', { name: 'alice, show address' }));
+
+        const tooltip = await screen.findByRole('tooltip');
+        expect(within(tooltip).getByText('alice.aragon.eth')).toBeInTheDocument();
+        expect(within(tooltip).queryByText('alice')).not.toBeInTheDocument();
+    });
+
+    it('keeps the short name in the popover when its full form fails the checks', async () => {
+        const user = userEvent.setup();
+        setup(undefined, { entry: { label: 'alice', fullLabel: 'alice\u202E.aragon.eth', source: 'ens' } });
+        await user.hover(screen.getByRole('button', { name: 'alice, show address' }));
+
+        expect(within(await screen.findByRole('tooltip')).getByText('alice')).toBeInTheDocument();
+    });
+
     it('popover of a raw address holds only the address and its copy button', async () => {
         const user = userEvent.setup();
         setup();

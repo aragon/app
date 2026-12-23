@@ -164,6 +164,11 @@ describe('<AssetInput /> component', () => {
         expect(form.getValues('amount')).toBeUndefined();
     });
 
+    it('shows the amount in dollars as a gray hint, not at the strength of a value', () => {
+        render(<Host withoutAsset={true} />);
+        expect(screen.getByText('$0.00')).toHaveClass('text-surface-secondary');
+    });
+
     it('says to pick the token first in the help text, until a token is picked', () => {
         render(<Host withoutAsset={true} />);
         expect(

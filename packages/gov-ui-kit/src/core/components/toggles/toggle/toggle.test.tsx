@@ -24,6 +24,16 @@ describe('<Toggle /> component', () => {
         expect(screen.getByRole('radio', { name: label })).toBeInTheDocument();
     });
 
+    it('gives the resting shadow on the state Radix sets', () => {
+        render(createTestComponent());
+        const toggle = screen.getByRole('radio');
+        expect(toggle).toHaveAttribute('data-state', 'off');
+        expect(toggle).toHaveClass(
+            'data-[state=off]:enabled:shadow-raised',
+            'data-[state=on]:enabled:shadow-raised-accent',
+        );
+    });
+
     it('renders the toggle as disabled when the disabled prop is set to true', () => {
         const disabled = true;
         render(createTestComponent({ disabled }));

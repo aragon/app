@@ -24,7 +24,7 @@ const errorLogWindowMs = 30_000;
  * so it is used only when it is in normalized form and its forward record points back to the same address. The calls of
  * a page start together; when the wagmi client has `batch.multicall` (see `modules/application/constants/wagmi.ts`),
  * viem groups them into a few multicalls. An address with no name costs a single lookup. The checks run on the full
- * name; only an Aragon registry name is shown without its suffix, as `useEnsName` does. A failing RPC rejects, so the
+ * name; only an Aragon registry name is shown without its suffix inline, as `useEnsName` does, and in full in the popover. A failing RPC rejects, so the
  * kit asks again sooner instead of keeping "no name"; it is logged at most once every 30 seconds.
  */
 export const createAddressResolver = (config: Config): AddressResolver => {
@@ -48,9 +48,19 @@ export const createAddressResolver = (config: Config): AddressResolver => {
                 chainId: mainnet.id,
             });
 
-            return forward != null && isAddressEqual(forward, checksum)
-                ? [{ label: stripAragonRegistrySuffix(name), source: 'ens' }]
-                : [];
+            if (forward == null || !isAddressEqual(forward, checksum)) {
+                return [];
+            }
+
+            const label = stripAragonRegistrySuffix(name);
+
+            return [
+                {
+                    label,
+                    ...(label !== name && { fullLabel: name }),
+                    source: 'ens',
+                },
+            ];
         } catch (error) {
             const now = Date.now();
 

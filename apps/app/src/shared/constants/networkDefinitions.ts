@@ -389,7 +389,7 @@ export const networkDefinitions: Record<Network, INetworkDefinition> = {
             rpcProvider: RpcProvider.ALCHEMY,
             rpcUrl: 'https://eth-sepolia.g.alchemy.com/v2/',
         },
-        order: 0,
+        order: 15,
         protocolVersion: latestProtocolVersion,
         tenderlySupport: true,
         addresses: {
@@ -408,7 +408,7 @@ export const networkDefinitions: Record<Network, INetworkDefinition> = {
             rpcProvider: RpcProvider.DRPC,
             rpcUrl: 'https://lb.drpc.live/bsc-testnet/',
         },
-        order: 17,
+        order: 18,
         protocolVersion: latestProtocolVersion,
         tenderlySupport: true,
         addresses: {
@@ -429,7 +429,7 @@ export const networkDefinitions: Record<Network, INetworkDefinition> = {
             rpcProvider: RpcProvider.DRPC,
             rpcUrl: 'https://lb.drpc.live/hoodi/',
         },
-        order: 15,
+        order: 16,
         protocolVersion: latestProtocolVersion,
         tenderlySupport: true,
         addresses: {
@@ -448,7 +448,7 @@ export const networkDefinitions: Record<Network, INetworkDefinition> = {
             rpcProvider: RpcProvider.DRPC,
             rpcUrl: 'https://lb.drpc.live/base-sepolia/',
         },
-        order: 16,
+        order: 17,
         protocolVersion: latestProtocolVersion,
         tenderlySupport: true,
         addresses: {
@@ -467,7 +467,7 @@ export const networkDefinitions: Record<Network, INetworkDefinition> = {
             rpcProvider: RpcProvider.DRPC,
             rpcUrl: 'https://lb.drpc.live/polygon-amoy/',
         },
-        order: 18,
+        order: 19,
         protocolVersion: latestProtocolVersion,
         tenderlySupport: true,
         addresses: {

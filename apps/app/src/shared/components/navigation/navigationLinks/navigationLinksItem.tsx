@@ -40,11 +40,11 @@ export const NavigationLinksItem: React.FC<INavigationLinksItemProps> = (
     const linkClassNames = classNames(
         'truncate type-control active:text-link-secondary-active',
         'group flex items-center gap-nav-related py-inset-nav-item ring-accent-focus focus-ring transition-state',
+        { 'rounded-control px-inset-nav-item': variant === 'column' },
         {
-            'rounded-control px-inset-nav-item hover:bg-surface-hover':
-                variant === 'column',
+            'bg-surface-selected': isActive && variant === 'column',
+            'hover:bg-surface-hover': !isActive && variant === 'column',
         },
-        { 'bg-surface-selected': isActive && variant === 'column' },
         isActive
             ? 'text-surface-selected-label'
             : 'text-link-secondary-default hover:text-link-secondary-hover-nav',

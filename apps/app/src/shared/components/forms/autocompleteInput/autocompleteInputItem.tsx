@@ -48,17 +48,14 @@ export const AutocompleteInputItem = forwardRef<
             </span>
             <span className="flex items-center gap-related--fixed-8">
                 {info && (
-                    <span
-                        className={classNames(
-                            'type-supporting--compact-detail',
-                            // biome-ignore lint/plugin/noPrimitiveSpacing: room for the check icon of the active item (icon + gap)
-                            { 'mr-7': !isActive },
-                        )}
-                    >
+                    <span className="type-supporting--compact-detail">
                         {info}
                     </span>
                 )}
-                {isActive && <KeyHint>↵</KeyHint>}
+                {/* On every row, shown on the active one only: its room stays, so the info never moves. */}
+                <KeyHint className={classNames({ invisible: !isActive })}>
+                    ↵
+                </KeyHint>
             </span>
         </div>
     );
