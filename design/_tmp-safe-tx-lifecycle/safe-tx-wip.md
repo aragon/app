@@ -126,7 +126,10 @@ Both apply only when the transaction being rejected is the next one the Safe run
 
 - The "Approval" heading, "reached / not reached" and its icon are gone. The stat is the bar (all members, the tick at the threshold) and one line: "1 of 5 owners approved" on the left and "3 required" on the right.
 - The Votes tab is gone. An activity log sits under the stat: "Created by" (or "Proposed by" for a delegate), one "Approved by" per approval in time order, each with its date, then a grey last line: "Waiting for 2 more approvals" or "Ready to execute".
-- Tabs left: Breakdown and Settings. The buttons and the alerts are unchanged.
+- No tabs. What the Settings tab held is a card of its own, "Transaction details", between the approval card and the simulation, collapsed. #26 (gas refund) opens with it expanded. It replaces the temporary home in the Settings tab (see "#26, the proper place").
+- Each log line shows the owner's avatar before the name.
+- The buttons and the alerts are unchanged.
+- "Transaction details" is not yet on an executed transaction (#49).
 - New strings, not in the app: "N of M owners approved", "N required", "Created by", "Proposed by", "Approved by", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
 - "Every frame: the count" below is dropped: the bar spans all members, so "1 of 3 approvals" would contradict it. The threshold is written as a number instead.
 - Not decided: whether the tabs stay, the log on an executed transaction (#49), and what the lines below still need once the log exists.

@@ -21,7 +21,7 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <x-import component-from-global-scope="GovUiKit.Card" class-name="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-raised">
 <x-import component-from-global-scope="GovUiKit.Tabs.Root" class-name="flex w-full flex-col gap-group-stepped" default-value="{{tab}}">
-<x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><sc-if value="{{full}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import></sc-if><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import>
+<sc-if value="{{full}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Tabs.List"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Breakdown" value="BREAKDOWN"></x-import><sc-if value="{{full}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Votes" value="VOTES"></x-import></sc-if><x-import component-from-global-scope="GovUiKit.Tabs.Trigger" label="Settings" value="DETAILS"></x-import></x-import></sc-if>
 <x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
 <sc-if value="{{full}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{v.progressDescription}}" show-status="{{v.showStatus}}" threshold-indicator="{{v.threshold}}" value="{{v.progress}}" variant="neutral"></x-import></x-import></sc-if>
 <sc-if value="{{compact}}" hint-placeholder-val="{{false}}">
@@ -78,8 +78,9 @@ class Component extends DCLogic {
     const v = this.props.v || {};
     const main = !!(v.canApprove || v.isApproved || v.canExecute || v.superseded);
     return {
-      v, yes: true, six: 6, tab: v.tab || 'BREAKDOWN',
-      // v.compact (proposed): the Approval heading and the Votes tab give way to a bar with one line under it and an activity log
+      v, yes: true, six: 6, tab: v.compact ? 'BREAKDOWN' : v.tab || 'BREAKDOWN',
+      // v.compact (proposed): no tabs. The Approval heading and the Votes tab give way to a bar with one line under it and an activity log;
+      // what the Settings tab held is the "Transaction details" card the parent draws under this one
       compact: !!v.compact, full: !v.compact,
       showActions: main,
       // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only

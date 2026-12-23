@@ -897,7 +897,7 @@ class Component extends DCLogic {
     const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['Runs code from an external contract address', 'Runs code from an external contract address', 'This action runs another contract’s code as if it were the Safe’s own.'];
     // Proposed mock: the activity log that takes the Votes tab's place. Created, then each approval in order, then what it waits for.
-    const who = (o) => window.React ? window.React.createElement(kit.AddressOutput, { address: ADDR[o], name: undefined }) : NAME[o];
+    const who = (o) => window.React ? window.React.createElement('span', { className: 'ws-sv-log-who' }, window.React.createElement(kit.MemberAvatar, { address: ADDR[o], ensName: NAME[o], size: 'sm' }), window.React.createElement(kit.AddressOutput, { address: ADDR[o] })) : NAME[o];
     const at = (ms) => kit.formatterUtils.formatDate(ms, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME });
     const missing = w.threshold - signers.length;
     const log = !PROPOSED ? [] : [
@@ -908,6 +908,8 @@ class Component extends DCLogic {
     ];
     return Object.assign({}, voteRows, {
       compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log,
+      // proposed: the Settings tab's content is the collapsed "Transaction details" card under the approval card; #26 opens it
+      detailsOpen: PROPOSED && refund && t.id === this.sit().focus ? ['details'] : [],
       id: t.id,
       icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),
