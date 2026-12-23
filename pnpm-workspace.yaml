@@ -7,41 +7,41 @@ packages:
 # (run `pnpm up` from the root afterwards). Remember: a catalog bump changes all workspaces, so run
 # the full test fan-out and expect releases of every affected workspace.
 catalog:
-  "@ai-sdk/react": ^4.0.195
+  "@ai-sdk/react": ^4.0.203
   # assistant-ui: pinned EXACT — @assistant-ui/react-ai-sdk bumps the `ai` major in patch
   # releases, so these move only by hand together with a re-check of the ai/@ai-sdk versions.
-  "@assistant-ui/react": 0.15.38
-  "@assistant-ui/react-ai-sdk": 1.4.25
-  "@assistant-ui/react-markdown": 0.14.26
+  "@assistant-ui/react": 0.15.40
+  "@assistant-ui/react-ai-sdk": 1.4.26
+  "@assistant-ui/react-markdown": 0.14.27
   # @biomejs/biome: held on 2.6.8 — 2.6.9 reworked noDescendingSpecificity (new findings in the kit's
   # generated token previews and the docs CSS); move it with the next ultracite bump (see there).
   "@biomejs/biome": 2.6.8
   "@changesets/changelog-github": ^2.0.1
-  "@changesets/cli": ^3.1.0
+  "@changesets/cli": ^3.2.0
   # Next typography preview faces (OFL-1.1): kit dev dependencies, loaded by its Storybook and the app's debug panel.
-  "@fontsource/sora": 5.3.0
-  "@hono/node-server": ^2.1.11
-  "@linear/sdk": ^104.1.0
+  "@fontsource/sora": 5.3.1
+  "@hono/node-server": ^2.1.13
+  "@linear/sdk": ^104.2.0
   # orama: tilde-pinned to the 3.1 line — the assistant persists its documentation index in a
   # shape the runtime re-inserts into Orama, and a major/minor bump can change search behavior.
   "@orama/orama": ~3.1.18
-  "@radix-ui/react-dialog": ^1.3.1
-  "@sentry/cli": ^3.8.2
-  "@sentry/hono": ^10.78.0
-  "@sentry/node": ^10.78.0
-  "@sentry/profiling-node": ^10.78.0
+  "@radix-ui/react-dialog": ^1.3.4
+  "@sentry/cli": ^3.8.4
+  "@sentry/hono": ^10.78.1
+  "@sentry/node": ^10.78.1
+  "@sentry/profiling-node": ^10.78.1
   "@tailwindcss/cli": 4.3.5
   "@tailwindcss/postcss": ^4.3.5
   "@tailwindcss/typography": ^0.5.20
-  "@tanstack/react-query": ^5.108.4
+  "@tanstack/react-query": ^5.108.7
   "@testing-library/dom": ^10.4.2
   "@testing-library/jest-dom": ^8.0.0
   "@testing-library/react": ^16.3.3
-  "@testing-library/user-event": ^14.6.14
+  "@testing-library/user-event": ^14.6.15
   "@types/jest": ^30.0.0
   "@types/mdast": ^4.0.4
-  "@types/node": ^24.19.4
-  "@types/react": ^19.3.3
+  "@types/node": ^24.19.5
+  "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
   "@upstash/ratelimit": ^2.2.4
   "@upstash/redis": ^1.41.1
@@ -49,12 +49,12 @@ catalog:
   # @vitest/coverage-v8: pinned EXACT — it peers on the exact vitest version, so the two move
   # together, by hand.
   "@vitest/coverage-v8": 5.1.2
-  ai: ^7.1.0
+  ai: ^7.1.7
   ajv: ^8.20.0
   classnames: ^2.5.1
   cross-env: ^10.1.0
   file-type: ^22.3.0
-  hono: ^4.13.23
+  hono: ^4.13.27
   husky: ^9.1.7
   # inter-ui: OFL-1.1, the static InterDisplay faces of Inter 4 (Next typography preview, see @fontsource/sora).
   inter-ui: 4.1.1
@@ -62,22 +62,22 @@ catalog:
   # @tailwindcss/node calls one on import, so breakpoints.test.ts cannot load Tailwind.
   jest: ~30.4.2
   jest-environment-jsdom: ~30.4.1
-  lint-staged: ^17.6.3
+  lint-staged: ^17.7.0
   mdast-util-from-markdown: ^2.1.0
   # floor raised for the 16.4.6 security fix; 16.4.5 is flagged as vulnerable on dev start.
-  next: ^16.5.0
+  next: ^16.5.2
   pdf-lib: ^1.17.1
   react: ^19.3.1
   react-dom: ^19.3.1
-  react-dropzone: ^20.2.1
-  react-hook-form: ^7.92.0
+  react-dropzone: ^20.2.3
+  react-hook-form: ^7.93.0
   remark-gfm: ^4.0.1
   sharp: ^0.35.6
   tailwindcss: ^4.3.5
   ts-jest: ^29.4.15
   tsup: ^9.0.0
-  tsx: ^4.23.15
-  turbo: ^2.11.13
+  tsx: ^4.23.16
+  turbo: ^2.11.16
   typescript: ^5.9.3
   # ultracite: pinned EXACT — minor releases add lint rules, which breaks CI for every workspace
   # at once (7.8.3 -> 7.10.6 surfaced ~1400 findings in gov-ui-kit alone). Bump by hand together
@@ -88,7 +88,7 @@ catalog:
   # trustPolicyIgnoreAfter waives them three months after release. 66+ is a closed native binary
   # that installs its builders from npm at build time, outside the lockfile: move by hand.
   vercel: 59.15.1
-  viem: ^2.58.10
+  viem: ^2.58.13
   # vitest: pinned EXACT together with @vitest/coverage-v8 (see there).
   vitest: 5.1.2
   wagmi: ^3.7.12
@@ -139,23 +139,28 @@ overrides:
   # combobox test; 2.2.28 fixes that but regresses media pseudo-classes (#218). Re-check on the
   # next release.
   nwsapi@>2.2.24: 2.2.24
-  # Hold @coinbase/cdp-sdk (transitive of @base-org/account) at 1.52.0: 1.55.0 and later lazy-import
-  # the optional @x402/* peers, which are not installed (autoInstallPeers: false) and break next
-  # build with "Module not found: @x402/core/client". Wallet-adjacent, so don't let it linger:
-  # re-test at every deps refresh (drop the override, pnpm install, next build) and remove once it
-  # passes.
-  '@coinbase/cdp-sdk@>1.52.0': 1.52.0
-  # Hold @tanstack/react-query-devtools at 5.108.1: 5.108.2+ needs solid-js ^1.9.20, which was
-  # published without the provenance of the 2.x line and trips the trustPolicy (no-downgrade).
-  '@tanstack/react-query-devtools@>5.108.1': 5.108.1
-  # Hold isomorphic-dompurify's jsdom (it declares ^30) at 26: jsdom 27+ depends on ESM-only
-  # packages (html-encoding-sniffer 6+) that Jest cannot parse, breaking every suite that imports
-  # the sanitizer. Lift together with transformIgnorePatterns work for jsdom's ESM dependencies.
+  # Hold @coinbase/cdp-sdk (transitive of @base-org/account) at 1.60.0: 1.61.0 and later need the
+  # optional @x402/* peers at ^2.29.0, while Reown AppKit pins 2.27.0, so strictPeerDependencies
+  # fails the install. Drop the override once AppKit moves to @x402/* 2.29 or later.
+  '@coinbase/cdp-sdk@>1.60.0': 1.60.0
+  # Hold isomorphic-dompurify's jsdom (it declares ^31) at 26: the app's Jest suites load it inside
+  # the jsdom test environment, where newer versions fail on ESM-only packages (@exodus/bytes,
+  # bcp-47) and on undici 8, which needs web globals that environment lacks (ReadableStream).
   isomorphic-dompurify>jsdom: 26.1.0
   # Advisory floors for transitive deps: each range mirrors the `pnpm audit` patched version.
   # Re-verify at every refresh by dropping them, `pnpm up -r`, `pnpm audit`, and re-adding only
   # what comes back.
-  axios@<1.20.0: '>=1.20.0'
+  axios@<1.21.0: '>=1.21.0'
+  # es-toolkit: the @walletconnect packages under Reown AppKit pin 1.44.0 and 1.45.1 exactly.
+  es-toolkit@<1.53.1: ^1.53.1
+  semver@>=6.0.0 <6.3.2: ^6.3.2
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  # css-what and domutils: the patched majors are ESM-only. Their CommonJS consumers (svgo,
+  # css-select) run at build time only and load them through Node's require(esm).
+  # No floor for parse5 (GHSA-wp8c-jm64-5g84, fixed in the ESM-only 8.1.1): the jsdom 26 of
+  # isomorphic-dompurify requires it at runtime, and Vercel functions throw ERR_REQUIRE_ESM.
+  css-what@<8.1.0: ^8.1.0
+  domutils@<4.1.0: ^4.1.0
   undici@<6.29.1: ^6.29.1
   '@hookform/devtools>uuid': ^14.0.0
   esbuild@<0.28.1: '>=0.28.1'
@@ -172,8 +177,8 @@ overrides:
   path-to-regexp@>=4.0.0 <6.3.0: '>=6.3.0'
   path-to-regexp@>=8.0.0 <8.4.0: '>=8.4.0'
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  postcss-selector-parser@<6.1.5: ^6.1.5
-  unzipper@<0.12.4: '>=0.12.4'
+  postcss-selector-parser@<6.1.6: ^6.1.6
+  unzipper@<0.12.5: '>=0.12.5'
   # zod: parent-scoped on purpose — a `zod@<4.6.6` range would also rewrite abitype's peer range
   # and break the 3.25.76 pin of the kit and aragon-domain (see the catalog comment); the 3.x line
   # has no patched release anyway.
