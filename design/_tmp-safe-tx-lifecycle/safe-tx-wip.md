@@ -8,7 +8,7 @@ The recommendations live in `safe-tx-lifecycle-recommendations.md`, the analysis
 1. **By surface** (in progress). Go through the brief's surfaces S1–S12 and design each one.
    - Done: S9 Safe transaction stepper, S7 actions area
    - Temporary solution: S8 Transaction details (Settings tab)
-   - Built: entry points (#2, #12)
+   - Built: entry points (#2, #12, #56, #57, #58). Ticket: APP-1639.
    - Not started, sections below: S3 approval card, S4 card buttons, S5 status line, S10 create flow
    - Not started: S1 list structure, S2 row header, S6 simulation, S11 eligibility, S12 executed row
 2. **By flow.** Walk F1–F7 end to end on the proposed page and fix what breaks between surfaces.
@@ -62,7 +62,7 @@ One dialog, `SafeTxStepperDialog`, mounted by every frame of the proposed page. 
 
 **Housekeeping**
 
-- [ ] This file, the recommendations list and the brief exist only in the session's temporary folder. They need a durable home.
+- [x] This file and the generator are kept on the design branch in `design/_tmp-safe-tx-lifecycle/`, as temp files to remove at handover.
 - [ ] The brief (`safe-tx-ux-brief.md`) predates the stepper: its S9 section and step names are out of date.
 
 ## Action array and Transaction details (S7, S8): done, Transaction details temporary
@@ -97,7 +97,7 @@ Moved out of this section, because they are not about the array or its actions:
 - [ ] **#26, the proper place.** The Settings tab is not the right home (it describes the Safe, not one transaction, and an executed transaction has no approval card). Not designed.
 - [ ] #34, #49: explore an audit log: Created (by whom, when), each approval ("Approved 1 of 3", who, when), then "Waiting to execute" or "Executed".
 
-## Entry points (create and execute, approve and execute): built, two lines open
+## Entry points (create, approve or reject and execute): built, two lines open. Ticket: APP-1639
 
 When the owner's own signature is the last one the transaction needs, the button that would open the dialog opens a menu instead, so the owner chooses between signing and executing in one wallet transaction, or signing only. The button keeps its label and gains a dropdown arrow. It keeps its color too: a yellow button opens the same menu and stays yellow. In every other case the button has no arrow and opens the dialog directly.
 
@@ -201,7 +201,7 @@ Recommendations that contradict each other or a decision above. Not resolved her
 
 ## Checklist: every recommendation
 
-DONE: 38 · Not started: 12 · In progress: 3 · Needs a check: 1 · Moved: 1
+DONE: 41 · Not started: 12 · In progress: 3 · Needs a check: 1 · Moved: 1
 
 | Frame | Status | Situation | Where it stands |
 |---|---|---|---|
@@ -262,6 +262,9 @@ DONE: 38 · Not started: 12 · In progress: 3 · Needs a check: 1 · Moved: 1
 | #53 | DONE | Cancelled by a rejection | Recommendation is "keep as is". |
 | #54 | DONE | Deleted from the Safe queue | Recommendation is "keep as is". |
 | #55 | DONE | Deleted while your page was open | Stepper: "No longer executable" on the first step. |
+| #56 | DONE | Others already rejected and you are the last of three | Built: the "Reject transaction" menu. |
+| #57 | DONE | Nobody rejected and yours is the only approval needed | Built: the "Reject transaction" menu. |
+| #58 | DONE | The same as #56, from the rejection's own row | Built: the #12 menu on the rejection's row. |
 
 ## Scope check: replacing the review dialog (22 December)
 
