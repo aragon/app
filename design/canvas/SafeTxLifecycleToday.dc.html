@@ -370,6 +370,8 @@ const SITUATIONS = [
     build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'r', kind: 'rejection', confs: [sig('lena'), sig('tomas')], proposer: 'lena', queuedDays: 1 })] }) },
   { id: 'slotRejectionLastRow', base: "slotRejectionReady", vary: ["confirmations","wallet"], differs: "The same situation as #56, opened on the rejection's own row instead of the transfer's: the rejection has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth) and yours is the last.", title: "The same as #56, from the rejection's own row — AWAITING_CONFIRMATIONS", focus: 'r', summary: "The same situation as #56, seen from the other row. lenaweber.eth's rejection has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth) and yours is the last one it needs. The frame opens on the rejection's row, which offers Approve transaction, as for any transaction. The list opens one row at a time, so the transfer's row above is collapsed; its Reject transaction button is the other way to the same wallet transaction.",
     build: () => W({ txs: [T({ confs: [sig('kofi')] }), T({ id: 'r', kind: 'rejection', confs: [sig('lena'), sig('tomas')], proposer: 'lena', queuedDays: 1 })] }) },
+  { id: 'simFail', base: "aeReady", vary: [], alert: 'simFail', differs: "The last simulation of the transaction failed, so executing it is likely to fail.", title: "Its simulation is likely to fail — AWAITING_EXECUTION", focus: 'a', summary: "The same transaction as #33: approved by 3 of 3 and next in line. Its last simulation failed, so executing it now would probably spend gas and fail (as in #42). Nothing about the approvals or the queue differs; only the simulation's result does.",
+    build: () => W({ txs: [T({ confs: [sig('kofi'), sig('nadia'), sig('lena')] })] }) },
   { id: 'rejectThreshold1', base: "aeReady", vary: ["confirmations","safe","wallet"], differs: "Nobody has rejected, and this Safe needs only 1 approval. So you create the rejection yourself and your signature alone completes it. kofi-mensah.eth's transfer is ready to execute (1 of 1).", title: "Nobody rejected and yours is the only approval needed — AWAITING_EXECUTION", focus: 'a', summary: "No rejection exists yet. This Safe needs only 1 approval of its 5 owners, so you need nobody else: rejecting here means creating the rejection, and your signature alone completes it. kofi-mensah.eth proposed and approved the transfer, so it is ready to execute (1 of 1) and stays so until a rejection of it is executed. The Safe would accept creating and executing the rejection in one transaction. Compare #56, where the rejection already exists and you are its last approval.",
     build: () => W({ threshold: 1, txs: [T({ confs: [sig('kofi')] })] }) },
   // ---- what the dialogs show when something goes wrong: each frame starts from a life cycle frame and opens on the dialog's result
@@ -895,6 +897,8 @@ class Component extends DCLogic {
     const unread = flagged && this.sit().alert === 'incompleteBatch';
     // #23, #24, #25: one state. The action that runs code from an external contract address is marked the way #22's incomplete action is
     const code = flagged && CODE_ALERTS.includes(this.sit().alert);
+    // #59: the last simulation failed. Today the simulation card says so; proposed, the Simulate button and the main button carry it
+    const simFail = this.sit().alert === 'simFail' && t.id === this.sit().focus && !rejection;
     const refund = this.sit().alert === 'gasRefund'; const hs = hashes(t); const ZERO = '0x0000000000000000000000000000000000000000';
     const named = code; // #23, #24 and #25 are one state and show one screen
     const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
@@ -914,7 +918,7 @@ class Component extends DCLogic {
       // proposed: the Settings tab's content is the collapsed "Transaction details" card under the approval card; #26 opens it
       detailsOpen: PROPOSED && refund && t.id === this.sit().focus ? ['details'] : [],
       id: t.id,
-      icon: rejection ? 'CLOSE' : unread || code ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code ? 'warning' : 'neutral',
+      icon: rejection ? 'CLOSE' : unread || code || (PROPOSED && simFail) ? 'WARNING' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: rejection ? 'critical' : unread || code || (PROPOSED && simFail) ? 'warning' : 'neutral',
       identifier: ident(t), hasIdentifier: !unrecorded, summaryIdentifier: unrecorded ? '' : ident(t),
       description: (rejection ? 'Onchain rejection, ' : '') + kit.formatterUtils.formatDate(t.exec ? execAt : when, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME }),
       // #42, #51 (proposed): an execution whose actions failed is tagged "Failed", the kit's own proposal status and colour; nothing else changes
@@ -966,7 +970,7 @@ class Component extends DCLogic {
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
-      hasUnread: unread || code, showMain: !code, actionsCount: unread ? 2 : 1, warning: unread || code, iconTooltip: unread || code ? FLAG[0] : '',
+      hasUnread: unread || code, showMain: !code, actionsCount: unread ? 2 : 1, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
@@ -974,7 +978,7 @@ class Component extends DCLogic {
       unreadAction: unread ? { type: 'RAW_CALLDATA', from: SAFE, to: '0x6B175474E89094C44Da98b954EedeAC495271d0F', data: '0xa9059cbb000000000000000000', value: '0', inputData: { function: 'transfer', contract: 'Dai Stablecoin', parameters: [] } }
         // the delegate call, decoded like any other action (Safe's own SignMessageLib, which is not on the app's list); the same in #23, #24 and #25
         : code ? { type: 'Unknown', from: SAFE, to: '0xd53cd0aB83D845Ac265BE939c57F53AD838012c9', data: '0x85a5affe00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90', value: '0', inputData: { function: 'signMessage', contract: 'SignMessageLib', parameters: [{ name: '_data', type: 'bytes', value: '0xa1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90' }] } } : null,
-      lastSimulation: { status: 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
+      lastSimulation: { status: simFail ? 'failed' : 'success', timestamp: when + 3600000, url: 'https://dashboard.tenderly.co/' },
       execDate: execAt,
       execBy: t.exec ? { address: ADDR[t.exec.by] || ADDR.kofi } : {},
       execHash: hx('exec' + t.id + t.nonce),
@@ -1108,7 +1112,7 @@ class Component extends DCLogic {
       signAsReject: !!this.state.signAsReject, signOpen: this.state.signOpen, signTx: this.reviewTx(signTx), signMode: this.state.signMode, signOutcome, signCtx,
       gateOpen: !!this.state.gate, gateLoading: this.state.gate === 'loading', gateKind: this.state.gateKind, gateClose: this.gateClose,
       signClose: this.signClose, signDone: this.signDone, signApplied: this.signApplied, connect: this.connect,
-      simOpen: !!this.state.simOpen, simClose: this.simClose, simAt: Date.now(),
+      simOpen: !!this.state.simOpen, simClose: this.simClose, simAt: Date.now(), simStatus: this.sit().alert === 'simFail' ? 'failed' : 'success',
       createOpen: this.state.createOpen, createTx, createDlgKind: isRej ? (this.state.createExec ? 'rejectExecute' : 'reject') : this.state.createExec ? 'createExecute' : 'create', createRejection: isRej ? { nonce: cn } : undefined,
       thresholdText: String(w.threshold), createOutcome: s.dialog === 'create' ? s.outcome || 'ok' : 'ok', createCtx,
       createClose: this.createClose, createDone: this.createDone, created: this.created,

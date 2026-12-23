@@ -172,7 +172,7 @@ ${[0, 1, 2].map(row).join('\n')}
 </aside>
 </div>
 ${SUF ? OLD_DIALOGS : `<sc-if value="{{gateOpen}}" hint-placeholder-val="{{no}}"><dc-import name="SafePermissionCheckDialog" kind="{{gateKind}}" loading="{{gateLoading}}" on-close="{{gateClose}}" hint-size="0px,0px"></dc-import></sc-if>
-<sc-if value="{{simOpen}}" hint-placeholder-val="{{false}}"><dc-import name="CreateProposalFlowSimulateDialog" open="{{yes}}" status="success" total-actions="{{one}}" timestamp="{{simAt}}" on-close="{{simClose}}" on-continue="{{simClose}}" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{simOpen}}" hint-placeholder-val="{{false}}"><dc-import name="CreateProposalFlowSimulateDialog" open="{{yes}}" status="{{simStatus}}" total-actions="{{one}}" timestamp="{{simAt}}" on-close="{{simClose}}" on-continue="{{simClose}}" hint-size="0px,0px"></dc-import></sc-if>
 <dc-import name="SafeTxStepperDialog" open="{{signOpen}}" kind="{{signMode}}" as-reject="{{signAsReject}}" tx="{{signTx}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTxStepperDialog" kind="{{createDlgKind}}" tx="{{createTx}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>

@@ -42,7 +42,7 @@ body{margin:0}
 <sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
 <sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
 <sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
-<sc-if value="{{simulateButton}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" class-name="ws-sv-btn" on-click="{{v.simulate}}">Simulate transaction</x-import></sc-if>
+<sc-if value="{{simulateButton}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{simVariant}}" size="md" icon-left="{{simIcon}}" class-name="{{simClass}}" on-click="{{v.simulate}}">Simulate transaction</x-import></sc-if>
 <sc-if value="{{rejectButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
 <sc-if value="{{rejectMenu}}" hint-placeholder-val="{{false}}"><div class="ws-sv-btn"><x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Reject transaction" size="md" variant="critical" align="start" default-open="{{rejectMenuOpen}}"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.rejectExecute}}">Reject and execute</x-import><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.reject}}">Reject only</x-import></x-import></div></sc-if>
 <sc-if value="{{v.rejected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Rejection signed</x-import></sc-if>
@@ -83,6 +83,9 @@ class Component extends DCLogic {
       // v.compact (proposed): no tabs. The Approval heading and the Votes tab give way to a bar with one line under it and an activity log;
       // what the Settings tab held is the "Transaction details" card the parent draws under this one
       compact: !!v.compact, full: !v.compact, simulateButton: !!v.compact && !!v.simulate,
+      // the button stays secondary and keeps its label. A green check when the last simulation succeeded; when it failed the check goes and
+      // the warning is carried by the main button (v.warning), the row's icon and the sign dialog, so the card has one warning, not two
+      simVariant: 'secondary', simIcon: v.simFailed ? undefined : 'CHECKMARK', simClass: v.simFailed ? 'ws-sv-btn' : 'ws-sv-btn ws-sv-sim-ok',
       showActions: main,
       // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only
       approveButton: !!v.canApprove && !v.approveMenu, approveMenu: !!v.canApprove && !!v.approveMenu, menuOpen: !!v.menuOpen,

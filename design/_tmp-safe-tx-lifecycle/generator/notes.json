@@ -230,5 +230,9 @@
  "slotRejectionLastRow": {
   "note": "WHAT CHANGES\nThe same situation as #56 (others already rejected, you are the last of three),\nopened on the rejection's own row instead of the transfer's.\nThe rejection has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth); yours is the last one it needs.\n\nNOW\nThe rejection's row is tagged Active and offers Approve transaction.\n• After Approve transaction, your approval is added and the row becomes Executable.\n• You then open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• \"Approve transaction\" opens a menu: \"Approve and execute\" (one wallet transaction) or \"Approve only\". Same as #12.\n• It is the same wallet transaction as \"Reject and execute\" on the transfer's row in #56.",
   "differs": "The same situation as #56, opened on the rejection's own row instead of the transfer's: the rejection has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth) and yours is the last."
+ },
+ "simFail": {
+  "differs": "The last simulation of the transaction failed, so executing it is likely to fail.",
+  "note": "WHAT CHANGES\nThe same transaction as #33, but its last simulation failed.\nExecuting it now would probably spend gas and fail (as in #42).\n\nNOW\nThe simulation card under the approval card reads \"Likely to fail\" in red.\n• Nothing else says so: the row is tagged Executable and Execute Safe transaction is blue.\n• The review dialog opens and signs as for any transaction.\n\nRECOMMENDED\n• \"Simulate transaction\" is a secondary button beside the main action. It shows a green check when the last simulation\n  succeeded, and no check when it failed.\n• When it failed, the main button is yellow and the sign dialog shows the warning \"Likely to fail\". Same as #22.\n• The row header gets the warning icon."
  }
 }

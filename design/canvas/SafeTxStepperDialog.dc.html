@@ -147,10 +147,12 @@ const COPY = {
   approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
 };
 const STALE = 'No longer executable';
-const CODE = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall', 'incompleteBatch'];
+const CODE = ['delegateTargetUnresolved', 'codelessDelegateCall', 'unrecognisedDelegateCall', 'incompleteBatch', 'simFail'];
 // the warning card of each: its title, and the checkbox that enables the sign button
 const WARN = {
   incompleteBatch: ['This transaction has an incomplete action', 'I understand this has an incomplete action'],
+  // #59: the last simulation failed. The title is the kit's own result label
+  simFail: ['Likely to fail', ''],
 };
 const WARN_CODE = ['Runs code from an external contract address', 'I understand this runs code from an external contract address'];
 const IDLE = { acked: false, prepare: 'pending', prepareLabel: '', sign: 'idle', confirm: 'idle', confirmLabel: '', index: 'idle', done: false, tries: 0, shift: 0 };
@@ -299,7 +301,7 @@ class Component extends DCLogic {
     // alert cards, and its checkbox enables the sign button (the standard footer's primaryActionDisabled)
     const codeWarning = CODE.includes(p.alert) && !this.creates() && !s.done;
     const [codeTitle, codeAck] = WARN[p.alert] || WARN_CODE;
-    const codeText = p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'This action runs another contract’s code as if it were the Safe’s own.';
+    const codeText = p.alert === 'simFail' ? 'The last simulation of this transaction failed.' : p.alert === 'incompleteBatch' ? 'Some of an action’s data is missing, so its effects may not be what you or whoever created it intend.' : 'This action runs another contract’s code as if it were the Safe’s own.';
     const row = (label, state, extra) => Object.assign({
       label, spinner: state === 'idle' || state === 'pending', loading: state === 'pending', spinnerVariant: state === 'pending' ? 'primary' : 'neutral',
       isSuccess: state === 'success', isError: state === 'error', isWarning: state === 'warning',

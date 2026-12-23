@@ -129,7 +129,8 @@ Both apply only when the transaction being rejected is the next one the Safe run
 - No tabs. What the Settings tab held is a card of its own, "Transaction details", between the approval card and the simulation, collapsed. #26 (gas refund) opens with it expanded. It replaces the temporary home in the Settings tab (see "#26, the proper place").
 - Each log line shows the owner's avatar before the name.
 - "Transaction details" holds only what is fixed with the transaction. Removed from it: "Required confirmations", "Current Safe nonce" and the Safe's version, because they can change without the transaction changing.
-- The simulation card is gone. "Simulate transaction" is a secondary button between Approve or Execute and Reject, and opens the app's "Simulate actions" dialog (the one the create flows use). Both strings are the app's. Open: the dialog's "Continue" and "Cancel" buttons were written for the create flow, and a failing simulation is no longer visible without a click.
+- The simulation card is gone. "Simulate transaction" is a secondary button between Approve or Execute and Reject, and opens the app's "Simulate actions" dialog (the one the create flows use). Both strings are the app's. Open: the dialog's "Continue" and "Cancel" buttons were written for the create flow.
+- The Simulate button stays secondary and keeps its label. It shows a green check when the last simulation succeeded. When it failed (#59, new frame at the end of both pages) the check goes and the warning sits on the action at risk: the main button is yellow, the row header gets the warning icon, and the sign dialog shows a warning card "Likely to fail" / "The last simulation of this transaction failed." (the title is the kit's string, the sentence is new). Known gap: on the button alone, "failed" and "never simulated" look the same, and a state with no main button shows nothing.
 - The buttons and the alerts are unchanged.
 - "Transaction details" is not yet on an executed transaction (#49).
 - New strings, not in the app: "N of M owners approved", "N required", "Created by", "Proposed by", "Approved by", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
@@ -279,6 +280,7 @@ DONE: 43 · Not started: 12 · In progress: 2 · Needs a check: 1
 | #56 | DONE | Others already rejected and you are the last of three | Built: the "Reject transaction" menu. |
 | #57 | DONE | Nobody rejected and yours is the only approval needed | Built: the "Reject transaction" menu. |
 | #58 | DONE | The same as #56, from the rejection's own row | Built: the #12 menu on the rejection's row. |
+| #59 | In progress | Its simulation is likely to fail | Mock: yellow main button, warning icon on the row, warning card in the sign dialog. |
 
 ## Scope check: replacing the review dialog (22 December)
 
