@@ -4054,7 +4054,7 @@
     "safe-lifecycle-proposed-changelog-43f600": {
       "fill": "blue",
       "page": "safe-lifecycle-proposed",
-      "text": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.",
+      "text": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\nAn executed transaction keeps the approval card, its log and \"Transaction details\", without buttons. The summary block (\"Executed by\", \"Total actions\", \"Transaction\", \"Executed on\") is gone: the log ends with \"Executed by\" and the date, and the onchain transaction is the last line of \"Transaction details\".",
       "w": 1440,
       "x": 0,
       "y": 20380
@@ -4084,7 +4084,7 @@
     "safe-lifecycle-proposed-changelog-10bf19": {
       "fill": "blue",
       "page": "safe-lifecycle-proposed",
-      "text": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\n#51: same as #42. The row's status tag reads \"Failed\", in red, where the app says \"Executed\". Nothing inside the row changes.",
+      "text": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\nAn executed transaction keeps the approval card, its log and \"Transaction details\", without buttons. The summary block (\"Executed by\", \"Total actions\", \"Transaction\", \"Executed on\") is gone: the log ends with \"Executed by\" and the date, and the onchain transaction is the last line of \"Transaction details\".",
       "w": 1440,
       "x": 3040,
       "y": 20380

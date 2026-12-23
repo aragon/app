@@ -724,14 +724,20 @@ class Component extends DCLogic {
     const who = (o) => window.React ? window.React.createElement('span', { className: 'ws-sv-log-who' }, window.React.createElement(kit.MemberAvatar, { address: ADDR[o], ensName: NAME[o], size: 'sm' }), window.React.createElement(kit.AddressOutput, { address: ADDR[o] })) : NAME[o];
     const at = (ms) => kit.formatterUtils.formatDate(ms, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME });
     const missing = w.threshold - signers.length;
-    const log = !PROPOSED ? [] : [
+    // executed without the Safe service (#50): who created and approved it is not known, so the log is the execution alone
+    const log = !PROPOSED ? [] : unrecorded ? [{ cls: 'ws-sv-log-row', text: 'Executed by', who: who(t.exec.by), date: at(execAt) }] : [
       { cls: 'ws-sv-log-row', text: t.proposedBy ? 'Proposed by' : 'Created by', who: who(t.proposedBy || t.proposer), date: at(when) },
-      ...signers.map((o, k) => ({ o, ms: o === you.who && o !== t.proposer ? Date.now() - 60000 : when + k * 2 * 3600000 })).sort((x, y) => x.ms - y.ms).map((x) => ({ cls: 'ws-sv-log-row', text: 'Approved by', who: who(x.o), date: at(x.ms) })),
+      ...signers.map((o, k) => ({ o, ms: o === you.who && o !== t.proposer ? (t.exec ? execAt - 1800000 : Date.now() - 60000) : when + k * 2 * 3600000 })).sort((x, y) => x.ms - y.ms).map((x) => ({ cls: 'ws-sv-log-row', text: 'Approved by', who: who(x.o), date: at(x.ms) })),
       ...(awaiting ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Waiting for ' + missing + ' more approval' + (missing === 1 ? '' : 's'), who: '', date: '' }] : []),
-      ...(rd === 'READY_TO_EXECUTE' ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
+      ...(rd === 'READY_TO_EXECUTE' && !t.exec ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
+      // an executed transaction keeps its card and log; the execution is the log's last line (the kit's "Executed by")
+      ...(t.exec ? [{ cls: 'ws-sv-log-row', text: 'Executed by', who: who(t.exec.by), date: at(execAt) }] : []),
     ];
     return Object.assign({}, voteRows, {
-      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log, simulate: PROPOSED && !rejection ? this.openSim : null,
+      compact: PROPOSED, thresholdCount: w.threshold, ownerCount: n, log, simulate: PROPOSED && !rejection && !t.exec ? this.openSim : null,
+      // proposed: the card, its log and "Transaction details" stay on an executed transaction. Executed without the Safe service (#50), the
+      // approvals are not known, so the count is left out
+      showCard: (pendingRow && rd !== 'SUPERSEDED') || !!t.exec, noStat: unrecorded,
       // proposed: the Settings tab's content is the collapsed "Transaction details" card under the approval card; #26 opens it
       detailsOpen: PROPOSED && refund && t.id === this.sit().focus ? ['details'] : [],
       id: t.id,
@@ -782,7 +788,10 @@ class Component extends DCLogic {
           { term: 'Message hash', definition: window.React.createElement(kit.HashOutput, { value: hs.messageHash }) },
           { term: 'Transaction hash', definition: window.React.createElement(kit.HashOutput, { value: hs.safeTxHash }) },
         ] : []),
-      ],
+      ].filter((x) => !(typeof PROPOSED !== 'undefined' && PROPOSED && unrecorded) || x.term === 'Safe address').concat(typeof PROPOSED !== 'undefined' && PROPOSED && t.exec ? [
+        // the onchain transaction that executed it: the "Transaction" line of the kit's execution summary, which the log replaces
+        { term: 'Transaction', definition: window.React.createElement(kit.HashOutput, { value: hx('exec' + t.id + t.nonce) }), link: { href: 'https://etherscan.io/tx/' + hx('exec' + t.id + t.nonce), isExternal: true } },
+      ] : []),
       action, selector: rejection ? '0x' : c.data.slice(0, 10),
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs

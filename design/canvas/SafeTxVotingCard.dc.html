@@ -25,11 +25,11 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
 <sc-if value="{{full}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Container"><x-import component-from-global-scope="GovUiKit.ProposalVoting.Progress.Item" name="Approval" description="{{v.progressDescription}}" show-status="{{v.showStatus}}" threshold-indicator="{{v.threshold}}" value="{{v.progress}}" variant="neutral"></x-import></x-import></sc-if>
 <sc-if value="{{compact}}" hint-placeholder-val="{{false}}">
-<div class="ws-sv-stat">
+<sc-if value="{{hasStat}}" hint-placeholder-val="{{true}}"><div class="ws-sv-stat">
 <x-import component-from-global-scope="GovUiKit.Progress" value="{{v.progress}}" threshold-indicator="{{v.threshold}}" variant="neutral" size="sm"></x-import>
 <div class="ws-sv-stat-line"><span><b>{{v.progressDescription.value}}</b> of {{v.ownerCount}} owners approved</span><span class="ws-sv-thr"><b>{{v.thresholdCount}}</b> required</span></div>
-</div>
-<div class="ws-sv-log">
+</div></sc-if>
+<div class="{{logCls}}">
 <sc-for list="{{v.log}}" as="e"><div class="{{e.cls}}"><span class="ws-sv-log-dot"></span><span class="ws-sv-log-text">{{e.text}} {{e.who}}</span><span class="ws-sv-log-date">{{e.date}}</span></div></sc-for>
 </div>
 </sc-if>
@@ -82,7 +82,7 @@ class Component extends DCLogic {
       v, yes: true, six: 6, tab: v.compact ? 'BREAKDOWN' : v.tab || 'BREAKDOWN',
       // v.compact (proposed): no tabs. The Approval heading and the Votes tab give way to a bar with one line under it and an activity log;
       // what the Settings tab held is the "Transaction details" card the parent draws under this one
-      compact: !!v.compact, full: !v.compact, simulateButton: !!v.compact && !!v.simulate,
+      compact: !!v.compact, full: !v.compact, hasStat: !v.noStat, logCls: v.noStat ? 'ws-sv-log ws-sv-log--alone' : 'ws-sv-log', simulateButton: !!v.compact && !!v.simulate,
       // the button stays secondary and keeps its label. A green check when the last simulation succeeded; when it failed the check goes and
       // the warning is carried by the main button (v.warning), the row's icon and the sign dialog, so the card has one warning, not two
       simVariant: 'secondary', simIcon: v.simFailed ? undefined : 'CHECKMARK', simClass: v.simFailed ? 'ws-sv-btn' : 'ws-sv-btn ws-sv-sim-ok',

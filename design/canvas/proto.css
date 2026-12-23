@@ -544,3 +544,4 @@
 .ws-tx-details { display: block; }
 .ws-sv-log-who { display: inline-flex; align-items: center; gap: 6px; }
 .ws-sv-sim-ok svg { color: var(--color-success-500); }
+.ws-sv-log--alone { padding-top: 0; }
