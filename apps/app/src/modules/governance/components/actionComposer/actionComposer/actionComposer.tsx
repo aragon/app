@@ -190,12 +190,13 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const [onlyShowAuthorizedActions, setOnlyShowAuthorizedActions] = useState(
         () =>
             initialOnlyShowAuthorizedActions ??
-            actionComposerUtils.showsOnlyAuthorizedActions({
-                t,
-                account,
-                allowedActions,
-                excludeActionTypes,
-            }),
+            (allowedActions != null &&
+                actionComposerUtils.showsOnlyAuthorizedActions({
+                    t,
+                    account,
+                    allowedActions,
+                    excludeActionTypes,
+                })),
     );
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [isUploadLoading, setIsUploadLoading] = useState(false);
@@ -289,16 +290,6 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         open(GovernanceDialogId.WALLET_CONNECT_ACTION, { params, stack: true });
     };
 
-    // The value stays a decimal string, as the actions views expect: `BigInt` normalises a hex value of the file and
-    // rejects a non-integer one.
-    const handleImportActions = (actions: IProposalActionData[]) =>
-        onAddAction(
-            actions.map((action) => ({
-                ...action,
-                value: BigInt(action.value).toString(),
-            })),
-        );
-
     // Reads a file of actions, picked through Upload or dropped on the zone, and adds them.
     const importFile = async (file: File) => {
         setUploadError(null);
@@ -313,11 +304,17 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 );
 
             if (result.success && result.actions) {
-                handleImportActions(
-                    await actionComposerUtils.decodeActions(
-                        account,
-                        result.actions,
-                    ),
+                const decodedActions = await actionComposerUtils.decodeActions(
+                    account,
+                    result.actions,
+                );
+                // The value stays a decimal string, as the actions views expect: `BigInt` normalises a hex value of the
+                // file and rejects a non-integer one.
+                onAddAction(
+                    decodedActions.map((action) => ({
+                        ...action,
+                        value: BigInt(action.value).toString(),
+                    })),
                 );
                 setUploadError(null);
             } else if (result.errorKey) {

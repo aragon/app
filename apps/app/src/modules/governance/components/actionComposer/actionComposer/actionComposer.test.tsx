@@ -345,16 +345,31 @@ describe('ActionComposer', () => {
     });
 
     it.each([
-        { name: 'off when the account can offer none', transfer: undefined },
-        { name: 'on when the account can offer one', transfer: {} },
+        { name: 'off when the account can offer none', isOn: false },
+        {
+            name: 'on when the account can offer one',
+            transfer: {},
+            isOn: true,
+        },
+        {
+            name: 'off when the only one it can offer is excluded',
+            transfer: {},
+            excludeActionTypes: [ProposalActionType.TRANSFER],
+            isOn: false,
+        },
     ])(
         'starts the authorized-actions switch $name of the allowed actions',
-        async ({ transfer }) => {
+        async ({ transfer, excludeActionTypes, isOn }) => {
             const allowedActions = [generateAllowedAction({ selector: null })];
             const account = createAccount({ transfer });
-            render(createTestComponent({ account, allowedActions }));
+            render(
+                createTestComponent({
+                    account,
+                    allowedActions,
+                    excludeActionTypes,
+                }),
+            );
 
-            const isOn = transfer != null;
             expect(screen.getByRole('switch').ariaChecked).toBe(String(isOn));
             await openSearch();
             expect(queryEntry(uploadEntry) == null).toBe(isOn);

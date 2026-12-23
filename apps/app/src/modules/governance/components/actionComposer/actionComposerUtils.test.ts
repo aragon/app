@@ -637,7 +637,6 @@ describe('actionComposerUtils', () => {
         const call = generateAllowedAction({ selector: '0x12345678' });
 
         it.each([
-            { name: 'nothing restricts the actions', expected: false },
             {
                 name: 'nothing is authorized',
                 allowedActions: [],

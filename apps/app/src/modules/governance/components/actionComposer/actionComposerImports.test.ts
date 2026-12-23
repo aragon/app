@@ -16,9 +16,9 @@ const composerFolders = [
 
 // Modules that are specific to one kind of account, by any path to them.
 const accountModules =
-    /^@\/(plugins|actions|modules\/safe)(\/|$)|\/(daoUtils|daoActionComposerUtils|pluginMetadataActionUtils|pluginRegistryUtils|useDao\w*|useSafe\w*)(\/|$)/;
+    /^(@|\.\.(\/\.\.)*)\/(plugins|actions|(modules\/)?safe)(\/|$)|\/(safeService|useIsSafeContract|daoUtils|daoActionComposerUtils|pluginMetadataActionUtils|pluginRegistryUtils|useDao\w*|useSafe\w*)(\/|$)/;
 
-const daoServiceModule = /^@\/shared\/api\/daoService(\/|$)/;
+const daoServiceModule = /\/shared\/api\/daoService(\/|$)/;
 
 const importStatement =
     /(?:\b(?:import|export)\s+([^'";]*?)\s*\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g;
@@ -67,6 +67,11 @@ describe('action composer imports', () => {
         "import type { ITokenPlugin } from '@/plugins/tokenPlugin/types';",
         "const load = () => import('@/plugins/tokenPlugin');",
         "export { useSafeComposerAccount } from '@/actions/safe/hooks/useSafeComposerAccount';",
+        "import { safeService } from '@/shared/api/safeService';",
+        "import { useIsSafeContract } from '@/shared/hooks/useIsSafeContract';",
+        "import { tokenPlugin } from '../../../../plugins/tokenPlugin';",
+        "import { safeUtils } from '../../../safe/utils/safeUtils';",
+        "import { useDao } from '../../../../shared/api/daoService';",
     ])('detects %s', (source) => {
         expect(findAccountImports(source)).toHaveLength(1);
     });

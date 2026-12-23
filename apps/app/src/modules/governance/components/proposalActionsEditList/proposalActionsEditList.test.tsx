@@ -548,9 +548,8 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
                         proposalActionsImportExportUtils.normalizeDecodedActions(
                             actions,
                             safe
-                                ? undefined
+                                ? { address: safeAddress, network }
                                 : generateDao({ id: 'dao-test', network }),
-                            { address: safeAddress, network },
                         ),
                 },
                 parsed.actions!,

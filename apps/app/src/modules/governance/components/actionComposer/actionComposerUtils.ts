@@ -223,21 +223,10 @@ class ActionComposerUtils {
      * means nothing is authorized, so the switch starts on.
      */
     showsOnlyAuthorizedActions = (
-        params: Omit<IGetAllowedActionItemsParams, 'allowedActions'> &
-            Partial<Pick<IGetAllowedActionItemsParams, 'allowedActions'>>,
-    ): boolean => {
-        const { allowedActions, ...otherParams } = params;
-
-        if (allowedActions == null) {
-            return false;
-        }
-
-        return (
-            allowedActions.length === 0 ||
-            this.getAllowedActionItems({ ...otherParams, allowedActions })
-                .length > 0
-        );
-    };
+        params: IGetAllowedActionItemsParams,
+    ): boolean =>
+        params.allowedActions.length === 0 ||
+        this.getAllowedActionItems(params).length > 0;
 
     /**
      * Decodes raw actions as sent by the account, and shapes them with `normalizeDecodedActions`.
