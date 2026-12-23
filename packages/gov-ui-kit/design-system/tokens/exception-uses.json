@@ -945,6 +945,7 @@
         "permissionStackNode.tsx",
         "permissionsListHeader.tsx",
         "prose.css",
+        "segmentedControlRoot.tsx",
         "thread.tsx",
         "wallet.tsx"
     ],
