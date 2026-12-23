@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Address book dialogs</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isName}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="{{title}}" on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="dlg-form">
+      <sc-if value="{{asksWorkspace}}" hint-placeholder-val="{{false}}">
+        <x-import component-from-global-scope="GovUiKit.RadioGroup" label="Workspace to save the name in" value="{{workspaceId}}" on-value-change="{{pickWorkspace}}">
+          <sc-for list="{{workspaces}}" as="w" hint-placeholder-count="2">
+            <x-import component-from-global-scope="GovUiKit.Radio" label="{{w.name}}" value="{{w.id}}"></x-import>
+          </sc-for>
+        </x-import>
+      </sc-if>
+      <sc-if value="{{hasForm}}" hint-placeholder-val="{{true}}">
+        <sc-if value="{{isFixed}}" hint-placeholder-val="{{true}}">
+          <x-import component-from-global-scope="GovUiKit.AddressInput" label="Address" value="{{fixedAddress}}" chain-id="{{explorerChainId}}" show-complete-address="{{yes}}" disabled="{{yes}}"></x-import>
+        </sc-if>
+        <sc-if value="{{isTyped}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.AddressInput" label="Address" placeholder="ENS or 0x…" value="{{addressText}}" chain-id="{{explorerChainId}}" hide-picker="{{yes}}" alert="{{addressAlert}}" on-change="{{changeAddress}}" on-accept="{{acceptAddress}}"></x-import>
+        </sc-if>
+        <sc-if value="{{showsEns}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.ValueBox" value="{{checksum}}" copy-label="Copy address" href="{{explorerUrl}}"></x-import>
+        </sc-if>
+        <x-import component-from-global-scope="GovUiKit.InputText" label="Name" value="{{name}}" alert="{{nameAlert}}" on-change="{{changeName}}"></x-import>
+        <sc-if value="{{startsWithHex}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.AlertInline" message="This name starts with 0x. People may take it for an address." variant="warning"></x-import>
+        </sc-if>
+        <sc-if value="{{sameName.is}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{sameName.message}}" variant="warning"></x-import>
+        </sc-if>
+        <sc-if value="{{lookAlike.is}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{lookAlike.message}}" variant="warning">
+            <div class="flex flex-col gap-related--fixed-8">
+              <div class="flex flex-col gap-tight">
+                <p class="type-supporting text-surface-secondary">{{lookAlike.savedAs}}</p>
+                <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{lookAlike.saved}}" chain-id="{{lookAlike.chainId}}" mode="address" show-complete-address="{{yes}}"></x-import>
+              </div>
+              <div class="flex flex-col gap-tight">
+                <p class="type-supporting text-surface-secondary">Address you entered</p>
+                <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{lookAlike.entered}}" chain-id="{{aliasChainId}}" mode="address" show-complete-address="{{yes}}"></x-import>
+              </div>
+            </div>
+          </x-import>
+        </sc-if>
+        <x-import component-from-global-scope="GovUiKit.InputContainer" id="ws-address-network" label="Network" use-custom-wrapper="{{yes}}">
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Container" align="start" class-name="w-full" custom-trigger="{{networkTrigger}}">
+            <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{isAllNetworks}}" on-click="{{pickAll}}"><span class="net-option"><x-import component-from-global-scope="GovUiKit.Icon" icon="BLOCKCHAIN_BLOCKCHAIN" class-name="icon-surface-secondary"></x-import><span class="truncate">All networks</span></span></x-import>
+            <sc-for list="{{networks}}" as="n" hint-placeholder-count="19">
+              <x-import component-from-global-scope="GovUiKit.Dropdown.Item" selected="{{n.selected}}" on-click="{{n.pick}}"><span class="net-option"><x-import component-from-global-scope="GovUiKit.Avatar" alt="{{n.name}}" size="sm" src="{{n.logo}}"></x-import><span class="truncate">{{n.name}}</span><sc-if value="{{n.isTestnet}}" hint-placeholder-val="{{false}}"><span class="net-option__tag">Testnet</span></sc-if></span></x-import>
+            </sc-for>
+          </x-import>
+        </x-import>
+        <sc-if value="{{note}}" hint-placeholder-val="{{false}}">
+          <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{note}}" variant="info"></x-import>
+        </sc-if>
+      </sc-if>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{saveAction}}" secondary-action="{{cancelAction}}"></x-import>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DialogAlert.Root" open="{{isRemove}}" variant="critical" on-open-auto-focus="{{noFocus}}" on-escape-key-down="{{close}}" container-class-name="dlg-container--static">
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Header" title="{{removeTitle}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Content">
+    <div class="flex flex-col gap-group pb-group">
+      <p class="ws-delete__text type-supporting--body-size">This name will no longer show for this address.</p>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Footer" action-button="{{removeAction}}" cancel-button="{{cancelAction}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// The dialogs of the address book (apps/app: modules/workspace/dialogs/workspaceAliasDialog, workspaceRemoveAliasDialog; shared/components/forms/networkInput).
+// Every prototype mounts this part once. It takes no props: it shows what address-book.js asks for (AddressBook.dialog), over whatever is open:
+//   - "Edit name" / "Add address" from the pencil of an address popover: the address is fixed;
+//   - "Add address" in an address field: filled with what was typed; the field then picks the saved address;
+//   - the Workspace admin page: add, edit and remove a name.
+// Off a workspace page it first asks which workspace to save in, when there are several. A name moves to the network it is given; it replaces the
+// name already saved for that address and network. Not drawn: the "Could not save." and "Could not remove." errors.
+const NAME_ERRORS = {
+  empty: 'Enter a name.', 'too-long': 'Use 40 characters or fewer.',
+  'invalid-characters': 'Remove the hidden or special characters from the name.',
+  'extra-spaces': 'Remove the spaces at the start, at the end or in a row.',
+  'contains-reserved-character': 'Remove the › sign from the name.',
+  'looks-like-address': 'This name looks like an address. Choose another name.',
+  'looks-like-short-address': 'This name looks like a shortened address, such as 0x12…ab34. Choose another name.',
+  'looks-like-ens': 'This name looks like an ENS name. Remove the dot or add a space.',
+  'confusing-word': 'This name uses a word such as “official” or “verified”. Choose another name.'
+};
+const EMPTY = { picked: undefined, addressText: '', address: '', addressTouched: false, name: undefined, chainId: undefined, tried: false };
+class Component extends DCLogic {
+  state = { ...EMPTY };
+  // The last dialog stays drawn while it closes.
+  last = null;
+  shownKey = 0;
+  componentDidMount() { this.stop = window.AddressBook ? window.AddressBook.subscribe(() => this.follow()) : undefined; this.follow(); }
+  componentWillUnmount() { if (this.stop) this.stop(); }
+  follow() {
+    const d = window.AddressBook && window.AddressBook.dialog();
+    if (d && d.key !== this.shownKey) { this.shownKey = d.key; this.last = d; this.setState({ ...EMPTY }); return; }
+    this.forceUpdate();
+  }
+  // The workspace, the edited name and the values shown: what was changed here, else what the dialog starts from.
+  form() {
+    const AB = window.AddressBook, K = window.GovUiKit, s = this.state, d = this.last || {};
+    const all = AB.workspaces();
+    const own = (w) => { const found = w && d.address ? AB.find(w.aliases.filter((a) => K.validateName(a.name).ok), d.address, d.chainId) : undefined; return found; };
+    const only = all.length === 1 ? all[0].id : undefined;
+    const workspaceId = d.workspaceId || only || s.picked || (own(all[0]) ? all[0].id : undefined);
+    const w = workspaceId ? AB.workspace(workspaceId) : undefined;
+    const alias = d.alias || own(w);
+    const isFixed = !!(alias || d.address);
+    const address = isFixed ? (alias || d).address : s.address;
+    const start = alias ? alias.name : d.name && !K.ensUtils.isEnsName(d.name) ? d.name : '';
+    const suggested = !alias && !start && K.addressUtils.isAddress(address) ? AB.suggestName(address, d.chainId) : '';
+    const name = s.name === undefined ? start || suggested : s.name;
+    const chainId = s.chainId === undefined ? (alias ? alias.chainId : null) : s.chainId;
+    return { d, w, all, workspaceId, asksWorkspace: !d.workspaceId && !only, alias, isFixed, address, name, chainId, isValid: K.addressUtils.isAddress(address) };
+  }
+  close = () => window.AddressBook.close(undefined);
+  save = () => {
+    const AB = window.AddressBook, f = this.form();
+    if (!f.isValid || !window.GovUiKit.validateName(AB.tidyName(f.name)).ok) { this.setState({ tried: true, addressTouched: true }); return; }
+    AB.upsert(f.workspaceId, { address: f.address, name: f.name, chainId: f.chainId, previousChainId: f.alias ? f.alias.chainId : undefined });
+    AB.close(f.address);
+  };
+  remove = () => { const d = this.last; window.AddressBook.remove(d.workspaceId, d.alias); this.close(); };
+  renderVals() {
+    const AB = window.AddressBook, K = window.GovUiKit, h = window.React.createElement, s = this.state;
+    const open = AB && AB.dialog();
+    if (!AB || !this.last) return { yes: true, isName: false, isRemove: false, lookAlike: {}, sameName: {} };
+    const f = this.form(), d = this.last;
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+    const others = f.w ? f.w.aliases.filter((a) => a !== f.alias && !(f.alias && same(a.address, f.alias.address) && a.chainId === f.alias.chainId)) : [];
+    const named = others.concat(f.w ? f.w.accounts.map((a) => ({ address: a.address, chainId: a.chainId, name: AB.accountName(a.address, a.chainId, a.name, f.workspaceId) })) : []);
+    const tidy = AB.tidyName(f.name), rules = K.validateName(tidy);
+    const checkName = s.name !== undefined || s.tried || f.name !== '';
+    const isEns = K.ensUtils.isEnsName(s.addressText);
+    const checkAddress = !f.isFixed && s.addressTouched && !f.isValid;
+    const sameName = f.isValid && tidy ? AB.findSameName(others, f.address, tidy) : undefined;
+    const alike = f.isValid ? AB.findLookAlike(named, f.address) : undefined;
+    const replaced = f.isValid ? others.find((a) => same(a.address, f.address) && a.chainId === f.chainId) : undefined;
+    const elsewhere = f.isValid && !f.alias && !replaced ? others.find((a) => same(a.address, f.address)) : undefined;
+    const reveal = K.revealUnsafeCharacters, short = K.addressUtils.truncateAddress;
+    const explorerChainId = f.chainId || d.chainId || 0;
+    const checksum = f.isValid ? K.addressUtils.getChecksum(f.address) : '';
+    const network = AB.network(f.chainId), networkName = AB.networkName(f.chainId);
+    const nameAlert = checkName && !rules.ok ? { message: NAME_ERRORS[rules.reason], variant: 'critical' } : undefined;
+    const addressAlert = checkAddress ? { message: isEns ? 'No address found for this ENS name.' : 'Enter a valid address.', variant: 'critical' } : undefined;
+    return {
+      yes: true, noFocus: (e) => { e.preventDefault(); }, close: this.close, openChange: (o) => { if (!o) this.close(); },
+      isName: !!open && open.kind === 'name', isRemove: !!open && open.kind === 'remove',
+      title: f.alias && f.w ? 'Edit name' : 'Add address',
+      asksWorkspace: f.asksWorkspace && d.kind === 'name', workspaces: f.all.map((w) => ({ id: w.id, name: w.name })), workspaceId: f.workspaceId || '',
+      // Another workspace has its own name and checks: the form starts again.
+      pickWorkspace: (picked) => this.setState({ ...EMPTY, picked }),
+      hasForm: !!f.w && d.kind === 'name', isFixed: f.isFixed, isTyped: !f.isFixed,
+      fixedAddress: checksum, explorerChainId, explorerUrl: AB.explorerUrl(checksum, explorerChainId), checksum,
+      addressText: s.addressText, addressAlert, showsEns: !f.isFixed && f.isValid && isEns,
+      changeAddress: (v) => { const text = v || ''; this.setState({ addressText: text, address: K.addressUtils.isAddress(text.trim()) ? text.trim() : '', addressTouched: true }); },
+      acceptAddress: (v) => { if (v && v.address) this.setState({ address: v.address }); },
+      name: f.name, nameAlert, changeName: (e) => this.setState({ name: e.target.value }),
+      startsWithHex: rules.ok && rules.warnings.includes('looks-like-address'),
+      sameName: { is: !!sameName, message: sameName ? 'You already use this name for ' + short(sameName.address) + '. Use another name?' : '' },
+      lookAlike: alike ? {
+        is: true, message: 'This address starts and ends like ' + short(alike.address) + ' (' + reveal(alike.name) + '). Check the full address.',
+        savedAs: 'Saved as ' + reveal(alike.name), saved: alike.address, chainId: alike.chainId || undefined, entered: f.address
+      } : { is: false },
+      aliasChainId: f.chainId || undefined,
+      // The trigger is a prop that takes an element.
+      networkTrigger: h('button', { type: 'button', className: 'net-trigger', 'aria-label': 'Network' },
+        network ? h(K.Avatar, { alt: networkName, size: 'sm', src: network.logo, className: 'shrink-0' }) : h(K.Icon, { icon: 'BLOCKCHAIN_BLOCKCHAIN', className: 'shrink-0 icon-surface-secondary' }),
+        h('span', { className: 'net-trigger__name' }, networkName), h(K.Icon, { icon: 'CHEVRON_DOWN', className: 'shrink-0 icon-surface-secondary' })),
+      isAllNetworks: f.chainId == null, pickAll: () => this.setState({ chainId: null }),
+      networks: AB.NETWORKS.map((n) => ({ ...n, isTestnet: !!n.isTestnet, selected: n.chainId === f.chainId, pick: () => this.setState({ chainId: n.chainId }) })),
+      note: replaced ? 'This address is already named “' + reveal(replaced.name) + '” for ' + AB.networkName(replaced.chainId) + '. Saving replaces that name.'
+        : elsewhere ? 'This address is already named “' + reveal(elsewhere.name) + '” for ' + AB.networkName(elsewhere.chainId) + '. This name is added next to it.' : '',
+      saveAction: { label: 'Save', onClick: this.save, disabled: !f.w || !!nameAlert || !!addressAlert },
+      cancelAction: { label: 'Cancel', onClick: this.close },
+      removeTitle: 'Remove ' + (d.alias ? reveal(d.alias.name) : 'name') + '?', removeAction: { label: 'Remove', onClick: this.remove }
+    };
+  }
+}
+</script>
+</body>
+</html>

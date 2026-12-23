@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Lock-to-vote members</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -41,7 +42,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Orbit Token (ORB)</x-import>
               <dc-import name="LockFlowLockForm" mode="panel" wallet="{{wallet}}" symbol="{{symbol}}" balance="{{balance}}" locked="{{locked}}" allowance="{{allowance}}" on-submit="{{onLock}}" on-unlock="{{onUnlock}}" on-connect="{{onConnect}}" hint-size="100%,380px"></dc-import>
             </x-import>

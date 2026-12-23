@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <title>Create DAO flow</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -18,7 +22,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider" chain-id="1">
 <div class="app-page">
   <dc-import name="WizardNav" exit-href="Workspace.dc.html?wallet=connected" wizard-name="Create DAO" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
@@ -32,9 +36,6 @@ body{margin:0}
           <dc-import name="CreateDaoFlowMetadata" vm="{{metaVm}}" hint-size="100%,1500px"></dc-import>
         </sc-if>
         <div class="{{footerClass}}">
-          <sc-if value="{{showAlert}}" hint-placeholder-val="{{no}}">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{alertTitle}}" variant="critical">{{alertText}}</x-import>
-          </sc-if>
           <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isMetadata}}" submit-label="Publish DAO" on-back="{{back}}" hint-size="100%,48px"></dc-import>
         </div>
       </div>
@@ -44,6 +45,7 @@ body{margin:0}
   <a id="cdf-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View DAO</a>
 </div>
 <dc-import name="TxFlowDialog" open="{{txOpen}}" title="Publish DAO" description="To publish the DAO, confirm the onchain transaction in your wallet." steps="{{txSteps}}" submit-label="Create DAO" success-label="View DAO" summary="{{txSummary}}" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,1px"></dc-import>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
@@ -54,11 +56,11 @@ body{margin:0}
 // "View DAO" on success -> Dao.dc.html (the app links /dao/<network>/<ens or address>).
 // Validation (messages from en.json app.shared.formField.error / createDao.createDaoForm.metadata.ens.error / wizardPage.step.error):
 // name required "DAO name is mandatory."; ENS (only on Ethereum mainnet) [a-z0-9-] else "ENS subdomain is invalid.";
-// each resource URL required / pattern "Invalid URL format."; footer AlertCard Missing data / Invalid data / Missing and invalid data.
+// each resource URL required / pattern "Invalid URL format."; no footer alert card since APP-1621: the final button turns critical.
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { step: 1, network: 'sepolia', showAll: false, name: '', nameTouched: false, ens: '', avatar: undefined,
+    this.state = { step: 1, network: 'sepolia', showAll: false, name: '', nameTouched: false, ens: '', ensTouched: false, avatar: undefined,
       description: '', resources: [], attempted: false, txOpen: false };
   }
   renderVals() {
@@ -87,12 +89,13 @@ class Component extends DCLogic {
 
     const metaVm = {
       name: s.name, nameAlert: (s.attempted || s.nameTouched) && nameMissing ? alert('DAO name is mandatory.') : undefined,
-      ens: s.ens, ensAlert: ensInvalid ? alert('ENS subdomain is invalid.') : undefined, showEns,
+      ens: s.ens, ensAlert: (s.attempted || s.ensTouched) && ensInvalid ? alert('ENS subdomain is invalid.') : undefined, showEns,
       avatar: s.avatar, avatarAlert: avatarErr ? alert(avatarMsgs[avatarErr] || avatarMsgs['unknown-file-error']) : undefined,
       description: s.description,
       resources: s.resources.map((r, i) => ({ url: r.url, name: r.name,
         urlAlert: (s.attempted || r.touched) && resErr[i] === 'required' ? alert('URL is mandatory.') : (s.attempted || r.touched) && resErr[i] === 'pattern' ? alert('Invalid URL format.') : undefined })),
       onName: (v) => set({ name: v }), onNameBlur: () => set({ nameTouched: true, name: this.state.name.trim() }),
+      onEnsBlur: () => set({ ensTouched: true }),
       onEns: (v) => set({ ens: v.replace(/[<>]/g, '').toLowerCase() }),
       onAvatar: (v) => set({ avatar: v }), onDescription: (v) => set({ description: v }),
       onAddResource: () => set({ resources: this.state.resources.concat([{ url: '', name: '', touched: false }]) }),
@@ -101,10 +104,7 @@ class Component extends DCLogic {
       onRemoveResource: (i) => set({ resources: this.state.resources.filter((_, j) => j !== i) }),
     };
 
-    const alertKey = missing && invalid ? 'invalid-required' : missing ? 'required' : 'invalid';
-    const alertCopy = { required: ['Missing data', 'Some inputs are missing. Fill out all mandatory fields to proceed.'],
-      invalid: ['Invalid data', 'Some values are invalid. Review and fix them to proceed.'],
-      'invalid-required': ['Missing and invalid data', 'Some inputs are missing or invalid. Fix them to proceed.'] }[alertKey];
+    // No footer alert card any more (wizardPageStep.tsx): the errors show at their fields and the final button turns critical.
     const showAlert = s.step === 2 && s.attempted && (missing || invalid);
 
     return {
@@ -113,13 +113,13 @@ class Component extends DCLogic {
       nextStep: s.step === 1 ? 'Describe your DAO' : 'Publish DAO',
       network: s.network, showAll: s.showAll, metaVm,
       pickNetwork: (v) => set({ network: v }), toggleAll: () => set({ showAll: !this.state.showAll }),
-      showAlert, alertTitle: alertCopy[0], alertText: alertCopy[1],
+      showAlert,
       footerClass: 'wizard-step__footer' + (showAlert ? ' flowdao-critical' : ''),
       back: () => set({ step: 1, attempted: false }),
       submit: (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (this.state.step === 1) { set({ step: 2 }); window.scrollTo && window.scrollTo(0, 0); return; }
-        if (missing || invalid) { set({ attempted: true }); return; }
+        if (missing || invalid) { set({ attempted: true }); window.focusFirstError(); return; }
         set({ attempted: true, txOpen: true });
       },
       txOpen: s.txOpen, txSteps: ['Pin data on IPFS'],

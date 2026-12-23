@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Northstar Permissions</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -73,17 +74,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">EXECUTE_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xff1fb33f-0xa7678469-EXECUTE_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">EXECUTE_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -92,9 +93,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -103,17 +104,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">CREATE_PROPOSAL_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x566805a83e872e67a32d84596b81d16faa7ba6a2" children="Core Team"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" href="https://etherscan.io/address/0x566805a83e872e67a32d84596b81d16faa7ba6a2"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x566805a8-0xff1fb33f-CREATE_PROPOSAL_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" label="Core Team" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Core Team</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">CREATE_PROPOSAL_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -122,9 +123,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x566805a83e872e67a32d84596b81d16faa7ba6a2" children="Core Team"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" href="https://etherscan.io/address/0x566805a83e872e67a32d84596b81d16faa7ba6a2"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -133,17 +134,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">CREATE_PROPOSAL_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" children="Safe"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Safe"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" href="https://etherscan.io/address/0x515fec2e8f6553948b1d57c14c1243a1405c02e2"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="SafeOwner"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x515fec2e-0xff1fb33f-CREATE_PROPOSAL_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" label="Safe" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Avatar" size="sm" src="assets/safeWallet.png"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Safe</span><x-import component-from-global-scope="GovUiKit.Avatar" size="sm" src="assets/safeWallet.png"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">CREATE_PROPOSAL_PERMISSION</span>
                       <span class="perm-condition">SafeOwner</span>
                     </div>
@@ -152,9 +153,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" children="Safe"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Safe"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" href="https://etherscan.io/address/0x515fec2e8f6553948b1d57c14c1243a1405c02e2"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="SafeOwner"></x-import>
                       </x-import>
                     </div>
@@ -163,17 +164,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">ADVANCE_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ADVANCE_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ADVANCE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb014ce248804cab6a144581acce1eeb70ce5d54f08433b989d73bb0ccee3d3f9"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xffffffff-0xff1fb33f-ADVANCE_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" label="Anyone" has-interactive-ancestor="{{yes}}"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Anyone</span></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">ADVANCE_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -182,9 +183,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ADVANCE_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ADVANCE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb014ce248804cab6a144581acce1eeb70ce5d54f08433b989d73bb0ccee3d3f9"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -193,17 +194,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">EXECUTE_PROPOSAL_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PROPOSAL_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xffffffff-0xff1fb33f-EXECUTE_PROPOSAL_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" label="Anyone" has-interactive-ancestor="{{yes}}"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Anyone</span></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">EXECUTE_PROPOSAL_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -212,9 +213,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PROPOSAL_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -227,17 +228,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">EXECUTE_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xff1fb33f-0xa7678469-EXECUTE_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">EXECUTE_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -246,9 +247,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -257,17 +258,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">ROOT_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ROOT_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ROOT_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xa7678469-ROOT_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">ROOT_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -276,9 +277,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ROOT_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ROOT_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x815fe80e4b37c8582a3b773d1d7071f983eacfd56b5965db654f3087c25ada33"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -287,17 +288,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPGRADE_DAO_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_DAO_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_DAO_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xa7678469-UPGRADE_DAO_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">UPGRADE_DAO_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -306,9 +307,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_DAO_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_DAO_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x1f53edd44352e5d15bad2b29233baa93bcd595e09457780bc7c5445bbbe751cc"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -317,17 +318,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_METADATA_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xa7678469-SET_METADATA_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">SET_METADATA_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -336,9 +337,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -347,17 +348,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">REGISTER_STANDARD_CALLBACK_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="REGISTER_STANDARD_CALLBACK_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="REGISTER_STANDARD_CALLBACK_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xa7678469-REGISTER_STANDARD_CALLBACK_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">REGISTER_STANDARD_CALLBACK_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -366,9 +367,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="REGISTER_STANDARD_CALLBACK_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="REGISTER_STANDARD_CALLBACK_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xfaf505be9907aa6951c2ebe5b0312f4980e14f21912ed355372103cc8bd683bc"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -377,17 +378,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_TRUSTED_FORWARDER_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TRUSTED_FORWARDER_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TRUSTED_FORWARDER_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xa7678469-SET_TRUSTED_FORWARDER_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
                       <span class="perm-name">SET_TRUSTED_FORWARDER_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -396,9 +397,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TRUSTED_FORWARDER_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TRUSTED_FORWARDER_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x06d294bc8cbad2e393408b20dd019a772661f60b8d633e56761157cb1ec85f8c"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -407,17 +408,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">MINT_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x384915d45e1807d6d3875540263d2801b9309e70" children="Northstar (NSP)"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="MINT_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar (NSP)"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x384915d45e1807d6d3875540263d2801b9309e70" href="https://etherscan.io/address/0x384915d45e1807d6d3875540263d2801b9309e70"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="MINT_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0x384915d4-MINT_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x384915d45e1807d6d3875540263d2801b9309e70" label="Northstar (NSP)" has-interactive-ancestor="{{yes}}"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar (NSP)</span></span></div>
                       <span class="perm-name">MINT_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -426,9 +427,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0x384915d45e1807d6d3875540263d2801b9309e70" children="Northstar (NSP)"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="MINT_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="Northstar (NSP)"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x384915d45e1807d6d3875540263d2801b9309e70" href="https://etherscan.io/address/0x384915d45e1807d6d3875540263d2801b9309e70"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="MINT_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb737b436e6cc542520cb79ec04245c720c38eebfa56d9e2d99b043979db20e4c"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -437,17 +438,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPDATE_STAGES_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPDATE_STAGES_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_STAGES_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x6f36f8bf0398781285f5a40c489dbf3268ce3e205aba87f21e49e6805391b5a1"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xff1fb33f-UPDATE_STAGES_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">UPDATE_STAGES_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -456,9 +457,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPDATE_STAGES_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_STAGES_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x6f36f8bf0398781285f5a40c489dbf3268ce3e205aba87f21e49e6805391b5a1"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -467,17 +468,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPDATE_RULES_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPDATE_RULES_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_RULES_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xd3d98e95f3486fc234d80c098cf0d2a0a3fb187833d7e9cc930f8c4f8335a0e7"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xff1fb33f-UPDATE_RULES_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">UPDATE_RULES_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -486,9 +487,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPDATE_RULES_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPDATE_RULES_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xd3d98e95f3486fc234d80c098cf0d2a0a3fb187833d7e9cc930f8c4f8335a0e7"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -497,17 +498,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_METADATA_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xff1fb33f-SET_METADATA_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">SET_METADATA_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -516,9 +517,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_METADATA_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_METADATA_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x4707e94b25cfce1a7c363508fbb838c35864388ad77284b248282b9746982b9b"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -527,17 +528,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">SET_TARGET_CONFIG_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TARGET_CONFIG_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TARGET_CONFIG_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xff1fb33f-SET_TARGET_CONFIG_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">SET_TARGET_CONFIG_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -546,9 +547,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="SET_TARGET_CONFIG_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="SET_TARGET_CONFIG_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x568cc693d84eb1901f8bcecba154cbdef23ca3cf67efc0a0b698528a06c660f7"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -557,17 +558,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">UPGRADE_PLUGIN_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_PLUGIN_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_PLUGIN_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xa7678469-0xff1fb33f-UPGRADE_PLUGIN_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="DAO" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">DAO</span><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="DAO" size="sm"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">UPGRADE_PLUGIN_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -576,9 +577,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xa767846912853e30403f3efb946a5250e8e6a063" children="DAO"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="UPGRADE_PLUGIN_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Northstar Protocol"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" href="https://etherscan.io/address/0xa767846912853e30403f3efb946a5250e8e6a063"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="UPGRADE_PLUGIN_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x821b6e3a557148015a918c89e5d092e878a69854a2d1a410635f771bd5a8a3f5"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -587,17 +588,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">CREATE_PROPOSAL_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x566805a83e872e67a32d84596b81d16faa7ba6a2" children="Core Team"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" href="https://etherscan.io/address/0x566805a83e872e67a32d84596b81d16faa7ba6a2"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x566805a8-0xff1fb33f-CREATE_PROPOSAL_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" label="Core Team" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Core Team</span><x-import component-from-global-scope="GovUiKit.Tag" label="MULTISIG" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">CREATE_PROPOSAL_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -606,9 +607,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x566805a83e872e67a32d84596b81d16faa7ba6a2" children="Core Team"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" href="https://etherscan.io/address/0x566805a83e872e67a32d84596b81d16faa7ba6a2"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -617,17 +618,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">CREATE_PROPOSAL_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" children="Safe"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Safe"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" href="https://etherscan.io/address/0x515fec2e8f6553948b1d57c14c1243a1405c02e2"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="SafeOwner"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0x515fec2e-0xff1fb33f-CREATE_PROPOSAL_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" label="Safe" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Avatar" size="sm" src="assets/safeWallet.png"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Safe</span><x-import component-from-global-scope="GovUiKit.Avatar" size="sm" src="assets/safeWallet.png"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">CREATE_PROPOSAL_PERMISSION</span>
                       <span class="perm-condition">SafeOwner</span>
                     </div>
@@ -636,9 +637,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" children="Safe"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="CREATE_PROPOSAL_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" description="Safe"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" href="https://etherscan.io/address/0x515fec2e8f6553948b1d57c14c1243a1405c02e2"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="CREATE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0x8c433a4cd6b51969eca37f974940894297b9fcf4b282a213fea5cd8f85289c90"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="SafeOwner"></x-import>
                       </x-import>
                     </div>
@@ -647,17 +648,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">ADVANCE_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ADVANCE_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ADVANCE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb014ce248804cab6a144581acce1eeb70ce5d54f08433b989d73bb0ccee3d3f9"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xffffffff-0xff1fb33f-ADVANCE_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" label="Anyone" has-interactive-ancestor="{{yes}}"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Anyone</span></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">ADVANCE_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -666,9 +667,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="ADVANCE_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="ADVANCE_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xb014ce248804cab6a144581acce1eeb70ce5d54f08433b989d73bb0ccee3d3f9"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -677,17 +678,17 @@ body{margin:0}
                 <div class="perm-card">
                   <p class="perm-card__name">EXECUTE_PROPOSAL_PERMISSION</p>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PROPOSAL_PERMISSION"></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                    <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"></x-import></x-import></div>
                     <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                   </x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.Accordion.Item" value="0xffffffff-0xff1fb33f-EXECUTE_PROPOSAL_PERMISSION" class-name="perm-acc">
                   <x-import component-from-global-scope="GovUiKit.Accordion.ItemHeader">
                     <div class="perm-row">
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" label="Anyone" has-interactive-ancestor="{{yes}}"></x-import></span></div>
-                      <div class="perm-cell"><span class="perm-entity"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}"></x-import><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Anyone</span></span></div>
+                      <div class="perm-cell"><span class="perm-entity"><span class="truncate">Northstar Staged Governance</span><x-import component-from-global-scope="GovUiKit.Tag" label="SPP" variant="primary" class-name="perm-tag"></x-import></span></div>
                       <span class="perm-name">EXECUTE_PROPOSAL_PERMISSION</span>
                       <span class="perm-condition">-</span>
                     </div>
@@ -696,9 +697,9 @@ body{margin:0}
                     <div class="perm-detail">
                       <p class="perm-detail__heading">Details</p>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who" copy-value="0xffffffffffffffffffffffffffffffffffffffff" children="Anyone"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" copy-value="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" children="Northstar Staged Governance"></x-import></div>
-                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" children="EXECUTE_PROPOSAL_PERMISSION"></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Who"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" name="{{anyone}}"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Where" description="SPP v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" href="https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09"></x-import></x-import></div>
+                      <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Permission" description="EXECUTE_PROPOSAL_PERMISSION"><x-import component-from-global-scope="GovUiKit.HashOutput" value="0xf281525e53675515a6ba7cc7bea8a81e649b3608423ee2d73be1752cea887889"></x-import></x-import></div>
                       <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Condition" children="-"></x-import>
                       </x-import>
                     </div>
@@ -713,73 +714,7 @@ body{margin:0}
               </sc-if>
 
               <sc-if value="{{isGraph}}" hint-placeholder-val="{{no}}">
-              <div class="pg-container pg-container--spp" data-testid="permissions-graph-container">
-                <div class="pg-flow">
-                  <svg class="pg-background" aria-hidden="true"><defs><pattern id="pg-dots" x="9.35" y="4.15" width="13.844" height="13.844" patternUnits="userSpaceOnUse"><circle cx="0.346" cy="0.346" r="0.346"></circle></pattern></defs><rect x="0" y="0" width="100%" height="100%" fill="url(#pg-dots)"></rect></svg>
-                  <svg class="pg-edges" aria-hidden="true">
-                    <g transform="translate(-297,-223)">
-                    <path class="pg-edge--self" d="M891,292 V310"></path>
-                    <path d="M891,343 V382 Q891,387 886,387 H809 Q804,387 804,392 V520 Q804,525 809,525 H837 Q842,525 842,530 V571"></path>
-                    <path d="M891,343 V511 Q891,516 886,516 H847 Q842,516 842,521 V571"></path>
-                    <path d="M891,343 V391 Q891,396 896,396 H994 Q999,396 999,401 V571"></path>
-                    <path d="M842,601 V640 Q842,645 837,645 H701 Q696,645 696,650 V809"></path>
-                    <path d="M842,601 V809"></path>
-                    <path d="M842,601 V643 Q842,648 847,648 H982 Q987,648 987,653 V809"></path>
-                    </g>
-                  </svg>
-                  <div class="pg-stack" style="left:594px;top:23px"><button type="button" class="pg-stack__item" title="ROOT_PERMISSION"><span>Root</span></button><button type="button" class="pg-stack__item" title="UPGRADE_DAO_PERMISSION"><span>Upgrade dao</span></button><button type="button" class="pg-stack__item" title="SET_METADATA_PERMISSION"><span>Set metadata</span></button><button type="button" class="pg-stack__item" title="REGISTER_STANDARD_CALLBACK_PERMISSION"><span>Register standard callback</span></button><button type="button" class="pg-stack__item" title="SET_TRUSTED_FORWARDER_PERMISSION"><span>Set trusted forwarder</span></button></div>
-                  <div class="pg-stack" style="left:507px;top:210px"><button type="button" class="pg-stack__item" title="UPDATE_STAGES_PERMISSION"><span>Update stages</span></button><button type="button" class="pg-stack__item" title="UPDATE_RULES_PERMISSION"><span>Update rules</span></button><button type="button" class="pg-stack__item" title="SET_METADATA_PERMISSION"><span>Set metadata</span></button><button type="button" class="pg-stack__item" title="SET_TARGET_CONFIG_PERMISSION"><span>Set target config</span></button><button type="button" class="pg-stack__item" title="UPGRADE_PLUGIN_PERMISSION"><span>Upgrade plugin</span></button></div>
-                  <div class="pg-stack" style="left:594px;top:229px"><button type="button" class="pg-stack__item" title="EXECUTE_PERMISSION"><span>Execute</span></button></div>
-                  <div class="pg-stack" style="left:702.5px;top:229px"><button type="button" class="pg-stack__item" title="MINT_PERMISSION"><span>Mint</span></button></div>
-                  <div class="pg-stack" style="left:399.5px;top:468px"><button type="button" class="pg-stack__item" title="ADVANCE_PERMISSION"><span>Advance</span></button><button type="button" class="pg-stack__item" title="EXECUTE_PROPOSAL_PERMISSION"><span>Execute proposal</span></button></div>
-                  <div class="pg-stack" style="left:545px;top:469px"><button type="button" class="pg-stack__item pg-stack__item--cond" title="CREATE_PROPOSAL_PERMISSION"><span>Create proposal</span><span class="pg-stack__cond">if SafeOwner</span></button></div>
-                  <div class="pg-stack" style="left:690px;top:473px"><button type="button" class="pg-stack__item" title="CREATE_PROPOSAL_PERMISSION"><span>Create proposal</span></button></div>
-                  <div class="pg-node" style="left:594px;top:88.0px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa767846912853e30403f3efb946a5250e8e6a063" label="Northstar Protocol" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Primary DAO</span></div>
-                      <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="Northstar Protocol" size="sm" src="assets/mock/avatar/northstar.svg"></x-import>
-                    </div>
-                  </div>
-                  <div class="pg-node" style="left:545px;top:347.0px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09" label="Northstar Staged Governance" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Spp v1.3</span></div>
-                      <x-import component-from-global-scope="GovUiKit.Tag" label="OSx" variant="primary" class-name="self-start"></x-import>
-                    </div>
-                  </div>
-                  <div class="pg-node" style="left:702.5px;top:347.0px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x384915d45e1807d6d3875540263d2801b9309e70" label="Northstar (NSP)" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
-                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
-                  </div>
-                  <div class="pg-node" style="left:399.5px;top:585.0px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xffffffffffffffffffffffffffffffffffffffff" label="Anyone" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
-                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
-                  </div>
-                  <div class="pg-node" style="left:545px;top:585.0px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" label="Safe" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Aragon OSx Plugin</span></div>
-                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm" src="assets/safeWallet.png"></x-import>
-                    </div>
-                  </div>
-                  <div class="pg-node" style="left:690px;top:585.0px">
-                    <div class="pg-node__body">
-                      <div class="pg-node__text"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x566805a83e872e67a32d84596b81d16faa7ba6a2" label="Members of Core Team" has-interactive-ancestor="{{yes}}" class-name="text-surface-primary"></x-import><span class="pg-node__subtitle">Address</span></div>
-                      <x-import component-from-global-scope="GovUiKit.Avatar" size="sm"></x-import>
-                    </div>
-                  </div>
-                  <div class="pg-controls" aria-label="Control Panel">
-                    <button type="button" class="pg-controls__button" title="Zoom In" aria-label="Zoom In"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M32 18.133H18.133V32h-4.266V18.133H0v-4.266h13.867V0h4.266v13.867H32z"></path></svg></button>
-                    <button type="button" class="pg-controls__button" title="Zoom Out" aria-label="Zoom Out"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 5"><path d="M0 0h32v4.2H0z"></path></svg></button>
-                    <button type="button" class="pg-controls__button" title="Fit View" aria-label="Fit View"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 30"><path d="M3.692 4.63c0-.53.4-.938.939-.938h5.215V0H4.708C2.13 0 0 2.054 0 4.63v5.216h3.692V4.631zM27.354 0h-5.2v3.692h5.17c.53 0 .984.4.984.939v5.215H32V4.631A4.624 4.624 0 0027.354 0zm.954 24.83c0 .532-.4.94-.939.94h-5.215v3.768h5.215c2.577 0 4.631-2.13 4.631-4.707v-5.139h-3.692v5.139zm-23.677.94c-.531 0-.939-.4-.939-.94v-5.138H0v5.139c0 2.577 2.13 4.707 4.708 4.707h5.138V25.77H4.631z"></path></svg></button>
-                  </div>
-                </div>
-                <div class="pg-expand">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="sm" icon-left="EXPAND" aria-label="Expand graph" class-name="shadow-surface-sm"></x-import>
-                </div>
-              </div>
+              <dc-import name="PermissionsGraph" dao="northstar" hide-dao="{{hideDao}}" hint-size="100%,640px"></dc-import>
               </sc-if>
             </div>
           </main>
@@ -791,8 +726,8 @@ body{margin:0}
 // PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: onNav(target), wallet, onConnect (neither is needed).
 // DAO permissions page (apps/app: modules/permissions/pages/daoPermissionsPage/daoPermissionsPageClient.tsx). Lifted from SppPermissions /
 // SppPermissionsWithDaoGrants / SppPermissionsGraph. State in the part: view (list | graph) and "Hide permissions granted to DAO"
-// (on = the grants whose Who is not the DAO, off = all grants). The graph is the static picture of the graph with the DAO grants
-// included (React Flow is not in the kit bundle), shown whichever filter state is set. The rows are the kit Accordion.
+// (on = the grants whose Who is not the DAO, off = all grants). The graph is the part PermissionsGraph, which follows
+// the filter. The rows are the kit Accordion.
 class Component extends DCLogic {
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
@@ -810,6 +745,7 @@ class Component extends DCLogic {
     const visible = this.rowKeys[s.hideDao ? 'hide' : 'all'];
     const allOpen = visible.every((x) => s.expanded.indexOf(x) >= 0);
     return {
+      anyone: { label: 'Anyone' },
       click: this.click,
       yes: true,
       no: false,

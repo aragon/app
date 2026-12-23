@@ -2,7 +2,7 @@
 // Lays the canvas out from design/canvas-layout.json: writes the pages, every frame's position and the row titles
 // into design/canvas/canvas.json, keeping the file's other keys (title, design system record, creation stamp).
 //
-// The layout file lists only the prototypes, in rows, on the first page. Everything else is derived, so no part can
+// The layout file lists only the prototypes, in rows, on the pages it names. Everything else is derived, so no part can
 // be left off the canvas or listed twice:
 //   - a prototype's parts are the files it mounts with <dc-import>, followed recursively;
 //   - a part used by prototypes of more than one group goes in the "Shared" row (a page marked
@@ -32,9 +32,9 @@ const files = fs
     .filter((file) => file.endsWith('.dc.html'));
 const read = (file) => fs.readFileSync(path.join(CANVAS, file), 'utf8');
 
-const prototypes = layout.rows.flatMap((row) =>
-    row.artboards.map((board) => board.file),
-);
+const prototypes = layout.pages
+    .flatMap((page) => page.rows)
+    .flatMap((row) => row.artboards.map((board) => board.file));
 const missing = prototypes.filter((file) => !files.includes(file));
 if (missing.length > 0) {
     die(
@@ -136,42 +136,45 @@ const noteId = (id) =>
         ? id
         : `${id.slice(0, 33)}-${createHash('sha256').update(id).digest('hex').slice(0, 6)}`;
 
-// Page 1: the prototypes. Each is a whole flow in a 1440 × 900 frame that fills the window in Play.
-let y = 0;
-for (const row of layout.rows) {
-    let x = 0;
-    for (const { file, title } of row.artboards) {
-        boards[file] = {
-            x,
-            y: y + TITLE,
-            w: 1440,
-            h: 900,
-            title,
-            page: 'prototypes',
-            expand: 'fill',
-            is_interactive: true,
+// The pages of prototypes, as canvas-layout.json lists them. Each prototype is a whole flow in a 1440 × 900 frame that
+// fills the window in Play.
+for (const page of layout.pages) {
+    let y = 0;
+    for (const row of page.rows) {
+        let x = 0;
+        for (const { file, title } of row.artboards) {
+            boards[file] = {
+                x,
+                y: y + TITLE,
+                w: 1440,
+                h: 900,
+                title,
+                page: page.id,
+                expand: 'fill',
+                is_interactive: true,
+            };
+            order.push(file);
+            x += 1440 + GAP_X;
+        }
+        notes[noteId(`${page.id}-${slug(row.title)}`)] = {
+            x: 0,
+            y,
+            text: row.title,
+            kind: 'title1',
+            maxW: Math.min(Math.max(x - GAP_X, 1440), 8000),
+            page: page.id,
         };
-        order.push(file);
-        x += 1440 + GAP_X;
+        y += TITLE + 900 + GAP_Y;
     }
-    notes[noteId(`proto-${slug(row.title)}`)] = {
-        x: 0,
-        y,
-        text: row.title,
-        kind: 'title1',
-        maxW: Math.min(Math.max(x - GAP_X, 1440), 8000),
-        page: 'prototypes',
-    };
-    y += TITLE + 900 + GAP_Y;
-}
-if (layout.note) {
-    notes['proto-how-to'] = {
-        x: -560,
-        y: TITLE,
-        w: 440,
-        text: layout.note,
-        page: 'prototypes',
-    };
+    if (page.note) {
+        notes[`${page.id}-how-to`] = {
+            x: -560,
+            y: TITLE,
+            w: 440,
+            text: page.note,
+            page: page.id,
+        };
+    }
 }
 
 // The Parts page: one titled row per group of prototypes.
@@ -208,14 +211,14 @@ for (const group of partPages.filter((entry) => entry.files.length > 0)) {
 }
 
 canvas.pages = [
-    { id: 'prototypes', name: 'Prototypes' },
+    ...layout.pages.map(({ id, name }) => ({ id, name })),
     { id: 'parts', name: 'Parts' },
 ];
 canvas.boards = boards;
 canvas.order = order;
 canvas.notes = notes;
 canvas.noteOrder = Object.keys(notes);
-canvas.launch = { view: 'canvas', page: 'prototypes' };
+canvas.launch = { view: 'canvas', page: layout.pages[0].id };
 fs.writeFileSync(canvasFile, `${JSON.stringify(canvas, null, 2)}\n`);
 console.log(
     `${prototypes.length} prototypes and ${order.length - prototypes.length} parts on ${canvas.pages.length} pages`,

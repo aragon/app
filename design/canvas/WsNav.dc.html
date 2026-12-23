@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Workspace navigation</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -30,8 +31,8 @@ body{margin:0}
     <x-import component-from-global-scope="GovUiKit.Dropdown.Group" class-name="ws-selector-group">
     <div class="ws-menu-wrap">
       <button class="ws-selector" type="button" onClick="{{toggleWs}}">
-        <span class="ws-selector__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md"></x-import></span>
-        <span class="ws-selector__text"><span class="ws-selector__title" style="line-height:20px">{{wsName}}</span></span>
+        <span class="ws-selector__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="md"></x-import></span>
+        <span class="ws-selector__text"><span class="ws-selector__title">{{wsName}}</span></span>
         <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="sm" class-name="{{chevronWsClass}}"></x-import>
       </button>
       <sc-if value="{{menuWs}}" hint-placeholder-val="{{false}}">
@@ -39,19 +40,19 @@ body{margin:0}
         <div class="ws-menu" role="menu">
           <sc-for list="{{wsRows}}" as="w" hint-placeholder-count="1">
             <a class="ws-menu__item" href="#" aria-current="{{w.selected}}" onClick="{{w.go}}">
-              <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{w.name}}" size="sm" class-name="shrink-0"></x-import></span>
+              <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{w.name}}" src="{{w.avatar}}" size="sm" class-name="shrink-0"></x-import></span>
               <span class="ws-menu__text"><span class="ws-menu__name">{{w.name}}</span><span class="ws-menu__meta">{{w.meta}}</span></span>
               <sc-if value="{{w.selected}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 icon-accent-selected"></x-import></sc-if>
             </a>
           </sc-for>
           <a class="ws-menu__item" href="#" onClick="{{addWorkspace}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
-            <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add workspace</span></span>
+            <span class="ws-menu__text"><span class="ws-menu__name">Add workspace</span></span>
           </a>
           <div class="ws-menu__sep"></div>
-          <a class="ws-menu__item" href="#" onClick="{{closeMenu}}" aria-label="{{wsSettingsLabel}}">
+          <a class="ws-menu__item" href="#" onClick="{{openAdmin}}" aria-label="{{wsSettingsLabel}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
-            <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Workspace settings</span></span>
+            <span class="ws-menu__text"><span class="ws-menu__name">Workspace settings</span></span>
           </a>
         </div>
       </sc-if>
@@ -60,12 +61,12 @@ body{margin:0}
       <button class="ws-selector" type="button" onClick="{{toggleAcct}}">
         <span class="ws-selector__avatar">
           <sc-if value="{{current.isAll}}" hint-placeholder-val="{{true}}">
-            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
-            <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}"></x-import></sc-if>
+            <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="md" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
           </sc-if>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{current.name}}" src="{{current.avatar}}" size="md"></x-import></sc-if>
         </span>
-        <span class="ws-selector__text ws-selector__text--stacked">
+        <span class="ws-selector__text">
           <span class="ws-selector__title">{{current.name}}</span>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><span class="ws-selector__subtitle">{{current.meta}}</span></sc-if>
         </span>
@@ -78,8 +79,8 @@ body{margin:0}
             <a class="ws-menu__item" href="#" aria-current="{{o.selected}}" onClick="{{o.go}}">
               <span class="ws-menu__avatar">
                 <sc-if value="{{o.isAll}}" hint-placeholder-val="{{false}}">
-                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
-                  <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="sm" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}" small="{{true}}"></x-import></sc-if>
+                  <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="sm" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
                 </sc-if>
                 <sc-if value="{{o.isAccount}}" hint-placeholder-val="{{true}}">
                   <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{o.name}}" src="{{o.avatar}}" size="sm" class-name="shrink-0" badge="{{netBadge}}"></x-import>
@@ -94,7 +95,7 @@ body{margin:0}
           </sc-for>
           <a class="ws-menu__item" href="#" onClick="{{addAccount}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
-            <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add account</span></span>
+            <span class="ws-menu__text"><span class="ws-menu__name">Add account</span></span>
           </a>
         </div>
       </sc-if>
@@ -117,7 +118,7 @@ body{margin:0}
 
   <div class="app-sidebar__footer">
     <sc-if value="{{disconnected}}" hint-placeholder-val="{{true}}">
-      <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" class-name="w-full" href="#" on-click="{{connectClick}}">Connect</x-import>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="lg" class-name="w-full" href="#" on-click="{{connectClick}}">Connect</x-import>
     </sc-if>
     <sc-if value="{{connected}}" hint-placeholder-val="{{false}}">
       <div class="um-wrap">
@@ -127,7 +128,7 @@ body{margin:0}
           <span class="app-account__name">{{user.name}}</span>
           <span class="app-account__address">{{user.short}}</span>
         </span>
-        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="shrink-0 text-surface-secondary"></x-import>
+        <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="md" class-name="{{chevronUserClass}}"></x-import>
       </a>
         <sc-if value="{{userMenuOpen}}" hint-placeholder-val="{{false}}">
         <div class="um-scrim" onClick="{{closeUserMenu}}"></div>
@@ -136,7 +137,7 @@ body{margin:0}
             <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
             <span class="um-identity__text">
               <span class="um-identity__name">{{user.name}}</span>
-              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{user.address}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" mode="address" popover="{{no}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import></x-import>
             </span>
           </div>
           <div class="um-sep"></div>
@@ -175,7 +176,7 @@ body{margin:0}
   <div class="app-container app-topbar__inner">
     <div class="app-topbar__row ws-topbar__row">
       <button class="ws-compact" type="button" aria-haspopup="dialog" onClick="{{openNav}}">
-        <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="sm" class-name="shrink-0 ws-compact__avatar"></x-import>
+        <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="sm" class-name="shrink-0 ws-compact__avatar"></x-import>
         <span class="ws-compact__text">
           <span class="ws-compact__title">{{wsName}}</span>
           <span class="ws-compact__subtitle">{{current.name}}</span>
@@ -190,7 +191,7 @@ body{margin:0}
             <x-import component-from-global-scope="GovUiKit.MemberAvatar" address="{{user.address}}" ens-name="{{user.name}}" size="md"></x-import>
             <span class="um-identity__text">
               <span class="um-identity__name">{{user.name}}</span>
-              <x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Clipboard" copy-value="{{user.address}}"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="{{user.address}}" mode="address" popover="{{no}}" class-name="type-supporting--compact-detail" href="{{userExplorer}}" is-external="{{yes}}"></x-import></x-import>
             </span>
           </div>
           <div class="um-sep"></div>
@@ -233,8 +234,8 @@ body{margin:0}
   <x-import component-from-global-scope="GovUiKit.Dropdown.Group" class-name="ws-selector-group">
     <div class="ws-menu-wrap">
       <button class="ws-selector" type="button" onClick="{{toggleWs}}">
-        <span class="ws-selector__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md"></x-import></span>
-        <span class="ws-selector__text"><span class="ws-selector__title" style="line-height:20px">{{wsName}}</span></span>
+        <span class="ws-selector__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="md"></x-import></span>
+        <span class="ws-selector__text"><span class="ws-selector__title">{{wsName}}</span></span>
         <x-import component-from-global-scope="GovUiKit.Icon" icon="CHEVRON_DOWN" size="sm" class-name="{{chevronWsClass}}"></x-import>
       </button>
       <sc-if value="{{menuWs}}" hint-placeholder-val="{{false}}">
@@ -242,19 +243,19 @@ body{margin:0}
         <div class="ws-menu" role="menu">
           <sc-for list="{{wsRows}}" as="w" hint-placeholder-count="1">
             <a class="ws-menu__item" href="#" aria-current="{{w.selected}}" onClick="{{w.go}}">
-              <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{w.name}}" size="sm" class-name="shrink-0"></x-import></span>
+              <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{w.name}}" src="{{w.avatar}}" size="sm" class-name="shrink-0"></x-import></span>
               <span class="ws-menu__text"><span class="ws-menu__name">{{w.name}}</span><span class="ws-menu__meta">{{w.meta}}</span></span>
               <sc-if value="{{w.selected}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Icon" icon="CHECKMARK" size="md" class-name="shrink-0 icon-accent-selected"></x-import></sc-if>
             </a>
           </sc-for>
           <a class="ws-menu__item" href="#" onClick="{{addWorkspaceNav}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
-            <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add workspace</span></span>
+            <span class="ws-menu__text"><span class="ws-menu__name">Add workspace</span></span>
           </a>
           <div class="ws-menu__sep"></div>
-          <a class="ws-menu__item" href="#" onClick="{{closeMenu}}" aria-label="{{wsSettingsLabel}}">
+          <a class="ws-menu__item" href="#" onClick="{{openAdmin}}" aria-label="{{wsSettingsLabel}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="SETTINGS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
-            <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Workspace settings</span></span>
+            <span class="ws-menu__text"><span class="ws-menu__name">Workspace settings</span></span>
           </a>
         </div>
       </sc-if>
@@ -263,12 +264,12 @@ body{margin:0}
       <button class="ws-selector" type="button" onClick="{{toggleAcct}}">
         <span class="ws-selector__avatar">
           <sc-if value="{{current.isAll}}" hint-placeholder-val="{{true}}">
-            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
-            <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="md" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+            <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}"></x-import></sc-if>
+            <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="md" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
           </sc-if>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{current.name}}" src="{{current.avatar}}" size="md"></x-import></sc-if>
         </span>
-        <span class="ws-selector__text ws-selector__text--stacked">
+        <span class="ws-selector__text">
           <span class="ws-selector__title">{{current.name}}</span>
           <sc-if value="{{current.isAccount}}" hint-placeholder-val="{{false}}"><span class="ws-selector__subtitle">{{current.meta}}</span></sc-if>
         </span>
@@ -281,8 +282,8 @@ body{margin:0}
             <a class="ws-menu__item" href="#" aria-current="{{o.selected}}" onClick="{{o.go}}">
               <span class="ws-menu__avatar">
                 <sc-if value="{{o.isAll}}" hint-placeholder-val="{{false}}">
-                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.AvatarStack" avatars="{{stackAvatars}}" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
-                  <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" size="sm" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
+                  <sc-if value="{{hasStack}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="WsAllAvatar" avatars="{{stackAvatars}}" small="{{true}}"></x-import></sc-if>
+                  <sc-if value="{{noStack}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{wsName}}" src="{{wsAvatar}}" size="sm" aria-hidden="true" class-name="shrink-0"></x-import></sc-if>
                 </sc-if>
                 <sc-if value="{{o.isAccount}}" hint-placeholder-val="{{true}}">
                   <x-import component-from-global-scope="GovUiKit.DaoAvatar" name="{{o.name}}" src="{{o.avatar}}" size="sm" class-name="shrink-0" badge="{{netBadge}}"></x-import>
@@ -297,7 +298,7 @@ body{margin:0}
           </sc-for>
           <a class="ws-menu__item" href="#" onClick="{{addAccount}}">
             <span class="ws-menu__avatar"><x-import component-from-global-scope="GovUiKit.Icon" icon="PLUS" size="md" class-name="shrink-0 icon-surface-default"></x-import></span>
-            <span class="ws-menu__text"><span class="ws-menu__name" style="color:inherit">Add account</span></span>
+            <span class="ws-menu__text"><span class="ws-menu__name">Add account</span></span>
           </a>
         </div>
       </sc-if>
@@ -329,9 +330,9 @@ body{margin:0}
 // Sections by scope follow workspaceSectionScopes: all accounts = Dashboard, Proposals, Transactions, Assets, Members; a DAO account adds Permissions and
 // Settings; a Safe has no Proposals or Permissions. Choosing an account keeps the current section when that account has it, else opens its overview.
 // The workspace menu lists the workspaces, the open one checked, and "Add workspace" (opens WsAddWorkspaceDialog: create an empty workspace
-// or import one), then, after a rule, "Workspace settings" for the open workspace (no screen yet).
-// Workspaces from the shell (Workspace.dc.html): workspaces ([{ id, name, meta, canOpen }], Meridian Ecosystem first), workspaceId (the open
-// one), workspaceName, onWorkspace(id) (picking one that can open switches to it), onWorkspaceCreated(workspace) (from the dialog; the shell
+// or import one), then, after a rule, "Workspace settings" for the open workspace (onNav("workspace:settings"): WsWorkspaceAdmin; active is then "admin", which no section link carries).
+// Workspaces from the shell (Workspace.dc.html): workspaces ([{ id, name, avatar, meta, canOpen }], Meridian Ecosystem first), workspaceId (the open
+// one), workspaceName, workspaceAvatar, accounts (Meridian Ecosystem's own accounts with the names saved for them, less those removed), onWorkspace(id) (picking one that can open switches to it), onWorkspaceCreated(workspace) (from the dialog; the shell
 // opens it). A workspace other than Meridian Ecosystem has only the accounts in extraAccounts, so with
 // none, All accounts shows the workspace's avatar instead of the stack (workspaceAccountSelector). Without these props (the part on its own)
 // the menu lists Meridian Ecosystem and the workspaces added here, which only close the menu.
@@ -340,6 +341,18 @@ body{margin:0}
 // The navigation dialog has no "Explore all DAOs" link (hideExplore). Menu rows carry the account's chain badge (kit Avatar `badge`).
 // "Add account" calls onAddAccount() (the shell opens Add accounts; disconnected, onConnect()). extraAccounts: accounts added in the session,
 // listed after the workspace's four (their pages are not built, so picking one only closes the menu).
+// All accounts' avatar (workspaceAccountSelector.tsx renderAllAccountsAvatar): the first account top left, the second bottom right with a ring,
+// and from three accounts on a "+N" count in the second place. Props: avatars (DaoAvatar elements), small (24px, the menu) | false (32px, the trigger).
+window.WsAllAvatar = (props) => {
+  const h = React.createElement, list = props.avatars || [], small = !!props.small;
+  if (list.length === 0) return null;
+  if (list.length === 1) return h('span', { 'aria-hidden': true, className: 'flex shrink-0', style: { display: 'flex', flexShrink: 0 } }, React.cloneElement(list[0], { size: small ? 'sm' : 'md' }));
+  const extra = list.length - 1;
+  return h('span', { 'aria-hidden': true, className: 'ws-all-avatar' + (small ? ' ws-all-avatar--sm' : '') },
+    h('span', { className: 'ws-all-avatar__slot ws-all-avatar__slot--first' }, list[0]),
+    h('span', { className: 'ws-all-avatar__slot ws-all-avatar__slot--second' + (extra > 1 ? ' ws-all-avatar__slot--count' : '') },
+      extra > 1 ? h('span', { className: 'ws-all-avatar__count' }, '+' + extra) : list[1]));
+};
 class Component extends DCLogic {
   state = { userMenu: false, navOpen: false, menu: '', addWs: '', extraWs: [] };
   render0 = 0;
@@ -359,7 +372,7 @@ class Component extends DCLogic {
       { id: 'safe', name: 'Northstar Council Safe', address: '0x515f…02e2', avatar: 'assets/safeWallet.png', type: 'safe' }
     ];
     // Meridian Ecosystem's four; a workspace added in the session has only the accounts added to it (extraAccounts)
-    const accounts = isMeridian ? baseAccounts : [];
+    const accounts = isMeridian ? (Array.isArray(p.accounts) ? p.accounts : baseAccounts) : [];
     // Accounts added in this session (Add accounts / Create account): listed in the menu; their pages are not built.
     const extra = Array.isArray(p.extraAccounts) ? p.extraAccounts : [];
     const accountTotal = accounts.length + extra.length;
@@ -369,25 +382,28 @@ class Component extends DCLogic {
       if (section === 'proposals') return id === 'all' || (a && a.type === 'dao');
       if (section === 'permissions') return !!a && a.type === 'dao';
       if (section === 'settings') return !!a;
+      if (section === 'admin') return false;
       return true;
     };
     const target = (id, section) => (id === 'all' ? 'all:' + section : 'account:' + id + ':' + section);
     const closeAll = () => this.setState({ menu: '', navOpen: false });
-    // All accounts: the trigger shows the accounts' avatars stacked (kit AvatarStack) and no second line.
+    // All accounts: the trigger shows the accounts' avatars composed in the space of one avatar (WsAllAvatar, as the app's renderAllAccountsAvatar) and no second line.
     const current = scope === 'all'
       ? { name: 'All accounts', avatar: undefined, meta: '', isAll: true, isAccount: false }
-      : (() => { const a = accounts.find((x) => x.id === scope) || accounts[0]; return { name: a.name, avatar: a.avatar, meta: a.address, isAll: false, isAccount: true }; })();
+      : (() => { const a = accounts.find((x) => x.id === scope) || accounts[0] || { name: p.workspaceName }; return { name: a.name, avatar: a.avatar, meta: a.address, isAll: false, isAccount: true }; })();
     const option = (id, name, address, avatar) => ({
       name, avatar, isAll: id === 'all', isAccount: id !== 'all',
       // every option is two lines: an account's address, or for All accounts how many there are
       address: id === 'all' ? accountTotal + ' accounts' : address, hasAddress: id === 'all' || !!address,
       selected: id === scope ? 'true' : undefined,
-      go: (e) => { stop(e); closeAll(); go(target(id, served(active, id) ? active : 'overview')); }
+      // The section of the page for the new scope; an account's own pages (settings, permissions) open its overview, and the
+      // workspace's page stays (workspaceUrlUtils.getPathSection, workspaceAccountSelector).
+      go: (e) => { stop(e); closeAll(); go(active === 'admin' ? 'scope:' + id : target(id, active !== 'settings' && active !== 'permissions' && served(active, id) ? active : 'overview')); }
     });
     const link = (id, label, icon) => ({
       label, icon,
       current: id === active ? 'page' : undefined,
-      iconClass: id === active ? 'icon-accent-selected' : 'icon-surface-default',
+      iconClass: id === active ? 'icon-surface-selected' : 'icon-surface-default',
       go: (e) => { stop(e); closeAll(); go(target(scope, id)); }
     });
     const links = [link('overview', 'Dashboard', 'APP_DASHBOARD')];
@@ -412,7 +428,7 @@ class Component extends DCLogic {
       ? p.workspaces
       : [{ id: 'meridian', name: 'Meridian Ecosystem', meta: accountTotal + ' accounts', canOpen: true }].concat(this.state.extraWs.map((w, i) => ({ id: 'local-' + i, name: w.name, meta: w.meta, canOpen: false })));
     const wsRows = wsList.map((w) => ({
-      name: w.name, meta: w.meta, selected: w.id === wsId ? 'true' : undefined,
+      name: w.name, avatar: w.avatar, meta: w.meta, selected: w.id === wsId ? 'true' : undefined,
       go: (e) => {
         stop(e);
         if (w.id !== wsId && w.canOpen && typeof p.onWorkspace === 'function') { this.setState({ menu: '', navOpen: false }); p.onWorkspace(w.id); return; }
@@ -456,9 +472,11 @@ class Component extends DCLogic {
       accountCount: accountTotal + ' accounts',
       addAccount: (e) => { stop(e); this.setState({ menu: '', navOpen: false }); if (!connected) { if (typeof p.onConnect === 'function') p.onConnect(); return; } if (typeof p.onAddAccount === 'function') p.onAddAccount(); },
       chevronWsClass: 'shrink-0 ws-chevron' + (this.state.menu === 'ws' ? ' ws-chevron--open' : ''),
+      chevronUserClass: 'shrink-0 ws-chevron' + (this.state.userMenu ? ' ws-chevron--open' : ''),
       chevronAcctClass: 'shrink-0 ws-chevron' + (this.state.menu === 'acct' ? ' ws-chevron--open' : ''),
       toggleWs: (e) => { stop(e); this.setState({ menu: this.state.menu === 'ws' ? '' : 'ws' }); },
       toggleAcct: (e) => { stop(e); this.setState({ menu: this.state.menu === 'acct' ? '' : 'acct' }); },
+      openAdmin: (e) => { stop(e); closeAll(); go('workspace:settings'); },
       closeMenu: (e) => { stop(e); this.setState({ menu: '' }); },
       // Add workspace: closes the menu (and the navigation dialog) and opens WsAddWorkspaceDialog. addWs = where it was opened from ('side' | 'nav'),
       // so the workspace menu opens again there with the new workspace listed.
@@ -478,7 +496,7 @@ class Component extends DCLogic {
           extraWs: st.extraWs.concat([{ name: w.name, meta: w.accounts === 1 ? '1 account' : w.accounts + ' accounts' }])
         }));
       },
-      wsName, wsRows, wsSettingsLabel: wsName + ' settings',
+      no: false, wsName, wsAvatar: p.workspaceAvatar, wsRows, wsSettingsLabel: wsName + ' settings',
       hasStack: stackAvatars.length > 0, noStack: stackAvatars.length === 0,
       current, netBadge, stackAvatars,
       options: [option('all', 'All accounts', '', undefined)].concat(accounts.map((a) => option(a.id, a.name, a.address, a.avatar)))

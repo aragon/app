@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Northstar Governance process</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -217,7 +218,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <div class="aside-card__header">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import>
               </div>
@@ -229,7 +230,7 @@ body{margin:0}
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="January 2026"></x-import>
                 </x-import>
                 <div class="process-details__uninstall">
-                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md">Uninstall process</x-import>
+                  <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{open.uninstall}}">Uninstall process</x-import>
                   <p class="process-details__info">Proposals of this type can't be executed once this process is uninstalled.</p>
                 </div>
               </div>
@@ -237,9 +238,10 @@ body{margin:0}
           </aside>
         </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="northstar" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"process":{"editor":"text","default":"nsp"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"process":{"editor":"text","default":"nsp"}}'>
 // PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: onNav(target), wallet, onConnect. Process detail page (process = slug, nsp is the only process). The stage and body accordions are the kit's own and open and close.
 // Governance process details (apps/app: modules/settings/pages/daoProcessDetailsPage/daoProcessDetailsPageClient.tsx).
 // Governance process: createProcessForm GovernanceBodyField (readOnly, open accordion) with GovernanceBodyInfo in the
@@ -247,7 +249,10 @@ body{margin:0}
 // The app gives ItemContent open-state flex/gap classes the kit stylesheet lacks; with one child they change nothing, so
 // they are left out. DaoProcessAllowedActions (no condition = unrestricted empty state); aside: DaoProcessDetailsInfo.
 // Mock data: design/baseline-check/data.cjs (Northstar Protocol, SPP DAO: data-spp.cjs, process NSP). Staged process: createProcessForm GovernanceStagesField (readOnly) > GovernanceStagesFieldItem > GovernanceStageBodiesField / GovernanceStageSettingsField; eligibility: PermissionsDefinitionList with two groups.
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
+  state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -262,6 +267,9 @@ class Component extends DCLogic {
     const rel = GovUiKit.formatterUtils.formatDate(Date.now() - 2 * day, { format: GovUiKit.DateFormat.RELATIVE }) || '';
     const [lastValue, unit] = rel.split(' ');
     return {
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); },
       click: this.click,
       yes: true,
       no: false,
@@ -269,7 +277,7 @@ class Component extends DCLogic {
       lastValue,
       lastUnit: unit ? unit + ' ago' : '',
       open_council: ['council'], open_core: ['core'], open_nsp: ['nsp'], open_guardian: ['guardian'],
-      breadcrumbs: [{ href: '#nav:settings', label: 'Settings' }, { label: 'NSP' }],
+      breadcrumbs: [...accountCrumb(this), { href: '#nav:settings', label: 'Settings' }, { label: 'NSP' }],
       pluginLink: { href: 'https://etherscan.io/address/0xff1fb33fbd069eaa0077e9bd0af3fe00a54c6f09', isExternal: true, isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x55153e28947691aed34cd9da03038caa9540dcdb4960ae559d4339ffe15d9784' },
       tvLink: { href: 'https://etherscan.io/address/0x65bcf0e7d2a74d45fe702135d19f954d59658f36', isExternal: true, isOnchainEntity: true },

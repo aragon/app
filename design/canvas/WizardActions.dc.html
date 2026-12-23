@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Wizard actions</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -18,16 +19,27 @@ body{margin:0}
 </style>
 </helmet>
 <div class="wizard-actions">
-  <div class="wizard-actions__buttons">
+  <div class="{{buttonsClass}}">
     <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" dc-props="{{backProps}}" class-name="{{backClass}}">Back</x-import>
-    <x-import component-from-global-scope="GovUiKit.Button" variant="{{variant}}" size="lg" icon-right="CHEVRON_RIGHT" type="submit" dc-props="{{nextProps}}" class-name="{{submitClass}}">{{label}}</x-import>
+    <div class="wizard-actions__end">
+      <sc-if value="{{hasActions}}" hint-placeholder-val="{{no}}">
+        <div class="wizard-actions__tools">
+        <x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="More" size="lg" variant="tertiary" constrain-content-width="{{no}}">
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="DEPOSIT" icon-position="left" on-click="{{download}}">{{downloadLabel}}</x-import>
+          <x-import component-from-global-scope="GovUiKit.Dropdown.Item" icon="REMOVE" icon-position="left" on-click="{{removeAll}}">Remove all actions</x-import>
+        </x-import>
+        <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="lg" on-click="{{simulate}}">{{simulateLabel}}</x-import>
+        </div>
+      </sc-if>
+      <x-import component-from-global-scope="GovUiKit.Button" variant="{{variant}}" size="lg" type="submit" dc-props="{{nextProps}}" class-name="{{submitClass}}">{{label}}</x-import>
+    </div>
   </div>
   <sc-if value="{{hasHelp}}" hint-placeholder-val="{{no}}">
     <p class="wizard-actions__help">{{helpText}}</p>
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"hasBack":{"editor":"boolean","default":false},"isLast":{"editor":"boolean","default":false},"submitLabel":{"editor":null},"helpText":{"editor":null},"backHref":{"editor":null},"nextHref":{"editor":null},"onNext":{"editor":null},"onBack":{"editor":null},"hover":{"editor":"boolean","default":false},"$preview":{"width":800,"height":48}}'>
+<script type="text/x-dc" data-dc-script data-props='{"hasBack":{"editor":"boolean","default":false},"isLast":{"editor":"boolean","default":false},"submitLabel":{"editor":null},"helpText":{"editor":null},"backHref":{"editor":null},"nextHref":{"editor":null},"onNext":{"editor":null},"onBack":{"editor":null},"isInvalid":{"editor":"boolean","default":false},"disabled":{"editor":"boolean","default":false},"hasActions":{"editor":"boolean","default":false},"simulateLabel":{"editor":null},"onSimulate":{"editor":null},"onDownload":{"editor":null},"downloadLabel":{"editor":null},"onRemoveAll":{"editor":null},"hover":{"editor":"boolean","default":false},"$preview":{"width":800,"height":48}}'>
 // Back / Next buttons at the bottom of a full-page wizard step (apps/app: shared/components/wizards/wizardPage/
 // wizardPageStep/wizardPageStep.tsx footer, labels and variant from wizard/useWizardFooter.ts). Last child of
 // `.wizard-step`:
@@ -43,22 +55,33 @@ body{margin:0}
 //                interactive flow in one artboard validates its step there (as the app does on submit) and moves on.
 //   onBack       the same for Back.
 //   hover        draws the submit button hovered (the screenshot's pointer rests on it after clicking "Next").
-// The dropdown variant (nextDropdownItems, e.g. the create-proposal "Next" menu) is not covered: mount a kit
-// Dropdown.Container in the screen instead.
+//   isInvalid    a submit found errors that are not fixed yet: the button turns critical, the errors show at their fields.
+//   disabled     the submit button is disabled (a Safe transaction with no action yet).
+// The tools of an "Add actions" step, left of the submit button (modules/governance/components/actionsFooterTools):
+//   hasActions   there are actions: shows "More" (Download actions as JSON, Remove all actions) and the simulate button.
+//                Below md the tools stand on a row of their own; the app keeps one row, which is wider than a phone.
+//   simulateLabel  default "Simulate actions"; "Simulate transaction" for a Safe.   onSimulate, onDownload, onRemoveAll.
+//   downloadLabel  default "Download actions as JSON"; "Retry" after preparing the actions failed, "Preparing download..." while it runs
+//                (actionsMoreMenu.tsx). No prototype sets it; FormStates shows it.
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
     const isLast = !!p.isLast;
-    const variant = isLast ? 'primary' : 'secondary';
+    const variant = p.isInvalid ? 'critical' : isLast ? 'primary' : 'secondary';
+    const call = (fn) => () => (fn ? fn() : undefined);
     return {
       no: false,
       // href only when given: an <a> without a target renders differently from the <button>.
       backProps: p.onBack ? { onClick: p.onBack } : p.backHref ? { href: p.backHref } : {},
-      nextProps: p.onNext ? { onClick: p.onNext } : p.nextHref ? { href: p.nextHref } : {},
+      // The arrow leads to the next step: the final submit has none (wizardPageStep.tsx, hasNext).
+      nextProps: { ...(isLast ? {} : { iconRight: 'CHEVRON_RIGHT' }), ...(p.disabled ? { disabled: true } : {}), ...(p.onNext ? { onClick: p.onNext } : p.nextHref ? { href: p.nextHref } : {}) },
       backClass: p.hasBack ? '' : 'invisible',
       variant,
       label: isLast ? (p.submitLabel ?? 'Submit') : 'Next',
       submitClass: p.hover ? 'wizard-actions__submit--hover-' + variant : '',
+      hasActions: !!p.hasActions, buttonsClass: 'wizard-actions__buttons' + (p.hasActions ? ' wizard-actions__buttons--tools' : ''), simulateLabel: p.simulateLabel ?? 'Simulate actions',
+      downloadLabel: p.downloadLabel ?? 'Download actions as JSON',
+      simulate: call(p.onSimulate), download: call(p.onDownload), removeAll: call(p.onRemoveAll),
       hasHelp: isLast && p.helpText != null && p.helpText !== '',
       helpText: p.helpText
     };

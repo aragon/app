@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Wrap form</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -24,7 +25,7 @@ body{margin:0}
     <div class="flex flex-col gap-y-related">
       <x-import component-from-global-scope="GovUiKit.InputContainer" id="wrapAmount" wrapper-class-name="transfer-amount__field items-center" alert="{{alert}}" variant="{{variant}}">
         <div class="wf-token"><x-import component-from-global-scope="GovUiKit.Avatar" size="xs" src="assets/mock/token/nsp.svg"></x-import><span>{{under}}</span></div>
-        <input class="size-full rounded-xl bg-transparent px-control-lg py-control-lg transfer-amount__input" type="number" step="any" placeholder="0" value="{{amount}}" onChange="{{onAmount}}">
+        <input class="size-full rounded-control bg-transparent px-control-lg py-control-lg transfer-amount__input" type="number" step="any" placeholder="0" value="{{amount}}" onChange="{{onAmount}}">
         <p class="wf-fiat">{{fiat}}</p>
       </x-import>
       <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{percent}}" on-change="{{onPercent}}" variant="space-between">
@@ -38,7 +39,7 @@ body{margin:0}
   </div>
   <sc-if value="{{isDialog}}" hint-placeholder-val="{{no}}">
     <div class="flex flex-col gap-section-wide--fixed-36">
-      <p class="footer-info">Wrapping tokens will transfer them out of your wallet to the wrapping contract, where they can be withdrawn back to your wallet at any time.</p>
+      <p class="footer-info footer-info--left">Wrapping tokens will transfer them out of your wallet to the wrapping contract, where they can be withdrawn back to your wallet at any time.</p>
       <div class="flex gap-related justify-between">
         <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="md" on-click="{{cancel}}">Cancel</x-import>
         <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-right="CHEVRON_RIGHT" disabled="{{noBalance}}" on-click="{{press}}">{{submitLabel}}</x-import>
@@ -66,7 +67,7 @@ body{margin:0}
 // on-connect() (button while disconnected); on-cancel() (dialog mode).
 // Source: the app hides "Max" here and offers the percentage toggle (None/25/50/75/100%); 100% is preselected, so the amount
 // starts at the full balance. Validation (react-hook-form, on submit then on change): "Amount is mandatory.",
-// "Amount must be less than <balance>.", "Amount is invalid." (zero or less).
+// "Amount must be <balance> or less.", "Amount is invalid." (zero or less).
 const PRICE = 0.84;
 class Component extends DCLogic {
   constructor(props) {
@@ -83,7 +84,7 @@ class Component extends DCLogic {
     if (amount === '' || amount == null) return 'Amount is mandatory.';
     const n = parseFloat(amount);
     if (!(n > 0)) return 'Amount is invalid.';
-    if (n > bal) return 'Amount must be less than ' + bal + '.';
+    if (n > bal) return 'Amount must be ' + bal + ' or less.';
     return '';
   }
   renderVals() {
