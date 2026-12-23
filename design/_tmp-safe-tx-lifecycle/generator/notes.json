@@ -226,5 +226,9 @@
  "rejectThreshold1": {
   "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, and kofi-mensah.eth's approval made the\ntransfer ready to execute (1 of 1). You want to reject it.\n\nNOW\nThe row is tagged Executable and offers Execute Safe transaction and Reject transaction.\n• After Reject transaction, the rejection is queued with your signature (1 of 1).\n• You then open the rejection's row to Execute it: two wallet steps.\n• Until then the transfer can still be executed.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #2.",
   "differs": "The Safe needs only 1 approval of its 5 owners instead of 3, and kofi-mensah.eth's approval (1 of 1) made the transfer ready to execute."
+ },
+ "slotRejectionLastRow": {
+  "note": "WHAT CHANGES\nThe same situation as #56, opened on the rejection's own row.\nThe rejection has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth); yours is the last one it needs.\n\nNOW\nThe rejection's row is tagged Active and offers Approve transaction.\n• After Approve transaction, your approval is added and the row becomes Executable.\n• You then open it again to Execute: two wallet steps.\n\nRECOMMENDED\n• \"Approve transaction\" opens a menu: \"Approve and execute\" (one wallet transaction) or \"Approve only\". Same as #12.\n• It is the same wallet transaction as \"Reject and execute\" on the transfer's row in #56.",
+  "differs": "The same as #56, opened on the rejection's own row: it has 2 of 3 approvals (lenaweber.eth, tomas-ruiz.eth) and you have not approved it."
  }
 }

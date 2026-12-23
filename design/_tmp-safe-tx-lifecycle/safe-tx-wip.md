@@ -113,12 +113,14 @@ When the owner's own signature is the last one the transaction needs, the button
 
 New strings, not in the app: the six menu labels, and the title and sentence of the "Create and execute" and "Reject and execute" dialogs.
 
-**Reject and execute (#56, #57)**
+**Reject and execute (#56, #57, #58)**
 
 - [x] **#56, the button.** A rejection is queued one approval short and you have not approved it. "Reject transaction" opens a menu: "Reject and execute" and "Reject only". "Reject and execute" opens the transaction dialog titled "Reject and execute" ("To reject the transaction and execute the rejection, confirm the onchain transaction in your wallet."): one wallet transaction adds your approval to the queued rejection and executes it. "Reject only" adds your approval, as in #44.
 - [x] **#57, the button.** The Safe needs one approval and no rejection is queued. The same menu; "Reject and execute" creates and executes the rejection in one wallet transaction, and "Reject only" queues it as before. Safe's own app does not offer this on a new rejection.
 
-Both apply only when the transaction being rejected is the next one the Safe runs. #56 and #57 were added at the end of both pages so that no frame was renumbered.
+- [x] **#58, the rejection's own row.** The same situation as #56, opened on the rejection's row. Its "Approve transaction" button is the #12 menu, and "Approve and execute" there is the same wallet transaction as "Reject and execute" in #56. The app's list opens one row at a time, so the two ways in are two frames.
+
+Both apply only when the transaction being rejected is the next one the Safe runs. #56, #57 and #58 were added at the end of both pages so that no frame was renumbered.
 
 ## Approval card (S3, S4, S5): not started
 
