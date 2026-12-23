@@ -174,8 +174,8 @@ The card inside the expanded transaction: the approval count, the Breakdown, Vot
 A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it changes "proposed" or "app today", and nothing in it is decided. Its page note says what it tries and how it answers each of the eight hierarchy problems. In short, top to bottom, each level with its own look:
 
 - the title says what the transaction does, with its status;
-- approving is one card right under it: the count, the log, any alert, the buttons (Approve or Execute, Simulate, Reject);
-- the actions are clickable cards joined into one stack, with "More" as its last row;
+- approving is one card right under it: the count, the log, any alert, the buttons (Approve or Execute, Reject);
+- the actions are clickable cards joined into one stack, with a footer for what acts on all of them: "Simulate transaction" and "More". A list card with a footer is new: neither the kit nor the app has one;
 - "Transaction details" is a closed card at the bottom; opened, it is a definition list with a line under every row.
 
 Tried and dropped: a grey "record" section holding the log and the details; an "Actions" heading with a count; no cards at all, with the actions above approving and the details under the title (flat, and the approvals were off screen with many actions); "Transaction details" as a text link (opened, its fields had nothing to hold them).

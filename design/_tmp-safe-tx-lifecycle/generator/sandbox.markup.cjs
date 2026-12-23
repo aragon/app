@@ -11,7 +11,7 @@ const row = (k) => {
 <section class="ws-sb-stack" aria-label="Actions"><x-import ${K}Card" class-name="flex w-full flex-col overflow-hidden border border-surface-secondary shadow-raised">
 <sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}">
 <x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}">${action(r, 'action', 'zero', 'say0')}</sc-if><sc-if value="{{${r}.extra1}}" hint-placeholder-val="{{false}}">${action(r, 'action1', 'one', 'say1')}</sc-if><sc-if value="{{${r}.extra2}}" hint-placeholder-val="{{false}}">${action(r, 'action2', 'two', 'say2')}</sc-if><sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if></x-import>
-<x-import ${K}ProposalActions.Footer" class-name="ws-sb-tools" dropdown-items="{{dropdownItems}}"></x-import>
+<x-import ${K}ProposalActions.Footer" class-name="ws-sb-tools" dropdown-items="{{dropdownItems}}"><sc-if value="{{${r}.canSimulate}}" hint-placeholder-val="{{true}}"><x-import ${K}Button" variant="secondary" size="md" on-click="{{${r}.simulate}}">Simulate transaction</x-import></sc-if></x-import>
 </x-import></div></sc-if>
 <sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><p class="ws-sb-none type-body--unstepped text-surface-secondary">This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed.</p></sc-if>
 <sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></sc-if>
@@ -57,9 +57,11 @@ const html = `<!doctype html>
 body{margin:0}
 .ws-sum-host{flex:1 1 0;min-width:0}
 /* SANDBOX. Three levels, three looks. Approving is a raised card: the one thing with a state and a decision. The actions are one stack: each a
-   clickable card of the kit, joined to the next, with "More" as its last row. The details are a card of their own, last: their fields need something to hold them when they are open */
+   clickable card of the kit, joined to the next, with a footer for what acts on all of them. The details are a card of their own, last: their fields need something to hold them when they are open */
 .ws-sb-tx{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
-.ws-sb-tools{flex-direction:row!important;align-items:center;justify-content:flex-end;padding:8px 16px;border-top:1px solid var(--color-neutral-100)}
+/* the footer of the stack: what you can do with all the actions at once. Tinted, so it does not read as one more action */
+.ws-sb-tools button{white-space:nowrap}
+.ws-sb-tools{flex-direction:row!important;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid var(--guk-border-surface-secondary);background:var(--color-neutral-50)}
 .ws-sb-alert,.ws-sb-none{margin:0;padding:16px}
 .ws-sb-list>*>.flex.flex-col,.ws-sb-list .flex.grow.flex-col{gap:0;row-gap:0}
 .ws-sb-list [class*="shadow-raised"][class*="overflow-hidden"]{border-width:0;border-radius:0;box-shadow:none}
