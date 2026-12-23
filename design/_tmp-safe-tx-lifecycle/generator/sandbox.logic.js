@@ -728,7 +728,8 @@ class Component extends DCLogic {
     const count = batch ? 3 : unread ? 2 : 1;
     const refund = this.sit().alert === 'gasRefund'; const hs = hashes(t); const ZERO = '0x0000000000000000000000000000000000000000';
     const named = code; // #23, #24 and #25 are one state and show one screen
-    const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
+    const NONE = [];
+const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['Runs code from an external contract address', 'Runs code from an external contract address', 'This action runs another contract’s code as if it were the Safe’s own.'];
     // Proposed mock: the activity log that takes the Votes tab's place. Created, then each approval in order, then what it waits for.
     const who = (o) => window.React ? window.React.createElement('span', { className: 'ws-sv-log-who' }, window.React.createElement(kit.MemberAvatar, { address: ADDR[o], ensName: NAME[o], size: 'sm' }), window.React.createElement(kit.AddressOutput, { address: ADDR[o] })) : NAME[o];
@@ -818,6 +819,12 @@ class Component extends DCLogic {
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
       hasUnread: unread || code, showMain: !code, actionsCount: count, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
+      // "More" in the footer of the actions: the kit's own footer draws three dots, the create flow's "More" a down caret, so this is the create
+      // flow's, and it opens and closes all the actions itself
+      many: count > 1, expanded: (this.state.expanded || {})[t.id] || NONE, setExpanded: (v) => this.setState((s) => ({ expanded: { ...s.expanded, [t.id]: v } })),
+      toggleAllLabel: ((this.state.expanded || {})[t.id] || NONE).length === count ? 'Collapse all' : 'Expand all',
+      toggleAllIcon: ((this.state.expanded || {})[t.id] || NONE).length === count ? 'CHEVRON_UP' : 'CHEVRON_DOWN',
+      toggleAll: () => this.setState((s) => ({ expanded: { ...s.expanded, [t.id]: ((s.expanded || {})[t.id] || NONE).length === count ? NONE : Array.from({ length: count }, (_, k) => String(k)) } })),
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
@@ -950,7 +957,7 @@ class Component extends DCLogic {
       canCreate, openCreate: this.openCreate,
       emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },
       emptyList: { heading: 'No transactions found', description: 'This will show the transactions of this account when available.', objectIllustration: { object: 'ACTION' } },
-      dropdownItems: [{ label: 'Download as JSON', onClick: () => undefined }],
+      noop: () => undefined,
       rejIllustration: { object: 'SMART_CONTRACT' },
       sit: { title: s.title, summary: s.summary, differs: s.differs },
       safeLine: 'Northstar Council Safe, ' + w.threshold + ' of ' + w.owners.length + ' (' + w.owners.map(nm).join(', ') + '), nonce ' + w.nonce,

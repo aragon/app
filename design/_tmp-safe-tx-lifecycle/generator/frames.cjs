@@ -166,7 +166,7 @@ const SANDBOX_NOTE = [
   'Each level looks different, in the order an owner needs it:',
   '1. Title: what the transaction does, and its status.',
   '2. Approving: one card right under the title. The count, the log, any alert, the buttons.',
-  '3. Actions: clickable cards joined into one stack. Its footer holds what acts on all of them: "Simulate transaction" and "More".',
+  '3. Actions: clickable cards joined into one stack. Its footer holds what acts on all of them, "More" and "Simulate transaction", together on the right as in the create flow.',
   '4. Transaction details: a closed card at the bottom. Few people need them. Opened, it is a definition list with a line under every row.',
   '',
   'THE EIGHT CONCERNS',
