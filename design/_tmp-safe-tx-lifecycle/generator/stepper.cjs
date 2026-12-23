@@ -1,7 +1,7 @@
 // Writes design/canvas/SafeTxStepperDialog.dc.html: the Safe transaction stepper of the proposed page.
 const fs = require('fs');
 const K = 'component-from-global-scope="GovUiKit.';
-const kinds = ['create', 'reject', 'approve', 'execute', 'approveExecute', 'createExecute'];
+const kinds = ['create', 'reject', 'approve', 'execute', 'approveExecute', 'createExecute', 'rejectExecute'];
 const props = {
   open: { editor: 'boolean', default: true },
   kind: { editor: 'enum', options: kinds, default: 'approve' },

@@ -447,6 +447,21 @@
                             "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3) before your page loaded,\nthen deleted it from the Safe queue after your page loaded. The approval stays valid.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog instead of the \"Create transaction\" page.\nIt says in red \"This Safe transaction is no longer available from the service.\", with only a Close button:\nno reason, no next step, no word that the approval (1 of 3) stays valid.\n\nRECOMMENDED\nSame as #43: the stepper shows the failure on the step that checks the transaction, and closing refreshes the list."
                         }
                     ]
+                },
+                {
+                    "title": "Rejecting when your signature is the last one needed (compare #44 and #33)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcSlotRejectionLast.dc.html",
+                            "title": "#56 Your approval completes the rejection — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\ntomas-ruiz.eth has also approved lenaweber.eth's rejection (2 of 3).\nSo your approval of the rejection is the last one it needs.\n\nNOW\nThe transfer's row is the same as in #44, with \"It has 2 of 3 approvals.\" in the orange alert.\n• After Reject transaction, the app wrongly tries to create the same rejection again (as in #44).\n• Approving the rejection's own row adds your approval; you then open it again to Execute: two wallet steps.\n• Until the rejection is executed, the transfer can still collect its approvals and run.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #12."
+                        },
+                        {
+                            "file": "SafeLcRejectThreshold1.dc.html",
+                            "title": "#57 Rejecting when your approval alone is enough — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, and kofi-mensah.eth's approval made the\ntransfer ready to execute (1 of 1). You want to reject it.\n\nNOW\nThe row is tagged Executable and offers Execute Safe transaction and Reject transaction.\n• After Reject transaction, the rejection is queued with your signature (1 of 1).\n• You then open the rejection's row to Execute it: two wallet steps.\n• Until then the transfer can still be executed.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #2."
+                        }
+                    ]
                 }
             ]
         },
@@ -838,6 +853,23 @@
                             "title": "#55 Deleted while your page was open — REMOVED_FROM_SERVICE",
                             "note": "WHAT CHANGES\nkofi-mensah.eth proposed the transfer with their approval (1 of 3) before your page loaded,\nthen deleted it from the Safe queue after your page loaded. The approval stays valid.\n\nNOW\nOpens on the \"Review Safe transaction\" dialog instead of the \"Create transaction\" page.\nIt says in red \"This Safe transaction is no longer available from the service.\", with only a Close button:\nno reason, no next step, no word that the approval (1 of 3) stays valid.\n\nRECOMMENDED\nSame as #43: the stepper shows the failure on the step that checks the transaction, and closing refreshes the list.",
                             "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\n#55: \"No longer executable\" on the first step."
+                        }
+                    ]
+                },
+                {
+                    "title": "Rejecting when your signature is the last one needed (compare #44 and #33)",
+                    "artboards": [
+                        {
+                            "file": "SafeLcProposedSlotRejectionLast.dc.html",
+                            "title": "#56 Your approval completes the rejection — AWAITING_CONFIRMATIONS",
+                            "note": "WHAT CHANGES\ntomas-ruiz.eth has also approved lenaweber.eth's rejection (2 of 3).\nSo your approval of the rejection is the last one it needs.\n\nNOW\nThe transfer's row is the same as in #44, with \"It has 2 of 3 approvals.\" in the orange alert.\n• After Reject transaction, the app wrongly tries to create the same rejection again (as in #44).\n• Approving the rejection's own row adds your approval; you then open it again to Execute: two wallet steps.\n• Until the rejection is executed, the transfer can still collect its approvals and run.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #12.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\n#56: \"Reject transaction\" has a dropdown arrow and opens a menu: \"Reject and execute\" and \"Reject only\". The frame opens with the menu open. \"Reject and execute\" opens the transaction dialog titled \"Reject and execute\" (\"To reject the transaction and execute the rejection, confirm the onchain transaction in your wallet.\"): one wallet transaction adds your approval to the queued rejection and executes it, which cancels the transfer. \"Reject only\" adds your approval as in #44. On the rejection's own row, \"Approve transaction\" is the menu from #12. The menu labels and the dialog's title and sentence are new strings."
+                        },
+                        {
+                            "file": "SafeLcProposedRejectThreshold1.dc.html",
+                            "title": "#57 Rejecting when your approval alone is enough — AWAITING_EXECUTION",
+                            "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, and kofi-mensah.eth's approval made the\ntransfer ready to execute (1 of 1). You want to reject it.\n\nNOW\nThe row is tagged Executable and offers Execute Safe transaction and Reject transaction.\n• After Reject transaction, the rejection is queued with your signature (1 of 1).\n• You then open the rejection's row to Execute it: two wallet steps.\n• Until then the transfer can still be executed.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #2.",
+                            "changelog": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\n#57: \"Reject transaction\" has a dropdown arrow and opens a menu: \"Reject and execute\" and \"Reject only\". The frame opens with the menu open. \"Reject and execute\" creates and executes the rejection in one wallet transaction, which cancels the transfer. \"Reject only\" queues the rejection as before. Safe's own app does not offer this on a new rejection."
                         }
                     ]
                 }

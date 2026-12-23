@@ -33,7 +33,8 @@ body{margin:0}
 <sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
 <sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
 <sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
-<sc-if value="{{v.canReject}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
+<sc-if value="{{rejectButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
+<sc-if value="{{rejectMenu}}" hint-placeholder-val="{{false}}"><div class="ws-sv-btn"><x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Reject transaction" size="md" variant="critical" align="start" default-open="{{rejectMenuOpen}}"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.rejectExecute}}">Reject and execute</x-import><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.reject}}">Reject only</x-import></x-import></div></sc-if>
 <sc-if value="{{v.rejected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Rejection signed</x-import></sc-if>
 </div>
 </sc-if>
@@ -59,7 +60,8 @@ body{margin:0}
 //   rejQueued + rejQueuedText (a rejection of this nonce is queued); canApprove / isApproved (awaiting approvals); canExecute +
 //   executeDisabled (ready, or waiting for its nonce); superseded (another transaction used the nonce); canReject / rejected (the
 //   rejection action, only beside a main action, as in the app); approve, execute, reject (handlers); approveMenu + approveExecute
-//   (the approval is the last one needed: Approve is a menu of "Approve and execute" and "Approve only"; menuOpen draws it open); a0..a4 + v0..v4 (confirmations,
+//   (the approval is the last one needed: Approve is a menu of "Approve and execute" and "Approve only"; menuOpen draws it open); rejectMenu + rejectExecute + rejectMenuOpen (the same
+//   for Reject: "Reject and execute" and "Reject only"); a0..a4 + v0..v4 (confirmations,
 //   written out one per line for the list's count); voteCount; settings (the Settings tab); tab (the tab it opens on, default BREAKDOWN).
 // The action row is drawn only when there is a main action, as the app's renderActions() != null.
 class Component extends DCLogic {
@@ -71,6 +73,8 @@ class Component extends DCLogic {
       showActions: main,
       // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only
       approveButton: !!v.canApprove && !v.approveMenu, approveMenu: !!v.canApprove && !!v.approveMenu, menuOpen: !!v.menuOpen,
+      // v.rejectMenu: the same for a rejection your signature completes: reject and execute in one transaction, or reject only
+      rejectButton: !!v.canReject && !v.rejectMenu, rejectMenu: !!v.canReject && !!v.rejectMenu, rejectMenuOpen: !!v.rejectMenuOpen,
       // v.warning: the actions shown are not the whole of what the transaction does (the kit's warning button)
       mainVariant: v.warning ? 'warning' : 'primary',
       emptyVotes: { heading: 'No confirmations yet', description: 'Owner confirmations appear here as they are collected.', objectIllustration: { object: 'USERS' } },

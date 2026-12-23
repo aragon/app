@@ -6,7 +6,7 @@
 // Two variants, by what the wallet is asked for:
 //   signature    kind create | reject | approve. The owner signs a message and the Safe queue stores it. Steps: Prepare transaction,
 //                Sign message (Wallet), Submit signature. No gas, no explorer link, no "Index onchain data".
-//   transaction  kind execute | approveExecute | createExecute (the owner's own approval is the last one needed, so one wallet
+//   transaction  kind execute | approveExecute | createExecute | rejectExecute (the owner's own approval is the last one needed, so one wallet
 //                transaction approves or creates and executes), and approve when the owner is a contract wallet the Safe cannot check a signature of
 //                (outcome unsupportedContractOwner: the approval goes on chain, as in Safe{Wallet}). The standard four steps.
 // Kept from the standard dialog without change: the header, the "Switch network" card, the "Transaction not yet confirmed" card
@@ -42,6 +42,7 @@ const COPY = {
   approveOnchain: { title: 'Approve transaction', description: 'To approve the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve transaction' },
   execute: { title: 'Execute transaction', description: 'To execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Execute transaction' },
   createExecute: { title: 'Create and execute', description: 'To create and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Create and execute' },
+  rejectExecute: { title: 'Reject and execute', description: 'To reject the transaction and execute the rejection, confirm the onchain transaction in your wallet.', submit: 'Reject and execute' },
   approveExecute: { title: 'Approve and execute', description: 'To approve and execute the transaction, confirm the onchain transaction in your wallet.', submit: 'Approve and execute' },
 };
 const STALE = 'No longer executable';
@@ -68,7 +69,7 @@ class Component extends DCLogic {
   ctx() { return Object.assign({ inService: true, connected: true }, this.props.context || {}); }
   outcome() { return this.props.outcome || 'ok'; }
   kind() { return this.props.kind || 'approve'; }
-  onchain() { const k = this.kind(); return k === 'execute' || k === 'approveExecute' || k === 'createExecute' || (k === 'approve' && this.outcome() === 'unsupportedContractOwner'); }
+  onchain() { const k = this.kind(); return k === 'execute' || k === 'approveExecute' || k === 'createExecute' || k === 'rejectExecute' || (k === 'approve' && this.outcome() === 'unsupportedContractOwner'); }
   creates() { const k = this.kind(); return k === 'create' || k === 'reject'; }
   applied(kind) { if (typeof this.props.onApplied === 'function') this.props.onApplied(kind); }
   // PREPARE: runs when the dialog opens, as in the standard dialog
@@ -99,6 +100,7 @@ class Component extends DCLogic {
       if (!c.inService || c.executed) return STALE;
       if (c.connected && c.notOwner && k !== 'execute') return generic;
       if (k === 'approve' && c.nonceConsumed) return STALE;
+      if (k === 'rejectExecute' && c.nonceUsed) return STALE;
       // approve and execute: the transaction is not ready yet by definition, the sender's approval completes it
       if (k !== 'approve' && !c.pendingExecution && ((c.notReady && k === 'execute') || o === 'reverted')) return STALE;
     }
@@ -170,7 +172,7 @@ class Component extends DCLogic {
     this.setState({ confirm: 'success', index: 'success', done: true });
     if (this.creates()) { if (typeof this.props.onCreated === 'function') this.props.onCreated({ nonceShift: this.state.shift }); return; }
     // created and executed in one transaction: it never waits in the queue
-    if (k === 'createExecute') { if (typeof this.props.onCreated === 'function') this.props.onCreated({ nonceShift: 0, execute: true }); return; }
+    if (k === 'createExecute' || k === 'rejectExecute') { if (typeof this.props.onCreated === 'function') this.props.onCreated({ nonceShift: 0, execute: true }); return; }
     if (k === 'approve') return this.applied('approve');
     if (k === 'approveExecute') this.applied('approve');
     // mined with the inner call failed: the stepper finishes as normal and the row's status says "Failed"
@@ -191,7 +193,7 @@ class Component extends DCLogic {
     const s = this.state;
     const k = this.kind();
     const onchain = this.onchain();
-    const copy = COPY[k === 'approve' && onchain ? 'approveOnchain' : k === 'approve' && p.asReject ? 'reject' : k] || COPY.approve;
+    const copy = COPY[k === 'approve' && onchain ? 'approveOnchain' : k === 'approve' && p.asReject ? 'reject' : k === 'approveExecute' && p.asReject ? 'rejectExecute' : k] || COPY.approve;
     // #24, #25: a delegate call to an address that is not Safe's batching contract. The warning sits where the standard dialog puts its
     // alert cards, and its checkbox enables the sign button (the standard footer's primaryActionDisabled)
     const codeWarning = CODE.includes(p.alert) && !this.creates() && !s.done;
@@ -220,7 +222,7 @@ class Component extends DCLogic {
     else primary = { label: copy.submit, isLoading: true };
     const t = p.tx || {};
     const nonce = (s.base != null ? s.base : Number(t.nonceText || 0)) + s.shift;
-    const isRej = k === 'reject' || t.kind === 'rejection';
+    const isRej = k === 'reject' || k === 'rejectExecute' || t.kind === 'rejection';
     return {
       yes: true, no: false, mdSize: { md: 'md' },
       isOpen: p.open === undefined ? true : !!p.open,
@@ -234,7 +236,7 @@ class Component extends DCLogic {
       confirmWarning: onchain && s.confirm === 'warning',
       // the card is the Transactions row's header: icon, Safe name, number, the row's second line and its status tag (tx.row)
       card: Object.assign({ icon: isRej ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', iconVariant: isRej ? 'critical' : 'neutral', identifier: 'NCS-' + nonce },
-        ((r) => ({ ...(r.icon ? { icon: r.icon, iconVariant: r.iconVariant, iconTooltip: r.iconTooltip || '' } : {}), description: r.description || '', hasDescription: !!r.description, statusLabel: r.statusLabel || '', statusVariant: r.statusVariant || 'neutral', hasTag: !!r.statusLabel }))((s.done && this.creates() && t.row && t.row.created) || (s.done && k === 'createExecute' && t.row && t.row.executed) || t.row || { description: isRej ? 'Onchain rejection' : '' })),
+        ((r) => ({ ...(r.icon ? { icon: r.icon, iconVariant: r.iconVariant, iconTooltip: r.iconTooltip || '' } : {}), description: r.description || '', hasDescription: !!r.description, statusLabel: r.statusLabel || '', statusVariant: r.statusVariant || 'neutral', hasTag: !!r.statusLabel }))((s.done && this.creates() && t.row && t.row.created) || (s.done && (k === 'createExecute' || k === 'rejectExecute') && t.row && t.row.executed) || t.row || { description: isRej ? 'Onchain rejection' : '' })),
       explorerHref: 'https://etherscan.io/tx/0xa0c1147dd6933d0a6f52039c00d3e23f96110a8b39350d57821f6d76450dee0c',
       // as the standard dialog: resending after the confirmation timed out first asks, in the app's RetryTransactionAlertDialog
       retryOpen: !!s.retry, retryChange: (o) => { if (!o) this.setState({ retry: false }); },

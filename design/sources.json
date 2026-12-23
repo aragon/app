@@ -2666,6 +2666,58 @@
             "sources": [
                 "apps/app/src/modules/workspace/components/workspaceListItemSummary/**"
             ]
+        },
+        "SafeLcSlotRejectionLast": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcProposedSlotRejectionLast": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcRejectThreshold1": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
+        },
+        "SafeLcProposedRejectThreshold1": {
+            "route": "/workspace/[workspaceId]/all/transactions",
+            "sources": [
+                "apps/app/src/modules/safe/components/safeTransactionVoting/safeTransactionVoting.tsx",
+                "apps/app/src/modules/safe/utils/safeTransactionUtils/safeTransactionUtils.ts",
+                "apps/app/src/modules/workspace/components/workspaceTransactionList/workspaceTransactionListItem.tsx",
+                "apps/app/src/modules/workspace/utils/workspaceTransactionUtils/workspaceTransactionUtils.ts",
+                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/safeTransactionDialog.tsx",
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/safeCreateTransactionDialog.tsx",
+                "apps/app/src/modules/safe/components/safeExecutionDetails/safeExecutionDetails.tsx",
+                "apps/app/src/modules/finance/components/transactionExecutionActions/transactionExecutionActions.tsx"
+            ]
         }
     }
 }

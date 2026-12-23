@@ -218,5 +218,13 @@
  "waGasRefund": {
   "note": "WHAT CHANGES\nStarts from #9, with the \"Review Safe transaction\" dialog open. The transaction sets a gas price, so executing it pays a refund out of the Safe.\n\nNOW\nThe review shows, in orange above the Safe row: \"This transaction pays a gas refund out of the Safe when it is executed. …\"\nApprove stays enabled.\n\nRECOMMENDED\n• Remove the orange warning.\n• For now, the approval card's Settings tab lists what \"Verify transaction details\" held in the review dialog: Nonce, Safe tx gas, Base gas, Gas price, Gas token, Refund receiver, Domain hash, Message hash, Transaction hash.\n• If there is a refund, a \"Gas refund\" line comes first: \"Pays up to 0.002 ETH for gas to whoever executes.\"\n• Engineering: this is temporary. The Settings tab is not the right home; it keeps the information available until a proper place is designed.",
   "differs": "The transaction has a gas price above zero, so executing it pays a refund from the Safe."
+ },
+ "slotRejectionLast": {
+  "note": "WHAT CHANGES\ntomas-ruiz.eth has also approved lenaweber.eth's rejection (2 of 3).\nSo your approval of the rejection is the last one it needs.\n\nNOW\nThe transfer's row is the same as in #44, with \"It has 2 of 3 approvals.\" in the orange alert.\n• After Reject transaction, the app wrongly tries to create the same rejection again (as in #44).\n• Approving the rejection's own row adds your approval; you then open it again to Execute: two wallet steps.\n• Until the rejection is executed, the transfer can still collect its approvals and run.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #12.",
+  "differs": "tomas-ruiz.eth has also approved lenaweber.eth's rejection: 2 of 3, so your approval of it is the last one needed."
+ },
+ "rejectThreshold1": {
+  "note": "WHAT CHANGES\nThis Safe needs only 1 approval of its 5 owners, and kofi-mensah.eth's approval made the\ntransfer ready to execute (1 of 1). You want to reject it.\n\nNOW\nThe row is tagged Executable and offers Execute Safe transaction and Reject transaction.\n• After Reject transaction, the rejection is queued with your signature (1 of 1).\n• You then open the rejection's row to Execute it: two wallet steps.\n• Until then the transfer can still be executed.\n\nRECOMMENDED\n• \"Reject transaction\" opens a menu: \"Reject and execute\" (one wallet transaction) or \"Reject only\". Same as #2.",
+  "differs": "The Safe needs only 1 approval of its 5 owners instead of 3, and kofi-mensah.eth's approval (1 of 1) made the transfer ready to execute."
  }
 }
