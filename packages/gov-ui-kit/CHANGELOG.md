@@ -1,5 +1,34 @@
 # @aragon/gov-ui-kit
 
+## 5.0.0
+
+### Major Changes
+
+- [#1692](https://github.com/aragon/app/pull/1692) [`668293b`](https://github.com/aragon/app/commit/668293b90453f66207b69cf0d8aa4e9dbd4fa9fa) Thanks [@brickpop](https://github.com/brickpop)! - `ProposalActions.Item` titles a call from its calldata: a native send (no calldata) is "Native transfer", also when it sends zero (new copy `proposalActionsItem.nativeTransfer`), and a contract call's selector is the first 4 bytes of its calldata. `actionFunctionSelector` is removed. `AddressInput` calls its latest `onAccept`, `Card` takes a `ref`, and `AlertInline` and `AlertCard` mark their variant (`data-variant`).
+
+- [#1720](https://github.com/aragon/app/pull/1720) [`1cd5f67`](https://github.com/aragon/app/commit/1cd5f67ec03d2176dbe0de0b541852dd29519653) Thanks [@evanaronson](https://github.com/evanaronson)! - **Breaking:** the size-named shadow roles and their `--shadow-*` variables are removed. Use the elevation roles below, which have the same values; `shadow-surface-2xl` has no replacement, and `shadow-modal`, which `Dialog` and `DialogAlert` now use, has the overlay's value.
+
+    | Removed | Use instead |
+    | --- | --- |
+    | `shadow-surface-sm`, `-default`, `-md` | `shadow-raised`, `shadow-raised-strong`, `shadow-overlay` |
+    | `shadow-surface-2xl` | no direct replacement |
+    | `shadow-accent-sm`, `-default`, `-md`, `-2xl` | `shadow-raised-accent`, `shadow-raised-accent-strong`, `shadow-overlay-accent`, `shadow-modal-accent` |
+    | `shadow-<status>-sm`, `-default`, `-md` (success, warning, critical, info) | `shadow-raised-<status>`, `shadow-raised-<status>-strong`, `shadow-overlay-<status>` |
+
+    Also visible with today's tokens: `Link` no longer sets a type role and takes the size of the text around it; `Tag` labels and input help text take `type-caption`, a step smaller; the selected tab underline sits closer to its label; and controls and raised surfaces transition only their colors, borders and shadow, no longer `all`.
+
+    New: the radius roles (`rounded-surface`, `rounded-control`, `rounded-control-sm`, `rounded-control-avatar`, `rounded-tooltip`, `rounded-round`, `rounded-nested-xs`/`-sm`/`-md`), the `body-sm` and `body-lg` type roles, `border-surface-selected-tab`, `bg-critical-solid-tooltip`, `gradient-body-to-b`, the `inset-dialog` spacing role, `transition-state` and `transition-motion` with 120 ms `ease` as the default transition, `Tooltip.hasArrow`, `name` on `ProposalVoting.Container`, a node `description` on `DefinitionList.Item`, and the Sio token modes.
+
+### Minor Changes
+
+- [#1704](https://github.com/aragon/app/pull/1704) [`1c73ad6`](https://github.com/aragon/app/commit/1c73ad6c41538090653f3d309e7a4ce9ae6ee2c2) Thanks [@brickpop](https://github.com/brickpop)! - `AddressInput` opens a list to pick an address from when an `AddressPickerProvider` gives one (recent addresses, saved names filtered as you type, the typed address or ENS name, "Add address"), and shows a picked address as its name and full address with a × to clear it; `hidePicker` keeps a field plain. Every `AddressInput` turns off spell check, autocorrect and capitals and shows its copy button before its explorer link, and `Accordion.Item` shows its focus ring only for a keyboard focus on its header. New `useListbox`, `ListboxMenu`, `ListboxFooter` and `KeyHint` give a search field its list of options: keys, ARIA, positioning and key hints. `ListboxMenu` reports its placement each time it opens. With the list, the text being edited clears with the same × as a picked address, and a typed ENS name the field is left with (Enter or Tab) becomes its address, shown as picked. Every `AddressInput` left with a valid address now shows it as picked (name, full address, × unless disabled), with or without the list: the ENS/"0x…" toggle and the copy and explorer buttons are gone (the address popover holds copy and the explorer link), and `showCompleteAddress` is deprecated, with no effect.
+
+- [#1703](https://github.com/aragon/app/pull/1703) [`8458235`](https://github.com/aragon/app/commit/8458235533742f62924a2dc2f37c4417dfd76ac7) Thanks [@brickpop](https://github.com/brickpop)! - `ProposalActions.Item` in watch mode shows the `value` and `data` of the action it is given, not the form's values for them, so an app can show an action derived for display. A send with no calldata and no value set yet is titled "Transfer" (new `proposalActionsItem.transfer` copy), not "Native transfer".
+
+### Patch Changes
+
+- [#1709](https://github.com/aragon/app/pull/1709) [`0b29811`](https://github.com/aragon/app/commit/0b298110fa22e2d057022e31571170372940ea34) Thanks [@brickpop](https://github.com/brickpop)! - A long `DefinitionList.Item` link, such as an ENS name, wraps inside its cell instead of running out of it.
+
 ## 4.1.0
 
 ### Minor Changes

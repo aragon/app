@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete workspace dialogs</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isExport}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Export before deleting?" description="This workspace exists only in this browser. Exporting it gives you a copy you can import later or send to another device." on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{exportAction}}" secondary-action="{{skipAction}}"></x-import>
+</x-import>
+<x-import component-from-global-scope="GovUiKit.DialogAlert.Root" open="{{isConfirm}}" variant="critical" on-open-auto-focus="{{noFocus}}" on-escape-key-down="{{close}}" container-class-name="dlg-container--static">
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Header" title="{{confirmTitle}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Content">
+    <div class="flex flex-col gap-group pb-group">
+      <p class="ws-delete__text type-supporting--body-size">This workspace will be deleted from this browser. This action cannot be undone.</p>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.DialogAlert.Footer" action-button="{{deleteAction}}" cancel-button="{{cancelAction}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"step":{"editor":"enum","options":["","export","confirm"],"default":"export"},"wsName":{"editor":"text","default":"Meridian Ecosystem"},"onExport":{"editor":null},"onContinue":{"editor":null},"onClose":{"editor":null},"onDelete":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// The two dialogs of deleting a workspace (apps/app: modules/workspace/dialogs/workspaceDeleteExportDialog, workspaceDeleteConfirmDialog).
+// PART of WsWorkspaceAdmin. Props: step ('' | 'export' | 'confirm'), wsName, onExport() (downloads the file), onContinue() (on to the
+// confirmation: after exporting, or on "Skip"), onClose(), onDelete().
+// Not drawn: the "Could not export." and "Could not delete." errors.
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const call = (fn) => { if (typeof fn === 'function') fn(); };
+    const close = () => call(p.onClose);
+    return {
+      isExport: p.step === 'export', isConfirm: p.step === 'confirm',
+      noFocus: (e) => e.preventDefault(), close, openChange: (o) => { if (!o) close(); },
+      confirmTitle: 'Delete ' + (p.wsName || 'workspace') + '?',
+      exportAction: { label: 'Export and continue', iconLeft: 'WITHDRAW', onClick: () => { call(p.onExport); call(p.onContinue); } },
+      skipAction: { label: 'Skip', onClick: () => call(p.onContinue) },
+      deleteAction: { label: 'Delete workspace', onClick: () => call(p.onDelete) },
+      cancelAction: { label: 'Cancel', onClick: close }
+    };
+  }
+}
+</script>
+</body>
+</html>

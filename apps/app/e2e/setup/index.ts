@@ -1,11 +1,16 @@
 import type { Page } from '@playwright/test';
 import { testWithSynpress } from '@synthetixio/synpress';
 import { MetaMask, metaMaskFixtures } from '@synthetixio/synpress/playwright';
+import { addFeeHeadroom } from '../helpers/utils/feeHeadroom';
 import walletSetup from './wallet.setup';
 
 const base = testWithSynpress(metaMaskFixtures(walletSetup));
 
 export const test = base.extend<{ metamask: MetaMask }>({
+    context: async ({ context }, use) => {
+        await context.addInitScript(addFeeHeadroom);
+        await use(context);
+    },
     metamask: async ({ context, metamaskPage, extensionId }, use) => {
         const homeUrl = `chrome-extension://${extensionId}/home.html`;
 

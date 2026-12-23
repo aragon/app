@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Members with wrap panel</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -44,18 +45,18 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Harbor Token Voting</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <p class="page-aside__text">Token-weighted governance for all wHBR holders and their delegates. HBR holders wrap their tokens to vote. Proposals pass with a simple majority and 10% quorum.</p>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" copy-value="0x7a3c9e5d1b2f4a6c8e0d1f3b5a7c9e2d4f6a8b0c" description="Token Voting v1.3" link="{{pluginLink}}" children="0x7a3c9e5d1b2f4a6c8e0d1f3b5a7c9e2d4f6a8b0c"></x-import></div>
+                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="Token Voting v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x7a3c9e5d1b2f4a6c8e0d1f3b5a7c9e2d4f6a8b0c" href="{{pluginLink.href}}" mode="address"></x-import></x-import></div>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" children="March 2026"></x-import>
                 </x-import>
               </div>
             </x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Harbor (HBR)</x-import>
               <x-import component-from-global-scope="GovUiKit.Tabs.Root" value="{{tab}}" on-value-change="{{setTab}}">
                 <x-import component-from-global-scope="GovUiKit.Tabs.List" class-name="pb-group">

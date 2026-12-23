@@ -4,12 +4,17 @@
 <meta charset="utf-8">
 <title>Create process flow</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="proto.css">
 <script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
 <script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+<script src="form-errors.js"></script>
 </head>
 <body>
 <x-dc>
@@ -18,7 +23,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider" chain-id="1">
 <div class="app-page">
   <dc-import name="WizardNav" wizard-name="Create process" exit-href="Dao.dc.html" dao-name="Meridian DAO" dao-address="0xc8c322384903ee8f11f511b71d0504237886bcde" dao-avatar="assets/mock/avatar/meridian.svg" hint-size="100%,91px"></dc-import>
   <main class="wizard-main">
@@ -35,20 +40,7 @@ body{margin:0}
           <sc-if value="{{isStep3}}" hint-placeholder-val="{{no}}"><dc-import name="CreateProcessFlowProposalCreation" vm="{{creationVm}}" hint-size="100%,400px"></dc-import></sc-if>
           <sc-if value="{{isStep4}}" hint-placeholder-val="{{no}}"><dc-import name="CreateProcessFlowPermissions" vm="{{permissionsVm}}" hint-size="100%,400px"></dc-import></sc-if>
         </div>
-        <sc-if value="{{showErrorFooter}}" hint-placeholder-val="{{no}}">
-          <div class="wizard-step__errors">
-            <x-import component-from-global-scope="GovUiKit.AlertCard" message="{{errorTitle}}" variant="critical">{{errorDescription}}</x-import>
-            <div class="wizard-actions">
-              <div class="wizard-actions__buttons">
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" size="lg" icon-left="CHEVRON_LEFT" on-click="{{back}}" class-name="{{backClass}}">Back</x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="lg" icon-right="CHEVRON_RIGHT" type="submit" on-click="{{next}}">{{nextLabel}}</x-import>
-              </div>
-            </div>
-          </div>
-        </sc-if>
-        <sc-if value="{{showFooter}}" hint-placeholder-val="{{yes}}">
-          <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isLast}}" submit-label="Publish process" help-text="You will have to sign two transactions." on-next="{{next}}" on-back="{{back}}" hint-size="100%,48px"></dc-import>
-        </sc-if>
+        <dc-import name="WizardActions" has-back="{{hasBack}}" is-last="{{isLast}}" is-invalid="{{isInvalid}}" submit-label="Publish process" help-text="You will have to sign two transactions." on-next="{{next}}" on-back="{{back}}" hint-size="100%,48px"></dc-import>
       </div>
     </form>
   </main>
@@ -56,13 +48,17 @@ body{margin:0}
 </div>
 <dc-import name="CreateProcessFlowBodyDialog" vm="{{bodyDialogVm}}" hint-size="0px,0px"></dc-import>
 <dc-import name="CreateProcessFlowStageDialog" vm="{{stageDialogVm}}" hint-size="0px,0px"></dc-import>
-<a id="cpr-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View settings</a>
+<sc-if value="{{contractDialog}}" hint-placeholder-val="{{no}}">
+  <dc-import name="SafeTransactionFlowContractDialog" initial-value="{{contractQuery}}" on-close="{{closeContract}}" on-add="{{addContract}}" hint-size="1440px,900px"></dc-import>
+</sc-if>
+<a id="cpr-dao-link" class="cdf-hidden-link" href="Dao.dc.html" tabindex="-1" aria-hidden="true">View proposal</a>
 <sc-if value="{{tx1Open}}" hint-placeholder-val="{{no}}">
-<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="Step 1 of 2: prepare the installation of your governance process. Confirm the onchain transaction in your wallet." steps="{{txSteps}}" submit-label="Prepare installation" success-label="Continue" on-close="{{closeTx}}" on-success="{{tx1Done}}" hint-size="0px,0px"></dc-import>
+<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="To publish your governance process, confirm the two onchain transactions in your wallet." info="{{txInfo1}}" auto-continue="{{yes}}" steps="{{txSteps}}" submit-label="Prepare installation" on-close="{{closeTx}}" on-success="{{tx1Done}}" hint-size="0px,0px"></dc-import>
 </sc-if>
 <sc-if value="{{tx2Open}}" hint-placeholder-val="{{no}}">
-<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="Step 2 of 2: create the proposal that installs your governance process. Confirm the onchain transaction in your wallet." steps="{{txSteps2}}" summary="{{txSummary}}" submit-label="Propose process" success-label="View settings" on-close="{{closeTx}}" on-success="{{tx2Done}}" hint-size="0px,0px"></dc-import>
+<dc-import name="TxFlowDialog" open="{{yes}}" title="Publish governance process" description="To publish your governance process, confirm the two onchain transactions in your wallet." info="{{txInfo2}}" steps="{{txSteps2}}" summary="{{txSummary}}" submit-label="Propose process" success-label="View proposal" on-close="{{closeTx}}" on-success="{{tx2Done}}" hint-size="0px,0px"></dc-import>
 </sc-if>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"advancedGated":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":1351}}'>
@@ -73,7 +69,7 @@ body{margin:0}
 // Initial render = static CreateProcessStep1 (same parts). Apps/app: modules/createDao/pages/createProcessPage/*, components/createProcessForm/*,
 // dialogs/setupBodyDialog, dialogs/setupStageSettingsDialog, dialogs/prepareProcessDialog.
 // Validation as the app (react-hook-form mode onTouched): errors under a field after its blur, all of the step's errors after "Next"; the
-// footer then shows "Missing data" / "Invalid data" and a critical Next button. Back drops the errors.
+// Next button is critical until they are fixed. Back drops the errors.
 // Simulations (no chain): address checks resolve after 1 s. Token import: an address ending 0000 is "Not compatible" (not ERC-20), one ending
 // 1111 "Requires wrapping", any other is fully compatible. Any address: 0x515f…02e2 is detected as a Safe, others as a plain address.
 // Tweak `advancedGated` draws the gated "On request" Advanced option (feature flag gateAdvancedGovernance).
@@ -83,11 +79,6 @@ const ADDR = /^0x[0-9a-fA-F]{40}$/;
 const trunc = (a) => (a && a.length > 12 ? a.slice(0, 6) + '…' + a.slice(-4) : a || '');
 const PLUGIN = { multisig: { id: 'multisig', v: '1.3', label: 'Multisig' }, tokenVoting: { id: 'tokenVoting', v: '1.5', label: 'TokenVoting' }, lockToVote: { id: 'lockToVote', v: '1.1', label: 'LockToVote' } };
 const ZERO = '0x0000000000000000000000000000000000000000';
-const MENU = [
-  { name: 'DAO', info: '0xc8c3…bcde', address: '0xc8c322384903ee8f11f511b71d0504237886bcde', contract: 'DAO', items: [{ name: 'Set metadata', selector: '0xee57e36f' }] },
-  { name: 'Meridian', info: '0xc6cf…9dae', address: '0xc6cf4d8a0d5f1f1c8e6c3d9e3a8e0f6bd5139dae', contract: 'Meridian', items: [{ name: 'Mint', selector: '0x40c10f19' }] },
-  { name: 'Meridian Token Voting', info: '0xa147…8fda', address: '0xa1479b0d2d7a8d2e0b64a2d5a1f6c8f3c9b78fda', contract: 'Meridian Token Voting', items: [{ name: 'Update settings', selector: '0x4a2b1c3d' }, { name: 'Set metadata', selector: '0x13e1d06a' }] }
-];
 const fmtDur = (d) => {
   const p = [['days', 'day'], ['hours', 'hour'], ['minutes', 'minute']].filter(([k]) => d && d[k]).map(([k, s]) => d[k] + ' ' + (d[k] === 1 ? s : k));
   return p.length ? p.join(', ') : '0 minutes';
@@ -108,10 +99,10 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { step: 1, sub: {}, touched: {}, name: '', key: '', desc: '', descFocus: false, resources: [],
-      gov: 'BASIC', body: null, stages: [], mode: 'LISTED_BODIES', perm: 'ANY', selectors: [], menuOpen: false, search: '',
+      gov: 'BASIC', body: null, stages: [], mode: 'LISTED_BODIES', perm: 'ANY', selectors: [], contract: false, contractQuery: '', contractDialog: false, openComposer: 0,
       dlg: null, sdlg: null, chk: {}, tx1: false, tx2: false };
   }
-  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); clearTimeout(this.t3); }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
 
   // ---------- generic state helpers
   mut(fn) { const s = JSON.parse(JSON.stringify(this.state)); fn(s); this.setState(s); }
@@ -147,7 +138,7 @@ class Component extends DCLogic {
     const bodies = this.processBodies();
     const hasSources = bodies.some((x) => x.b.canCreate);
     if (s.mode !== 'ANY_WALLET' && !hasSources) e.bodies = 'You must select at least one body or existing condition.';
-    if (s.mode !== 'ANY_WALLET') bodies.forEach((x, i) => { if (x.b.canCreate && x.b.plugin === 'tokenVoting' && !(Number(x.b.minReq) > 0)) e['min' + i] = 'Minimum requirement is invalid.'; });
+    if (s.mode !== 'ANY_WALLET') bodies.forEach((x, i) => { if (x.b.canCreate && x.b.plugin === 'tokenVoting' && !(Number(x.b.minReq) > 0)) e['min' + i] = Number(x.b.minReq) < 0 ? 'Minimum requirement must be 0 or more.' : 'Minimum requirement is invalid.'; });
     return e;
   }
   // ---------- step 4
@@ -162,13 +153,13 @@ class Component extends DCLogic {
   next = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
     const s = this.state; const errs = this.errorsFor(s.step);
-    if (Object.keys(errs).length) { this.mut((x) => { x.sub[x.step] = true; }); return; }
-    if (s.step < 4) this.mut((x) => { x.step += 1; x.menuOpen = false; });
+    if (Object.keys(errs).length) { this.mut((x) => { x.sub[x.step] = true; }); window.focusFirstError(); return; }
+    if (s.step < 4) this.mut((x) => { x.step += 1; });
     else this.setState({ tx1: true });
   };
   back = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
-    this.mut((x) => { x.sub = {}; x.touched = {}; x.step = Math.max(1, x.step - 1); x.menuOpen = false; });
+    this.mut((x) => { x.sub = {}; x.touched = {}; x.step = Math.max(1, x.step - 1); });
   };
 
   // ---------- body dialog
@@ -187,7 +178,7 @@ class Component extends DCLogic {
   dlgSeq() { const d = this.state.dlg; const full = this.seq(d.form, d.stageIdx != null); return d.edit ? full.slice(1) : full; }
   bodyDlgErrors(d = this.state.dlg) {
     const f = d.form; const e = {}; const sc = d.screen;
-    const addrErr = (a, list, i) => (!a ? 'Address is required' : !ADDR.test(a) ? 'Address is not valid.' : list.findIndex((x, j) => j !== i && x.toLowerCase() === a.toLowerCase()) >= 0 ? 'Address has already been added.' : null);
+    const addrErr = (a, list, i) => (!a ? 'Address is required' : !ADDR.test(a) ? 'Address is not valid.' : list.findIndex((x, j) => j !== i && (x || '').toLowerCase() === a.toLowerCase()) >= 0 ? 'Address has already been added.' : null);
     if (sc === 'metadata') {
       if (!f.name.trim()) e.name = 'Body name is mandatory.';
       f.resources.forEach((r, i) => { if (!r.url.trim()) e['res' + i] = 'URL is mandatory.'; else if (!/^(https?:\/\/)?(([\da-zA-Z-]+\.)+[a-zA-Z]{2,})(\/[^\s?#]*)?(\?[^\s#]*)?(#[^\s]*)?$/.test(r.url.trim())) e['res' + i] = 'Invalid URL format.'; });
@@ -197,13 +188,13 @@ class Component extends DCLogic {
       else if (!this.chkDone('ext', f.address)) e.address = 'Please wait for the address type checks to complete';
     }
     if (sc === 'membership') {
-      if (f.plugin === 'multisig') f.members.forEach((m, i) => { const x = m ? (!m ? 'Address is required' : !ADDR.test(m) ? 'Address is not valid.' : f.members.findIndex((y, j) => j !== i && y.toLowerCase() === m.toLowerCase()) >= 0 ? 'Address has already been added.' : null) : 'Address is required'; if (x) e['m' + i] = x; });
+      if (f.plugin === 'multisig') f.members.forEach((m, i) => { const x = m ? (!ADDR.test(m) ? 'Address is not valid.' : f.members.findIndex((y, j) => j !== i && (y || '').toLowerCase() === m.toLowerCase()) >= 0 ? 'Address has already been added.' : null) : 'Address is not valid.'; if (x) e['m' + i] = x; });
       if (f.plugin === 'tokenVoting') {
         const t = f.token;
         if (t.type === 'new') {
           if (!t.name.trim()) e.tname = 'Token name is mandatory.';
           if (!t.symbol.trim()) e.tsymbol = 'Token symbol is mandatory.'; else if (!/^[A-Z][A-Z0-9]*$/.test(t.symbol)) e.tsymbol = 'Invalid Token symbol format.';
-          t.recipients.forEach((r, i) => { const x = addrErr(r.address, t.recipients.map((q) => q.address), i); if (x) e['ra' + i] = x === 'Address is required' ? 'Address is mandatory.' : x; if (r.amount === '' || r.amount == null) e['rt' + i] = 'Tokens is mandatory.'; else if (!(Number(r.amount) > 0)) e['rt' + i] = 'Tokens must be greater than 0.'; });
+          t.recipients.forEach((r, i) => { const x = addrErr(r.address, t.recipients.map((q) => q.address), i); if (x) e['ra' + i] = x === 'Address is required' ? 'Address is mandatory.' : x; if (r.amount === '' || r.amount == null) e['rt' + i] = 'Tokens is mandatory.'; else if (!(Number(r.amount) > 0)) e['rt' + i] = 'Tokens is invalid.'; });
         } else {
           if (!t.address) e.taddr = 'Token address is mandatory.'; else if (!ADDR.test(t.address)) e.taddr = 'Token address is invalid.';
           else if (!this.chkDone('tok', t.address) || checkOf(t.address) === 'notErc20') e.tblock = 'blocked';
@@ -229,7 +220,7 @@ class Component extends DCLogic {
   dlgNext = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
     const d = this.state.dlg; const errs = this.bodyDlgErrors();
-    if (Object.keys(errs).length) { this.mut((s) => { s.dlg.tried[s.dlg.screen] = true; }); return; }
+    if (Object.keys(errs).length) { this.mut((s) => { s.dlg.tried[s.dlg.screen] = true; }); window.focusFirstError(); return; }
     const seq = this.dlgSeq(); const i = seq.indexOf(d.screen);
     if (i < seq.length - 1) { this.mut((s) => { s.dlg.screen = seq[i + 1]; }); return; }
     this.saveBody();
@@ -267,7 +258,7 @@ class Component extends DCLogic {
   stageDlgError() { const f = this.state.sdlg.f; return durSecs({ days: f.days, hours: f.hours, minutes: f.minutes }) < 3600 ? 'Duration must be at least 1 hour.' : null; }
   saveStage = (ev) => {
     if (ev && ev.preventDefault) ev.preventDefault();
-    if (this.stageDlgError()) { this.mut((s) => { s.sdlg.tried = true; }); return; }
+    if (this.stageDlgError()) { this.mut((s) => { s.sdlg.tried = true; }); window.focusFirstError(); return; }
     this.mut((s) => {
       const f = s.sdlg.f; const se = s.stages[s.sdlg.i].settings;
       Object.assign(se, { days: f.days, hours: f.hours, minutes: f.minutes, early: f.early, approval: f.approval, veto: f.veto, expiration: f.expiration, expDays: f.expDays, expHours: f.expHours, expMinutes: f.expMinutes });
@@ -285,7 +276,7 @@ class Component extends DCLogic {
     return {
       name: s.name, processKey: s.key, description: s.desc,
       nameAlert: R('name') ? this.alertOf(e.name) : undefined, keyAlert: R('key') ? this.alertOf(e.key) : undefined, descriptionAlert: R('desc') ? this.alertOf(e.desc) : undefined,
-      descriptionWrap: s.descFocus ? 'border-surface-selected shadow-accent-default' : '',
+      descriptionWrap: s.descFocus ? 'border-surface-selected shadow-raised-accent-strong' : '',
       onName: (ev) => this.setState({ name: ev.target.value }), onNameBlur: () => this.mut((x) => { x.name = x.name.trim(); x.touched.name = true; }),
       onKey: (ev) => this.setState({ key: ev.target.value.replace(/[<>]/g, '').toUpperCase() }), onKeyBlur: () => this.mut((x) => { x.key = x.key.trim(); x.touched.key = true; }),
       onDescription: (ev) => this.setState({ desc: ev.target.value, descFocus: true }), onDescriptionBlur: () => this.mut((x) => { x.touched.desc = true; x.descFocus = false; }),
@@ -378,14 +369,19 @@ class Component extends DCLogic {
 
   permissionsVm() {
     const s = this.state; const e = this.step4Errors();
-    const groups = MENU.map((g) => ({ name: g.name, info: g.info, items: g.items.map((it) => ({ name: it.name, selector: it.selector,
-      onSelect: () => this.mut((x) => { x.selectors.push({ address: g.address, contract: g.contract, name: it.name, selector: it.selector }); x.menuOpen = false; x.search = ''; }) })) }));
-    const q = s.search.trim().toLowerCase();
-    const filtered = q ? groups.map((g) => ({ ...g, items: g.items.filter((i) => i.name.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)) })).filter((g) => g.items.length) : groups;
-    return { mode: s.perm, onMode: (v) => this.setState({ perm: v, menuOpen: false }), alert: this.alertOf(e.dup),
+    return { mode: s.perm, onMode: (v) => this.setState({ perm: v }), alert: this.alertOf(e.dup),
       selectors: s.selectors.map((a, i) => ({ ...a, onRemove: () => this.mut((x) => { x.selectors.splice(i, 1); }) })),
-      search: s.search, onSearch: (ev) => this.setState({ search: ev.target.value, menuOpen: true }), onSearchFocus: () => this.setState({ menuOpen: true }), onSearchKey: (ev) => { if (ev.key === 'Enter') { if (ev.preventDefault) ev.preventDefault(); const f = filtered.flatMap((g) => g.items)[0]; if (f) f.onSelect(); } else if (ev.key === 'Escape') this.setState({ menuOpen: false }); }, onSearchBlur: () => { clearTimeout(this.t3); this.t3 = setTimeout(() => this.setState({ menuOpen: false }), 250); }, menuOpen: s.menuOpen, groups: filtered };
+      contract: s.contract, openRequest: s.openComposer, onPick: this.pickAction };
   }
+  // The composer picks a function of a contract here, never a filled-in action.
+  pickAction = (kind, query) => {
+    if (kind === 'contract') { this.setState({ contractDialog: true, contractQuery: query }); return; }
+    const group = AppActions.menuGroups({ contract: this.state.contract, picksOnly: true }).find((g) => g.address && g.items.some((it) => it.kind === kind));
+    const item = group && group.items.find((it) => it.kind === kind);
+    if (item) this.mut((x) => { x.selectors.push({ address: group.address, contract: group.name, name: item.name, selector: item.info }); });
+  };
+  closeContract = () => this.setState({ contractDialog: false });
+  addContract = () => this.setState((s) => ({ contractDialog: false, contract: true, openComposer: s.openComposer + 1 }));
 
   bodyDialogVm() {
     const d = this.state.dlg;
@@ -396,7 +392,9 @@ class Component extends DCLogic {
     const seq = this.dlgSeq(); const idx = seq.indexOf(sc); const isSub = d.stageIdx != null;
     const set = (fn) => this.setForm(fn);
     const blur = (k) => () => this.mut((s) => { s.dlg.touched[k] = true; });
-    const accept = () => undefined;
+    // The clear button gives no text. A name still being looked up when its field was left: its address replaces it once known.
+    const accept = (text, put) => (v) => { if (v && v.address && !ADDR.test(text) && (document.activeElement || {}).tagName !== 'TEXTAREA') put(v.address); };
+    const field = (text, put) => ({ onAddress: (v) => put(v || ''), onAccept: accept(text, put) });
     const ck = (kind, addr) => {
       const done = this.chkDone(kind, addr);
       return done;
@@ -411,9 +409,9 @@ class Component extends DCLogic {
         onAdd: () => set((x) => { x.resources.push({ url: '', name: '' }); }) } };
     const chk = this.state.chk.ext;
     const extPending = ADDR.test(f.address) && !ck('ext', f.address);
-    vm.external = { address: f.address, alert: A('address'), onAddress: (v) => { set((x) => { x.address = v; x.isSafe = v.toLowerCase() === COUNCIL_SAFE; }); this.startCheck('ext', v); }, onAccept: accept, onBlur: blur('address'),
+    vm.external = { address: f.address, alert: A('address'), ...field(f.address, (v) => { set((x) => { x.address = v; x.isSafe = v.toLowerCase() === COUNCIL_SAFE; }); this.startCheck('ext', v); }), onBlur: blur('address'),
       check: f.address ? { steps: [{ label: extPending ? 'Analyzing address type' : (f.isSafe ? 'Safe contract detected' : 'Address type detected'), state: extPending ? 'pending' : 'success' }] } : null };
-    vm.multisig = { members: f.members.map((m, i) => ({ value: m, alert: A('m' + i), ariaLabel: 'Member ' + (i + 1), onChange: (v) => set((x) => { x.members[i] = v; }), onAccept: accept, onBlur: blur('m' + i),
+    vm.multisig = { members: f.members.map((m, i) => ({ value: m, alert: A('m' + i), ariaLabel: 'Member ' + (i + 1), onChange: (v) => set((x) => { x.members[i] = v || ''; }), onAccept: accept(m, (v) => set((x) => { x.members[i] = v; })), onBlur: blur('m' + i),
       cannotRemove: f.members.length <= 1, onRemove: () => set((x) => { x.members.splice(i, 1); }) })),
       onAdd: () => set((x) => { x.members.push(''); }), canClear: f.members.length > 1, onClear: () => set((x) => { x.members = ['']; }) };
     const t = f.token;
@@ -433,12 +431,12 @@ class Component extends DCLogic {
     vm.token = { type: t.type, onType: (v) => set((x) => { x.token.type = v; x.token.name = ''; x.token.symbol = ''; x.token.address = ''; x.token.recipients = v === 'new' ? [{ address: WALLET, amount: '1' }] : []; }),
       name: t.name, nameAlert: A('tname'), onName: (ev) => set((x) => { x.token.name = ev.target.value; }), onNameBlur: blur('tname'),
       symbol: t.symbol, symbolAlert: A('tsymbol'), onSymbol: (ev) => set((x) => { x.token.symbol = ev.target.value.toUpperCase(); }), onSymbolBlur: blur('tsymbol'),
-      recipients: t.recipients.map((r, i) => ({ address: r.address, addressAlert: A('ra' + i), onAddress: (v) => set((x) => { x.token.recipients[i].address = v; }), onAccept: accept, onAddressBlur: blur('ra' + i),
+      recipients: t.recipients.map((r, i) => ({ address: r.address, addressAlert: A('ra' + i), ...field(r.address, (v) => set((x) => { x.token.recipients[i].address = v; })), onAddressBlur: blur('ra' + i),
         amount: r.amount, amountAlert: A('rt' + i), onAmount: (v) => set((x) => { x.token.recipients[i].amount = v; }), onAmountBlur: blur('rt' + i), canRemove: t.recipients.length > 1, onRemove: () => set((x) => { x.token.recipients.splice(i, 1); }) })),
       onAddRecipient: () => set((x) => { x.token.recipients.push({ address: '', amount: '1' }); }),
-      address: t.address, addressAlert: A('taddr'), onAddress: (v) => { set((x) => { x.token.address = v; }); this.startCheck('tok', v); }, onAccept: accept, onAddressBlur: blur('taddr'),
+      address: t.address, addressAlert: A('taddr'), ...field(t.address, (v) => { set((x) => { x.token.address = v; }); this.startCheck('tok', v); }), onAddressBlur: blur('taddr'),
       checks: tokChecks(t.address, 'tok', false), importAlert };
-    vm.lock = { address: f.lock.address, addressAlert: A('laddr'), onAddress: (v) => { set((x) => { x.lock.address = v; }); this.startCheck('lock', v); }, onAccept: accept, onAddressBlur: blur('laddr'), checks: tokChecks(f.lock.address, 'lock', true) };
+    vm.lock = { address: f.lock.address, addressAlert: A('laddr'), ...field(f.lock.address, (v) => { set((x) => { x.lock.address = v; }); this.startCheck('lock', v); }), onAddressBlur: blur('laddr'), checks: tokChecks(f.lock.address, 'lock', true) };
     // governance
     const g = f.gov; const n = Math.max(f.members.length, 1);
     const thr = Math.min(f.threshold, n);
@@ -498,22 +496,20 @@ class Component extends DCLogic {
     const errs = this.errorsFor(step);
     const keys = Object.keys(errs);
     const showErr = !!s.sub[step] && keys.length > 0;
-    const required = keys.filter((k) => /mandatory|required|must be added|at least one|Address is required/i.test(String(errs[k])));
-    const status = required.length === keys.length ? 'required' : required.length === 0 ? 'invalid' : 'invalid-required';
-    const E = { required: ['Missing data', 'Some inputs are missing. Fill out all mandatory fields to proceed.'], invalid: ['Invalid data', 'Some values are invalid. Review and fix them to proceed.'], 'invalid-required': ['Missing and invalid data', 'Some inputs are missing or invalid. Fix them to proceed.'] }[status];
     const gatedBlock = step === 2 && s.gov === 'ADVANCED' && !!this.props.advancedGated;
     const txSteps = ['Pin data on IPFS'];
     const processName = s.name || 'Treasury Council';
     return { yes: true, no: false, step, total: 4, nextStepName: titles[2], title: titles[0], description: titles[1],
       isStep1: step === 1, isStep2: step === 2, isStep3: step === 3, isStep4: step === 4,
+      contractDialog: this.state.contractDialog, contractQuery: this.state.contractQuery, closeContract: this.closeContract, addContract: this.addContract,
       metadataVm: step === 1 ? this.metadataVm() : {}, designerVm: step === 2 ? this.designerVm() : {}, creationVm: step === 3 ? this.creationVm() : {}, permissionsVm: step === 4 ? this.permissionsVm() : {},
       onFormSubmit: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); },
-      showErrorFooter: showErr || false, showFooter: !showErr, errorTitle: E[0], errorDescription: E[1], backClass: step > 1 ? '' : 'invisible', nextLabel: step === 4 ? 'Publish process' : 'Next',
+      isInvalid: !!showErr,
       hasBack: step > 1, isLast: step === 4, next: gatedBlock ? noop : this.next, back: this.back,
       bodyDialogVm: this.bodyDialogVm(), stageDialogVm: this.stageDialogVm(),
       tx1Open: !!s.tx1, tx2Open: !!s.tx2, txSteps,
       txSummary: { type: 'proposal', title: 'Create ' + processName + ' process', summary: 'Install the ' + processName + ' governance process and grant it permission to execute on behalf of the DAO.' },
-      closeTx: () => this.setState({ tx1: false, tx2: false }), tx1Done: () => this.setState({ tx1: false, tx2: true }), tx2Done: () => { this.setState({ tx2: false }); const a = document.getElementById('cpr-dao-link'); if (a) a.click(); }, txSteps2: [] };
+      closeTx: () => this.setState({ tx1: false, tx2: false }), tx1Done: () => this.setState({ tx1: false, tx2: true }), tx2Done: () => { this.setState({ tx2: false }); const a = document.getElementById('cpr-dao-link'); if (a) a.click(); }, txSteps2: ['Pin data on IPFS'], txInfo1: { title: 'Prepare installation', current: 1, total: 2 }, txInfo2: { title: 'Propose process', current: 2, total: 2 } };
   }
 }
 </script>
