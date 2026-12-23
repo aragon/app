@@ -22,10 +22,15 @@ describe('<WizardDialogStep /> component', () => {
 
         return (
             <WizardProvider value={completeContext}>
-                <section aria-label="dialog-content">
-                    <form>
-                        <WizardDialogStep {...completeProps} />
-                    </form>
+                <section
+                    aria-label="dialog-content"
+                    style={{ overflowY: 'auto' }}
+                >
+                    <div>
+                        <form>
+                            <WizardDialogStep {...completeProps} />
+                        </form>
+                    </div>
                 </section>
             </WizardProvider>
         );
@@ -45,6 +50,7 @@ describe('<WizardDialogStep /> component', () => {
             createTestComponent({ props, context: { activeStep: 'first' } }),
         );
         const content = screen.getByRole('region', { name: 'dialog-content' });
+        Object.defineProperty(content, 'scrollHeight', { value: 500 });
         content.scrollTop = 120;
         rerender(
             createTestComponent({ props, context: { activeStep: 'second' } }),
@@ -57,6 +63,7 @@ describe('<WizardDialogStep /> component', () => {
         const context = { activeStep: 'step' };
         const { rerender } = render(createTestComponent({ props, context }));
         const content = screen.getByRole('region', { name: 'dialog-content' });
+        Object.defineProperty(content, 'scrollHeight', { value: 500 });
         content.scrollTop = 120;
         rerender(createTestComponent({ props, context }));
         expect(content.scrollTop).toEqual(120);

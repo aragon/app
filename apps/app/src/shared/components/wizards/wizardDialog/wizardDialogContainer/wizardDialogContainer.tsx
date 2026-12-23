@@ -68,7 +68,6 @@ export const WizardDialogContainer = <
                 onClose={close}
                 title={title}
             />
-            {/* The wizard form must stay the direct child of Dialog.Content: WizardDialogStep resets the scroll of the form's parent. */}
             <Dialog.Content className="pb-inset-tight--fixed-6">
                 <Wizard.Form
                     className="pt-section"

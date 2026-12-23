@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { scrollUtils } from '@/shared/utils/scrollUtils';
 import { type IWizardStepProps, useWizardContext, Wizard } from '../../wizard';
 
 export interface IWizardDialogStepProps extends IWizardStepProps {}
@@ -9,17 +10,17 @@ export const WizardDialogStep: React.FC<IWizardDialogStepProps> = (props) => {
     const { activeStep } = useWizardContext();
     const stepRef = useRef<HTMLDivElement>(null);
 
-    // The dialog scrolls its content, not the window: the wizard form sits directly in the scrolling content, which
-    // goes back to its top when this step becomes active.
-    useEffect(() => {
-        if (activeStep !== id) {
+    // The dialog scrolls its content, not the window: the nearest scrolling ancestor of the step goes back to its top
+    // when this step becomes active. A layout effect, so the new step is not painted at the old offset.
+    useLayoutEffect(() => {
+        if (activeStep !== id || stepRef.current == null) {
             return;
         }
 
-        const content = stepRef.current?.closest('form')?.parentElement;
+        const container = scrollUtils.getScrollContainer(stepRef.current);
 
-        if (content != null) {
-            content.scrollTop = 0;
+        if (container !== window) {
+            (container as HTMLElement).scrollTop = 0;
         }
     }, [activeStep, id]);
 
