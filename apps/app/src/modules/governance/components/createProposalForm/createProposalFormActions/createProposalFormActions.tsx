@@ -1,13 +1,11 @@
-import { AlertInline, addressUtils } from '@aragon/gov-ui-kit';
+import { addressUtils } from '@aragon/gov-ui-kit';
 import { useAllAllowedActions } from '@/modules/governance/api/executeSelectorsService';
-import { useAllDaoPermissions, useDao } from '@/shared/api/daoService';
-import { useTranslations } from '@/shared/components/translationsProvider';
+import { useDao } from '@/shared/api/daoService';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { daoUtils } from '@/shared/utils/daoUtils';
+import { useDaoComposerAccount } from '../../../hooks/useDaoComposerAccount';
 import type { IProposalActionsEditorState } from '../../../hooks/useProposalActionsEditor';
-import { daoActionComposerUtils } from '../../../utils/daoActionComposerUtils';
-import { ActionComposer } from '../../actionComposer';
-import { ProposalActionsEditList } from '../../proposalActionsEditList';
+import { ProposalActionsEditor } from '../../proposalActionsEditor';
 
 export interface ICreateProposalFormActionsProps {
     /**
@@ -49,69 +47,28 @@ export const CreateProposalFormActions: React.FC<
         ? daoId
         : `${dao!.network}-${targetDaoAddress}`;
 
-    // Fetch the target DAO, the account the actions are composed for.
-    // When targeting the parent DAO this resolves instantly from cache.
-    const { data: targetDao } = useDao({ urlParams: { id: targetDaoId } });
-
-    const { t } = useTranslations();
-    const { chainId } = useDaoChain({ daoId });
-
-    const { actionsMerged, handleAddAction, getArrayControls, hasPinErrors } =
-        editor;
-
-    const { data: allowedActions } = useAllAllowedActions(
-        { urlParams: { network: dao!.network, pluginAddress }, chainId },
-        { enabled: hasConditionalPermissions },
-    );
-    const { data: daoPermissions } = useAllDaoPermissions({
-        urlParams: { network: dao!.network, daoAddress: targetDaoAddress },
+    const { account, isError: hasAccountError } = useDaoComposerAccount({
+        daoId: targetDaoId,
+        hostDao: dao,
     });
 
-    const account =
-        targetDao == null
-            ? undefined
-            : daoActionComposerUtils.getAccount({
-                  daoId: targetDaoId,
-                  dao: targetDao,
-                  hostDao: dao,
-                  permissions: daoPermissions,
-                  t,
-              });
-
-    const isLoadingAllowedActions =
-        hasConditionalPermissions && allowedActions == null;
-    const hasActions = actionsMerged.length > 0;
+    const { chainId } = useDaoChain({ daoId });
+    const { data: allowedActions, error: allowedActionsError } =
+        useAllAllowedActions(
+            { urlParams: { network: dao!.network, pluginAddress }, chainId },
+            { enabled: hasConditionalPermissions },
+        );
 
     return (
-        // The composer's zone is the list's next item, at the cards' gap.
-        <div className="flex flex-col gap-related">
-            {account != null && (
-                <ProposalActionsEditList
-                    account={account}
-                    actionsMerged={actionsMerged}
-                    getArrayControls={getArrayControls}
-                />
-            )}
-            {account != null && !isLoadingAllowedActions ? (
-                <ActionComposer
-                    account={account}
-                    allowedActions={allowedActions}
-                    hasActions={hasActions}
-                    onAddAction={handleAddAction}
-                />
-            ) : (
-                <p className="text-accent-primary">
-                    {t('app.governance.createProposalForm.actions.loading')}
-                </p>
-            )}
-            {/* The last Download or Simulate failed while preparing the actions, such as uploading metadata to IPFS: this
-                says why nothing was downloaded or simulated. */}
-            {hasPinErrors && (
-                <AlertInline
-                    message={t('app.governance.actionComposer.prepareError')}
-                    variant="critical"
-                />
-            )}
-        </div>
+        <ProposalActionsEditor
+            account={account}
+            allowedActions={allowedActions}
+            editor={editor}
+            hasLoadError={hasAccountError || allowedActionsError != null}
+            isLoadingAllowedActions={
+                hasConditionalPermissions && allowedActions == null
+            }
+            showMoreMenu={false}
+        />
     );
 };

@@ -1,3 +1,4 @@
+import { useDaoComposerAccount } from '../../hooks/useDaoComposerAccount';
 import type { IProposalActionsEditorState } from '../../hooks/useProposalActionsEditor';
 import { ProposalActionsEditor } from '../proposalActionsEditor';
 
@@ -17,10 +18,13 @@ export const CreateExecuteActionsFormActions: React.FC<
 > = (props) => {
     const { daoId, editor } = props;
 
+    const { account, isError } = useDaoComposerAccount({ daoId });
+
     return (
         <ProposalActionsEditor
-            daoId={daoId}
+            account={account}
             editor={editor}
+            hasLoadError={isError}
             showMoreMenu={false}
         />
     );

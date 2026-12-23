@@ -2133,6 +2133,7 @@
             "remove": "Remove",
             "up": "Move up"
           },
+          "loadError": "The actions could not be loaded.",
           "loading": "Loading actions data"
         },
         "actionsImportExport": {

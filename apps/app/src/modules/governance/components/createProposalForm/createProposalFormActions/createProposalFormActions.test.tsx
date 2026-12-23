@@ -19,6 +19,7 @@ import {
     generateDaoPermission,
     generateDaoPlugin,
     generateDialogContext,
+    generateReactQueryResultError,
     generateReactQueryResultLoading,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
@@ -91,6 +92,8 @@ describe('<CreateProposalFormActions /> component', () => {
     });
 
     const loadingText = 'app.governance.createProposalForm.actions.loading';
+
+    const loadErrorText = 'app.governance.createProposalForm.actions.loadError';
 
     let formActions: IProposalActionData[] = [];
     const FormActionsProbe = () => {
@@ -185,6 +188,35 @@ describe('<CreateProposalFormActions /> component', () => {
         rerender(createTestComponent());
         expect(screen.queryByText(loadingText)).not.toBeInTheDocument();
         expect(screen.getByRole('switch')).toBeChecked();
+    });
+
+    // The actions the process is restricted to are unknown, so none can be offered.
+    it('shows an error in place of the composer when the authorized actions could not be loaded', () => {
+        getDaoPluginsSpy.mockReturnValue([
+            generateDaoPlugin({ conditionAddress: '0xcondition' }),
+        ]);
+        useAllAllowedActionsSpy.mockReturnValue({
+            data: undefined,
+            error: new Error('failed'),
+        } as unknown as ReturnType<
+            typeof executeSelectorsService.useAllAllowedActions
+        >);
+        render(createTestComponent());
+
+        expect(screen.getByText(loadErrorText)).toBeInTheDocument();
+        expect(screen.queryByText(loadingText)).not.toBeInTheDocument();
+        expect(
+            screen.queryByTestId('action-composer-zone'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('leaves the More menu to the footer of the wizard', () => {
+        render(createTestComponent({}, [generateProposalAction()]));
+        expect(
+            screen.queryByRole('button', {
+                name: /actionComposer.moreActions/,
+            }),
+        ).not.toBeInTheDocument();
     });
 
     // The process sits on the parent DAO and its proposals run on a linked account: the actions offered are the ones of
@@ -432,6 +464,20 @@ describe('<CreateProposalFormActions /> component', () => {
             await userEvent.click(screen.getByRole('option'));
             expect(formActions[0].daoId).toEqual(linkedId);
             expect(screen.getByText('plugin form')).toBeInTheDocument();
+        });
+
+        it('shows an error when the linked account could not be loaded', () => {
+            useDaoSpy.mockImplementation(({ urlParams }) =>
+                urlParams.id === parentId
+                    ? generateReactQueryResultSuccess({ data: parentDao })
+                    : generateReactQueryResultError({
+                          error: new Error('failed'),
+                      }),
+            );
+            renderLinked();
+
+            expect(screen.getByText(loadErrorText)).toBeInTheDocument();
+            expect(screen.queryByText(loadingText)).not.toBeInTheDocument();
         });
 
         it('waits for the linked account to load', () => {

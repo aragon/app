@@ -1,5 +1,5 @@
-import { actionComposerUtils } from '@/modules/governance/components/actionComposer';
 import type { IActionComposerPluginData } from '@/modules/governance/types';
+import { daoActionComposerUtils } from '@/modules/governance/utils/daoActionComposerUtils';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -38,7 +38,7 @@ class SppActionUtils {
             ],
             items: [
                 {
-                    ...actionComposerUtils.getDefaultActionPluginMetadataItem(
+                    ...daoActionComposerUtils.getDefaultActionPluginMetadataItem(
                         plugin,
                         t,
                         {

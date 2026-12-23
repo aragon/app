@@ -1,28 +1,15 @@
-import { addressUtils, IconType, invariant } from '@aragon/gov-ui-kit';
+import { addressUtils, IconType } from '@aragon/gov-ui-kit';
 import { zeroAddress } from 'viem';
-import type { IDao, IDaoPlugin } from '@/shared/api/daoService';
 import type { IAutocompleteInputGroup } from '@/shared/components/forms/autocompleteInput';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import {
-    type ActionViewCreateComponent,
-    actionViewRegistry,
-} from '@/shared/utils/actionViewRegistry';
-import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
-import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
-import {
     type IProposalAction,
-    type IProposalActionUpdatePluginMetadata,
     ProposalActionType,
 } from '../../api/governanceService';
 import type {
     ISmartContractAbi,
     ISmartContractAbiFunction,
 } from '../../api/smartContractService';
-import { GovernanceSlotId } from '../../constants/moduleSlots';
-import type {
-    IActionComposerPluginData,
-    IPluginActionsParams,
-} from '../../types';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
 import { transferActionUtils } from '../../utils/transferActionUtils';
 import type { IActionComposerAccount } from './actionComposerAccount.api';
@@ -36,211 +23,13 @@ import {
     type IGetActionItemsParams,
     type IGetAllowedActionGroupsParams,
     type IGetAllowedActionItemsParams,
-    type IGetDaoActionsParams,
 } from './actionComposerUtils.api';
-
-const setMetadataPermissionId = permissionNameUtils.getPermissionId(
-    'SET_METADATA_PERMISSION',
-);
 
 class ActionComposerUtils {
     // A transfer locked to one token (its `lockedToken`): the token field shows it and can't be changed.
     transferActionLocked = transferActionUtils.lockedTransferType;
 
     private transferSelector = '0xa9059cbb';
-
-    getDaoActions = ({ dao, permissions, t }: IGetDaoActionsParams) => {
-        // Exclude plugins installed on linked accounts so only the target DAO's
-        // own plugin actions appear in the composer.
-        const pluginActions = this.getDaoPluginActions(dao, t, {
-            excludeLinkedAccountPlugins: true,
-        });
-        const permissionActions = this.getDaoPermissionActions({
-            permissions,
-            t,
-        });
-
-        // Keep only plugin actions the DAO is authorized to execute, then drop
-        // plugin groups left without any items.
-        const pluginItems = this.filterItemsByPermission(
-            pluginActions.pluginItems,
-            permissions,
-            dao?.address,
-        );
-        const pluginGroups = this.pruneEmptyGroups(
-            pluginActions.pluginGroups,
-            pluginItems,
-        );
-
-        return {
-            items: [...pluginItems, ...permissionActions.items],
-            groups: [...pluginGroups, ...permissionActions.groups],
-        };
-    };
-
-    /**
-     * Filters out plugin action items whose required OSx permission is not granted
-     * to the DAO. Items without a `requiredPermissionId` are always kept.
-     *
-     * A required permission counts as granted when the DAO's permission list
-     * contains a matching `permissionId` (case-insensitive) granted to the DAO
-     * itself (`whoAddress`) on the action's target contract (`defaultValue.to`
-     * as `where`). A tagged item with no resolvable target throws, as that
-     * indicates a misconfigured action.
-     *
-     * @param items - Plugin action items to filter.
-     * @param permissions - Permissions granted on the DAO, or undefined when not loaded.
-     * @param daoAddress - Address of the DAO, which must be the grantee (`who`) of the permission.
-     * @returns The items the DAO is authorized to execute.
-     */
-    private filterItemsByPermission = (
-        items: IActionComposerInputItem[],
-        permissions: IGetDaoActionsParams['permissions'] = [],
-        daoAddress?: string,
-    ): IActionComposerInputItem[] => {
-        return items.filter((item) => {
-            const { requiredPermissionId, defaultValue } = item;
-
-            // Items without a required permission are never permission-filtered.
-            if (requiredPermissionId == null) {
-                return true;
-            }
-
-            // An action that declares a required permission must have a target
-            // contract to check it against — a missing `to` means the action
-            // item is misconfigured.
-            const where = defaultValue?.to;
-            invariant(
-                where != null && where !== '',
-                `filterItemsByPermission: action "${item.id}" declares a requiredPermissionId but has no target address.`,
-            );
-
-            return permissions.some(
-                (permission) =>
-                    permission.permissionId.toLowerCase() ===
-                        requiredPermissionId.toLowerCase() &&
-                    addressUtils.isAddressEqual(
-                        permission.whereAddress,
-                        where,
-                    ) &&
-                    addressUtils.isAddressEqual(
-                        permission.whoAddress,
-                        daoAddress,
-                    ),
-            );
-        });
-    };
-
-    /**
-     * Removes groups that no longer contain any of the given items, so plugin
-     * groups whose actions were all filtered out are not rendered empty.
-     *
-     * @param groups - Candidate groups.
-     * @param items - Items that survived filtering.
-     * @returns Only the groups still referenced by at least one item's `groupId`.
-     */
-    private pruneEmptyGroups = (
-        groups: IAutocompleteInputGroup[],
-        items: IActionComposerInputItem[],
-    ): IAutocompleteInputGroup[] => {
-        const usedGroupIds = new Set(items.map((item) => item.groupId));
-
-        return groups.filter((group) => usedGroupIds.has(group.id));
-    };
-
-    /**
-     * Collects the action composer data of every plugin of the DAO. The plugin functions are plain functions, not
-     * hooks, so this can run for any number of plugins, including none while the DAO is loading.
-     */
-    getDaoPluginActions = (
-        dao: IDao | undefined,
-        t: TranslationFunction,
-        { excludeLinkedAccountPlugins = false } = {},
-    ) => {
-        const { plugins = [] } = dao ?? {};
-
-        // Plugins whose daoAddress is undefined or points to a linked account are excluded.
-        const filteredPlugins = excludeLinkedAccountPlugins
-            ? plugins.filter(
-                  (plugin) =>
-                      !plugin.daoAddress ||
-                      addressUtils.isAddressEqual(
-                          plugin.daoAddress,
-                          dao?.address ?? '',
-                      ),
-              )
-            : plugins;
-
-        const pluginActions = filteredPlugins.map((plugin) => {
-            const slotFunction = pluginRegistryUtils.getSlotFunction<
-                IPluginActionsParams,
-                IActionComposerPluginData
-            >({
-                pluginId: plugin.interfaceType,
-                slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
-            });
-
-            return slotFunction?.({ plugin, t });
-        });
-
-        const pluginItems = pluginActions.flatMap((data) => data?.items ?? []);
-        const pluginGroups = pluginActions.flatMap(
-            (data) => data?.groups ?? [],
-        );
-        const pluginComponents = pluginActions.reduce(
-            (acc, data) => ({ ...acc, ...data?.components }),
-            {},
-        );
-
-        return { pluginItems, pluginGroups, pluginComponents };
-    };
-
-    getDaoPermissionActions = ({
-        permissions,
-        t,
-    }: Omit<IGetDaoActionsParams, 'dao'>) => {
-        if (!permissions) {
-            return {
-                items: [],
-                groups: [],
-                components: {},
-            };
-        }
-
-        // Deduplicate permissions by permissionId
-        const uniquePermissions = Array.from(
-            new Map(
-                permissions.map((permission) => [
-                    permission.permissionId,
-                    permission,
-                ]),
-            ).values(),
-        );
-
-        const result = uniquePermissions.reduce(
-            (acc, cur) => {
-                const { items, group, components } =
-                    actionViewRegistry.getActionsForPermissionId(
-                        cur.permissionId,
-                        cur.whereAddress,
-                        t,
-                    );
-                return {
-                    items: [...acc.items, ...items],
-                    groups: group ? [...acc.groups, group] : acc.groups,
-                    components: { ...acc.components, ...components },
-                };
-            },
-
-            {
-                items: [] as IActionComposerInputItem[],
-                groups: [] as IAutocompleteInputGroup[],
-                components: {} as Record<string, ActionViewCreateComponent>,
-            },
-        );
-
-        return result;
-    };
 
     getAllowedActionGroups = ({
         t,
@@ -271,7 +60,7 @@ class ActionComposerUtils {
         const nativeActionItems = account.actions.items.map(
             this.infoToSelectorMapper,
         );
-        const transferItem = this.findTransferItem(account.actions.items);
+        const transferItem = this.buildTransferItem(account, t);
 
         const actionItems = allowedActions.map(
             (action, actionIndex): IActionComposerInputItem | undefined => {
@@ -294,6 +83,7 @@ class ActionComposerUtils {
                         ? undefined
                         : withActionId(
                               this.buildLockedTransferItem(transferItem, {
+                                  from: account.transfer?.from,
                                   token: isNativeTransfer
                                       ? zeroAddress
                                       : target,
@@ -385,6 +175,7 @@ class ActionComposerUtils {
         const completeCustomItems = this.getCustomActionItems({ t, abis }).map(
             this.infoToSelectorMapper,
         );
+        const transferItem = this.buildTransferItem(account, t);
         const completeNativeItems = account.actions.items.map(
             this.infoToSelectorMapper,
         );
@@ -400,8 +191,9 @@ class ActionComposerUtils {
 
         const allNonGroupItems = [
             ...nonGroupCustomItems,
-            ...this.getTransferToAddressItems(t, nativeNonGroupItems),
+            ...this.getTransferToAddressItems(t, transferItem),
             ...entryItems,
+            ...(transferItem != null ? [transferItem] : []),
             ...nativeNonGroupItems,
         ];
         const finalCustomItems = this.getFinalCustomItems(
@@ -433,28 +225,6 @@ class ActionComposerUtils {
         account.normalizeDecodedActions?.(actions) ??
         actions.map((action) => ({ ...action, type: 'Unknown' }));
 
-    getDefaultActionPluginMetadataItem = (
-        plugin: IDaoPlugin,
-        t: TranslationFunction,
-        additionalMetadata?: Record<string, unknown>,
-    ): IActionComposerInputItem => {
-        const { address } = plugin;
-
-        return {
-            id: `${address}-${ProposalActionType.METADATA_PLUGIN_UPDATE}`,
-            name: t(
-                `app.governance.actionComposer.nativeItem.${ProposalActionType.METADATA_PLUGIN_UPDATE}`,
-            ),
-            icon: IconType.SETTINGS,
-            groupId: address,
-            defaultValue: this.buildDefaultActionPluginMetadata(
-                plugin,
-                additionalMetadata,
-            ),
-            requiredPermissionId: setMetadataPermissionId,
-        };
-    };
-
     // Excluding the transfer excludes the transfers locked to a token too.
     private excludeItemsByType = (
         items: IActionComposerInputItem[],
@@ -472,9 +242,6 @@ class ActionComposerUtils {
                 !excludedTypes.has(defaultValue.type),
         );
     };
-
-    private findTransferItem = (items: IActionComposerInputItem[]) =>
-        items.find((item) => item.id === ProposalActionType.TRANSFER);
 
     private groupActionItems = (items: IActionComposerInputItem[]) =>
         items.reduce<{
@@ -557,12 +324,9 @@ class ActionComposerUtils {
     });
 
     private getFunctionSelector = (item: IActionComposerInputItem) => {
-        const { defaultValue, id, info } = item;
+        const { defaultValue, info } = item;
 
-        if (
-            defaultValue?.inputData == null ||
-            id === ProposalActionType.TRANSFER
-        ) {
+        if (defaultValue?.inputData == null) {
             return;
         }
 
@@ -619,11 +383,9 @@ class ActionComposerUtils {
     // A transfer to the address typed or pasted in the search, shown only then: the composer fills its recipient.
     private getTransferToAddressItems = (
         t: TranslationFunction,
-        nonGroupItems: IActionComposerInputItem[],
-    ): IActionComposerInputItem[] => {
-        const transferItem = this.findTransferItem(nonGroupItems);
-
-        return transferItem == null
+        transferItem?: IActionComposerInputItem,
+    ): IActionComposerInputItem[] =>
+        transferItem == null
             ? []
             : [
                   {
@@ -639,38 +401,38 @@ class ActionComposerUtils {
                           }),
                   },
               ];
-    };
 
-    /**
-     * Builds the transfer item of an account, listed first in its items.
-     * @param t - Translation function.
-     * @param params - Sender of the transfer, left out for a DAO: the DAO of the action sends it.
-     */
-    buildTransferItem = (
+    // The transfer of the account, none when it can't send assets.
+    private buildTransferItem = (
+        { transfer }: IActionComposerAccount,
         t: TranslationFunction,
-        params: Pick<IBuildDefaultActionTransferParams, 'from'> = {},
-    ): IActionComposerInputItem => ({
-        id: ProposalActionType.TRANSFER,
-        name: t(
-            `app.governance.actionComposer.nativeItem.${ProposalActionType.TRANSFER}`,
-        ),
-        icon: IconType.APP_TRANSACTIONS,
-        defaultValue: this.buildDefaultActionTransfer(params),
-    });
+    ): IActionComposerInputItem | undefined =>
+        transfer == null
+            ? undefined
+            : {
+                  id: ProposalActionType.TRANSFER,
+                  name: t(
+                      `app.governance.actionComposer.nativeItem.${ProposalActionType.TRANSFER}`,
+                  ),
+                  icon: IconType.APP_TRANSACTIONS,
+                  defaultValue: this.buildDefaultActionTransfer({
+                      from: transfer.from,
+                  }),
+              };
 
-    // The transfer of the account, same sender included, locked to the token and recipient of a permission.
+    // The transfer of the account, locked to the token and recipient of a permission.
     private buildLockedTransferItem = (
         transferItem: IActionComposerInputItem,
         params: IBuildLockedTransferItemParams,
     ): IActionComposerInputItem => {
-        const { token, receiver } = params;
+        const { token, receiver, from } = params;
 
         return {
             ...transferItem,
             defaultValue: this.buildDefaultActionTransfer({
                 token,
                 receiver,
-                from: transferItem.defaultValue?.from,
+                from,
             }),
             // In the group of the target its permission names: the recipient of an allowed native send, else the token
             // of an allowed ERC-20 transfer. Only an ERC-20 transfer calls `transfer`, so only it shows the selector.
@@ -678,42 +440,6 @@ class ActionComposerUtils {
             info: addressUtils.isNativeToken(token)
                 ? undefined
                 : this.transferSelector,
-        };
-    };
-
-    private buildDefaultActionPluginMetadata = (
-        plugin: IDaoPlugin,
-        additionalMetadata?: Record<string, unknown>,
-    ): IProposalActionUpdatePluginMetadata => {
-        const { name, processKey, description, links: resources } = plugin;
-        const existingMetadata = {
-            name,
-            processKey,
-            description,
-            resources,
-            ...additionalMetadata,
-        };
-
-        return {
-            type: ProposalActionType.METADATA_PLUGIN_UPDATE,
-            from: '',
-            to: plugin.address,
-            data: '',
-            value: '0',
-            existingMetadata,
-            proposedMetadata: existingMetadata,
-            inputData: {
-                function: 'setMetadata',
-                contract: plugin.interfaceType,
-                parameters: [
-                    {
-                        name: '_metadata',
-                        type: 'bytes',
-                        notice: 'The IPFS hash of the new metadata object',
-                        value: '',
-                    },
-                ],
-            },
         };
     };
 

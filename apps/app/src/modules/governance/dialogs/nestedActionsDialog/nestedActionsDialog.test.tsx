@@ -10,6 +10,7 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
     generateDao,
     generateDialogContext,
+    generateReactQueryResultError,
     generateReactQueryResultSuccessWithData,
 } from '@/shared/testUtils';
 import { formErrorUtils } from '@/shared/utils/formErrorUtils';
@@ -153,7 +154,7 @@ const ProposalActionsEditorStub: React.FC<IProposalActionsEditorProps> = (
             data-allowed-action-targets={JSON.stringify(
                 props.allowedActions?.map((action) => action.target),
             )}
-            data-dao-id={props.daoId}
+            data-dao-id={props.account?.actionDefaults?.daoId}
             data-exclude-action-types={JSON.stringify(props.excludeActionTypes)}
             data-initial-only-show-authorized-actions={JSON.stringify(
                 props.initialOnlyShowAuthorizedActions,
@@ -197,6 +198,10 @@ describe('<NestedActionsDialog /> component', () => {
         'decodeActions',
     );
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
+    const useAllDaoPermissionsSpy = jest.spyOn(
+        daoService,
+        'useAllDaoPermissions',
+    );
     const logErrorSpy = jest.spyOn(monitoringUtils, 'logError');
     const useAllAllowedActionsSpy = jest.spyOn(
         executeSelectorsService,
@@ -223,6 +228,9 @@ describe('<NestedActionsDialog /> component', () => {
                 DAO,
             ) as unknown as ReturnType<typeof daoService.useDao>,
         );
+        useAllDaoPermissionsSpy.mockReturnValue({
+            data: [],
+        } as unknown as ReturnType<typeof daoService.useAllDaoPermissions>);
         prepareActionsSpy.mockImplementation(({ actions }) =>
             Promise.resolve(actions as PreparedActions),
         );
@@ -236,6 +244,7 @@ describe('<NestedActionsDialog /> component', () => {
         useTranslationsSpy = undefined;
         useDialogContextSpy.mockReset();
         useDaoSpy.mockReset();
+        useAllDaoPermissionsSpy.mockReset();
         prepareActionsSpy.mockReset();
         decodeActionsSpy.mockReset();
         proposalActionsEditorSpy.mockReset();
@@ -346,6 +355,17 @@ describe('<NestedActionsDialog /> component', () => {
         );
     });
 
+    it('tells the editor when the DAO could not be loaded', async () => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultError({ error: new Error('failed') }),
+        );
+        await createTestComponent();
+
+        const editorProps = proposalActionsEditorSpy.mock.lastCall![0];
+        expect(editorProps.account).toBeUndefined();
+        expect(editorProps.hasLoadError).toBe(true);
+    });
+
     it('composes the actions of another chain on its network, tied to no DAO', async () => {
         const network = daoService.Network.BASE_MAINNET;
         const initialAction = generateRawActionData({ daoId: undefined });
@@ -364,8 +384,10 @@ describe('<NestedActionsDialog /> component', () => {
         expect(decodeDao).toBeUndefined();
 
         const editorProps = proposalActionsEditorSpy.mock.lastCall![0];
-        expect(editorProps.daoId).toBeUndefined();
-        expect(editorProps.network).toEqual(network);
+        expect(editorProps.account).toEqual({
+            network,
+            actions: { items: [], groups: [], components: {} },
+        });
         expect(editorProps.excludeActionTypes).toEqual(['ForwardMessage']);
         expect(
             screen.getByTestId('actions-editor').dataset.actionDaoIds,

@@ -1,4 +1,3 @@
-import type { IDao, IDaoPermission } from '@/shared/api/daoService';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import type { IAllowedAction } from '../../api/executeSelectorsService';
 import type { ISmartContractAbi } from '../../api/smartContractService';
@@ -66,17 +65,6 @@ export interface IBuildUnverifiedAllowedActionParams
     index: number;
 }
 
-export interface IGetDaoActionsParams extends Pick<IGetActionItemsParams, 't'> {
-    /**
-     * DAO to build the actions for.
-     */
-    dao?: IDao;
-    /**
-     * Permissions granted to DAO.
-     */
-    permissions?: IDaoPermission[];
-}
-
 export interface IBuildDefaultActionTransferParams {
     /**
      * Token to lock the transfer to; any asset can be picked when omitted.
@@ -93,7 +81,7 @@ export interface IBuildDefaultActionTransferParams {
 }
 
 export interface IBuildLockedTransferItemParams
-    extends Pick<IBuildDefaultActionTransferParams, 'receiver'> {
+    extends Pick<IBuildDefaultActionTransferParams, 'receiver' | 'from'> {
     /**
      * Token the transfer is locked to, the zero address for the native currency.
      */

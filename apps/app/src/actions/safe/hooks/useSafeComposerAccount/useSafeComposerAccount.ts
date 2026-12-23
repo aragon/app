@@ -1,8 +1,5 @@
 import { useMemo } from 'react';
-import {
-    actionComposerUtils,
-    type IActionComposerAccount,
-} from '@/modules/governance/components/actionComposer';
+import type { IActionComposerAccount } from '@/modules/governance/components/actionComposer';
 import { proposalActionsImportExportUtils } from '@/modules/governance/utils/proposalActionsImportExportUtils';
 import type { Network } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -31,22 +28,13 @@ export const useSafeComposerAccount = (
     const { t } = useTranslations();
 
     return useMemo(() => {
-        const { items, groups, components } =
-            safeActionComposerUtils.getActions({ safeAddress, t });
+        const actions = safeActionComposerUtils.getActions({ safeAddress, t });
 
         return {
             network,
             address: safeAddress,
-            actions: {
-                items: [
-                    actionComposerUtils.buildTransferItem(t, {
-                        from: safeAddress,
-                    }),
-                    ...items,
-                ],
-                groups,
-                components,
-            },
+            transfer: { from: safeAddress },
+            actions,
             normalizeDecodedActions: (actions) =>
                 proposalActionsImportExportUtils.normalizeDecodedActions(
                     actions,

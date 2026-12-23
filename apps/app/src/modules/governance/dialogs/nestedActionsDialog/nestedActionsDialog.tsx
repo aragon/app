@@ -17,9 +17,11 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { formErrorUtils } from '@/shared/utils/formErrorUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import { useAllAllowedActions } from '../../api/executeSelectorsService';
+import type { IActionComposerAccount } from '../../components/actionComposer';
 import type { IProposalActionData } from '../../components/createProposalForm';
 import { CreateProposalFormProvider } from '../../components/createProposalForm';
 import { ProposalActionsEditor } from '../../components/proposalActionsEditor';
+import { useDaoComposerAccount } from '../../hooks/useDaoComposerAccount';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
 import { proposalActionsImportExportUtils } from '../../utils/proposalActionsImportExportUtils';
 import type {
@@ -59,6 +61,20 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
     const { t } = useTranslations();
     const { close } = useDialogContext();
     const { data: hostDao } = useDao({ urlParams: { id: hostDaoId } });
+
+    // The account on another chain is known by its network only, so none of its own actions are offered.
+    const { account: daoAccount, isError: hasAccountError } =
+        useDaoComposerAccount({
+            daoId: crossChainNetwork ? undefined : hostDaoId,
+        });
+    const crossChainAccount = useMemo<IActionComposerAccount | undefined>(
+        () =>
+            crossChainNetwork && {
+                network: crossChainNetwork,
+                actions: { items: [], groups: [], components: {} },
+            },
+        [crossChainNetwork],
+    );
 
     const resolvedNetwork = crossChainNetwork ?? hostDao?.network;
 
@@ -253,9 +269,10 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
                         />
                     ) : (
                         <ProposalActionsEditor
+                            account={crossChainAccount ?? daoAccount}
                             allowedActions={allowedActions}
-                            daoId={crossChainNetwork ? undefined : hostDaoId}
                             excludeActionTypes={excludeActionTypes}
+                            hasLoadError={hasAccountError}
                             initialOnlyShowAuthorizedActions={
                                 // The composer remounts with the dialog, so the switch would come back
                                 // on at every open and hide the actions already being edited. Rough
@@ -267,7 +284,6 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
                                     ? false
                                     : undefined
                             }
-                            network={crossChainNetwork}
                         />
                     )}
                     {hasDecodeError && (

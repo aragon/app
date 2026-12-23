@@ -18,6 +18,7 @@ import {
     generateDao,
     generateDaoPermission,
     generateDaoPlugin,
+    generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import {
@@ -118,9 +119,29 @@ describe('<CreateProcessFormPermissions /> component', () => {
     it('loads the permissions of the DAO', () => {
         mockPermissions([]);
         render(<TestComponent />);
-        expect(useAllDaoPermissionsSpy).toHaveBeenCalledWith({
-            urlParams: { network, daoAddress },
-        });
+        expect(useAllDaoPermissionsSpy).toHaveBeenCalledWith(
+            { urlParams: { network, daoAddress } },
+            { enabled: true },
+        );
+    });
+
+    it('shows an error in place of the composer when the DAO could not be loaded', () => {
+        mockPermissions([]);
+        const loadErrorText =
+            'app.governance.createProposalForm.actions.loadError';
+        const { rerender } = render(<TestComponent />);
+        expect(screen.queryByText(loadErrorText)).not.toBeInTheDocument();
+
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultError({ error: new Error('failed') }),
+        );
+        rerender(<TestComponent />);
+        expect(screen.getByText(loadErrorText)).toBeInTheDocument();
+        expect(
+            screen.queryByRole('button', {
+                name: 'app.governance.actionComposer.addAction',
+            }),
+        ).not.toBeInTheDocument();
     });
 
     // The selector picked ends up in the on-chain condition of the process, so it must be the one of the real function.

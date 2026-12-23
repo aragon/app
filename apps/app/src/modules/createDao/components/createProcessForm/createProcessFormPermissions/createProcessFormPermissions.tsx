@@ -1,4 +1,5 @@
 import {
+    AlertInline,
     CardEmptyState,
     InputContainer,
     invariant,
@@ -17,12 +18,10 @@ import {
     ActionItemId,
 } from '@/modules/governance/components/actionComposer';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm/createProposalFormDefinitions';
-import { daoActionComposerUtils } from '@/modules/governance/utils/daoActionComposerUtils';
+import { useDaoComposerAccount } from '@/modules/governance/hooks/useDaoComposerAccount';
 import { proposalActionUtils } from '@/modules/governance/utils/proposalActionUtils';
-import { useAllDaoPermissions, useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
-import { daoUtils } from '@/shared/utils/daoUtils';
 
 export interface ICreateProcessFormPermissionsProps {
     /**
@@ -49,20 +48,7 @@ export const CreateProcessFormPermissions: React.FC<
     const { t } = useTranslations();
     const { getFieldState } = useFormContext();
 
-    const { network, address: daoAddress } = daoUtils.parseDaoId(daoId);
-    const { data: daoPermissions } = useAllDaoPermissions({
-        urlParams: { network, daoAddress },
-    });
-    const { data: dao } = useDao({ urlParams: { id: daoId } });
-    const account =
-        dao == null
-            ? undefined
-            : daoActionComposerUtils.getAccount({
-                  daoId,
-                  dao,
-                  permissions: daoPermissions,
-                  t,
-              });
+    const { account, isError } = useDaoComposerAccount({ daoId });
 
     const { ANY, SELECTED } = ProcessPermission;
 
@@ -217,6 +203,14 @@ export const CreateProcessFormPermissions: React.FC<
                             hideWalletConnect={true}
                             layout="button"
                             onAddAction={addPermissionSelector}
+                        />
+                    )}
+                    {isError && (
+                        <AlertInline
+                            message={t(
+                                'app.governance.createProposalForm.actions.loadError',
+                            )}
+                            variant="critical"
                         />
                     )}
                 </>
