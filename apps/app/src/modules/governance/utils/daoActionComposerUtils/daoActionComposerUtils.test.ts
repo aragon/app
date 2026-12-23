@@ -1,5 +1,9 @@
 import { IconType } from '@aragon/gov-ui-kit';
-import { PluginInterfaceType } from '@/shared/api/daoService';
+import {
+    type IDao,
+    type IDaoPlugin,
+    PluginInterfaceType,
+} from '@/shared/api/daoService';
 import {
     generateDao,
     generateDaoPermission,
@@ -7,483 +11,275 @@ import {
 } from '@/shared/testUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import { mockTranslations } from '@/test/utils';
-import type { IProposalAction } from '../../api/governanceService';
+import {
+    type IProposalAction,
+    ProposalActionType,
+} from '../../api/governanceService';
 import type { IActionComposerInputItem } from '../../components/actionComposer';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
-import type { IPluginActionsParams } from '../../types';
-import { daoActionComposerUtils } from './daoActionComposerUtils';
+import type {
+    IActionComposerPluginData,
+    IPluginActionsParams,
+} from '../../types';
+import {
+    daoActionComposerUtils,
+    type IGetDaoComposerAccountParams,
+} from './daoActionComposerUtils';
 
 describe('daoActionComposerUtils', () => {
     const { tMock } = mockTranslations;
 
-    describe('getDaoPluginActions', () => {
-        let getSlotFunctionSpy: jest.SpyInstance;
+    const interfaceType = PluginInterfaceType.MULTISIG;
+    const daoAddress = '0x1111111111111111111111111111111111111111';
+    const otherAddress = '0x2222222222222222222222222222222222222222';
+    const pluginAddress = '0x3333333333333333333333333333333333333333';
+    const otherPluginAddress = '0x4444444444444444444444444444444444444444';
+    const permissionId = '0xabc123';
 
-        beforeEach(() => {
-            getSlotFunctionSpy = jest.spyOn(
-                pluginRegistryUtils,
-                'getSlotFunction',
-            );
+    const getPluginActions = jest.fn<
+        IActionComposerPluginData,
+        [IPluginActionsParams]
+    >();
+
+    const buildItem = (
+        item?: Partial<IActionComposerInputItem>,
+    ): IActionComposerInputItem => ({
+        id: 'item',
+        name: 'Item',
+        icon: IconType.SETTINGS,
+        groupId: pluginAddress,
+        defaultValue: { to: pluginAddress } as IProposalAction,
+        ...item,
+    });
+
+    const buildGroup = (address: string) => ({
+        id: address,
+        name: 'Plugin',
+        address,
+    });
+
+    const buildPlugin = (plugin?: Partial<IDaoPlugin>) =>
+        generateDaoPlugin({ interfaceType, address: pluginAddress, ...plugin });
+
+    const buildDao = (dao?: Partial<IDao>) =>
+        generateDao({ address: daoAddress, plugins: [buildPlugin()], ...dao });
+
+    const getAccount = (params?: Partial<IGetDaoComposerAccountParams>) =>
+        daoActionComposerUtils.getAccount({
+            daoId: 'dao-id',
+            dao: buildDao(),
+            t: tMock,
+            ...params,
         });
 
-        afterEach(() => {
-            getSlotFunctionSpy.mockRestore();
-        });
+    // The actions and groups offered after the ones of the DAO itself, which always come first.
+    const getOffered = (params?: Partial<IGetDaoComposerAccountParams>) => {
+        const { items, groups } = getAccount(params).actions;
+        expect(items[0].id).toEqual(ProposalActionType.METADATA_UPDATE);
+        expect(groups[0].id).toEqual(daoAddress);
 
-        it('calls the plugin actions slot function of each plugin with the plugin and the translation function', () => {
-            const multisigPlugin = generateDaoPlugin({
-                address: '0xA',
-                interfaceType: PluginInterfaceType.MULTISIG,
-            });
-            const tokenPlugin = generateDaoPlugin({
-                address: '0xB',
-                interfaceType: PluginInterfaceType.TOKEN_VOTING,
-            });
-            const dao = generateDao({
-                plugins: [multisigPlugin, tokenPlugin],
-            });
-            const slotFunction = jest.fn(() => ({ items: [], groups: [] }));
-            getSlotFunctionSpy.mockReturnValue(slotFunction);
+        return {
+            items: items.slice(1).map(({ id }) => id),
+            groups: groups.slice(1).map(({ id }) => id),
+        };
+    };
 
-            daoActionComposerUtils.getDaoPluginActions(dao, tMock);
-
-            expect(getSlotFunctionSpy).toHaveBeenCalledWith({
-                pluginId: PluginInterfaceType.MULTISIG,
-                slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
-            });
-            expect(slotFunction).toHaveBeenCalledWith({
-                plugin: multisigPlugin,
-                t: tMock,
-            });
-            expect(slotFunction).toHaveBeenCalledWith({
-                plugin: tokenPlugin,
-                t: tMock,
-            });
-        });
-
-        it('merges the items, groups and components of the plugins and skips plugins without a slot function', () => {
-            const dao = generateDao({
-                plugins: [
-                    generateDaoPlugin({
-                        interfaceType: PluginInterfaceType.MULTISIG,
-                    }),
-                    generateDaoPlugin({
-                        interfaceType: PluginInterfaceType.UNKNOWN,
-                    }),
-                ],
-            });
-            const item = {
-                id: 'item',
-                name: 'Item',
-                icon: IconType.SETTINGS,
-                groupId: 'group',
-                defaultValue: { to: '0xA' } as IProposalAction,
-            };
-            const group = { id: 'group', name: 'Group', address: '0x0' };
-            const component = () => null;
-            getSlotFunctionSpy.mockImplementation(({ pluginId }) =>
-                pluginId === PluginInterfaceType.MULTISIG
-                    ? () => ({
-                          items: [item],
-                          groups: [group],
-                          components: { item: component },
-                      })
-                    : undefined,
-            );
-
-            const result = daoActionComposerUtils.getDaoPluginActions(
-                dao,
-                tMock,
-            );
-
-            expect(result).toEqual({
-                pluginItems: [item],
-                pluginGroups: [group],
-                pluginComponents: { item: component },
-            });
-        });
-
-        it('offers the actions of the plugins of the DAO, not the ones of its linked accounts', () => {
-            const daoAddress = '0x1111111111111111111111111111111111111111';
-            const linkedAddress = '0x2222222222222222222222222222222222222222';
-            const dao = generateDao({
-                address: daoAddress,
-                plugins: [
-                    generateDaoPlugin({ address: '0xA', daoAddress }),
-                    generateDaoPlugin({
-                        address: '0xB',
-                        daoAddress: undefined,
-                    }),
-                    generateDaoPlugin({
-                        address: '0xC',
-                        daoAddress: linkedAddress,
-                    }),
-                ],
-            });
-            // No required permission, which would hide the action of the linked account too.
-            getSlotFunctionSpy.mockReturnValue(
-                ({ plugin }: IPluginActionsParams) => ({
-                    items: [{ id: plugin.address }],
-                    groups: [],
-                }),
-            );
-
-            const { items } = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-            });
-            const itemIds = items.map(({ id }) => id);
-
-            expect(itemIds).toEqual(expect.arrayContaining(['0xA', '0xB']));
-            expect(itemIds).not.toContain('0xC');
-        });
-
-        it('returns empty actions when the DAO is not loaded', () => {
-            const result = daoActionComposerUtils.getDaoPluginActions(
-                undefined,
-                tMock,
-            );
-
-            expect(result).toEqual({
-                pluginItems: [],
-                pluginGroups: [],
-                pluginComponents: {},
-            });
-            expect(getSlotFunctionSpy).not.toHaveBeenCalled();
+    beforeAll(() => {
+        pluginRegistryUtils.registerSlotFunction({
+            slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
+            pluginId: interfaceType,
+            function: (params) =>
+                getPluginActions(params as IPluginActionsParams),
         });
     });
 
-    describe('getDaoActions', () => {
-        const pluginAddress = '0x1111111111111111111111111111111111111111';
-        const otherAddress = '0x2222222222222222222222222222222222222222';
-        const daoAddress = '0x3333333333333333333333333333333333333333';
-        const permissionId = '0xabc123';
+    beforeEach(() => {
+        // Every plugin has one action, named after its address and with a form of its own.
+        getPluginActions.mockImplementation(({ plugin: { address } }) => ({
+            items: [buildItem({ id: address, groupId: address })],
+            groups: [buildGroup(address)],
+            components: { [address]: () => null },
+        }));
+    });
 
-        const dao = generateDao({ address: daoAddress });
+    afterEach(() => {
+        getPluginActions.mockReset();
+    });
 
-        const getDaoPluginActionsSpy = jest.spyOn(
-            daoActionComposerUtils,
-            'getDaoPluginActions',
-        );
-        const getDaoPermissionActionsSpy = jest.spyOn(
-            daoActionComposerUtils,
-            'getDaoPermissionActions',
-        );
+    describe('plugin actions', () => {
+        it('offers the actions of every plugin in order, skipping the plugins without any', () => {
+            const plugins = [
+                buildPlugin(),
+                buildPlugin({ interfaceType: PluginInterfaceType.UNKNOWN }),
+                buildPlugin({ address: otherPluginAddress }),
+            ];
+            const dao = buildDao({ plugins });
 
-        const buildPluginItem = (
-            overrides: Partial<IActionComposerInputItem> = {},
-        ): IActionComposerInputItem => ({
-            id: 'item',
-            name: 'Item',
-            icon: IconType.SETTINGS,
-            groupId: pluginAddress,
-            defaultValue: { to: pluginAddress } as IProposalAction,
-            ...overrides,
-        });
-
-        beforeEach(() => {
-            // Isolate the plugin path: permission-registry actions are covered
-            // by their own suites, so keep System B empty here.
-            getDaoPermissionActionsSpy.mockReturnValue({
-                items: [],
-                groups: [],
-                components: {},
+            expect(getOffered({ dao })).toEqual({
+                items: [pluginAddress, otherPluginAddress],
+                groups: [pluginAddress, otherPluginAddress],
             });
-        });
-
-        afterEach(() => {
-            getDaoPluginActionsSpy.mockReset();
-            getDaoPermissionActionsSpy.mockReset();
-        });
-
-        it('keeps a plugin item whose required permission is granted on the action target', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'i1',
-                        requiredPermissionId: permissionId,
-                    }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [
-                    generateDaoPermission({
-                        permissionId,
-                        whereAddress: pluginAddress,
-                        whoAddress: daoAddress,
-                    }),
-                ],
-            });
-
-            expect(result.items.map((item) => item.id)).toEqual(['i1']);
-            expect(result.groups.map((group) => group.id)).toEqual([
-                pluginAddress,
-            ]);
-        });
-
-        it('filters out a plugin item when the permission is granted on a different contract', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'i1',
-                        requiredPermissionId: permissionId,
-                    }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [
-                    generateDaoPermission({
-                        permissionId,
-                        whereAddress: otherAddress,
-                        whoAddress: daoAddress,
-                    }),
-                ],
-            });
-
-            expect(result.items).toEqual([]);
-            expect(result.groups).toEqual([]);
-        });
-
-        it('filters out a plugin item when the permission is granted to another address than the DAO', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'i1',
-                        requiredPermissionId: permissionId,
-                    }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [
-                    generateDaoPermission({
-                        permissionId,
-                        whereAddress: pluginAddress,
-                        whoAddress: otherAddress,
-                    }),
-                ],
-            });
-
-            expect(result.items).toEqual([]);
-            expect(result.groups).toEqual([]);
-        });
-
-        it('filters out a plugin item when the required permission id is not granted', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'i1',
-                        requiredPermissionId: permissionId,
-                    }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [
-                    generateDaoPermission({
-                        permissionId: '0xother',
-                        whereAddress: pluginAddress,
-                        whoAddress: daoAddress,
-                    }),
-                ],
-            });
-
-            expect(result.items).toEqual([]);
-        });
-
-        it('keeps items without a requiredPermissionId regardless of permissions', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [buildPluginItem({ id: 'i1' })],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [],
-            });
-
-            expect(result.items.map((item) => item.id)).toEqual(['i1']);
-        });
-
-        it('filters out permission-gated items but keeps ungated ones when permissions are undefined', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'gated',
-                        requiredPermissionId: permissionId,
-                    }),
-                    buildPluginItem({ id: 'ungated' }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: undefined,
-            });
-
-            expect(result.items.map((item) => item.id)).toEqual(['ungated']);
-            expect(result.groups.map((group) => group.id)).toEqual([
-                pluginAddress,
-            ]);
-        });
-
-        it('prunes plugin groups left without any items after filtering', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'kept',
-                        groupId: pluginAddress,
-                        requiredPermissionId: permissionId,
-                        defaultValue: { to: pluginAddress } as IProposalAction,
-                    }),
-                    buildPluginItem({
-                        id: 'filtered',
-                        groupId: otherAddress,
-                        requiredPermissionId: permissionId,
-                        defaultValue: { to: otherAddress } as IProposalAction,
-                    }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                    { id: otherAddress, name: 'Other', address: otherAddress },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [
-                    generateDaoPermission({
-                        permissionId,
-                        whereAddress: pluginAddress,
-                        whoAddress: daoAddress,
-                    }),
-                ],
-            });
-
-            expect(result.items.map((item) => item.id)).toEqual(['kept']);
-            expect(result.groups.map((group) => group.id)).toEqual([
-                pluginAddress,
-            ]);
-        });
-
-        it('matches the required permission id case-insensitively', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'i1',
-                        requiredPermissionId: '0xABCDEF',
-                    }),
-                ],
-                pluginGroups: [
-                    {
-                        id: pluginAddress,
-                        name: 'Plugin',
-                        address: pluginAddress,
-                    },
-                ],
-                pluginComponents: {},
-            });
-
-            const result = daoActionComposerUtils.getDaoActions({
-                dao,
-                t: tMock,
-                permissions: [
-                    generateDaoPermission({
-                        permissionId: '0xabcdef',
-                        whereAddress: pluginAddress,
-                        whoAddress: daoAddress,
-                    }),
-                ],
-            });
-
-            expect(result.items.map((item) => item.id)).toEqual(['i1']);
-        });
-
-        it('throws when a plugin item declares a requiredPermissionId but has no target', () => {
-            getDaoPluginActionsSpy.mockReturnValue({
-                pluginItems: [
-                    buildPluginItem({
-                        id: 'i1',
-                        requiredPermissionId: permissionId,
-                        defaultValue: undefined,
-                    }),
-                ],
-                pluginGroups: [],
-                pluginComponents: {},
-            });
-
-            expect(() =>
-                daoActionComposerUtils.getDaoActions({
-                    dao,
-                    t: tMock,
-                    permissions: [],
+            expect(getAccount({ dao }).actions.components).toEqual(
+                expect.objectContaining({
+                    [pluginAddress]: expect.any(Function),
+                    [otherPluginAddress]: expect.any(Function),
                 }),
-            ).toThrow();
+            );
+            expect(getPluginActions).toHaveBeenCalledWith({
+                plugin: plugins[0],
+                t: tMock,
+            });
+        });
+
+        it('keeps the forms of the plugins of linked accounts, without offering their actions', () => {
+            const dao = buildDao({
+                plugins: [
+                    buildPlugin({ daoAddress }),
+                    buildPlugin({
+                        address: otherPluginAddress,
+                        daoAddress: otherAddress,
+                    }),
+                ],
+            });
+
+            expect(getOffered({ dao })).toEqual({
+                items: [pluginAddress],
+                groups: [pluginAddress],
+            });
+            expect(getAccount({ dao }).actions.components).toHaveProperty(
+                otherPluginAddress,
+            );
+        });
+
+        it('adds the forms of the host DAO, without offering its actions', () => {
+            const hostDao = buildDao({
+                address: otherAddress,
+                plugins: [buildPlugin({ address: otherPluginAddress })],
+            });
+
+            expect(getOffered({ hostDao }).items).toEqual([pluginAddress]);
+            expect(getAccount({ hostDao }).actions.components).toHaveProperty(
+                otherPluginAddress,
+            );
+        });
+
+        it('builds the actions of a plugin once when the host DAO executes the actions itself', () => {
+            const dao = buildDao();
+            getAccount({ dao, hostDao: dao });
+
+            expect(getPluginActions).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('plugin actions requiring a permission', () => {
+        const mockItems = (...items: Partial<IActionComposerInputItem>[]) =>
+            getPluginActions.mockReturnValue({
+                items: items.map(buildItem),
+                groups: [buildGroup(pluginAddress), buildGroup(otherAddress)],
+            });
+
+        const permission = {
+            permissionId,
+            whereAddress: pluginAddress,
+            whoAddress: daoAddress,
+        };
+
+        it('offers the action when the DAO has the permission on its target', () => {
+            mockItems({ id: 'gated', requiredPermissionId: permissionId });
+
+            expect(
+                getOffered({
+                    permissions: [generateDaoPermission(permission)],
+                }),
+            ).toEqual({ items: ['gated'], groups: [pluginAddress] });
+        });
+
+        it.each([
+            {
+                name: 'is granted on a different contract',
+                override: { whereAddress: otherAddress },
+            },
+            {
+                name: 'is granted to another address than the DAO',
+                override: { whoAddress: otherAddress },
+            },
+            {
+                name: 'is a different one',
+                override: { permissionId: '0xother' },
+            },
+        ])(
+            'hides the action and its group when the permission $name',
+            ({ override }) => {
+                mockItems({ id: 'gated', requiredPermissionId: permissionId });
+
+                expect(
+                    getOffered({
+                        permissions: [
+                            generateDaoPermission({
+                                ...permission,
+                                ...override,
+                            }),
+                        ],
+                    }),
+                ).toEqual({ items: [], groups: [] });
+            },
+        );
+
+        it.each([
+            { name: 'not loaded', permissions: undefined },
+            { name: 'empty', permissions: [] },
+        ])(
+            'only offers the actions without a required permission when the permissions are $name',
+            ({ permissions }) => {
+                mockItems(
+                    { id: 'gated', requiredPermissionId: permissionId },
+                    { id: 'ungated' },
+                );
+
+                expect(getOffered({ permissions })).toEqual({
+                    items: ['ungated'],
+                    groups: [pluginAddress],
+                });
+            },
+        );
+
+        it('drops only the groups left without actions', () => {
+            mockItems(
+                { id: 'kept', requiredPermissionId: permissionId },
+                {
+                    id: 'filtered',
+                    groupId: otherAddress,
+                    requiredPermissionId: permissionId,
+                    defaultValue: { to: otherAddress } as IProposalAction,
+                },
+            );
+
+            expect(
+                getOffered({
+                    permissions: [generateDaoPermission(permission)],
+                }),
+            ).toEqual({ items: ['kept'], groups: [pluginAddress] });
+        });
+
+        it('matches the permission id case-insensitively', () => {
+            mockItems({ id: 'gated', requiredPermissionId: '0xABCDEF' });
+            const permissions = [
+                generateDaoPermission({
+                    ...permission,
+                    permissionId: '0xabcdef',
+                }),
+            ];
+
+            expect(getOffered({ permissions }).items).toEqual(['gated']);
+        });
+
+        it('throws when the action has no target to check the permission on', () => {
+            mockItems({
+                requiredPermissionId: permissionId,
+                defaultValue: undefined,
+            });
+
+            expect(() => getAccount({ permissions: [] })).toThrow();
         });
     });
 });
