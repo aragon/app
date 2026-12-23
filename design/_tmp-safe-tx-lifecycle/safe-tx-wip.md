@@ -171,7 +171,13 @@ The card inside the expanded transaction: the approval count, the Breakdown, Vot
 
 ## Sandbox: the information hierarchy, exploring
 
-A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it changes "proposed" or "app today", and nothing in it is decided. Its page note says what it tries and how it answers each of the eight hierarchy problems. In short: one transaction is one card with no cards inside it, in three parts: actions, approving, record.
+A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it changes "proposed" or "app today", and nothing in it is decided. Its page note says what it tries and how it answers each of the eight hierarchy problems. In short: the row is the transaction, and everything under its title belongs to it:
+
+- its details, under the title with its number, Safe and date;
+- its actions, attached under the title with no heading, ending with "Simulate transaction" and "More";
+- approving, as one unit: the count, the log, any alert, the buttons.
+
+Tried and dropped: a grey "record" section holding the log and the details, and an "Actions" heading with a count.
 
 ## Create flow (S10): not started
 

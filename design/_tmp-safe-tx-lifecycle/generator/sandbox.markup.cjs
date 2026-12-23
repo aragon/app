@@ -4,25 +4,22 @@ const K = 'component-from-global-scope="GovUiKit.';
 const SUF = ''; // SANDBOX: a fork of markup.cjs + logic.js. It writes only SafeTxLifecycleSandbox.dc.html
 const summary = (r, icon, variant, tip) => `<dc-import name="WsListItemSummary" icon="{{${r}.${icon}}}" icon-variant="{{${r}.${variant}}}" ${tip ? `icon-tooltip="{{${r}.iconTooltip}}" ` : ''}title="{{${r}.title}}" identifier="{{${r}.summaryIdentifier}}" description="{{${r}.meta}}" tag-label="{{${r}.statusLabel}}" tag-variant="{{${r}.statusVariant}}" hint-size="100%,48px"></dc-import>`;
 const action = (r, a, n, say) => `<div class="ws-sb-act"><span class="ws-sb-say">{{${r}.${say}}}</span><x-import component-from-global-scope="ActionViews.Item" action="{{${r}.${a}}}" action-function-selector="{{${r}.selector}}" chain-id="{{one}}" index="{{${n}}}" read-only="{{yes}}"></x-import></div>`;
-const heading = (r) => `<span class="ws-sb-title"><x-import ${K}Heading" size="h4">Actions</x-import><span class="ws-sb-count">{{${r}.actionTotal}}</span></span>`;
 const row = (k) => {
   const r = 'r' + k;
   return `<sc-if value="{{show.${r}}}" hint-placeholder-val="{{${k === 0 ? 'true' : 'false'}}}"><x-import ${K}Accordion.Item" value="${r}"><x-import ${K}Accordion.ItemHeader"><div class="ws-sum-host ws-sb-closed">${summary(r, 'icon', 'iconVariant', true)}</div><div class="ws-sum-host ws-sb-open">${summary(r, 'openIcon', 'openIconVariant', false)}</div></x-import><x-import ${K}Accordion.ItemContent"><div class="ws-sb-tx">
-<section class="ws-sb-sec" aria-label="Actions">
+<div class="ws-sb-id"><div class="ws-sb-toggle"><x-import ${K}Button" variant="ghost" size="sm" icon-right="{{${r}.factsIcon}}" on-click="{{${r}.toggleFacts}}">Transaction details</x-import></div>
+<sc-if value="{{${r}.factsOpen}}" hint-placeholder-val="{{false}}"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></sc-if></div>
+<section class="ws-sb-body" aria-label="Actions">
 <sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}">
-<x-import ${K}ProposalActions.Footer" class-name="ws-sb-tools" dropdown-items="{{dropdownItems}}"><div class="ws-sb-head">${heading(r)}<sc-if value="{{${r}.canSimulate}}" hint-placeholder-val="{{true}}"><x-import ${K}Button" variant="secondary" size="md" on-click="{{${r}.simulate}}">Simulate transaction</x-import></sc-if></div></x-import>
+<x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}">${action(r, 'action', 'zero', 'say0')}</sc-if><sc-if value="{{${r}.extra1}}" hint-placeholder-val="{{false}}">${action(r, 'action1', 'one', 'say1')}</sc-if><sc-if value="{{${r}.extra2}}" hint-placeholder-val="{{false}}">${action(r, 'action2', 'two', 'say2')}</sc-if><sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if></x-import>
 <sc-if value="{{${r}.simWarning}}" hint-placeholder-val="{{false}}"><div class="ws-sb-alert"><x-import ${K}AlertCard" message="Likely to fail" variant="warning">The last simulation of this transaction failed.</x-import></div></sc-if>
-<x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}">${action(r, 'action', 'zero', 'say0')}</sc-if><sc-if value="{{${r}.extra1}}" hint-placeholder-val="{{false}}">${action(r, 'action1', 'one', 'say1')}</sc-if><sc-if value="{{${r}.extra2}}" hint-placeholder-val="{{false}}">${action(r, 'action2', 'two', 'say2')}</sc-if><sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if></x-import></x-import></div></sc-if>
-<sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><div class="ws-sb-head ws-sb-head--plain">${heading(r)}</div><p class="ws-sb-none type-body--unstepped text-surface-secondary">This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed.</p></sc-if>
-<sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><div class="ws-sb-head ws-sb-head--plain">${heading(r)}</div><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></sc-if>
-<sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div class="ws-sb-head ws-sb-head--plain">${heading(r)}</div><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
+<x-import ${K}ProposalActions.Footer" class-name="ws-sb-tools" dropdown-items="{{dropdownItems}}"><sc-if value="{{${r}.canSimulate}}" hint-placeholder-val="{{true}}"><x-import ${K}Button" variant="secondary" size="md" on-click="{{${r}.simulate}}">Simulate transaction</x-import></sc-if></x-import>
+</x-import></div></sc-if>
+<sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><p class="ws-sb-none type-body--unstepped text-surface-secondary">This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed.</p></sc-if>
+<sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></sc-if>
+<sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
 </section>
-<sc-if value="{{${r}.showCard}}" hint-placeholder-val="{{true}}"><section class="ws-sb-sec" aria-label="Approvals"><dc-import name="SafeTxVotingCardSandbox" v="{{${r}}}" hint-size="100%,120px"></dc-import></section></sc-if>
-<section class="ws-sb-sec ws-sb-facts" aria-label="Transaction">
-<div class="ws-sb-log"><sc-for list="{{${r}.log}}" as="e"><div class="{{e.cls}}"><span class="ws-sv-log-dot"></span><span class="ws-sv-log-text">{{e.text}} {{e.who}}</span><span class="ws-sv-log-date">{{e.date}}</span></div></sc-for></div>
-<div class="ws-sb-toggle"><x-import ${K}Button" variant="ghost" size="sm" icon-right="{{${r}.factsIcon}}" on-click="{{${r}.toggleFacts}}">Transaction details</x-import></div>
-<sc-if value="{{${r}.factsOpen}}" hint-placeholder-val="{{false}}"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></sc-if>
-</section>
+<section class="ws-sb-gov" aria-label="Approvals"><dc-import name="SafeTxVotingCardSandbox" v="{{${r}}}" hint-size="100%,200px"></dc-import></section>
 </div></x-import></x-import></sc-if>`;
 };
 const logic = fs.readFileSync(__dirname + '/sandbox.logic.js', 'utf8');
@@ -61,39 +58,34 @@ const html = `<!doctype html>
 <style>
 body{margin:0}
 .ws-sum-host{flex:1 1 0;min-width:0}
-/* SANDBOX. One card per transaction, and no card inside it. A line across the whole card starts a new part (what it does, approving it,
-   its record); a shorter line, inside a part, separates items of the same kind (actions). The record has a quiet background: it is
-   reference, not something to act on */
+/* SANDBOX. The row is the transaction. Under its title, on the title's own left edge: its details (they are the transaction's, like its number
+   and date), its actions (they are what it is, so they have no heading), and approving it (one unit: count, log, alerts, buttons) */
 .pt-inset-tight--fixed-4:has(.ws-sb-tx){padding:0}
-.ws-sb-tx{display:flex;flex-direction:column;width:100%;min-width:0}
-.ws-sb-sec{border-top:1px solid var(--color-neutral-200);padding:16px}
-.ws-sb-tools{flex-direction:row!important;align-items:center}
-.ws-sb-head{display:flex;flex:1 1 0;min-width:0;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.ws-sb-head--plain{min-height:40px}
-.ws-sb-title{display:inline-flex;align-items:baseline;gap:8px}
-.ws-sb-count{color:var(--color-neutral-500);font-size:16px;line-height:1.5}
-.ws-sb-alert{padding:12px 0 4px}
-.ws-sb-none{margin:0}
+.ws-sb-tx{display:flex;flex-direction:column;width:100%;min-width:0;padding:0 16px 16px 64px;box-sizing:border-box}
+.ws-sb-id{margin-top:-8px;padding-bottom:12px}
+.ws-sb-toggle{margin-left:-12px}
+.ws-sb-body{border-top:1px solid var(--color-neutral-100);padding-bottom:16px}
+/* a line across the whole card separates the actions from approving; the short ones separate one action from the next */
+.ws-sb-gov{margin:0 -16px 0 -64px;border-top:1px solid var(--color-neutral-200);padding:16px 16px 0 64px}
+.ws-sb-tools{flex-direction:row!important;align-items:center;padding-top:4px}
+.ws-sb-alert{padding:4px 0 16px}
+.ws-sb-none{margin:0;padding-top:16px}
 .ws-sb-list>*>.flex.flex-col,.ws-sb-list .flex.grow.flex-col{gap:0;row-gap:0}
-/* an action is a line of the list, not a card beside it */
+/* an action is a line of the transaction, not a card beside it */
 .ws-sb-list [class*="shadow-raised"][class*="overflow-hidden"]{border-width:0;border-radius:0;box-shadow:none}
 .ws-sb-list [class*="shadow-raised"][class*="overflow-hidden"] h3{background:none}
 .ws-sb-list [class*="shadow-raised"][class*="overflow-hidden"] h3>button{padding-left:0;padding-right:0}
 .ws-sb-list [class*="shadow-raised"][class*="overflow-hidden"]>[data-state]:not(h3){padding-left:0;padding-right:0}
 .ws-sb-act,.ws-unread{position:relative}
 .ws-sb-list .flex.grow.flex-col>.ws-sb-act~.ws-sb-act,.ws-sb-list .flex.grow.flex-col>.ws-sb-act~.ws-unread{border-top:1px solid var(--color-neutral-100)}
-.ws-sb-list .ws-sb-act:last-child,.ws-sb-list .ws-unread:last-child{margin-bottom:-16px}
 .ws-sb-say:empty{display:none!important}
 .ws-sb-say{display:block;position:relative;z-index:1;padding-top:16px;margin-bottom:-12px;font-size:16px;line-height:1.5;color:var(--color-neutral-800);pointer-events:none}
 @media (min-width:900px){.ws-sb-say{position:absolute;z-index:1;right:44px;top:14px;padding:0;margin:0;text-align:right}}
-.ws-sb-facts{display:flex;flex-direction:column;gap:4px;background:var(--color-neutral-50)}
-.ws-sb-facts>.ws-sb-log{padding-top:0}
-.ws-sb-toggle{margin-left:-12px}
+@media (max-width:640px){.ws-sb-tx{padding-left:16px}.ws-sb-gov{margin-left:-16px;padding-left:16px}}
 /* the title is what the transaction does, so it wraps where there is no room; it is never cut */
 [data-state]>button:has(>* .ws-sb-open),[data-state]>button:has(.ws-sb-open){min-width:0}
 .ws-sum-host .ws-summary__title{flex-wrap:wrap}
 .ws-sum-host .ws-summary__title>span:first-child,.ws-sum-host .ws-summary__description{overflow:visible;text-align:left;white-space:normal}
-@media (max-width:640px){.ws-sb-tools{align-items:flex-end}}
 [data-state="open"]>button .ws-sb-closed,[data-state="closed"]>button .ws-sb-open{display:none}
 /* a definition-list value while it loads, as the kit's ActionSimulation shows "Simulating" */
 .ws-loading-value{display:flex;align-items:center;gap:8px;color:var(--guk-text-accent-primary)}

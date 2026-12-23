@@ -16,7 +16,7 @@
 <helmet>
 <style>
 body{margin:0}
-/* the count is the section's title, at the level of "Actions" */
+.ws-sb-log{padding-top:10px}
 .ws-sb-approve{display:flex;flex-direction:column}
 .ws-sb-statline{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ws-sb-req{color:var(--color-neutral-500);font-size:16px;line-height:1.5;white-space:nowrap}
@@ -24,10 +24,11 @@ body{margin:0}
 </helmet>
 <x-import component-from-global-scope="GovUiKit.GukModulesProvider">
 <div class="ws-sb-approve">
-<div class="ws-sv-stat">
+<sc-if value="{{v.showCard}}" hint-placeholder-val="{{true}}"><div class="ws-sv-stat">
 <div class="ws-sb-statline"><x-import component-from-global-scope="GovUiKit.Heading" size="h4">{{stat}}</x-import><span class="ws-sb-req">{{v.thresholdCount}} required</span></div>
 <x-import component-from-global-scope="GovUiKit.Progress" value="{{v.progress}}" threshold-indicator="{{v.threshold}}" variant="neutral" size="sm"></x-import>
-</div>
+</div></sc-if>
+<div class="{{logCls}}"><sc-for list="{{v.log}}" as="e"><div class="{{e.cls}}"><span class="ws-sv-log-dot"></span><span class="ws-sv-log-text">{{e.text}} {{e.who}}</span><span class="ws-sv-log-date">{{e.date}}</span></div></sc-for></div>
 <sc-if value="{{v.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{v.waitingTitle}}" variant="warning"><p>{{v.waitingText}}</p></x-import></div></sc-if>
 <sc-if value="{{v.rejQueued}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="A rejection of this transaction is queued." variant="warning"><p>{{v.rejQueuedText}}</p></x-import></div></sc-if>
 <sc-if value="{{showActions}}" hint-placeholder-val="{{true}}">
@@ -46,9 +47,9 @@ body{margin:0}
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"v":{"editor":null},"$preview":{"width":640,"height":420}}'>
-// SANDBOX fork of SafeTxVotingCard, mounted only by SafeTxLifecycleSandbox. It holds approving and nothing else: the count, what stands
-// in the way (queued behind a lower nonce, a rejection queued), and the buttons. The history and the fields are the transaction's own and
-// sit on the row; Simulate is about the actions and sits in their footer. Prop v is the row, as for SafeTxVotingCard.
+// SANDBOX fork of SafeTxVotingCard, mounted only by SafeTxLifecycleSandbox. Approving, as one unit: the count, the log that adds up to it
+// (created, each approval, executed), what stands in the way (queued behind a lower nonce, a rejection queued), and the buttons.
+// Prop v is the row, as for SafeTxVotingCard.
 class Component extends DCLogic {
   renderVals() {
     const v = this.props.v || {};
@@ -56,7 +57,9 @@ class Component extends DCLogic {
     return {
       v, yes: true, no: false,
       stat: v.progressDescription ? v.progressDescription.value + ' of ' + v.ownerCount + ' owners approved' : '',
-      showActions: main,
+      // executed without the Safe queue: the approvals are not known, so there is no count, only who executed it
+      logCls: v.showCard ? 'ws-sv-log ws-sb-log' : 'ws-sv-log ws-sv-log--alone',
+      showActions: main && !!v.showCard,
       // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only
       approveButton: !!v.canApprove && !v.approveMenu, approveMenu: !!v.canApprove && !!v.approveMenu, menuOpen: !!v.menuOpen,
       // v.rejectMenu: the same for a rejection your signature completes: reject and execute in one transaction, or reject only
