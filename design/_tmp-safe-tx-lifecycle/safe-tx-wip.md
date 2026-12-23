@@ -129,7 +129,7 @@ Both apply only when the transaction being rejected is the next one the Safe run
 - No tabs. What the Settings tab held is a card of its own, "Transaction details", between the approval card and the simulation, collapsed. #26 (gas refund) opens with it expanded. It replaces the temporary home in the Settings tab (see "#26, the proper place").
 - Each log line shows the owner's avatar before the name.
 - "Transaction details" holds only what is fixed with the transaction. Removed from it: "Required confirmations", "Current Safe nonce" and the Safe's version, because they can change without the transaction changing.
-- The simulation card is gone. "Simulate transaction" is a secondary button after Approve or Execute and Reject, and opens the app's "Simulate actions" dialog (the one the create flows use). Both strings are the app's. Open: the dialog's "Continue" and "Cancel" buttons were written for the create flow, and a failing simulation is no longer visible without a click.
+- The simulation card is gone. "Simulate transaction" is a secondary button between Approve or Execute and Reject, and opens the app's "Simulate actions" dialog (the one the create flows use). Both strings are the app's. Open: the dialog's "Continue" and "Cancel" buttons were written for the create flow, and a failing simulation is no longer visible without a click.
 - The buttons and the alerts are unchanged.
 - "Transaction details" is not yet on an executed transaction (#49).
 - New strings, not in the app: "N of M owners approved", "N required", "Created by", "Proposed by", "Approved by", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
