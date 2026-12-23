@@ -10,7 +10,7 @@ export const NavigationTrigger: React.FC<INavigationTriggerProps> = (props) => {
     return (
         <button
             className={classNames(
-                'rounded-round border border-surface-default bg-surface-default p-inset-tight--fixed-3 ring-accent-focus focus-ring outline-none', // Default
+                'cursor-pointer rounded-round border border-surface-default bg-surface-default p-inset-tight--fixed-3 ring-accent-focus focus-ring outline-none', // Default
                 'hover:border-surface-hover active:border-surface-active-control active:bg-surface-active-control', // Hover / Active states
                 className,
             )}

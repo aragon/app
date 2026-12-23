@@ -270,7 +270,7 @@ export const SpacingOverlay: React.FC = () => {
                 <button
                     aria-pressed={isolated == null}
                     className={classNames(
-                        'shrink-0 rounded-full px-inset-tight type-caption',
+                        'shrink-0 cursor-pointer rounded-full px-inset-tight type-caption',
                         isolated == null
                             ? 'bg-surface-tertiary text-surface-primary'
                             : 'text-surface-secondary',
@@ -284,7 +284,7 @@ export const SpacingOverlay: React.FC = () => {
                     <button
                         aria-pressed={isolated === label}
                         className={classNames(
-                            'flex shrink-0 items-center gap-tight rounded-full px-inset-tight type-caption',
+                            'flex shrink-0 cursor-pointer items-center gap-tight rounded-full px-inset-tight type-caption',
                             isolated === label
                                 ? 'bg-surface-tertiary text-surface-primary'
                                 : 'text-surface-secondary',
@@ -316,7 +316,7 @@ export const SpacingOverlay: React.FC = () => {
                 ))}
                 <button
                     aria-label="Hide spacing"
-                    className="shrink-0 rounded-full px-inset-tight type-caption text-surface-secondary"
+                    className="shrink-0 cursor-pointer rounded-full px-inset-tight type-caption text-surface-secondary"
                     onClick={switchOff}
                     title="Hide spacing (also in the debug panel)"
                     type="button"
