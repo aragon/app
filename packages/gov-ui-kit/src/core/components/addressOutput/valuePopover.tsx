@@ -15,8 +15,9 @@ import { Tooltip } from '../tooltip';
 // value scrolls.
 const popoverClassName = classNames(
     // Wider than a plain tooltip (20rem): a full address or a 66-character hash with its copy and explorer buttons fits
-    // on one line, and wraps only where the screen is narrower.
-    'w-max !max-w-[min(42rem,var(--radix-tooltip-content-available-width))] !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
+    // on one line, and wraps only where the screen is narrower. Inter's digits differ in width, so the cap fits a hash
+    // of only its widest digit.
+    'w-max !max-w-[min(47rem,var(--radix-tooltip-content-available-width))] !items-stretch !rounded-surface border border-surface-default !bg-surface-primary !p-inset-tight--fixed-8 !type-body-compact--unstepped',
     '!break-normal !text-surface-primary !shadow-overlay [&>span>svg]:fill-(--guk-bg-surface-primary)',
 );
 

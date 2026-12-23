@@ -34,6 +34,8 @@ describe('<Dropdown.Item /> component', () => {
     it('shows keyboard focus on a selected item with a ring, as it has no highlight colour', () => {
         const { rerender } = render(createTestComponent({ selected: true }));
         expect(screen.getByRole('menuitem')).toHaveClass('focus-visible:ring-2', 'ring-inset');
+        // Radix focuses the item under the pointer too, so the ring stays off while the pointer is over it.
+        expect(screen.getByRole('menuitem')).toHaveClass('hover:focus-visible:ring-0');
 
         rerender(createTestComponent());
         expect(screen.getByRole('menuitem')).not.toHaveClass('focus-visible:ring-2');

@@ -116,7 +116,12 @@ export const DropdownItem: React.FC<IDropdownItemProps> = (props) => {
                         !selected && !disabled,
                 }, // Highlighted
                 // With no highlight colour of its own, the selected item shows keyboard focus with a ring inside its edge.
-                { 'ring-accent-focus ring-inset focus-visible:ring-2': selected && !disabled },
+                // Radix also focuses the item under the pointer, which Chromium counts as focus-visible, so the ring
+                // stays off while the pointer is over the item.
+                {
+                    'ring-accent-focus ring-inset focus-visible:ring-2 hover:focus-visible:ring-0':
+                        selected && !disabled,
+                },
                 { 'flex-row justify-between': iconPosition === 'right' },
                 { 'flex-row-reverse justify-end': iconPosition === 'left' && icon != null },
                 className,

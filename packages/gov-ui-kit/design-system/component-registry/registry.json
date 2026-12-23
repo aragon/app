@@ -6,14 +6,13 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "9e31cfa229d079fe2ba67b87343ccc07a991b489",
+            "commit": "d9d3b3f6455c72f5617578beed9687ae77d8704b",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutput.tsx",
-                "packages/gov-ui-kit/src/core/components/addressOutput/addressOutputResolution.test.tsx",
-                "packages/gov-ui-kit/src/core/components/addressResolution/addressLabelUtils.ts",
-                "packages/gov-ui-kit/src/core/components/addressResolution/addressResolutionStore.ts"
+                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
+                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
+                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.tsx"
             ],
-            "sourceVersion": "4.1.0",
+            "sourceVersion": "5.0.0",
             "entrypoints": {
                 "js": [
                     "."
@@ -3965,7 +3964,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "455baa5e651c76dae9b2561335770c849f79096e0af4e264fbd9e4f4a59775cc"
+                "sha256": "541ea0f7168b4f6593395b899cb09aea0e5b04a016176f9c4dd2bbcf4dc5eef0"
             },
             "props": [],
             "stories": [],
@@ -9690,14 +9689,14 @@
                         "repository": "kit",
                         "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                         "line": 49,
-                        "sha256": "8b1e11d1fe7e9c2ce99a1176290b1a65c1b984ddc6fec03d3b3488a9a697d0fe"
+                        "sha256": "f800d1837aa7deea1d1c3bea49280a90a3a070418b83a99bb874ff895fee024a"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                             "line": 7,
-                            "sha256": "8b1e11d1fe7e9c2ce99a1176290b1a65c1b984ddc6fec03d3b3488a9a697d0fe"
+                            "sha256": "f800d1837aa7deea1d1c3bea49280a90a3a070418b83a99bb874ff895fee024a"
                         }
                     ],
                     "stories": [
@@ -9713,7 +9712,7 @@
                             "repository": "kit",
                             "path": "src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
                             "line": 1,
-                            "sha256": "8577e1ac42a6afaf58caa597f1e5d33d337ac0b6b582f2b70c39a8ef81b5831e"
+                            "sha256": "39fdc623f6ed352af1299f6e8c48c42f0144716524000edf4ec1701969a45c36"
                         }
                     ],
                     "docs": []
@@ -9989,14 +9988,14 @@
                 "repository": "kit",
                 "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                 "line": 49,
-                "sha256": "8b1e11d1fe7e9c2ce99a1176290b1a65c1b984ddc6fec03d3b3488a9a697d0fe"
+                "sha256": "f800d1837aa7deea1d1c3bea49280a90a3a070418b83a99bb874ff895fee024a"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                     "line": 7,
-                    "sha256": "8b1e11d1fe7e9c2ce99a1176290b1a65c1b984ddc6fec03d3b3488a9a697d0fe"
+                    "sha256": "f800d1837aa7deea1d1c3bea49280a90a3a070418b83a99bb874ff895fee024a"
                 }
             ],
             "stories": [
@@ -10012,7 +10011,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
                     "line": 1,
-                    "sha256": "8577e1ac42a6afaf58caa597f1e5d33d337ac0b6b582f2b70c39a8ef81b5831e"
+                    "sha256": "39fdc623f6ed352af1299f6e8c48c42f0144716524000edf4ec1701969a45c36"
                 }
             ],
             "docs": [],
@@ -10045,7 +10044,7 @@
                         "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                         "status": "changed",
                         "expectedSha256": "3bf1d1a1196829d87790b41c4ff27854bec2460651446c247a5a959454f58543",
-                        "actualSha256": "8b1e11d1fe7e9c2ce99a1176290b1a65c1b984ddc6fec03d3b3488a9a697d0fe"
+                        "actualSha256": "f800d1837aa7deea1d1c3bea49280a90a3a070418b83a99bb874ff895fee024a"
                     }
                 ],
                 "review": {
@@ -15905,7 +15904,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dropdown/dropdownItem/dropdownItem.tsx",
                 "line": 7,
-                "sha256": "8b1e11d1fe7e9c2ce99a1176290b1a65c1b984ddc6fec03d3b3488a9a697d0fe"
+                "sha256": "f800d1837aa7deea1d1c3bea49280a90a3a070418b83a99bb874ff895fee024a"
             },
             "props": [],
             "stories": [
@@ -15921,7 +15920,7 @@
                     "repository": "kit",
                     "path": "src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
                     "line": 1,
-                    "sha256": "8577e1ac42a6afaf58caa597f1e5d33d337ac0b6b582f2b70c39a8ef81b5831e"
+                    "sha256": "39fdc623f6ed352af1299f6e8c48c42f0144716524000edf4ec1701969a45c36"
                 }
             ],
             "docs": [],
