@@ -419,6 +419,74 @@ describe('<NestedActionsDialog /> component', () => {
         ).toBeInTheDocument();
     });
 
+    describe('when the actions could not be loaded', () => {
+        const loadErrorText =
+            'app.governance.createProposalForm.actions.loadError';
+
+        const expectLoadError = () => {
+            expect(screen.getByText(loadErrorText)).toBeInTheDocument();
+            expect(
+                screen.queryByText(/loadingAllowedActions|decoding/),
+            ).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('combobox', { name: 'draft action state' }),
+            ).not.toBeInTheDocument();
+            expect(getSaveButton()).toBeDisabled();
+        };
+
+        it('shows an error in place of the loading text when the allowed actions failed', async () => {
+            useAllAllowedActionsSpy.mockReturnValue({
+                data: undefined,
+                error: new Error('failed'),
+            } as unknown as ReturnType<
+                typeof executeSelectorsService.useAllAllowedActions
+            >);
+            await createTestComponent({ processPluginAddress: '0xplugin' });
+
+            expectLoadError();
+        });
+
+        it.each([
+            {
+                name: 'the allowed actions wait for the DAO',
+                params: { processPluginAddress: '0xplugin' },
+            },
+            {
+                name: 'the decoding waits for the DAO',
+                params: { initialActions: [generateRawActionData()] },
+            },
+        ])(
+            'shows an error when the DAO failed and $name',
+            async ({ params }) => {
+                useDaoSpy.mockReturnValue(
+                    generateReactQueryResultError({
+                        error: new Error('failed'),
+                    }),
+                );
+                await createTestComponent({
+                    crossChainNetwork: daoService.Network.BASE_MAINNET,
+                    ...params,
+                });
+
+                expectLoadError();
+            },
+        );
+
+        it('still composes for another chain when the DAO failed and nothing waits for it', async () => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultError({ error: new Error('failed') }),
+            );
+            await createTestComponent({
+                crossChainNetwork: daoService.Network.BASE_MAINNET,
+            });
+
+            expect(screen.queryByText(loadErrorText)).not.toBeInTheDocument();
+            expect(
+                screen.getByRole('combobox', { name: 'draft action state' }),
+            ).toBeInTheDocument();
+        });
+    });
+
     it('offers every action when no plugin restricts them', async () => {
         await createTestComponent();
 

@@ -138,7 +138,11 @@ describe('<CreateProposalFormActions /> component', () => {
         // Heading string comes from GovKit so is not available via i18n key
         expect(screen.queryByText('No actions added')).not.toBeInTheDocument();
         expect(screen.queryByTestId('SMART_CONTRACT')).not.toBeInTheDocument();
-        expect(screen.getByTestId('action-composer-zone')).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', {
+                name: 'app.governance.actionComposer.addAction',
+            }),
+        ).toBeInTheDocument();
     });
 
     it('says why nothing was downloaded or simulated when preparing the actions failed, such as an IPFS upload', () => {
@@ -206,7 +210,9 @@ describe('<CreateProposalFormActions /> component', () => {
         expect(screen.getByText(loadErrorText)).toBeInTheDocument();
         expect(screen.queryByText(loadingText)).not.toBeInTheDocument();
         expect(
-            screen.queryByTestId('action-composer-zone'),
+            screen.queryByRole('button', {
+                name: 'app.governance.actionComposer.addAction',
+            }),
         ).not.toBeInTheDocument();
     });
 
@@ -486,7 +492,9 @@ describe('<CreateProposalFormActions /> component', () => {
 
             expect(screen.getByText(loadingText)).toBeInTheDocument();
             expect(
-                screen.queryByTestId('action-composer-zone'),
+                screen.queryByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
             ).not.toBeInTheDocument();
         });
     });

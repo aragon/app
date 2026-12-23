@@ -10,6 +10,7 @@ import { mockTranslations } from '@/test/utils';
 import type { IProposalAction } from '../../api/governanceService';
 import type { IActionComposerInputItem } from '../../components/actionComposer';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
+import type { IPluginActionsParams } from '../../types';
 import { daoActionComposerUtils } from './daoActionComposerUtils';
 
 describe('daoActionComposerUtils', () => {
@@ -100,6 +101,41 @@ describe('daoActionComposerUtils', () => {
                 pluginGroups: [group],
                 pluginComponents: { item: component },
             });
+        });
+
+        it('offers the actions of the plugins of the DAO, not the ones of its linked accounts', () => {
+            const daoAddress = '0x1111111111111111111111111111111111111111';
+            const linkedAddress = '0x2222222222222222222222222222222222222222';
+            const dao = generateDao({
+                address: daoAddress,
+                plugins: [
+                    generateDaoPlugin({ address: '0xA', daoAddress }),
+                    generateDaoPlugin({
+                        address: '0xB',
+                        daoAddress: undefined,
+                    }),
+                    generateDaoPlugin({
+                        address: '0xC',
+                        daoAddress: linkedAddress,
+                    }),
+                ],
+            });
+            // No required permission, which would hide the action of the linked account too.
+            getSlotFunctionSpy.mockReturnValue(
+                ({ plugin }: IPluginActionsParams) => ({
+                    items: [{ id: plugin.address }],
+                    groups: [],
+                }),
+            );
+
+            const { items } = daoActionComposerUtils.getDaoActions({
+                dao,
+                t: tMock,
+            });
+            const itemIds = items.map(({ id }) => id);
+
+            expect(itemIds).toEqual(expect.arrayContaining(['0xA', '0xB']));
+            expect(itemIds).not.toContain('0xC');
         });
 
         it('returns empty actions when the DAO is not loaded', () => {

@@ -5,7 +5,7 @@ import {
     ProposalActionType,
 } from '@/modules/governance/api/governanceService';
 import type { IActionComposerPluginData } from '@/modules/governance/types';
-import { daoActionComposerUtils } from '@/modules/governance/utils/daoActionComposerUtils';
+import { pluginMetadataActionUtils } from '@/modules/governance/utils/pluginMetadataActionUtils';
 import type { ITokenProposalAction } from '@/plugins/tokenPlugin/types';
 import type { IDaoPlugin } from '@/shared/api/daoService';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
@@ -91,7 +91,7 @@ class LockToVoteActionUtils {
                     requiredPermissionId: updateSettingsPermissionId,
                 },
                 {
-                    ...daoActionComposerUtils.getDefaultActionPluginMetadataItem(
+                    ...pluginMetadataActionUtils.getDefaultActionPluginMetadataItem(
                         plugin,
                         t,
                     ),

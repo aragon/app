@@ -406,7 +406,9 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(screen.getByText(loadingText)).toBeInTheDocument();
             expect(screen.queryByText(loadErrorText)).not.toBeInTheDocument();
             expect(
-                screen.queryByTestId('action-composer-zone'),
+                screen.queryByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
             ).not.toBeInTheDocument();
         });
 
@@ -419,7 +421,9 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(screen.getByText(loadErrorText)).toBeInTheDocument();
             expect(screen.queryByText(loadingText)).not.toBeInTheDocument();
             expect(
-                screen.queryByTestId('action-composer-zone'),
+                screen.queryByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
             ).not.toBeInTheDocument();
         });
 

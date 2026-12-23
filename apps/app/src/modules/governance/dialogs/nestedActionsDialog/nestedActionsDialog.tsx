@@ -60,21 +60,20 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
 
     const { t } = useTranslations();
     const { close } = useDialogContext();
-    const { data: hostDao } = useDao({ urlParams: { id: hostDaoId } });
+    const { data: hostDao, isError: isHostDaoError } = useDao({
+        urlParams: { id: hostDaoId },
+    });
 
     // The account on another chain is known by its network only, so none of its own actions are offered.
     const { account: daoAccount, isError: hasAccountError } =
         useDaoComposerAccount({
             daoId: crossChainNetwork ? undefined : hostDaoId,
         });
-    const crossChainAccount = useMemo<IActionComposerAccount | undefined>(
-        () =>
-            crossChainNetwork && {
-                network: crossChainNetwork,
-                actions: { items: [], groups: [], components: {} },
-            },
-        [crossChainNetwork],
-    );
+    const crossChainAccount: IActionComposerAccount | undefined =
+        crossChainNetwork && {
+            network: crossChainNetwork,
+            actions: { items: [], groups: [], components: {} },
+        };
 
     const resolvedNetwork = crossChainNetwork ?? hostDao?.network;
 
@@ -84,16 +83,17 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
             ? networkDefinitions[resolvedNetwork].id
             : undefined;
 
-    const { data: allowedActions } = useAllAllowedActions(
-        {
-            urlParams: {
-                network: hostDao?.network as Network,
-                pluginAddress: processPluginAddress ?? '',
+    const { data: allowedActions, error: allowedActionsError } =
+        useAllAllowedActions(
+            {
+                urlParams: {
+                    network: hostDao?.network as Network,
+                    pluginAddress: processPluginAddress ?? '',
+                },
+                chainId: composerChainId,
             },
-            chainId: composerChainId,
-        },
-        { enabled: hostDao != null && isActionsRestricted },
-    );
+            { enabled: hostDao != null && isActionsRestricted },
+        );
 
     // The composer reads the allowlist on mount only and treats an undefined list as "every action is
     // allowed", therefore it must not be rendered before the allowed actions of the process resolve.
@@ -205,6 +205,10 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
     ]);
 
     const isLoadingActions = isDecoding || isLoadingAllowedActions;
+    // Both the decoding and the allowed actions wait for the host DAO, so the loading never ends without it.
+    const hasLoadError =
+        (hostDao == null && isHostDaoError) ||
+        (isLoadingAllowedActions && allowedActionsError != null);
     // Not disabled by invalid actions: Save is a submit, which shows their errors and scrolls to the first.
     const isSaveDisabled = isLoadingActions || isPreparing || !isDirty;
 
@@ -258,7 +262,14 @@ export const NestedActionsDialog: React.FC<INestedActionsDialogProps> = (
                     title={t('app.governance.nestedActionsDialog.title')}
                 />
                 <Dialog.Content className="flex flex-col gap-group pt-inset-surface-flat--fixed-8 pb-inset-surface-wide">
-                    {isLoadingActions ? (
+                    {isLoadingActions && hasLoadError ? (
+                        <AlertInline
+                            message={t(
+                                'app.governance.createProposalForm.actions.loadError',
+                            )}
+                            variant="critical"
+                        />
+                    ) : isLoadingActions ? (
                         <AlertInline
                             message={t(
                                 isDecoding

@@ -1,5 +1,5 @@
 import { addressUtils, IconType, invariant } from '@aragon/gov-ui-kit';
-import type { IDao, IDaoPermission, IDaoPlugin } from '@/shared/api/daoService';
+import type { IDao, IDaoPermission } from '@/shared/api/daoService';
 import type { IAutocompleteInputGroup } from '@/shared/components/forms/autocompleteInput';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import {
@@ -7,12 +7,8 @@ import {
     actionViewRegistry,
 } from '@/shared/utils/actionViewRegistry';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
-import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
-import {
-    type IProposalActionUpdatePluginMetadata,
-    ProposalActionType,
-} from '../../api/governanceService';
+import { ProposalActionType } from '../../api/governanceService';
 import type {
     IActionComposerAccount,
     IActionComposerInputItem,
@@ -65,10 +61,6 @@ export interface IGetDaoActionsParams {
      */
     t: TranslationFunction;
 }
-
-const setMetadataPermissionId = permissionNameUtils.getPermissionId(
-    'SET_METADATA_PERMISSION',
-);
 
 class DaoActionComposerUtils {
     /**
@@ -233,7 +225,7 @@ class DaoActionComposerUtils {
     ) => {
         const { plugins = [] } = dao ?? {};
 
-        // Plugins whose daoAddress is undefined or points to a linked account are excluded.
+        // Plugins whose daoAddress points to a linked account are excluded.
         const filteredPlugins = excludeLinkedAccountPlugins
             ? plugins.filter(
                   (plugin) =>
@@ -314,64 +306,6 @@ class DaoActionComposerUtils {
         );
 
         return result;
-    };
-
-    getDefaultActionPluginMetadataItem = (
-        plugin: IDaoPlugin,
-        t: TranslationFunction,
-        additionalMetadata?: Record<string, unknown>,
-    ): IActionComposerInputItem => {
-        const { address } = plugin;
-
-        return {
-            id: `${address}-${ProposalActionType.METADATA_PLUGIN_UPDATE}`,
-            name: t(
-                `app.governance.actionComposer.nativeItem.${ProposalActionType.METADATA_PLUGIN_UPDATE}`,
-            ),
-            icon: IconType.SETTINGS,
-            groupId: address,
-            defaultValue: this.buildDefaultActionPluginMetadata(
-                plugin,
-                additionalMetadata,
-            ),
-            requiredPermissionId: setMetadataPermissionId,
-        };
-    };
-
-    private buildDefaultActionPluginMetadata = (
-        plugin: IDaoPlugin,
-        additionalMetadata?: Record<string, unknown>,
-    ): IProposalActionUpdatePluginMetadata => {
-        const { name, processKey, description, links: resources } = plugin;
-        const existingMetadata = {
-            name,
-            processKey,
-            description,
-            resources,
-            ...additionalMetadata,
-        };
-
-        return {
-            type: ProposalActionType.METADATA_PLUGIN_UPDATE,
-            from: '',
-            to: plugin.address,
-            data: '',
-            value: '0',
-            existingMetadata,
-            proposedMetadata: existingMetadata,
-            inputData: {
-                function: 'setMetadata',
-                contract: plugin.interfaceType,
-                parameters: [
-                    {
-                        name: '_metadata',
-                        type: 'bytes',
-                        notice: 'The IPFS hash of the new metadata object',
-                        value: '',
-                    },
-                ],
-            },
-        };
     };
 
     private buildMetadataItem = (
