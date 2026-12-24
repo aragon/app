@@ -1,12 +1,17 @@
 import {
     type IProposalActionsArrayControls,
-    type ProposalActionComponent,
     ProposalActions,
 } from '@aragon/gov-ui-kit';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
 import { transferActionUtils } from '../../utils/transferActionUtils';
+import type {
+    IActionComposerAccount,
+    IActionComposerAccountActions,
+} from '../actionComposer';
 import type { IProposalActionData } from '../createProposalForm';
+import { coreCustomActionComponents } from '../createProposalForm/createProposalFormActions/coreCustomActionComponents';
 
 export interface IProposalActionsEditListProps {
     /**
@@ -14,16 +19,9 @@ export interface IProposalActionsEditListProps {
      */
     actionsMerged: IProposalActionData[];
     /**
-     * Action components keyed by action type, used to render each action.
+     * Account the actions are composed for: it provides the components editing them and their network.
      */
-    customActionComponents: Record<
-        string,
-        ProposalActionComponent<IProposalActionData>
-    >;
-    /**
-     * Chain ID of the DAO the actions target.
-     */
-    chainId?: number;
+    account: IActionComposerAccount;
     /**
      * Builds the move/remove controls for the action at the given index.
      */
@@ -42,12 +40,15 @@ const noOpActionsChange = () => undefined;
 export const ProposalActionsEditList: React.FC<
     IProposalActionsEditListProps
 > = (props) => {
-    const { actionsMerged, customActionComponents, chainId, getArrayControls } =
-        props;
+    const { actionsMerged, account, getArrayControls } = props;
 
     if (actionsMerged.length === 0) {
         return null;
     }
+
+    const { id: chainId } = networkDefinitions[account.network];
+    const customActionComponents: IActionComposerAccountActions['components'] =
+        { ...coreCustomActionComponents, ...account.actions.components };
 
     const expandedActions = actionsMerged
         .map((action) => action.fieldId)

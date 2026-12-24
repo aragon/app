@@ -1,11 +1,11 @@
 import type {
-    IAutocompleteInputGroup,
     IAutocompleteInputItem,
     IAutocompleteInputProps,
 } from '@/shared/components/forms/autocompleteInput';
 import type { IAllowedAction } from '../../../api/executeSelectorsService';
 import type { IProposalAction } from '../../../api/governanceService';
 import type { ISmartContractAbi } from '../../../api/smartContractService';
+import type { IActionComposerAccount } from '../actionComposerAccount.api';
 
 export interface IActionComposerInputItem<TMeta = undefined>
     extends IAutocompleteInputItem<TMeta> {
@@ -35,17 +35,9 @@ export interface IActionComposerInputProps<TMeta = undefined>
         inputValue: string,
     ) => void;
     /**
-     * ID of the DAO.
+     * Account the actions are composed for.
      */
-    daoId?: string;
-    /**
-     * Additional native items to be displayed.
-     */
-    nativeItems: IActionComposerInputItem<TMeta>[];
-    /**
-     * Additional native groups to be displayed.
-     */
-    nativeGroups: IAutocompleteInputGroup[];
+    account: IActionComposerAccount;
     /**
      * Action types to exclude from the list of available actions.
      * The filtering is based on the `defaultValue.type` of the action item.
@@ -55,11 +47,6 @@ export interface IActionComposerInputProps<TMeta = undefined>
      * ABIs of imported smart contracts to be used for adding custom actions.
      */
     importedContractAbis: ISmartContractAbi[];
-    /**
-     * Address of the account the actions are executed from outside DAO context, e.g. a Safe. Offers the transfer
-     * action from this account.
-     */
-    accountAddress?: string;
     /**
      * Entries that are not actions but ways to add them (connect an app, upload a file), listed after "Add contract
      * address". Not listed with `allowedActions`.

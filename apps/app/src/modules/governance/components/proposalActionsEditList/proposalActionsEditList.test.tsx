@@ -21,7 +21,6 @@ import { safeProtocolKitUtils } from '@/modules/safe/utils/safeProtocolKitUtils'
 import type { IGauge } from '@/plugins/gaugeVoterPlugin/api/gaugeVoterService';
 import * as daoService from '@/shared/api/daoService';
 import * as DialogProvider from '@/shared/components/dialogProvider';
-import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useTokenModule from '@/shared/hooks/useToken/useToken';
 import {
     generateDao,
@@ -39,12 +38,11 @@ import type {
 import { publishProposalDialogUtils } from '../../dialogs/publishProposalDialog/publishProposalDialogUtils';
 import { useProposalActionsField } from '../../hooks/useProposalActionsField';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
-import { ActionItemId } from '../actionComposer';
+import { ActionItemId, type IActionComposerAccount } from '../actionComposer';
 import {
     CreateProposalFormProvider,
     type IProposalActionData,
 } from '../createProposalForm';
-import { coreCustomActionComponents } from '../createProposalForm/createProposalFormActions/coreCustomActionComponents';
 import { ProposalActionsEditList } from './proposalActionsEditList';
 
 // The actions list with its real transfer views, driven the way the composer drives it: transfers are added, filled,
@@ -132,10 +130,12 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
         trackSpy.mockReset();
     });
 
-    // Who sends the transfers: a DAO, or a Safe outside DAO context (its address in `from`, the network as `chainId`).
+    // Who sends the transfers: a DAO, or a Safe outside DAO context (its address in `from`, the network of the account).
     const safeAddress = '0x3333333333333333333333333333333333333333';
-    const safeChainId =
-        networkDefinitions[daoService.Network.ETHEREUM_MAINNET].id;
+    const account = {
+        network: daoService.Network.ETHEREUM_MAINNET,
+        actions: { items: [], groups: [], components: {} },
+    };
     let isSafe = false;
 
     let form: UseFormReturn<{ actions: IProposalActionData[] }>;
@@ -146,9 +146,8 @@ describe('<ProposalActionsEditList /> component, with transfers', () => {
 
         return (
             <ProposalActionsEditList
+                account={account}
                 actionsMerged={list.actionsMerged}
-                chainId={isSafe ? safeChainId : undefined}
-                customActionComponents={coreCustomActionComponents}
                 getArrayControls={list.getArrayControls}
             />
         );
@@ -574,6 +573,12 @@ describe('<ProposalActionsEditList /> component, with a call that has a register
     const pickedGauge = '0x2222222222222222222222222222222222222222';
     const gaugeForm = /gaugeVoterActivateGaugeActionCreate.emptyCard.heading/;
 
+    // Offers no action of its own, so that the form can only come from the registry.
+    const gaugeAccount: IActionComposerAccount = {
+        network: daoService.Network.ETHEREUM_MAINNET,
+        actions: { items: [], groups: [], components: {} },
+    };
+
     const buildData = (gauge: Hex) =>
         encodeFunctionData({ abi: [activateGaugeAbi], args: [gauge] });
     const buildAction = (type: string, gauge?: Hex) => ({
@@ -626,8 +631,8 @@ describe('<ProposalActionsEditList /> component, with a call that has a register
 
             return (
                 <ProposalActionsEditList
+                    account={gaugeAccount}
                     actionsMerged={actionsMerged}
-                    customActionComponents={{}}
                     getArrayControls={getArrayControls}
                 />
             );

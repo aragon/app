@@ -1,5 +1,4 @@
 import { forwardRef } from 'react';
-import { useDao } from '@/shared/api/daoService';
 import { AutocompleteInput } from '@/shared/components/forms/autocompleteInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { actionComposerUtils } from '../actionComposerUtils';
@@ -10,49 +9,40 @@ export const ActionComposerInput = forwardRef<
     IActionComposerInputProps
 >((props, ref) => {
     const {
-        daoId,
+        account,
         onActionSelected,
-        nativeItems,
-        nativeGroups,
         importedContractAbis,
         excludeActionTypes,
         allowedActions,
-        accountAddress,
         entryItems,
         ...otherProps
     } = props;
 
-    const daoUrlParams = { id: daoId ?? '' };
-    const { data: dao } = useDao(
-        { urlParams: daoUrlParams },
-        { enabled: daoId != null },
-    );
-
     const { t } = useTranslations();
 
     const groups = allowedActions
-        ? actionComposerUtils.getAllowedActionGroups({ t, dao, allowedActions })
-        : actionComposerUtils.getActionGroups({
+        ? actionComposerUtils.getAllowedActionGroups({
               t,
-              dao,
+              account,
+              allowedActions,
+          })
+        : actionComposerUtils.getActionGroups({
+              account,
               abis: importedContractAbis,
-              nativeGroups,
           });
 
     const items = allowedActions
         ? actionComposerUtils.getAllowedActionItems({
               t,
-              dao,
-              nativeItems,
+              account,
               allowedActions,
+              excludeActionTypes,
           })
         : actionComposerUtils.getActionItems({
               t,
-              dao,
+              account,
               abis: importedContractAbis,
-              nativeItems,
               excludeActionTypes,
-              accountAddress,
               entryItems,
           });
 

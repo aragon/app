@@ -1,6 +1,6 @@
 import { addressUtils, IconType } from '@aragon/gov-ui-kit';
 import { parseUnits, zeroAddress } from 'viem';
-import { PluginInterfaceType } from '@/shared/api/daoService';
+import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import {
     generateDao,
     generateDaoPermission,
@@ -19,12 +19,49 @@ import {
     generateProposalAction,
     generateSmartContractAbi,
 } from '../../testUtils';
+import { daoActionComposerUtils } from '../../utils/daoActionComposerUtils';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
+import type {
+    IActionComposerAccount,
+    IActionComposerAccountActions,
+} from './actionComposerAccount.api';
 import type { IActionComposerInputItem } from './actionComposerInput';
 import { actionComposerUtils } from './actionComposerUtils';
 import { ActionItemId } from './actionComposerUtils.api';
 
 describe('actionComposerUtils', () => {
+    const { tMock } = mockTranslations;
+
+    // The account of a DAO, with other items and groups next to its own.
+    const createDaoAccount = ({
+        items = [],
+        groups = [],
+    }: Partial<IActionComposerAccountActions> = {}): IActionComposerAccount => {
+        const account = daoActionComposerUtils.getAccount({
+            daoId: 'dao-id',
+            dao: generateDao({ address: '0xDAO' }),
+            t: tMock,
+        });
+        const { actions } = account;
+
+        return {
+            ...account,
+            actions: {
+                ...actions,
+                items: [...actions.items, ...items],
+                groups: [...actions.groups, ...groups],
+            },
+        };
+    };
+
+    // An account outside any DAO, with the given items only.
+    const createAccount = (
+        items: IActionComposerInputItem[] = [],
+    ): IActionComposerAccount => ({
+        network: Network.ETHEREUM_SEPOLIA,
+        actions: { items, groups: [], components: {} },
+    });
+
     describe('getActionGroups', () => {
         const truncateAddressSpy = jest.spyOn(addressUtils, 'truncateAddress');
 
@@ -39,39 +76,32 @@ describe('actionComposerUtils', () => {
         });
 
         it('returns only native groups if no abis', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const nativeGroups = [
                 { id: '0xN1', name: 'Native1', address: '0xN1' },
                 { id: '0xN2', name: 'Native2', address: '0xN2' },
             ];
             const result = actionComposerUtils.getActionGroups({
-                t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount({ groups: nativeGroups }),
                 abis: [],
-                nativeGroups,
             });
             // Should include 0xDAO group and all nativeGroups
             expect(result.map((g) => g.id)).toEqual(['0xDAO', '0xN1', '0xN2']);
         });
 
         it('returns only custom groups if no nativeGroups including DAO native group', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const abis = [
                 generateSmartContractAbi({ address: '0xC1', name: 'Custom1' }),
                 generateSmartContractAbi({ address: '0xC2', name: 'Custom2' }),
             ];
             const result = actionComposerUtils.getActionGroups({
-                t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount(),
                 abis,
-                nativeGroups: [],
             });
             // Should include custom abis as groups, plus DAO group
             expect(result.map((g) => g.id)).toEqual(['0xC1', '0xC2', '0xDAO']);
         });
 
         it('filters out custom groups that match native group ids or dao address', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const nativeGroups = [
                 { id: '0xN1', name: 'Native1', address: '0xN1' },
                 { id: '0xN2', name: 'Native2', address: '0xN2' },
@@ -88,10 +118,8 @@ describe('actionComposerUtils', () => {
                 }),
             ];
             const result = actionComposerUtils.getActionGroups({
-                t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount({ groups: nativeGroups }),
                 abis: abisWithOverlap,
-                nativeGroups,
             });
             // Should filter out 0xN1 and 0xDAO from custom, keep 0xC3
             expect(result.map((g) => g.id)).toEqual([
@@ -105,7 +133,6 @@ describe('actionComposerUtils', () => {
 
     describe('getActionItems', () => {
         it('returns default and native items if no abis', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const nativeItems = [
                 {
                     id: 'native-1',
@@ -122,9 +149,8 @@ describe('actionComposerUtils', () => {
             ];
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount({ items: nativeItems }),
                 abis: [],
-                nativeItems,
             });
             expect(result.map((item) => item.id)).toEqual([
                 // non-grouped, default items first
@@ -139,11 +165,11 @@ describe('actionComposerUtils', () => {
             ]);
         });
 
-        it('offers no transfer outside DAO context without an account', () => {
+        it('offers no transfer for an account without one', () => {
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
+                account: createAccount(),
                 abis: [],
-                nativeItems: [],
             });
 
             expect(result.map((item) => item.id)).toEqual([
@@ -151,13 +177,16 @@ describe('actionComposerUtils', () => {
             ]);
         });
 
-        it('offers the transfer from the account outside DAO context', () => {
+        it('offers the transfer of the account, sent from it', () => {
             const accountAddress = '0x3333333333333333333333333333333333333333';
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
+                account: createAccount([
+                    actionComposerUtils.buildTransferItem(tMock, {
+                        from: accountAddress,
+                    }),
+                ]),
                 abis: [],
-                nativeItems: [],
-                accountAddress,
             });
 
             expect(result.map((item) => item.id)).toEqual([
@@ -173,13 +202,11 @@ describe('actionComposerUtils', () => {
             );
         });
 
-        it('keeps the transfer sent by the DAO of the action in DAO context, ignoring the account', () => {
+        it('leaves the sender of a DAO transfer empty, as the DAO of the action sends it', () => {
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
-                dao: generateDao({ address: '0xDAO' }),
+                account: createDaoAccount(),
                 abis: [],
-                nativeItems: [],
-                accountAddress: '0x3333333333333333333333333333333333333333',
             });
 
             const transfer = result.find(
@@ -189,7 +216,6 @@ describe('actionComposerUtils', () => {
         });
 
         it('returns default and custom items if no native items', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const abis = [
                 generateSmartContractAbi({ address: '0xC1', name: 'Custom1' }),
                 generateSmartContractAbi({
@@ -200,9 +226,8 @@ describe('actionComposerUtils', () => {
             ];
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount(),
                 abis,
-                nativeItems: [],
             });
             expect(result.map((item) => item.id)).toEqual([
                 // non-grouped, default items first
@@ -219,7 +244,6 @@ describe('actionComposerUtils', () => {
         });
 
         it('maintains correct order: non-grouped, custom, native', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const abis = [
                 generateSmartContractAbi({
                     address: '0xCustom1',
@@ -238,9 +262,8 @@ describe('actionComposerUtils', () => {
 
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount({ items: nativeItems }),
                 abis,
-                nativeItems,
             });
 
             const itemIds = result.map((item) => item.id);
@@ -257,7 +280,6 @@ describe('actionComposerUtils', () => {
         });
 
         it('merges custom and native items with groupId overlap', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const abisWithOverlap = [
                 generateSmartContractAbi({
                     address: '0xN1',
@@ -300,9 +322,8 @@ describe('actionComposerUtils', () => {
 
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount({ items: nativeItemsWithOverlap }),
                 abis: abisWithOverlap,
-                nativeItems: nativeItemsWithOverlap,
             });
 
             const n1GroupItems = result.filter(
@@ -325,9 +346,12 @@ describe('actionComposerUtils', () => {
             const accountAddress = '0x3333333333333333333333333333333333333333';
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
+                account: createAccount([
+                    actionComposerUtils.buildTransferItem(tMock, {
+                        from: accountAddress,
+                    }),
+                ]),
                 abis: [],
-                nativeItems: [],
-                accountAddress,
             });
 
             const transferTo = result.find(
@@ -354,7 +378,6 @@ describe('actionComposerUtils', () => {
         });
 
         it('can filter action items by type', () => {
-            const dao = generateDao({ address: '0xDAO' });
             const abis = [
                 generateSmartContractAbi({ address: '0xC1', name: 'Custom1' }),
             ];
@@ -365,9 +388,8 @@ describe('actionComposerUtils', () => {
 
             const result = actionComposerUtils.getActionItems({
                 t: mockTranslations.tMock,
-                dao,
+                account: createDaoAccount(),
                 abis,
-                nativeItems: [],
                 excludeActionTypes,
             });
 
@@ -395,7 +417,7 @@ describe('actionComposerUtils', () => {
         const getStateMutability = (stateMutability?: string) => {
             const [item] = actionComposerUtils.getAllowedActionItems({
                 t: mockTranslations.tMock,
-                nativeItems: [],
+                account: createDaoAccount(),
                 allowedActions: [
                     generateAllowedAction({
                         selector: '0xd0e30db0',
@@ -420,7 +442,7 @@ describe('actionComposerUtils', () => {
         ) => {
             const [item] = actionComposerUtils.getAllowedActionItems({
                 t: mockTranslations.tMock,
-                nativeItems: [],
+                account: createDaoAccount(),
                 allowedActions: [
                     generateAllowedAction({ selector, target: allowedTarget }),
                 ],
@@ -513,7 +535,7 @@ describe('actionComposerUtils', () => {
             };
             const items = actionComposerUtils.getAllowedActionItems({
                 t: mockTranslations.tMock,
-                nativeItems: [nativeItem],
+                account: createDaoAccount({ items: [nativeItem] }),
                 allowedActions: [
                     generateAllowedAction({
                         id: 'allowed-1',
@@ -533,6 +555,78 @@ describe('actionComposerUtils', () => {
                 'Native item',
             ]);
             expect(new Set(items.map((item) => item.id)).size).toEqual(2);
+        });
+
+        it('sends the allowed transfers from the account', () => {
+            const from = '0x3333333333333333333333333333333333333333';
+            const items = actionComposerUtils.getAllowedActionItems({
+                t: tMock,
+                account: createAccount([
+                    actionComposerUtils.buildTransferItem(tMock, { from }),
+                ]),
+                allowedActions: [
+                    generateAllowedAction({ selector: null }),
+                    generateAllowedAction({ selector: '0xa9059cbb' }),
+                ],
+            });
+
+            expect(items.map((item) => item.defaultValue?.from)).toEqual([
+                from,
+                from,
+            ]);
+        });
+
+        it('offers no allowed transfer for an account without a transfer, but its other allowed actions', () => {
+            const items = actionComposerUtils.getAllowedActionItems({
+                t: tMock,
+                account: createAccount(),
+                allowedActions: [
+                    generateAllowedAction({ selector: null }),
+                    generateAllowedAction({ selector: '0xa9059cbb' }),
+                    generateAllowedAction({ selector: '0x12345678' }),
+                ],
+            });
+
+            expect(items.map((item) => item.info)).toEqual(['0x12345678']);
+        });
+
+        it('hides the excluded action types, a locked transfer being a transfer', () => {
+            const items = actionComposerUtils.getAllowedActionItems({
+                t: tMock,
+                account: createAccount([
+                    actionComposerUtils.buildTransferItem(tMock),
+                    {
+                        id: 'excluded',
+                        name: 'Excluded',
+                        icon: IconType.SETTINGS,
+                        groupId: allowedTarget,
+                        info: '0x11111111',
+                        defaultValue: generateProposalAction({
+                            type: 'ExcludedAction',
+                            inputData: {
+                                function: 'excluded',
+                                contract: 'Contract',
+                                parameters: [],
+                            },
+                        }),
+                    },
+                ]),
+                excludeActionTypes: [
+                    ProposalActionType.TRANSFER,
+                    'ExcludedAction',
+                ],
+                allowedActions: [
+                    generateAllowedAction({ selector: null }),
+                    generateAllowedAction({ selector: '0xa9059cbb' }),
+                    generateAllowedAction({
+                        target: allowedTarget,
+                        selector: '0x11111111',
+                    }),
+                    generateAllowedAction({ selector: '0x12345678' }),
+                ],
+            });
+
+            expect(items.map((item) => item.info)).toEqual(['0x12345678']);
         });
 
         it('forwards payable so the value field is shown', () => {

@@ -48,10 +48,11 @@ export interface IActionViewDescriptor {
      */
     componentDetails?: ActionViewDetailsComponent;
     /**
-     * Whether `componentDetails` renders correctly without a `daoId`. Only such views are used where no DAO applies to
-     * the action, e.g. actions forwarded to another chain. Views that do not set it are assumed to require the DAO.
+     * Whether both `componentCreate` and `componentDetails`, those set, render correctly without a `daoId`. Only such
+     * views are used where no DAO applies to the action, e.g. actions forwarded to another chain or run by a Safe.
+     * Views that do not set it are assumed to require the DAO.
      * The `componentCreate` of such a view is used for any action calling `functionSelector`, whatever its type, so it
-     * must need no DAO either and write the calldata of the action itself, not through a prepare function.
+     * must write the calldata of the action itself, not through a prepare function.
      */
     isDaoIndependent?: boolean;
     /**

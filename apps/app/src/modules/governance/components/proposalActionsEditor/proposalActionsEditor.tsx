@@ -1,8 +1,4 @@
-import {
-    AlertInline,
-    invariant,
-    type ProposalActionComponent,
-} from '@aragon/gov-ui-kit';
+import { AlertInline, invariant } from '@aragon/gov-ui-kit';
 import type { IAllowedAction } from '@/modules/governance/api/executeSelectorsService';
 import {
     type Network,
@@ -10,18 +6,12 @@ import {
     useDao,
 } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
-import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import {
     type IProposalActionsEditorState,
     useProposalActionsEditor,
 } from '../../hooks/useProposalActionsEditor';
-import {
-    ActionComposer,
-    actionComposerUtils,
-    type IActionComposerAccountActions,
-} from '../actionComposer';
-import type { IProposalActionData } from '../createProposalForm';
-import { coreCustomActionComponents } from '../createProposalForm';
+import { daoActionComposerUtils } from '../../utils/daoActionComposerUtils';
+import { ActionComposer, type IActionComposerAccount } from '../actionComposer';
 import { ProposalActionsEditList } from '../proposalActionsEditList';
 
 export interface IProposalActionsEditorProps {
@@ -37,28 +27,23 @@ export interface IProposalActionsEditorProps {
      */
     showMoreMenu?: boolean;
     /**
-     * ID of the DAO the actions are composed for. When omitted the editor runs outside DAO context, so
-     * no DAO-, plugin- or permission-specific actions are offered. Either `daoId` or `network` must be set.
+     * Account the actions are composed for, e.g. a Safe. One of `account`, `daoId` or `network` must be set, read in
+     * this order.
+     */
+    account?: IActionComposerAccount;
+    /**
+     * ID of the DAO the actions are composed for: the editor builds its account.
      */
     daoId?: string;
     /**
-     * Network the actions are composed for. Falls back to the DAO network when `daoId` is set.
+     * Network the actions are composed for when nothing else is known of their account, such as the actions forwarded
+     * to another chain: no action of an account is offered.
      */
     network?: Network;
     /**
      * Action types to hide from the action composer, e.g. to stop an action from being nested into itself.
      */
     excludeActionTypes?: string[];
-    /**
-     * Address of the account the actions are executed from outside DAO context, e.g. a Safe. Offers the transfer
-     * action from this account and connects WalletConnect dApps to it. In DAO context the DAO is that account.
-     */
-    accountAddress?: string;
-    /**
-     * Actions of the account the actions are executed from outside DAO context, e.g. the owner actions of a Safe:
-     * offered by the composer and rendered with their own components.
-     */
-    accountActions?: IActionComposerAccountActions;
     /**
      * Actions the composer restricts its offering to. Leave undefined to offer every action.
      */
@@ -99,18 +84,17 @@ const ProposalActionsEditorContent: React.FC<
     const {
         editor,
         showMoreMenu = true,
+        account: accountProp,
         daoId,
         network,
         excludeActionTypes,
-        accountAddress,
-        accountActions,
         allowedActions,
         initialOnlyShowAuthorizedActions,
     } = props;
 
     invariant(
-        daoId != null || network != null,
-        'ProposalActionsEditor: either daoId or network must be set.',
+        accountProp != null || daoId != null || network != null,
+        'ProposalActionsEditor: either account, daoId or network must be set.',
     );
 
     const { t } = useTranslations();
@@ -118,7 +102,6 @@ const ProposalActionsEditorContent: React.FC<
         { urlParams: { id: daoId ?? '' } },
         { enabled: daoId != null },
     );
-    const { chainId } = useDaoChain({ daoId, network });
 
     const {
         actionsMerged,
@@ -140,63 +123,61 @@ const ProposalActionsEditorContent: React.FC<
         { enabled: dao != null },
     );
 
-    const { pluginComponents } = actionComposerUtils.getDaoPluginActions(
-        dao,
-        t,
-    );
-    const { components: permissionActionComponents } =
-        actionComposerUtils.getDaoPermissionActions({
-            t,
-            permissions: daoPermissions,
-        });
+    // Undefined until the DAO is loaded: its actions and their forms are built from it.
+    const getAccount = (): IActionComposerAccount | undefined => {
+        if (accountProp != null) {
+            return accountProp;
+        }
 
-    const customActionComponents: Record<
-        string,
-        ProposalActionComponent<IProposalActionData>
-    > = {
-        ...coreCustomActionComponents,
-        ...pluginComponents,
-        ...permissionActionComponents,
-        ...accountActions?.components,
+        if (daoId != null) {
+            return dao == null
+                ? undefined
+                : daoActionComposerUtils.getAccount({
+                      daoId,
+                      dao,
+                      permissions: daoPermissions,
+                      t,
+                  });
+        }
+
+        return {
+            network: network as Network,
+            actions: { items: [], groups: [], components: {} },
+        };
     };
+    const account = getAccount();
 
-    // In DAO context the composer needs the DAO to build its plugin and permission actions, outside of
-    // it there is nothing to wait for.
-    const showActionComposer = daoId == null || dao != null;
     const hasActions = actionsMerged.length > 0;
 
     return (
         // The composer's zone is the list's next item, at the cards' gap.
         <div className="flex flex-col gap-related">
-            <ProposalActionsEditList
-                actionsMerged={actionsMerged}
-                chainId={chainId}
-                customActionComponents={customActionComponents}
-                getArrayControls={getArrayControls}
-            />
-            {showActionComposer ? (
-                <ActionComposer
-                    accountActions={accountActions}
-                    accountAddress={accountAddress}
-                    allowedActions={allowedActions}
-                    daoId={daoId}
-                    daoPermissions={daoPermissions}
-                    excludeActionTypes={excludeActionTypes}
-                    hasActions={hasActions}
-                    hasPinErrors={hasPinErrors}
-                    initialOnlyShowAuthorizedActions={
-                        initialOnlyShowAuthorizedActions
-                    }
-                    isPinning={isPinning}
-                    network={network}
-                    onAddAction={handleAddAction}
-                    onDownloadActions={
-                        showMoreMenu ? handleDownloadActions : undefined
-                    }
-                    onRemoveAllActions={
-                        showMoreMenu ? handleRemoveAllActions : undefined
-                    }
-                />
+            {account != null ? (
+                <>
+                    <ProposalActionsEditList
+                        account={account}
+                        actionsMerged={actionsMerged}
+                        getArrayControls={getArrayControls}
+                    />
+                    <ActionComposer
+                        account={account}
+                        allowedActions={allowedActions}
+                        excludeActionTypes={excludeActionTypes}
+                        hasActions={hasActions}
+                        hasPinErrors={hasPinErrors}
+                        initialOnlyShowAuthorizedActions={
+                            initialOnlyShowAuthorizedActions
+                        }
+                        isPinning={isPinning}
+                        onAddAction={handleAddAction}
+                        onDownloadActions={
+                            showMoreMenu ? handleDownloadActions : undefined
+                        }
+                        onRemoveAllActions={
+                            showMoreMenu ? handleRemoveAllActions : undefined
+                        }
+                    />
+                </>
             ) : (
                 <p className="text-accent-primary">
                     {t('app.governance.createProposalForm.actions.loading')}

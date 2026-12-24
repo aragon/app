@@ -9,16 +9,19 @@ import {
 import userEvent from '@testing-library/user-event';
 import { generateTokenPluginSettings } from '@/plugins/tokenPlugin/testUtils';
 import { TokenProposalActionType } from '@/plugins/tokenPlugin/types';
-import * as daoService from '@/shared/api/daoService';
+import {
+    type IDao,
+    Network,
+    PluginInterfaceType,
+} from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { DialogProvider } from '@/shared/components/dialogProvider';
 import {
     generateDao,
     generateDaoPlugin,
     generateDialogContext,
-    generateReactQueryResultLoading,
-    generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
+import { mockTranslations } from '@/test/utils';
 import { ProposalActionType } from '../../../api/governanceService';
 import { smartContractService } from '../../../api/smartContractService';
 import { GovernanceDialogId } from '../../../constants/governanceDialogId';
@@ -27,33 +30,45 @@ import {
     generateAllowedAction,
     generateProposalAction,
 } from '../../../testUtils';
+import { daoActionComposerUtils } from '../../../utils/daoActionComposerUtils';
 import { ImportedContractAbisProvider } from '../../importedContractAbisProvider';
+import type { IActionComposerAccount } from '../actionComposerAccount.api';
 import type { IActionComposerProps } from './actionComposer';
 import { ActionComposer } from './actionComposer';
 
 describe('ActionComposer', () => {
-    const useDaoSpy = jest.spyOn(daoService, 'useDao');
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     // jsdom has no layout, so no scrolling: the menu scrolls its active item into view through this call.
     const scrollIntoView = jest.fn();
 
     beforeEach(() => {
         Element.prototype.scrollIntoView = scrollIntoView;
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultSuccess({ data: generateDao() }),
-        );
         useDialogContextSpy.mockReturnValue(generateDialogContext());
     });
 
     afterEach(() => {
         scrollIntoView.mockReset();
-        useDaoSpy.mockReset();
         useDialogContextSpy.mockReset();
+    });
+
+    const createDaoAccount = (dao?: Partial<IDao>) =>
+        daoActionComposerUtils.getAccount({
+            daoId: 'dao-1',
+            dao: generateDao(dao),
+            t: mockTranslations.tMock,
+        });
+
+    const createAccount = (
+        account?: Partial<IActionComposerAccount>,
+    ): IActionComposerAccount => ({
+        network: Network.ETHEREUM_SEPOLIA,
+        actions: { items: [], groups: [], components: {} },
+        ...account,
     });
 
     const createTestComponent = (props?: Partial<IActionComposerProps>) => {
         const completeProps: IActionComposerProps = {
-            daoId: 'dao-1',
+            account: createDaoAccount(),
             onAddAction: jest.fn(),
             ...props,
         };
@@ -165,15 +180,13 @@ describe('ActionComposer', () => {
             },
         });
 
-        const addThroughWalletConnect = async (
-            props: Partial<IActionComposerProps>,
-        ) => {
+        const addThroughWalletConnect = async () => {
             const openMock = jest.fn();
             useDialogContextSpy.mockReturnValue(
                 generateDialogContext({ open: openMock }),
             );
             const onAddAction = jest.fn();
-            render(createTestComponent({ ...props, onAddAction }));
+            render(createTestComponent({ onAddAction }));
 
             await pickEntry(connectEntry);
             const { params } = openMock.mock.calls[0][1] as {
@@ -184,36 +197,8 @@ describe('ActionComposer', () => {
             return onAddAction;
         };
 
-        it('shapes a transfer for the transfer view outside DAO context, sent from the account', async () => {
-            useDaoSpy.mockReturnValue(
-                generateReactQueryResultLoading() as ReturnType<
-                    typeof daoService.useDao
-                >,
-            );
-            const accountAddress = '0x0000000000000000000000000000000000000003';
-
-            const onAddAction = await addThroughWalletConnect({
-                daoId: undefined,
-                network: daoService.Network.ETHEREUM_SEPOLIA,
-                accountAddress,
-            });
-
-            expect(onAddAction).toHaveBeenCalledWith([
-                expect.objectContaining({
-                    type: ProposalActionType.TRANSFER,
-                    from: accountAddress,
-                    receiver: { address: receiver },
-                    rawAmount,
-                    data: decodedTransfer.data,
-                    daoId: undefined,
-                }),
-            ]);
-        });
-
         it('shapes a transfer for the transfer view in DAO context, its raw amount kept to format once decimals are known', async () => {
-            const onAddAction = await addThroughWalletConnect({
-                daoId: 'dao-1',
-            });
+            const onAddAction = await addThroughWalletConnect();
 
             expect(onAddAction).toHaveBeenCalledWith([
                 expect.objectContaining({
@@ -231,7 +216,7 @@ describe('ActionComposer', () => {
         const tokenAddress = '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238';
         const receiver = '0x2222222222222222222222222222222222222222';
         const tokenPlugin = generateDaoPlugin({
-            interfaceType: daoService.PluginInterfaceType.TOKEN_VOTING,
+            interfaceType: PluginInterfaceType.TOKEN_VOTING,
             settings: generateTokenPluginSettings({
                 token: {
                     ...generateTokenPluginSettings().token,
@@ -266,13 +251,7 @@ describe('ActionComposer', () => {
             meta: tokenPlugin,
         });
 
-        beforeEach(() => {
-            useDaoSpy.mockReturnValue(
-                generateReactQueryResultSuccess({
-                    data: generateDao({ plugins: [tokenPlugin] }),
-                }),
-            );
-        });
+        const account = createDaoAccount({ plugins: [tokenPlugin] });
 
         it('keeps the token-voting plugin as meta of a mint added through WalletConnect', async () => {
             const openMock = jest.fn();
@@ -280,7 +259,7 @@ describe('ActionComposer', () => {
                 generateDialogContext({ open: openMock }),
             );
             const onAddAction = jest.fn();
-            render(createTestComponent({ onAddAction }));
+            render(createTestComponent({ account, onAddAction }));
 
             await pickEntry(connectEntry);
             const { params } = openMock.mock.calls[0][1] as {
@@ -296,7 +275,9 @@ describe('ActionComposer', () => {
                 .spyOn(smartContractService, 'decodeTransactionsLight')
                 .mockResolvedValue([decodedMint]);
             const onAddAction = jest.fn();
-            const { container } = render(createTestComponent({ onAddAction }));
+            const { container } = render(
+                createTestComponent({ account, onAddAction }),
+            );
 
             const exported = [
                 { to: tokenAddress, value: '0', data: decodedMint.data },
@@ -322,18 +303,11 @@ describe('ActionComposer', () => {
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({ open: openMock }),
         );
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultLoading() as ReturnType<
-                typeof daoService.useDao
-            >,
-        );
         const accountAddress = '0x0000000000000000000000000000000000000001';
-        const network = daoService.Network.ETHEREUM_SEPOLIA;
+        const network = Network.ETHEREUM_SEPOLIA;
         render(
             createTestComponent({
-                daoId: undefined,
-                network,
-                accountAddress,
+                account: createAccount({ network, address: accountAddress }),
             }),
         );
 
@@ -352,17 +326,7 @@ describe('ActionComposer', () => {
     });
 
     it('does not offer WalletConnect outside DAO context without an account to connect as', async () => {
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultLoading() as ReturnType<
-                typeof daoService.useDao
-            >,
-        );
-        render(
-            createTestComponent({
-                daoId: undefined,
-                network: daoService.Network.ETHEREUM_SEPOLIA,
-            }),
-        );
+        render(createTestComponent({ account: createAccount() }));
 
         await openSearch();
         expect(queryEntry(connectEntry)).not.toBeInTheDocument();
@@ -498,11 +462,6 @@ describe('ActionComposer', () => {
     });
 
     it('offers the actions of the account and adds the one selected', async () => {
-        useDaoSpy.mockReturnValue(
-            generateReactQueryResultLoading() as ReturnType<
-                typeof daoService.useDao
-            >,
-        );
         const onAddAction = jest.fn();
         const accountAddress = '0x00000000000000000000000000000000000000a1';
         const defaultValue = generateProposalAction({
@@ -526,13 +485,14 @@ describe('ActionComposer', () => {
                     defaultValue,
                 },
             ],
+            components: {},
         };
         render(
             createTestComponent({
-                daoId: undefined,
-                network: daoService.Network.ETHEREUM_SEPOLIA,
-                accountAddress,
-                accountActions,
+                account: createAccount({
+                    address: accountAddress,
+                    actions: accountActions,
+                }),
                 onAddAction,
             }),
         );
