@@ -16,6 +16,9 @@
 <helmet>
 <style>
 body{margin:0}
+/* each entry starts with the avatar, so the avatars form one column: avatar, what they did, name */
+.ws-sv-log-text .ws-sv-log-who{display:contents}
+.ws-sv-log-text .ws-sv-log-who > :first-child{order:-1;margin-right:4px}
 /* a long log folds its middle: the timeline stops, one button stands in the gap with its icon where a dot would be, and the timeline goes on */
 .ws-sv-log-row.ws-sv-log-end::after,.ws-sv-log-row.ws-sv-log-fold::after{content:none}
 .ws-sv-log-row.ws-sv-log-fold{padding:12px 0}
