@@ -174,11 +174,11 @@ The card inside the expanded transaction: the approval count, the Breakdown, Vot
 A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it changes "proposed" or "app today", and nothing in it is decided. Its page note says what it tries and how it answers each of the eight hierarchy problems. In short, top to bottom, each level with its own look:
 
 - the title says what the transaction does, with its status;
-- approving is one card right under it: the count, the log, any alert, the buttons (Approve or Execute, Reject);
-- the actions are clickable cards joined into one stack, with a footer for what acts on all of them: "More" (with a down caret) and then "Simulate transaction", together on the right. That is the pair, the order and the caret of the create flow's footer. A list card with a footer is new: neither the kit nor the app has one, and the kit's own footer under a list of actions draws "More" with three dots;
-- "Transaction details" is a closed card at the bottom; opened, it is a definition list with a line under every row.
+- approving is one card right under it: the count, the log, any alert, the buttons (Approve or Execute, Simulate, Reject);
+- the actions are one joined list, with no footer. "Joined" is the draft variant of the kit's accordion (https://claude.ai/artifact/JHuKJbewTaYJwZWoJhfghF, with its patch to the kit). The transactions stay separate cards, because each has its own status and its own decision;
+- "Transaction details" is a closed card at the bottom; opened, it is a definition list with a line under every row. "Download as JSON" is an icon on its header, left of the caret, with that name as its tooltip. It shows only when there are actions to download. The kit's accordion header has no place for a button beside its caret, so this is a small change to the kit.
 
-Tried and dropped: a grey "record" section holding the log and the details; an "Actions" heading with a count; no cards at all, with the actions above approving and the details under the title (flat, and the approvals were off screen with many actions); "Transaction details" as a text link (opened, its fields had nothing to hold them).
+Tried and dropped: a grey "record" section holding the log and the details; an "Actions" heading with a count; no cards at all, with the actions above approving and the details under the title (flat, and the approvals were off screen with many actions); "Transaction details" as a text link (opened, its fields had nothing to hold them); a footer under the actions with "Simulate transaction" and "More" (a new kind of card, and it took Simulate away from the decision); "Expand all"; the download beside the details card instead of on it (opened, it left an empty column).
 
 ## Create flow (S10): not started
 

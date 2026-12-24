@@ -297,6 +297,14 @@ const addrEntries = () => {
   return ENTRIES;
 };
 
+// The avatar left of the name in an address popover, as the app's AddressPopoverAvatar: the Safe's logo for the Safe, else the address's own.
+const addrAvatar = (address) => {
+  const h = window.React.createElement, K = window.GovUiKit;
+  return String(address).toLowerCase() === SAFE.toLowerCase()
+    ? h(K.Avatar, { src: 'assets/safeWallet.png', size: 'md', className: 'shrink-0' })
+    : h(K.MemberAvatar, { address, size: 'md', className: 'shrink-0' });
+};
+
 // The dimensions of a Safe transaction's situation. A frame differs from the others of its row only in the ones its situation
 // lists in `vary` (◆ in the panel); every other dimension keeps the row's baseline value, so nothing on screen changes without a
 // change in the transaction's situation.
@@ -728,7 +736,6 @@ class Component extends DCLogic {
     const count = batch ? 3 : unread ? 2 : 1;
     const refund = this.sit().alert === 'gasRefund'; const hs = hashes(t); const ZERO = '0x0000000000000000000000000000000000000000';
     const named = code; // #23, #24 and #25 are one state and show one screen
-    const NONE = [];
 const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['Runs code from an external contract address', 'Runs code from an external contract address', 'This action runs another contract’s code as if it were the Safe’s own.'];
     // Proposed mock: the activity log that takes the Votes tab's place. Created, then each approval in order, then what it waits for.
@@ -756,8 +763,6 @@ const FLAG = unread ? ['This transaction has an incomplete action', 'Action is i
       // with one action the title already says it, so the line does not say it again
       say0: rejection || count < 2 ? '' : says(c.amount, c.recipient), say1: says('400000000', ADDR.ines), say2: says('1250000000', ADDR.tomas),
       simWarning: simFail, canSimulate: !rejection && !t.exec, footerCls: 'ws-sb-foot',
-      // the row's own warning icon is a summary for the closed row: once open, the warning shows where it is, on the action
-      openIcon: rejection ? 'CLOSE' : 'BLOCKCHAIN_SMARTCONTRACT', openIconVariant: rejection ? 'critical' : 'neutral',
       // the transaction's own facts: its history, always shown, and its fields behind a plain button
       factsOpen: this.factsOpen(t, refund), factsIcon: this.factsOpen(t, refund) ? 'CHEVRON_UP' : 'CHEVRON_DOWN', toggleFacts: () => this.setState({ facts: Object.assign({}, this.state.facts, { [t.id]: !this.factsOpen(t, refund) }) }),
       // proposed: the Settings tab's content is the collapsed "Transaction details" card under the approval card; #26 opens it
@@ -819,12 +824,8 @@ const FLAG = unread ? ['This transaction has an incomplete action', 'Action is i
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
       hasUnread: unread || code, showMain: !code, actionsCount: count, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
-      // "More" in the footer of the actions: the kit's own footer draws three dots, the create flow's "More" a down caret, so this is the create
-      // flow's, and it opens and closes all the actions itself
-      many: count > 1, expanded: (this.state.expanded || {})[t.id] || NONE, setExpanded: (v) => this.setState((s) => ({ expanded: { ...s.expanded, [t.id]: v } })),
-      toggleAllLabel: ((this.state.expanded || {})[t.id] || NONE).length === count ? 'Collapse all' : 'Expand all',
-      toggleAllIcon: ((this.state.expanded || {})[t.id] || NONE).length === count ? 'CHEVRON_UP' : 'CHEVRON_DOWN',
-      toggleAll: () => this.setState((s) => ({ expanded: { ...s.expanded, [t.id]: ((s.expanded || {})[t.id] || NONE).length === count ? NONE : Array.from({ length: count }, (_, k) => String(k)) } })),
+      // the app's string and icon; the name of an icon-only button is its tooltip, as on the kit's remove button
+      download: window.React && window.GovUiKit ? window.React.createElement(window.GovUiKit.Tooltip, { content: 'Download as JSON', triggerAsChild: true }, window.React.createElement(window.GovUiKit.Button, { variant: 'tertiary', size: 'sm', iconLeft: 'DEPOSIT', 'aria-label': 'Download as JSON' })) : null,
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
@@ -950,7 +951,7 @@ const FLAG = unread ? ['This transaction has an incomplete action', 'Action is i
     };
     const chips = w.txs.map((x) => ({ label: ident(x) + ' ' + (x.kind === 'rejection' ? 'rejection' : x.kind === 'replacement' ? 'replacement' : 'transfer') + ' · ' + modelState(w, x), cls: 'lc-chip' + (x.id === selTx.id ? ' lc-chip--on' : ''), pick: () => this.setState({ sel: x.id }) }));
     return Object.assign(out, {
-      addrEntries: addrEntries(),
+      addrEntries: addrEntries(), addrAvatar,
       yes: true, no: false, zero: 0, one: 1, noItems: [], six: 6, two: 2, mdSize: { md: 'md' },
       show, rowCount: rowViews.length, hasRows: rowViews.length > 0, noRows: rowViews.length === 0,
       openRow: openIdx >= 0 ? 'r' + openIdx : 'r0',

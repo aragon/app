@@ -6,18 +6,16 @@ const summary = (r, icon, variant, tip) => `<dc-import name="WsListItemSummary" 
 const action = (r, a, n, say) => `<div class="ws-sb-act"><span class="ws-sb-say">{{${r}.${say}}}</span><x-import component-from-global-scope="ActionViews.Item" action="{{${r}.${a}}}" action-function-selector="{{${r}.selector}}" chain-id="{{one}}" index="{{${n}}}" read-only="{{yes}}"></x-import></div>`;
 const row = (k) => {
   const r = 'r' + k;
-  return `<sc-if value="{{show.${r}}}" hint-placeholder-val="{{${k === 0 ? 'true' : 'false'}}}"><x-import ${K}Accordion.Item" value="${r}"><x-import ${K}Accordion.ItemHeader"><div class="ws-sum-host ws-sb-closed">${summary(r, 'icon', 'iconVariant', true)}</div><div class="ws-sum-host ws-sb-open">${summary(r, 'openIcon', 'openIconVariant', false)}</div></x-import><x-import ${K}Accordion.ItemContent"><div class="ws-sb-tx">
+  return `<sc-if value="{{show.${r}}}" hint-placeholder-val="{{${k === 0 ? 'true' : 'false'}}}"><x-import ${K}Accordion.Item" value="${r}"><x-import ${K}Accordion.ItemHeader"><div class="ws-sum-host">${summary(r, 'icon', 'iconVariant', true)}</div></x-import><x-import ${K}Accordion.ItemContent"><div class="ws-sb-tx">
 <section class="ws-sb-gov" aria-label="Approvals"><dc-import name="SafeTxVotingCardSandbox" v="{{${r}}}" hint-size="100%,200px"></dc-import></section>
-<section class="ws-sb-stack" aria-label="Actions"><x-import ${K}Card" class-name="flex w-full flex-col overflow-hidden border border-surface-secondary shadow-raised">
-<sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}" expanded-actions="{{${r}.expanded}}" on-expanded-actions-change="{{${r}.setExpanded}}">
+<section class="ws-sb-stack" aria-label="Actions"><sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}">
 <x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}">${action(r, 'action', 'zero', 'say0')}</sc-if><sc-if value="{{${r}.extra1}}" hint-placeholder-val="{{false}}">${action(r, 'action1', 'one', 'say1')}</sc-if><sc-if value="{{${r}.extra2}}" hint-placeholder-val="{{false}}">${action(r, 'action2', 'two', 'say2')}</sc-if><sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if></x-import>
-<div class="ws-sb-tools"><x-import ${K}Dropdown.Container" label="More" size="md" variant="tertiary" align="end" constrain-content-width="{{no}}"><sc-if value="{{${r}.many}}" hint-placeholder-val="{{false}}"><x-import ${K}Dropdown.Item" icon="{{${r}.toggleAllIcon}}" icon-position="left" on-click="{{${r}.toggleAll}}">{{${r}.toggleAllLabel}}</x-import></sc-if><x-import ${K}Dropdown.Item" icon="DEPOSIT" icon-position="left" on-click="{{noop}}">Download as JSON</x-import></x-import><sc-if value="{{${r}.canSimulate}}" hint-placeholder-val="{{true}}"><x-import ${K}Button" variant="secondary" size="md" on-click="{{${r}.simulate}}">Simulate transaction</x-import></sc-if></div>
 </x-import></div></sc-if>
-<sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><p class="ws-sb-none type-body--unstepped text-surface-secondary">This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed.</p></sc-if>
-<sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></sc-if>
-<sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
-</x-import></section>
-<div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
+<sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><x-import ${K}Card" class-name="flex w-full flex-col border border-surface-default shadow-raised"><p class="ws-sb-none type-body--unstepped text-surface-secondary">This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed.</p></x-import></sc-if>
+<sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><x-import ${K}Card" class-name="flex w-full flex-col border border-surface-default shadow-raised"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></x-import></sc-if>
+<sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
+</section>
+<div class="ws-sb-end"><div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div><sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-dl">{{${r}.download}}</div></sc-if></div>
 </div></x-import></x-import></sc-if>`;
 };
 const logic = fs.readFileSync(__dirname + '/sandbox.logic.js', 'utf8');
@@ -56,20 +54,23 @@ const html = `<!doctype html>
 <style>
 body{margin:0}
 .ws-sum-host{flex:1 1 0;min-width:0}
-/* SANDBOX. Three levels, three looks. Approving is a raised card: the one thing with a state and a decision. The actions are one stack: each a
-   clickable card of the kit, joined to the next, with a footer for what acts on all of them. The details are a card of their own, last: their fields need something to hold them when they are open */
+/* SANDBOX. Three levels: approving is a card with a state and a decision; the actions are one joined list; the details, with the download, come last */
 .ws-sb-tx{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
-/* the footer of the stack: what you can do with all the actions at once. One group on the right, the stronger button on the outer edge, as in
-   the footer of the create flow; the left edge is for the decision above. Tinted, so it does not read as one more action */
-.ws-sb-tools button{white-space:nowrap}
-.ws-sb-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--guk-border-surface-secondary);background:var(--color-neutral-50)}
-@media (max-width:767px){.ws-sb-tools{padding:12px 10px}}
-.ws-sb-alert,.ws-sb-none{margin:0;padding:16px}
-.ws-sb-list>*>.flex.flex-col,.ws-sb-list .flex.grow.flex-col{gap:0;row-gap:0}
-.ws-sb-list [class*="shadow-raised"][class*="overflow-hidden"]{border-width:0;border-radius:0;box-shadow:none}
+/* "joined" accordions, from the draft of the kit's joined variant (claude.ai artifact 8c077f87, source/joined-variant.patch.txt): one card around
+   the list, a lighter line between the rows, a fill on hover, no outline on an open row. Only for the actions of a transaction. Written on the
+   canvas's wrappers, because the kit here does not have the variant yet */
+.ws-sb-list>.sc-host-x>div>.sc-host-x>.flex.grow.flex-col{gap:0!important;overflow:hidden;border:1px solid var(--guk-border-surface-default);border-radius:var(--radius-surface,8px);box-shadow:var(--shadow-raised)}
+.ws-sb-act>.sc-host-x>[data-state],.ws-unread>.sc-host-x>.sc-host-x>[data-state]{border-width:0!important;border-radius:0!important;box-shadow:none!important}
+.ws-sb-act~.ws-sb-act,.ws-sb-act~.ws-unread{border-top:1px solid var(--guk-border-surface-secondary)!important}
+.ws-sb-act>.sc-host-x>[data-state]>h3,.ws-unread>.sc-host-x>.sc-host-x>[data-state]>h3{background-image:none!important}
+.ws-sb-act>.sc-host-x>[data-state]>h3>[aria-hidden],.ws-unread>.sc-host-x>.sc-host-x>[data-state]>h3>[aria-hidden]{display:none}
+.ws-sb-act>.sc-host-x>[data-state=closed]:hover,.ws-unread>.sc-host-x>.sc-host-x>[data-state=closed]:hover{background:var(--guk-bg-surface-hover)}
 .ws-sb-act,.ws-unread{position:relative}
-.ws-sb-list .flex.grow.flex-col>.ws-sb-act~.ws-sb-act,.ws-sb-list .flex.grow.flex-col>.ws-sb-act~.ws-unread{border-top:1px solid var(--color-neutral-100)}
-.ws-sb-list h3>button:hover{background:var(--color-neutral-50)}
+/* "Download as JSON", icon only, on the header of the details, left of the caret. The kit's accordion header has no place for a button beside its
+   caret, and a button cannot be inside the button that opens the row, so here it is a sibling placed over the header */
+.ws-sb-end{position:relative}
+.ws-sb-dl{position:absolute;z-index:1;top:12px;right:57px}
+.ws-sb-alert,.ws-sb-none{margin:0;padding:16px}
 .ws-sb-say:empty{display:none!important}
 .ws-sb-say{display:block;position:relative;z-index:1;padding:16px 16px 0;margin-bottom:-12px;font-size:16px;line-height:1.5;color:var(--color-neutral-800);pointer-events:none}
 @media (min-width:900px){.ws-sb-say{position:absolute;z-index:1;right:60px;top:14px;padding:0;margin:0;text-align:right}}
@@ -77,10 +78,9 @@ body{margin:0}
    child and loses its line: this puts it back */
 .ws-tx-details dl>:not(:last-child)>div,.ws-tx-details dl>:not(:last-child)>*>div:has(>dt){border-bottom:1px solid var(--guk-border-surface-secondary)}
 /* the title is what the transaction does, so it wraps where there is no room; it is never cut */
-[data-state]>button:has(>* .ws-sb-open),[data-state]>button:has(.ws-sb-open){min-width:0}
+[data-state]>button:has(.ws-sum-host){min-width:0}
 .ws-sum-host .ws-summary__title{flex-wrap:wrap}
 .ws-sum-host .ws-summary__title>span:first-child,.ws-sum-host .ws-summary__description{overflow:visible;text-align:left;white-space:normal}
-[data-state="open"]>button .ws-sb-closed,[data-state="closed"]>button .ws-sb-open{display:none}
 /* a definition-list value while it loads, as the kit's ActionSimulation shows "Simulating" */
 .ws-loading-value{display:flex;align-items:center;gap:8px;color:var(--guk-text-accent-primary)}
 .ws-sum-host>*{display:block;width:100%}
@@ -118,7 +118,7 @@ body{margin:0}
 </style>
 </helmet>
 <x-import ${K}GukModulesProvider">
-<x-import ${K}AddressResolutionProvider" entries="{{addrEntries}}">
+<x-import ${K}AddressResolutionProvider" entries="{{addrEntries}}" render-avatar="{{addrAvatar}}">
 <div class="lc-shell">
 <div class="lc-app">
 <sc-if value="{{wizard}}" hint-placeholder-val="{{false}}">
