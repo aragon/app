@@ -15,7 +15,7 @@ const row = (k) => {
 <sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><x-import ${K}Card" class-name="flex w-full flex-col border border-surface-default shadow-raised"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></x-import></sc-if>
 <sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
 </section>
-<div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
+<div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import><sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}">{{${r}.download}}</sc-if></div>
 </div></x-import></x-import></sc-if>`;
 };
 const logic = fs.readFileSync(__dirname + '/sandbox.logic.js', 'utf8');
@@ -66,6 +66,12 @@ body{margin:0}
 .ws-sb-act>.sc-host-x>[data-state]>h3>[aria-hidden],.ws-unread>.sc-host-x>.sc-host-x>[data-state]>h3>[aria-hidden]{display:none}
 .ws-sb-act>.sc-host-x>[data-state=closed]:hover,.ws-unread>.sc-host-x>.sc-host-x>[data-state=closed]:hover{background:var(--guk-bg-surface-hover)}
 .ws-sb-act,.ws-unread{position:relative}
+/* "Download as JSON" on the header of the details, a pair with the caret. The kit's accordion header has no place for a second control, and a
+   button cannot be inside the button that opens the row, so here it is placed over the header */
+.ws-tx-details{position:relative}
+.ws-sb-dl{position:absolute;z-index:1;top:15px;right:49px;display:flex;padding:0;border:0;border-radius:999px;background:none;cursor:pointer}
+.ws-sb-dl:hover{filter:brightness(.94)}
+.ws-sb-dl:focus-visible{outline:2px solid var(--color-primary-400);outline-offset:2px}
 .ws-sb-alert,.ws-sb-none{margin:0;padding:16px}
 /* the kit draws a line under every row of the list except the last. Each row here sits in a wrapper of the canvas, so each one is a last
    child and loses its line: this puts it back */

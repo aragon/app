@@ -817,15 +817,14 @@ const FLAG = unread ? ['This transaction has an incomplete action', 'Action is i
       ].filter((x) => !(typeof PROPOSED !== 'undefined' && PROPOSED && unrecorded) || x.term === 'Safe address').concat(typeof PROPOSED !== 'undefined' && PROPOSED && t.exec ? [
         // the onchain transaction that executed it: the "Transaction" line of the kit's execution summary, which the log replaces
         { term: 'Transaction', definition: window.React.createElement(kit.HashOutput, { value: hx('exec' + t.id + t.nonce) }), link: { href: 'https://etherscan.io/tx/' + hx('exec' + t.id + t.nonce), isExternal: true } },
-      ] : []).concat(!rejection && !unrecorded ? [
-        // the app's string ("Download as JSON"): the file holds the actions, so the row says so
-        { term: 'Actions', definition: window.React.createElement(kit.Link, { href: '#', onClick: (e) => e.preventDefault() }, 'Download as JSON') },
       ] : []),
       action, selector: rejection ? '0x' : c.data.slice(0, 10),
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
       hasUnread: unread || code, showMain: !code, actionsCount: count, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
+      // the app's string and icon, drawn as the caret beside it is: the kit's round AvatarIcon
+      download: window.React && window.GovUiKit ? window.React.createElement(window.GovUiKit.Tooltip, { content: 'Download as JSON', triggerAsChild: true }, window.React.createElement('button', { type: 'button', className: 'ws-sb-dl', 'aria-label': 'Download as JSON' }, window.React.createElement(window.GovUiKit.AvatarIcon, { icon: 'DEPOSIT' }))) : null,
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
