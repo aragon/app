@@ -9,8 +9,7 @@ import { buildGuide, checkGuide, renderMarkdown, validateGuide } from './selecti
 const REVIEW_QUESTION_PREFIX = 'Review question (maintainer discussion):';
 
 // Small in-memory source registry covering both UI kinds and utility, plus a
-// non-guide kind to prove filtering. sha256/fingerprint checks always read the
-// real registry.json, so build+validate stay consistent regardless of these ids.
+// non-guide kind to prove filtering.
 function makeRegistry() {
     const component = (id, name, kind, intent, extra = {}) => ({
         id,
@@ -165,13 +164,6 @@ test('rejects an alternative id that is not a registry entry', () => {
         useWhen: 'bad',
     });
     assert.throws(() => validateGuide(broken, registry), /alternative id is not in guide/);
-});
-
-test('rejects a stale source registry fingerprint', () => {
-    const registry = makeRegistry();
-    const broken = structuredClone(buildGuide(registry));
-    broken.metadata.sourceRegistry.sha256 = 'stale';
-    assert.throws(() => validateGuide(broken, registry), /source registry fingerprint is stale/);
 });
 
 test('rejects a guide missing an eligible source entry', () => {

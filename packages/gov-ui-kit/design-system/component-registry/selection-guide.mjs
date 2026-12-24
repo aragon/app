@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,10 +86,6 @@ function renderMarkdown(guide) {
     return `${lines.join('\n')}\n`;
 }
 
-function sha256(filePath) {
-    return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
-}
-
 function refString(reference) {
     if (!reference) {
         return null;
@@ -114,8 +109,6 @@ function buildGuide(registry = readJson(REGISTRY_PATH)) {
     const sourceEntries = registry.components
         .filter((component) => GUIDE_KINDS.has(component.kind))
         .sort((a, b) => a.id.localeCompare(b.id));
-    const uiEntryCount = sourceEntries.filter((component) => UI_KINDS.has(component.kind)).length;
-    const utilityEntryCount = sourceEntries.filter((component) => component.kind === 'utility').length;
 
     // Compound members are used and listed (Storybook manifest) as `Accordion.Container` and imported via `Accordion`.
     const compoundOf = compoundsByMember(registry);
@@ -156,17 +149,6 @@ function buildGuide(registry = readJson(REGISTRY_PATH)) {
         schemaVersion: '2.0.0',
         metadata: {
             package: PACKAGE_NAME,
-            sourceRegistry: {
-                path: 'registry.json',
-                schemaVersion: registry.schemaVersion,
-                sha256: sha256(REGISTRY_PATH),
-                totalRecords: registry.components.length,
-                entryCount: sourceEntries.length,
-                uiEntryCount,
-                utilityEntryCount,
-                sourceDerivedStatus:
-                    'All eligible UI and utility exports are included from the source registry; no human approval is inferred.',
-            },
             generation: {
                 tool: 'selection-guide.mjs',
                 deterministic: true,
@@ -214,30 +196,12 @@ function validateGuide(guide, registry = readJson(REGISTRY_PATH)) {
     assertArray(guide.entries, 'Guide entries must be an array');
 
     const sourceEntries = registry.components.filter((component) => GUIDE_KINDS.has(component.kind));
-    const uiEntries = sourceEntries.filter((component) => UI_KINDS.has(component.kind));
-    const utilityEntries = sourceEntries.filter((component) => component.kind === 'utility');
     const registryIds = new Set(sourceEntries.map((component) => component.id));
     const componentsById = new Map(sourceEntries.map((component) => [component.id, component]));
     const entryIds = new Set();
     const compoundOf = compoundsByMember(registry);
     const serialized = JSON.stringify(guide);
     assert(!serialized.includes(REVIEW_QUESTION_PREFIX), 'Guide must not include maintainer review-question prose');
-
-    assert(
-        guide.metadata?.sourceRegistry?.sha256 === sha256(REGISTRY_PATH),
-        'Guide source registry fingerprint is stale',
-    );
-    assert(guide.metadata.sourceRegistry.entryCount === sourceEntries.length, 'Guide metadata entry count is stale');
-    assert(guide.metadata.sourceRegistry.uiEntryCount === uiEntries.length, 'Guide metadata UI count is stale');
-    assert(
-        guide.metadata.sourceRegistry.utilityEntryCount === utilityEntries.length,
-        'Guide metadata utility count is stale',
-    );
-    assert(
-        guide.metadata.sourceRegistry.sourceDerivedStatus &&
-            typeof guide.metadata.sourceRegistry.sourceDerivedStatus === 'string',
-        'Guide must state source-derived status once in metadata',
-    );
 
     const sortedIds = [...guide.entries].map((entry) => entry.id).sort((a, b) => a.localeCompare(b));
     assert(
@@ -359,9 +323,10 @@ function main(argv = process.argv.slice(2)) {
         return;
     }
     if (command === 'check') {
-        const guide = checkGuide(argv[1] ? path.resolve(argv[1]) : GUIDE_PATH);
+        const { entries } = checkGuide(argv[1] ? path.resolve(argv[1]) : GUIDE_PATH);
+        const uiCount = entries.filter((entry) => UI_KINDS.has(entry.kind)).length;
         process.stdout.write(
-            `Selection guide is current (${guide.metadata.sourceRegistry.uiEntryCount} UI + ${guide.metadata.sourceRegistry.utilityEntryCount} utility entries)\n`,
+            `Selection guide is current (${uiCount} UI + ${entries.length - uiCount} utility entries)\n`,
         );
         return;
     }

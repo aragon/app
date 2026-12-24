@@ -1,11 +1,18 @@
 # The "App aracode Commands" workflow passes a pull request comment that mentions `@aracodebot` to the
 # control repository aragon/aracode. That repository reads the comment through the API, checks that its
 # author is on the app team and parses the command, so only the pull request's number and the comment's
-# id leave here. Who may command is decided there, where a token can read the team. The job runs from
-# main, checks out nothing, and its token comes from the aracode-intake GitHub App, which can only start
-# workflows in aragon/aracode. The App's key is a secret of the environment aracode-intake, which allows
-# only main, so a workflow changed on another branch cannot load it. The repository variable
-# ARACODE_COMMANDS turns the workflow on (`true`) and off.
+# id leave here. Who may command is decided there, where a token can read the team.
+#
+# screen   drops the comment of a person who cannot write to this repository, without a visible answer,
+#          and puts an `eyes` reaction on any other. It has no environment, so a stranger's comment
+#          never starts a job that can load the App's key.
+# forward  starts the aracode workflow. Its token comes from the aracode-intake GitHub App, which can
+#          only start workflows in aragon/aracode. The App's key is a secret of the environment
+#          aracode-intake, which allows only main, so a workflow changed on another branch cannot load it.
+#          A re-run fails: whoever re-runs it would send the author's command a second time.
+#
+# The jobs run from main, check out nothing, and give a script the values of the event only through
+# `env`. The repository variable ARACODE_COMMANDS turns the workflow on (`true`) and off.
 # Comments on the diff (pull_request_review_comment) are not commands: that event runs the workflow of
 # the pull request's merge ref, not main's.
 
@@ -18,7 +25,7 @@ on:
 permissions: {}
 
 jobs:
-  forward:
+  screen:
     if: >
       vars.ARACODE_COMMANDS == 'true'
       && github.event.issue.pull_request
@@ -26,8 +33,54 @@ jobs:
       && contains(github.event.comment.body, '@aracodebot')
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      # For the reaction. On a pull request's comment GitHub takes this permission, though its REST docs
+      # name `issues`. Reading the author's permission needs only the metadata access every token has.
+      pull-requests: write
+    outputs:
+      can-write: ${{ steps.author.outputs.can-write }}
+    steps:
+      # `permission` is admin, write, read or none: a custom or `maintain` role comes as its base one, and
+      # access through a team counts. Anyone can read a public repository.
+      - name: Check that the author can write to this repository
+        id: author
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          AUTHOR: ${{ github.event.comment.user.login }}
+        run: |
+          permission=$(gh api "repos/$REPOSITORY/collaborators/$AUTHOR/permission" --jq .permission)
+          case "$permission" in
+            admin | write) echo "can-write=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "The author cannot write to this repository: the comment is not forwarded." ;;
+          esac
+
+      - name: React to the comment
+        if: steps.author.outputs.can-write == 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: >
+          gh api --silent --method POST "repos/$REPOSITORY/issues/comments/$COMMENT_ID/reactions"
+          -f content=eyes
+
+  forward:
+    needs: screen
+    if: needs.screen.outputs.can-write == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment: aracode-intake
     steps:
+      - name: Refuse a re-run
+        env:
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          [ "$RUN_ATTEMPT" = 1 ] \
+            || { echo "::error::a re-run would repeat the command; write it again in a new comment"; exit 1; }
+
       - name: Create the intake token
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
