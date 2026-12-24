@@ -1,0 +1,187 @@
+# Safe transaction lifecycle
+
+Decision record for how the app decides what state a Safe transaction is in, what the connected wallet can do with it, and which part of that belongs to `app-backend`.
+
+- **Status:** proposed, 2026-12-24. Owner: Platform team.
+- **Spec:** [safe-tx-lifecycle](https://github.com/aragon/safe-tx-lifecycle), read at commit `d061949`. State names and edge IDs (E1 to E27) below are the spec's.
+- **Tickets:** [APP-1247](https://linear.app/aragon/issue/APP-1247) (signing flow v2), [APP-1639](https://linear.app/aragon/issue/APP-1639) ("X and execute").
+- **Scope:** Safe transactions the app creates, approves, rejects and executes, in workspaces and in governance bodies. Deploying a Safe is out of scope.
+
+## Context
+
+The app has good building blocks for Safe transactions, but no single place that answers "what state is this in, and what can this wallet do?". The answer is worked out separately in three dialogs, the approval card of a transaction, the voting card of a Safe body and the workspace lists, and the answers differ:
+
+- "Enough approvals" is computed in four ways. Only `safeTransactionUtils.getApprovalReadiness` uses the current owners, the live threshold and the nonce.
+- Only the SPP result dialog lets the last missing owner approve by executing.
+- An execution that the wallet cancelled or replaced stays "pending" for the rest of the browser session, because nothing compares the Safe's nonce.
+- `SafeTransactionDialog` shows the same error for a reverted execution, which can be retried, and for a failed one, which used up the nonce.
+- An owner whose wallet is a contract is asked for a message signature that is not encoded as a contract signature.
+- `modules/safe` and `plugins/safeMultisigPlugin` import each other.
+
+## Decisions
+
+### 1. The backend supplies facts, the app interprets them
+
+`app-backend` says what happened. The app decides what it means and what this wallet can do.
+
+| `app-backend` | App |
+|---|---|
+| Queue, history, confirmations | Lifecycle state |
+| Owners, threshold, version, current nonce | Available actions, and why one is blocked |
+| Execution outcome; transactions removed or superseded | On-chain check right before signing or executing |
+| Next free nonce, decoded actions | Building, signing, sending, following a pending execution |
+
+- The backend may pre-filter a list for a wallet, as the to-do list does. The labels and buttons of its rows still come from the app's rules.
+- Every response that lists transactions carries enough facts to run the rules, not a precomputed count. The [gaps](#facts-missing-today) are listed below.
+- Backend data is good enough to render from, never to sign from. Owners, threshold and nonce are read from the chain immediately before the wallet opens.
+- Proposing and confirming keep going through the app's `/api/safe` proxy. Moving them to `app-backend` can be decided later and does not affect the rest of this record.
+
+### 2. The state is calculated, not stored
+
+One pure function takes the known facts and returns the lifecycle. There is no state machine that holds a current state and no state library: other owners act from other devices and other apps, so a stored state would be wrong without anyone noticing.
+
+Two facts can exist only in this browser:
+
+- **An execution it has sent.** It is an input of the rules like the others (`pendingExecution`).
+- **A transaction approved on-chain but not proposed yet**, while a contract wallet creates or rejects. The chain holds only the approved hash, the content is known here alone. No card or list shows it, so it is not an input of the rules: `resume` uses it to finish the proposal.
+
+A dialog still has its own steps (preparing, signing, submitting). They describe the dialog, not the transaction, and stay out of the lifecycle.
+
+### 3. One set of rules
+
+```ts
+safeTransactionLifecycleUtils.getLifecycle({
+    transaction,
+    safe, // owners, threshold, nonce, version, whether its queue is empty
+    competitors, // the other queued transactions at the same nonce; undefined when not known
+    wallet, // address and whether it is a contract; undefined when disconnected
+    pendingExecution, // sent from this browser, not settled yet
+});
+// → { state, slot, approvals, actions }
+```
+
+The shape is a sketch; the first PR settles names and types.
+
+**States**
+
+| State | When |
+|---|---|
+| `DRAFT` | Built in the app, not proposed |
+| `AWAITING_CONFIRMATIONS` | Fewer approvals than the threshold |
+| `AWAITING_EXECUTION` | Enough approvals; executable only when its slot is next |
+| `EXECUTION_PENDING` | This browser sent an execution that has not settled |
+| `SUCCESS` | Executed, and its calls succeeded |
+| `FAILED` | Executed, but its calls failed. The nonce is used up |
+| `CANCELLED` | Another transaction used its nonce: rejected if that was a rejection, replaced otherwise |
+| `REMOVED_FROM_SERVICE` | Deleted from the queue. Signatures already given stay valid on-chain |
+| `OUTCOME_UNKNOWN` | Its nonce is used, but what used it is not known yet |
+
+`OUTCOME_UNKNOWN` is ours, not the spec's. The queue can lag behind the chain, so for a moment a transaction that just executed looks the same as a cancelled one. A used nonce alone never yields `CANCELLED`.
+
+`HASH_APPROVED_ONCHAIN` is not a displayed state: no list or card has a transaction to show yet. It does occur while a contract wallet creates a transaction (see [Approve](#4-operations-are-plain-functions-with-typed-results)), as a step of that operation.
+
+**Approvals** count one per current owner with a well-formed signature, against the live threshold. The service's `confirmationsRequired` is not used for a queued transaction.
+
+This is what we display, not proof that the transaction can execute. The service checks a contract signature once, on submission, and the owner contract can invalidate it later while the count stays the same. `execute` therefore checks the signatures on-chain before the wallet opens, and returns `refused` when they no longer pass.
+
+**Slot** is the transaction's nonce and what competes for it: `next` or `waiting`, the other transactions at that nonce, and whether one of them is a rejection. Competitors come from the Safe's whole stored queue, never from the page of a list: a rejection can sit on another page or be filtered out. When they are not known, `reject` and `rejectAndExecute` are blocked with `queueUnknown`, not offered on a guess.
+
+**Actions** are `createAndExecute`, `approve`, `execute`, `approveAndExecute`, `reject` and `rejectAndExecute`. Each is either available or blocked with a reason code, for example `walletRequired`, `notOwner`, `alreadyApproved`, `belowThreshold`, `waitingForNonce`, `nonceUsed` or `executionPending`. The UI maps the code to text, and decides whether to hide, disable or explain the action.
+
+- The rules return codes and never translated text.
+- Content warnings (an incomplete action, a delegate call to an unknown contract) come back beside the actions and block nothing. Only a transaction whose content does not match its hash stops a signature.
+- Execution stays limited to owners, as today, although the contract accepts any account.
+- Every action that executes needs the transaction's nonce to be the Safe's current nonce. The rules check it to offer the action, and `execute` reads it from the chain again right before the wallet opens. For `rejectAndExecute` this is the nonce of the transaction being rejected.
+- With a threshold of 1, a contract wallet can execute only when another approval is tied to the hash (see [below](#executing-with-a-threshold-of-1)).
+- `createAndExecute` also needs a threshold of 1 and an empty queue. `rejectAndExecute` also needs a queued rejection that is one approval short, or no queued rejection and a threshold of 1.
+- `createAndExecute`, and `rejectAndExecute` without a queued rejection, execute directly, without a proposal (E8), because APP-1639 asks for one wallet transaction. The service's queue never holds them, so until they are mined only this browser knows about them.
+
+### 4. Operations are plain functions with typed results
+
+`propose`, `confirm`, `approveHash`, `reject`, `execute` and `resume` live outside React and return a result the caller can branch on, such as accepted, uncertain, refused or reverted. Hooks around them add query invalidation, analytics and translation.
+
+- **Reject** proposes the rejection of a nonce, or confirms it when the queue already holds it. The hash of a rejection is fixed by its nonce, so a second proposal would be the same transaction.
+- **Approve** is a message signature for an ordinary account and an on-chain `approveHash` transaction for a contract wallet. An EIP-7702 account has code but signs like an ordinary account, so having code is not enough to tell the two apart.
+- **A contract wallet creates or first rejects** in the opposite order, provided that the service accepts it. A proposal needs a signature, so the wallet would call `approveHash` first (E6), and once that is mined the app would propose with the approved-hash entry as the only signature (E7). No scenario of the spec covers that proposal, so this is decided only after a test against the service. Until then, contract wallets cannot propose a new transaction or a first rejection (`contractWalletUnsupported`). Approving a transaction that is already queued is not affected.
+- **Execute** can be sent again after the wallet dropped or delayed it, but only after reading the Safe's nonce. If it has moved, the outcome is looked up instead. If it has not, a duplicate can only revert, provided that at least one signature it needs is tied to the transaction hash.
+- **With a threshold of 1, the owner signs the hash before executing**, unless the transaction already carries a signature. See [below](#executing-with-a-threshold-of-1).
+- **Every write the service has a record of** asks the backend to sync that transaction: a proposal, a confirmation, and an `approveHash` or an execution of a proposed transaction. That includes the SPP dialog, which does not today. The sync reads the transaction from the service by its hash, so there is nothing to sync after an approval that comes before the proposal (E6), where it follows the proposal instead, or after sending a direct execution (E8), which reaches the backend through the Safe's history once mined.
+- **An uncertain write** (no answer from the service) is checked against the queue before it is offered again.
+
+#### Executing with a threshold of 1
+
+`execTransaction` has no nonce parameter. The Safe computes the hash from its current nonce and checks the approvals against it, so an approval over the hash is what ties an execution to its nonce. There is one exception: an owner who sends the execution counts as approving it, and the Safe does not check any hash for that approval.
+
+With a threshold of 2 or more, at least one other approval is tied to the hash. With a threshold of 1, the sender's approval can be the only one, and then nothing ties the execution to a nonce:
+
+- **Wrong nonce.** If another transaction is mined first, the Safe runs this one at the next nonce. A rejection then uses up the nonce of a transaction nobody meant to reject. Reading the nonce before the wallet opens narrows this gap but does not close it.
+- **Double run.** If the execution is sent twice, both can succeed, at nonce N and N+1, and the actions run twice.
+
+So the app asks for a signature over the hash first and executes with that signature, not with the sender's implicit approval. In both cases above the Safe then reverts. It is a second wallet prompt, but still one wallet transaction, as APP-1639 asks.
+
+**Contract wallets** cannot give that signature, because the app does not encode contract signatures (ERC-1271) yet. `approveHash` does not help: the Safe accepts the sender before it looks at approved hashes. The wrong nonce is also more likely here, because an owner that is itself a Safe can take hours to approve the execution.
+
+With a threshold of 1, a contract wallet can therefore execute only a transaction that already carries an approval tied to the hash: a signature, or another owner's `approveHash`. The app passes that approval to the Safe, not the sender's. Otherwise every action that executes is blocked with `contractWalletUnsupported`, including `createAndExecute` and a direct `rejectAndExecute`. A Safe whose only owner is a contract wallet cannot execute from the app until contract signatures are supported, which lifts the block.
+
+This must be explained where it is implemented: in the JSDoc of `execute` and of the rule that blocks contract wallets, with a link to this section, and in tests named after the two cases, so that nobody removes the signature as a redundant prompt.
+
+### 5. The core stays free of governance
+
+| Part | Place |
+|---|---|
+| Rules | `modules/safe/utils/safeTransactionLifecycleUtils` |
+| Operations | `modules/safe/utils/safeTransactionOperationUtils` |
+| Service client and response types | `shared/api/safeService` |
+| Hooks, cards, dialogs | `modules/safe` |
+| SPP report: building it, checking its effect in the receipt | `plugins/sppPlugin` |
+
+Plugins import from `modules/safe`, never the other way round. The rules import neither React, nor translations, nor wagmi. Requests to a Safe service are made only by `shared/api/safeService`, so a change of service stays behind it.
+
+Existing utilities (`safeTransactionUtils`, `safeTransactionEnvelopeUtils`, `safeExecutionOutcomeUtils`, `safeProtocolKitUtils`) are reused. The weaker duplicates are deleted when their last caller moves: `isThresholdReached`, `hasAddressConfirmed`, `workspaceTransactionUtils.isExecutable`, and the private copies in the SPP dialog.
+
+### 6. The spec is the test plan
+
+The rules are tested with a table of cases taken from the spec's scenarios, each naming the edge it covers. When the spec changes, we update the table and the commit named at the top of this record.
+
+## Facts missing today
+
+| Need | Today | Change in `app-backend` |
+|---|---|---|
+| Run the rules on workspace list rows | Rows carry confirmation counts only | Add confirmations, owners, threshold, current nonce and competitors |
+| Run the rules on to-dos | Owners are missing. `hasNonceRival` says that a competitor exists, not whether it is a rejection or who approved it | Add owners, and competitors in place of `hasNonceRival` |
+| Know the competitors of a row in a paginated list | Not returned. The app sees only the rows of the loaded pages | For each row, the other live transactions at its nonce, from the Safe's whole stored queue: hash, whether it is a rejection, and who approved it. Left out when the stored queue is incomplete |
+| Find one transaction by hash | The app pages through the queue, then the whole history | An endpoint that reads one transaction by hash |
+| Tell removed, replaced and rejected transactions apart | The backend stores `removed` and `superseded`, the app reads neither. `superseded` only means that the nonce is used: it is set without knowing by what | Expose the stored state through the same endpoint, with the hash of the transaction that used the nonce when known. Without that hash the state is `OUTCOME_UNKNOWN` |
+| Label an execution "Failed" | The workspace list returns `isSuccessful` on executed rows, the app ignores it | None, the change is in the app |
+
+## Out of scope
+
+Not built now, and left open by the design: deleting a queued transaction (E23), replacing one with something other than a rejection, delegates, proposals by nested owners (E2), and contract signatures (ERC-1271). Approving before proposing (E6) and executing without a proposal (E8) are built only for the cases named above.
+
+## Delivery
+
+| Step | Content |
+|---|---|
+| 1. Rules | `safeTransactionLifecycleUtils` and its tests. No visible change |
+| 2. Consumers | The two cards and the workspace lists read the rules; duplicates go |
+| 3. Operations | Moved out of the current hooks, which then only wrap them. The current dialogs keep working |
+| 4. Signing flow v2 | The new create, approve, reject and execute dialogs (APP-1247), then "X and execute" (APP-1639) |
+| 5. SPP dialog | Moves onto the shared operations and into the SPP plugin |
+| 6. Queue Service | The client in `shared/api/safeService` and the backend's queue reads move together |
+
+The current create and approve dialogs are not refactored, because step 4 replaces them.
+
+**Step 6 has a deadline.** Safe [removes the queue endpoints](https://safe.global/blog/new-queue-service-multichain-by-default) of its Transaction Service on 19 January 2027. Step 6 depends on none of the UI steps, so it does not have to wait for step 4. the same team owns both the app and the backend part, and the two switch together: Safe copies data between its two services with a delay of a few seconds, and in that gap a new transaction can be missing or its nonce handed out twice.
+
+## Consequences
+
+- A rule changes in one place, and every card, list and dialog agrees.
+- Lists need more data per row, so step 2 depends on a backend change for the workspace lists. The cards do not.
+- The rules run on every render of a list row, so they stay synchronous and cheap.
+- Until step 5, the SPP dialog keeps its own copy of the rules.
+
+## Open questions
+
+- How do we find what used a nonce soon after it happened? The backend serves history from a cache for 10 minutes, and for an hour or more when Safe's service cannot be read, so `OUTCOME_UNKNOWN` could last that long.
+- Does the service accept a proposal whose only signature is an approved-hash entry? The spec's scenarios only cover one sent together with another owner's signature. The answer decides whether contract wallets can create and first reject.
+- Should an owner be able to approve a transaction that is not next in the queue but has enough approvals already? Safe accepts it. The voting card of a Safe body offers it, the approval card in workspaces does not, and with shared rules both follow one answer.
