@@ -197,7 +197,7 @@ body{margin:0}
 </x-import>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acLast","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement"],"default":"acSign"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"situation":{"editor":"enum","options":["draft","draftThreshold1","hashApproved","removed","removedStale","acDelegate","acSign","acLast","acApproved","acNonOwner","acDisconnected","acOnchain","acThresholdRaised","acOwnerRemoved","aeReady","aeNotConfirmed","aeWaiting","aeBlockedEmpty","aeNonOwner","aeThresholdLowered","aeContractSig","pending","pendingOther","success","failed","cancelledReplaced","cancelledRejected","outside","slotRejectionQueued","slotRejectionReady","slotReplacement","manySigners"],"default":"acSign"},"$preview":{"width":1440,"height":900}}'>
 const PROPOSED = true;
 // Safe transaction life cycle (canvas page "Safe transaction life cycle"). One situation of the transaction lifecycle model
 // (aragon/safe-tx-lifecycle, model/lifecycle.yaml — the source of truth for which situations exist) rendered two ways:
@@ -446,6 +446,12 @@ const SITUATIONS = [
     build: () => W({ txs: [T({ confs: [sig('kofi')] })] }) },
 ];
 const SIT = {};
+// >>> proposed only
+Object.assign(ADDR, { amara: '0xeE4bE41C7c46dDa4F5ab555710D640DAA604Cc06', jonas: '0xE572105CAD9EEabb80Dd8B7a20f6e3135D237822', priya: '0x88B61311e51Ba5516d743cBD900689729E8E4bE1', mateo: '0x64eD0Ba9DB52A21640D22e269769102a9fE8D8A9' });
+Object.assign(NAME, { amara: 'amara-diallo.eth', jonas: 'jonas-berg.eth', priya: 'priya-nair.eth', mateo: 'mateo-rossi.eth' });
+SITUATIONS.push({ id: 'manySigners', base: 'acSign', vary: ['confirmations', 'safe'], proposedOnly: true, differs: "The Safe has 10 owners and needs 8 approvals; 6 owners approved, yours would make 7, one more needed after it.", title: "A Safe with 10 owners, and a long log — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The same transaction as #9 on a Safe with 10 owners that needs 8 approvals. 6 owners approved and you have not. With more than 5 approvals the log folds its middle: the first two lines, how many approvals are hidden with \"Show all\", then the last two approvals and what it waits for.",
+    build: () => W({ owners: ['nadia', 'kofi', 'lena', 'tomas', 'yuki', 'ines', 'amara', 'jonas', 'priya', 'mateo'], threshold: 8, txs: [T({ confs: [sig('kofi'), sig('lena'), sig('tomas'), sig('yuki'), sig('ines'), sig('amara')] })] }) });
+// <<<
 SITUATIONS.forEach((s) => { SIT[s.id] = s; });
 
 // ---------------------------------------------------------------- derivations
@@ -928,7 +934,7 @@ class Component extends DCLogic {
     // executed without the Safe service (#50): who created and approved it is not known, so the log is the execution alone
     const log = !PROPOSED ? [] : unrecorded ? [{ cls: 'ws-sv-log-row', text: 'Executed by', who: who(t.exec.by), date: at(execAt) }] : [
       { cls: 'ws-sv-log-row', text: t.proposedBy ? 'Proposed by' : 'Created by', who: who(t.proposedBy || t.proposer), date: at(when) },
-      ...signers.map((o, k) => ({ o, ms: o === you.who && o !== t.proposer ? (t.exec ? execAt - 1800000 : Date.now() - 60000) : when + k * 2 * 3600000 })).sort((x, y) => x.ms - y.ms).map((x) => ({ cls: 'ws-sv-log-row', text: 'Approved by', who: who(x.o), date: at(x.ms) })),
+      ...signers.map((o, k) => ({ o, ms: o === you.who && o !== t.proposer ? (t.exec ? execAt - 1800000 : Date.now() - 60000) : when + k * 2 * 3600000 })).sort((x, y) => x.ms - y.ms).map((x) => ({ cls: 'ws-sv-log-row', /*approval*/ approval: true, text: 'Approved by', who: who(x.o), date: at(x.ms) })),
       ...(awaiting ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Waiting for ' + missing + ' more approval' + (missing === 1 ? '' : 's'), who: '', date: '' }] : []),
       ...(rd === 'READY_TO_EXECUTE' && !t.exec ? [{ cls: 'ws-sv-log-row ws-sv-log-pending', text: 'Ready to execute', who: '', date: '' }] : []),
       // an executed transaction keeps its card and log; the execution is the log's last line (the kit's "Executed by")

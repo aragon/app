@@ -2344,6 +2344,16 @@
       "x": 0,
       "y": 25260
     },
+    "SafeLcProposedManySigners.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "safe-lifecycle-proposed",
+      "title": "#60 A Safe with 10 owners, and a long log — AWAITING_CONFIRMATIONS",
+      "w": 1440,
+      "x": 0,
+      "y": 27340
+    },
     "SafeLcSandboxDraft.dc.html": {
       "expand": "fill",
       "h": 900,
@@ -3185,6 +3195,9 @@
     "safe-lifecycle-proposed-note-Safe-c46098",
     "safe-lifecycle-proposed-changelog-8ace28",
     "safe-lifecycle-proposed-the-simul-cc7b57",
+    "safe-lifecycle-proposed-note-Safe-2808d5",
+    "safe-lifecycle-proposed-changelog-91b62e",
+    "safe-lifecycle-proposed-many-appr-6adf52",
     "safe-lifecycle-proposed-how-to",
     "safe-lifecycle-sandbox-note-SafeL-1f0104",
     "safe-lifecycle-sandbox-note-SafeL-56c2b5",
@@ -4944,6 +4957,30 @@
       "x": 0,
       "y": 24960
     },
+    "safe-lifecycle-proposed-note-Safe-2808d5": {
+      "page": "safe-lifecycle-proposed",
+      "text": "WHAT CHANGES\nThe same transaction as #9, on a Safe with 10 owners that needs 8 approvals. 6 owners approved; you have not.\nThe question is what the log does when it gets long.\n\nRECOMMENDED\nWith more than 5 approvals, the log hides the middle:\n• It starts with who created it and the first approval.\n• Then one line: \"3 hidden approvals\" and \"Show all\", which opens the rest in place.\n• It ends with the last two approvals and what the transaction waits for.\nWith 5 approvals or fewer nothing is hidden, so the other frames do not change.",
+      "w": 1440,
+      "x": 0,
+      "y": 28280
+    },
+    "safe-lifecycle-proposed-changelog-91b62e": {
+      "fill": "blue",
+      "page": "safe-lifecycle-proposed",
+      "text": "Changelog\n2026-12-11: copied from \"app today\".\n2026-12-11: dialogs replaced by the Safe transaction stepper, built on the app's standard transaction dialog. \"Review Safe transaction\" is gone.\n2026-12-11: the dialog's card is the Transactions row header as it is (date line and status tag); a transaction being created shows \"Draft\" and no date.\n#60: new, only on this page. With more than 5 approvals the approval card's log folds its middle: the first two lines, \"3 hidden approvals\" with \"Show all\", then the last two approvals and what it waits for. \"Show all\" opens the rest in place.",
+      "w": 1440,
+      "x": 0,
+      "y": 28700
+    },
+    "safe-lifecycle-proposed-many-appr-6adf52": {
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "safe-lifecycle-proposed",
+      "text": "Many approvals (proposed only; compare #9)",
+      "w": 240,
+      "x": 0,
+      "y": 27040
+    },
     "safe-lifecycle-proposed-how-to": {
       "page": "safe-lifecycle-proposed",
       "text": "PROPOSED: design here. Each frame shows the same situation as the frame in the same place on \"app today\". These frames mount SafeTxLifecycle, SafeTxVotingCard (which the Transactions and Safe transaction prototypes mount too, so a change to it shows there as well) SafeTxStepperDialog, the proposed dialog, SafePermissionCheckDialog, the eligibility check before it, and WsListItemSummary, the row summary that both the list row and the dialog's card mount; only this page mounts those three. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why.\n\nHOW TO READ THIS PAGE\nEach frame is one situation of a Safe transaction, from the life cycle model (aragon/safe-tx-lifecycle, model/lifecycle.yaml, the source of truth for which situations exist).\n• Left: the app as it is today, with its own buttons and dialogs.\n• Right, on yellow: the model, not app UI. The transaction's state, its slot, the gaps between the app and the model, and every transition of the yaml for that state, which you can apply.\n• No tweaks: each frame shows one situation.\n\nTHE SAFE\n5 owners, 3 approvals needed, unless a frame says otherwise. Titles and notes count against the 3 needed (\"1 of 3\").\n\nROWS\n• Top to bottom, in life cycle order.\n• A row's first frame is the ordinary case; every other frame in the row is compared with it.\n• A row whose title names a frame (\"starts from #…\", \"compared with #…\") is compared with that frame instead.\n• \"What can go wrong…\" and \"Warnings in the review\" are not states of the model: each frame opens on what a dialog shows when something goes wrong, or on a review warning.\n• Successes have no frame: click the dialog's button in the frame the row starts from.\n\nTHE NOTE UNDER A FRAME\n• What changes: the fact from the model that differs from the frame it is compared with.\n• Now: how today's screen shows it, or that nothing changes.\n• Recommended: an idea for how the screen could show it.\n• The ◆ rows of the yellow panel are the model's dimensions that differ.\n\nON EVERY FRAME (not repeated in the notes)\n• The approval card counts against all 5 owners (\"1 of 5 members\"), so only the mark on its bar shows the 3 needed. Count against the 3 needed instead (\"1 of 3 approvals\").\n• Under the Votes tab's list, the pagination \"x of y Confirmations\" with a full bar looks like an approval count. Hide it when every approval fits on one page.",
@@ -5765,6 +5802,7 @@
     "SafeLcProposedRejectThreshold1.dc.html",
     "SafeLcProposedSlotRejectionLastRow.dc.html",
     "SafeLcProposedSimFail.dc.html",
+    "SafeLcProposedManySigners.dc.html",
     "SafeLcSandboxDraft.dc.html",
     "SafeLcSandboxDraftThreshold1.dc.html",
     "SafeLcSandboxHashApproved.dc.html",

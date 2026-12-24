@@ -20,13 +20,13 @@ ${SUF ? '' : `<sc-if value="{{${r}.showCard}}" hint-placeholder-val="{{true}}"><
 };
 let logic = fs.readFileSync(__dirname + '/logic.js', 'utf8');
 // the download icon is proposed only: "app today" keeps the kit's footer
-if (SUF) logic = logic.replace(/      \/\/ the app's string and icon, drawn as.*\n      download: .*\n/, '').replace('This transaction is likely to fail', 'Likely to fail');
+if (SUF) logic = logic.replace(/      \/\/ the app's string and icon, drawn as.*\n      download: .*\n/, '').replace('This transaction is likely to fail', 'Likely to fail').replace(/\/\/ >>> proposed only[\s\S]*?\/\/ <<<\n/, '').replace(' /*approval*/ approval: true,', '');
 const props = {
   situation: { editor: 'enum', options: '__SITUATIONS__', default: 'acSign' },
   $preview: { width: 1440, height: 900 },
 };
 const situations = JSON.parse(fs.readFileSync(__dirname + '/situations.json', 'utf8'));
-props.situation.options = situations;
+props.situation.options = SUF ? situations : [...situations, 'manySigners'];
 const OLD_DIALOGS = `<dc-import name="SafeFlowTxDialog${SUF}" open="{{signOpen}}" tx="{{signTx}}" mode="{{signMode}}" outcome="{{signOutcome}}" alert="{{alert}}" run="{{signRun}}" context="{{signCtx}}" on-cancel="{{signClose}}" on-done="{{signDone}}" on-applied="{{signApplied}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>
 <sc-if value="{{createOpen}}" hint-placeholder-val="{{false}}">
 <dc-import name="SafeTransactionFlowDialog${SUF}" tx="{{createTx}}" rejection="{{createRejection}}" threshold="{{thresholdText}}" outcome="{{createOutcome}}" alert="{{alert}}" run="{{createRun}}" context="{{createCtx}}" on-cancel="{{createClose}}" on-done="{{createDone}}" on-created="{{created}}" on-connect="{{connect}}" hint-size="0px,0px"></dc-import>

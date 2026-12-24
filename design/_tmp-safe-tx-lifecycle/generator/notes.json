@@ -238,5 +238,9 @@
  "batch": {
   "differs": "The transaction has three actions instead of one.",
   "note": "WHAT CHANGES\nThe same transaction as #9, but it is a batch: three USDC transfers that run together or not at all.\n\nWHY IT IS HERE\nWith one action the page hides its hierarchy problem. With three, the list has to read as one thing: what this transaction does.\nThere is no such frame on \"app today\" or \"proposed\"; #22 is the only other frame with more than one action."
+ },
+ "manySigners": {
+  "differs": "The Safe has 10 owners and needs 8 approvals; 6 owners approved, and you have not.",
+  "note": "WHAT CHANGES\nThe same transaction as #9, on a Safe with 10 owners that needs 8 approvals. 6 owners approved; you have not.\nThe question is what the log does when it gets long.\n\nRECOMMENDED\nWith more than 5 approvals, the log hides the middle:\n• It starts with who created it and the first approval.\n• Then one line: \"3 hidden approvals\" and \"Show all\", which opens the rest in place.\n• It ends with the last two approvals and what the transaction waits for.\nWith 5 approvals or fewer nothing is hidden, so the other frames do not change."
  }
 }

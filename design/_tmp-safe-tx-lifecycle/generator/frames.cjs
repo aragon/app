@@ -29,8 +29,10 @@ const ROWS = [
   ["Rejecting when your signature is the last one needed (compare #44 and #33)", ['slotRejectionLast', 'rejectThreshold1', 'slotRejectionLastRow']],
   ["The simulation's result (compare #33)", ['simFail']],
 ];
+const PROWS = [...ROWS, ["Many approvals (proposed only; compare #9)", ['manySigners']]];
 const SROWS = [...ROWS, ["More than one action (sandbox only; compare #9)", ['batch']]];
-const all = ROWS.flatMap((r) => r[1]);
+const PONLY = ['manySigners'];
+const all = PROWS.flatMap((r) => r[1]);
 const missing = sits.filter((s) => !all.includes(s.id)).map((s) => s.id);
 if (missing.length || all.length !== sits.length) throw new Error('rows vs situations: ' + missing);
 const byId = Object.fromEntries(sits.map((s) => [s.id, s]));
@@ -78,12 +80,13 @@ class Component extends DCLogic {}
   fs.writeFileSync('/home/user/app/design/canvas/' + out, html);
 };
 for (const s of sits) {
-  writeFrame(s, file(s.id), 'SafeTxLifecycleToday', 'app today');
+  if (!PONLY.includes(s.id)) writeFrame(s, file(s.id), 'SafeTxLifecycleToday', 'app today');
   writeFrame(s, pfile(s.id), 'SafeTxLifecycle', 'proposed');
 }
 for (const s of ssits) writeFrame(s, sfile(s.id), 'SafeTxLifecycleSandbox', 'sandbox');
 // what the stepper changes in a frame, for its changelog
 const STEPPER = {
+  manySigners: '#60: new, only on this page. With more than 5 approvals the approval card\'s log folds its middle: the first two lines, "3 hidden approvals" with "Show all", then the last two approvals and what it waits for. "Show all" opens the rest in place.',
   crWalletReject: '#4: "Rejected by wallet" on the Sign message step, with "Resend to wallet".',
   crQueueChanged: '#5: the number updates to 13 with no message and the flow continues.',
   crUncertain: '#6: the Submit signature step keeps its spinner while the app checks by itself. After a while (5 seconds here) Close becomes "Continue in background"; the check then finds the signature and the step completes. No orange state and no "Re-check" button.',
@@ -122,6 +125,7 @@ STEPPER.acLast = '#12: when your approval is the last one needed and the transac
 const lp = '/home/user/app/design/canvas-layout.json';
 const layout = JSON.parse(fs.readFileSync(lp, 'utf8'));
 const NUM = Object.fromEntries(SROWS.flatMap(([, ids]) => ids).map((id, i) => [id, i + 1])); // #1.. in reading order, the same on both pages
+NUM.manySigners = ROWS.flatMap(([, ids]) => ids).length + 1; // only on "proposed"
 const sById = Object.fromEntries(ssits.map((x) => [x.id, x]));
 const rowsFor = (f, changelog, rows = ROWS, by = byId) => rows.map(([title, ids]) => ({ title, artboards: ids.map((id) => {
     const x = by[id];
@@ -201,7 +205,7 @@ const LC_PAGES = [
     name: 'Safe transaction life cycle — proposed',
     note: 'PROPOSED: design here. Each frame shows the same situation as the frame in the same place on "app today". These frames mount SafeTxLifecycle, SafeTxVotingCard (which the Transactions and Safe transaction prototypes mount too, so a change to it shows there as well) SafeTxStepperDialog, the proposed dialog, SafePermissionCheckDialog, the eligibility check before it, and WsListItemSummary, the row summary that both the list row and the dialog\'s card mount; only this page mounts those three. When you change what a frame shows, add a dated line to the blue changelog under it: what changed and why.\n\n' + BODY,
     partPage: 'parts-safe',
-    rows: rowsFor(pfile, true),
+    rows: rowsFor(pfile, true, PROWS),
   },
   {
     id: 'safe-lifecycle-sandbox',
@@ -231,7 +235,7 @@ const lcSources = [
 sources.parts.SafeTxLifecycle = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
 delete sources.parts.SafeLcSlotStartRejection;
 sources.parts.SafeTxLifecycleToday = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
-for (const s of sits) for (const f of [file, pfile]) sources.parts[f(s.id).replace('.dc.html', '')] = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
+for (const s of sits) for (const f of PONLY.includes(s.id) ? [pfile] : [file, pfile]) sources.parts[f(s.id).replace('.dc.html', '')] = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
 sources.parts.SafeTxLifecycleSandbox = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
 for (const s of ssits) sources.parts[sfile(s.id).replace('.dc.html', '')] = { route: '/workspace/[workspaceId]/all/transactions', sources: lcSources };
 const voting = { sources: ['apps/app/src/modules/safe/components/safeTransactionVoting/**'] };
