@@ -73,9 +73,7 @@ export const useAllAllowedActions = (
         }
     }, [hasNextPage, fetchNextPage, isFetchingNextPage]);
 
-    // Consumers disable the query while the network they fetch for is unknown, so the network is not
-    // guaranteed to resolve to a chain.
-    const daoChainId = networkDefinitions[params.urlParams.network]?.id;
+    const daoChainId = networkDefinitions[params.urlParams.network].id;
 
     const allAllowedActions = useMemo(() => {
         // A disabled query is neither loading nor holding data, so the loading flag alone cannot

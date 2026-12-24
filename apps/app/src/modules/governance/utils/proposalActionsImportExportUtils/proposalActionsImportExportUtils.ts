@@ -18,7 +18,6 @@ import {
     PluginInterfaceType,
 } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { smartContractService } from '../../api/smartContractService';
 
 const erc20TransferSelector = toFunctionSelector(
     'function transfer(address,uint256)',
@@ -162,42 +161,18 @@ class ProposalActionsImportExportUtils {
     };
 
     /**
-     * Decodes imported actions using the smart contract service. The DAO is optional to support decoding
-     * outside a DAO context, see `normalizeDecodedActions` for the views the actions then get.
-     */
-    decodeActions = async (
-        actions: IExportedAction[],
-        network: Network,
-        dao?: IDao,
-        account?: IDecodedActionsAccount,
-    ): Promise<IProposalAction[]> => {
-        const from = dao?.address ?? account?.address;
-        const decodedActions =
-            await smartContractService.decodeTransactionsLight({
-                urlParams: { network },
-                queryParams: from != null ? { from } : undefined,
-                body: actions,
-            });
-
-        return this.normalizeDecodedActions(decodedActions, dao, account);
-    };
-
-    /**
      * Normalize decoded actions to a format expected by create action input forms (basic views). Outside DAO context
-     * only transfers have a basic view, and only when the account sending them is known: every other action, and every
-     * action without an account, is left to the decoded view (`Unknown` type).
+     * only transfers have a basic view: every other action is left to the decoded view (`Unknown` type).
      * @param decodedActions - Actions as decoded by the backend.
-     * @param dao - DAO the actions are composed for.
-     * @param account - Account running the actions outside DAO context, ignored when `dao` is set.
+     * @param account - DAO the actions are composed for, or the account running them outside DAO context.
      */
     normalizeDecodedActions = (
         decodedActions: IProposalAction[],
-        dao?: IDao,
-        account?: IDecodedActionsAccount,
+        account: IDao | IDecodedActionsAccount,
     ): IProposalAction[] => {
-        if (dao == null) {
+        if (!('plugins' in account)) {
             return decodedActions.map((action) =>
-                account != null && this.isTransferAction(action)
+                this.isTransferAction(action)
                     ? {
                           ...this.normalizeTransferAction(
                               action,
@@ -209,7 +184,7 @@ class ProposalActionsImportExportUtils {
             );
         }
 
-        const { plugins } = dao;
+        const { plugins, network } = account;
 
         return decodedActions.map((action) => {
             const meta = this.findPluginMetaByAddress(plugins, action.to);
@@ -244,7 +219,7 @@ class ProposalActionsImportExportUtils {
             }
 
             if (this.isTransferAction(action)) {
-                return this.normalizeTransferAction(action, dao.network);
+                return this.normalizeTransferAction(action, network);
             }
 
             // For imported actions which are not handled explicitly above, set the type as `Unknown` so that the decoded view is usable.

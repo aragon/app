@@ -4,6 +4,7 @@ import { Network } from '@/shared/api/daoService';
 import { generateDao } from '@/shared/testUtils';
 import { mockTranslations } from '@/test/utils';
 import { ProposalActionType } from '../../api/governanceService';
+import { smartContractService } from '../../api/smartContractService';
 import {
     expectTransferRule,
     generateAllowedAction,
@@ -625,6 +626,117 @@ describe('actionComposerUtils', () => {
 
         it('leaves it undefined when the backend does not return it', () => {
             expect(getStateMutability()).toBeUndefined();
+        });
+    });
+
+    describe('showsOnlyAuthorizedActions', () => {
+        const transfers = [
+            generateAllowedAction({ selector: null }),
+            generateAllowedAction({ selector: '0xa9059cbb' }),
+        ];
+        const call = generateAllowedAction({ selector: '0x12345678' });
+
+        it.each([
+            {
+                name: 'nothing is authorized',
+                allowedActions: [],
+                expected: true,
+            },
+            {
+                name: 'only transfers are authorized and the account has none',
+                allowedActions: transfers,
+                expected: false,
+            },
+            {
+                name: 'one of the authorized actions can be offered',
+                allowedActions: [...transfers, call],
+                expected: true,
+            },
+            {
+                name: 'the account sends the authorized transfers',
+                allowedActions: transfers,
+                transfer: {},
+                expected: true,
+            },
+            {
+                name: 'the only authorized actions are excluded',
+                allowedActions: transfers,
+                transfer: {},
+                excludeActionTypes: [ProposalActionType.TRANSFER],
+                expected: false,
+            },
+        ])(
+            'returns $expected when $name',
+            ({ allowedActions, transfer, excludeActionTypes, expected }) => {
+                expect(
+                    actionComposerUtils.showsOnlyAuthorizedActions({
+                        t: tMock,
+                        account: createAccount([], transfer),
+                        allowedActions,
+                        excludeActionTypes,
+                    }),
+                ).toBe(expected);
+            },
+        );
+    });
+
+    describe('decodeActions', () => {
+        const rawAction = { to: '0xTo', value: '1', data: '0x1234' };
+        const decodeSpy = jest.spyOn(
+            smartContractService,
+            'decodeTransactionsLight',
+        );
+
+        beforeEach(() => {
+            decodeSpy.mockResolvedValue([
+                generateProposalAction({ to: '0xTo', type: 'Decoded' }),
+            ]);
+        });
+
+        afterEach(() => {
+            decodeSpy.mockReset();
+        });
+
+        it('decodes the actions as sent by the account and shapes them for it', async () => {
+            const actions = await actionComposerUtils.decodeActions(
+                {
+                    ...createAccount(),
+                    address: '0xAccount',
+                    actionDefaults: { daoId: 'dao-id' },
+                    normalizeDecodedActions: (decoded) =>
+                        decoded.map((action) => ({
+                            ...action,
+                            type: 'Normalized',
+                        })),
+                },
+                [rawAction],
+            );
+
+            expect(decodeSpy).toHaveBeenCalledWith({
+                urlParams: { network: Network.ETHEREUM_SEPOLIA },
+                queryParams: { from: '0xAccount' },
+                body: [rawAction],
+            });
+            expect(actions).toEqual([
+                expect.objectContaining({
+                    to: '0xTo',
+                    type: 'Normalized',
+                    daoId: 'dao-id',
+                }),
+            ]);
+        });
+
+        it('leaves the actions to the decoded view, with no sender, for an account known by its network only', async () => {
+            const [action] = await actionComposerUtils.decodeActions(
+                createAccount(),
+                [rawAction],
+            );
+
+            expect(decodeSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ queryParams: undefined }),
+            );
+            expect(action.type).toEqual('Unknown');
+            expect(action.daoId).toBeUndefined();
         });
     });
 });

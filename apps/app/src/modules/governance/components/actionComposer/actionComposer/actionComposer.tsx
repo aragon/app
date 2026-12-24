@@ -28,10 +28,7 @@ import {
     type IProposalAction,
     ProposalActionType,
 } from '../../../api/governanceService';
-import {
-    type ISmartContractAbi,
-    smartContractService,
-} from '../../../api/smartContractService';
+import type { ISmartContractAbi } from '../../../api/smartContractService';
 import { GovernanceDialogId } from '../../../constants/governanceDialogId';
 import type { IVerifySmartContractDialogParams } from '../../../dialogs/verifySmartContractDialog';
 import type { IWalletConnectActionDialogParams } from '../../../dialogs/walletConnectActionDialog';
@@ -101,9 +98,10 @@ export interface IActionComposerProps
     /**
      * Initial state of the authorized-actions switch, read on mount only. The user can toggle the
      * switch freely afterwards, so this restricts nothing on its own - `allowedActions` is what
-     * narrows the offering. Defaults to `allowedActions != null`; leave it undefined to keep that
-     * default and only set it where the switch state cannot survive, i.e. the nested actions dialog,
-     * which remounts the composer on every open.
+     * narrows the offering. On by default when `allowedActions` is set, unless the account can offer
+     * none of them (see `showsOnlyAuthorizedActions`); leave it undefined to keep that default and
+     * only set it where the switch state cannot survive, i.e. the nested actions dialog, which
+     * remounts the composer on every open.
      */
     initialOnlyShowAuthorizedActions?: boolean;
 }
@@ -173,9 +171,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         onRemoveAllActions,
         isPinning = false,
         hasPinErrors = false,
-        // An empty list means nothing is authorized, only an undefined list means unrestricted, so the
-        // callers must leave it undefined when no plugin restricts the actions.
-        initialOnlyShowAuthorizedActions = allowedActions != null,
+        initialOnlyShowAuthorizedActions,
     } = props;
 
     const { network, address: accountAddress, actionDefaults } = account;
@@ -189,8 +185,18 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const searchRef = useRef<HTMLDivElement | null>(null);
 
     const [displayActionComposer, setDisplayActionComposer] = useState(false);
+    // An empty list means nothing is authorized, only an undefined list means unrestricted, so the callers must leave it
+    // undefined when no plugin restricts the actions.
     const [onlyShowAuthorizedActions, setOnlyShowAuthorizedActions] = useState(
-        initialOnlyShowAuthorizedActions,
+        () =>
+            initialOnlyShowAuthorizedActions ??
+            (allowedActions != null &&
+                actionComposerUtils.showsOnlyAuthorizedActions({
+                    t,
+                    account,
+                    allowedActions,
+                    excludeActionTypes,
+                })),
     );
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [isUploadLoading, setIsUploadLoading] = useState(false);
@@ -263,15 +269,10 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const handleAddWalletConnectActions = (actions: IProposalAction[]) => {
         // Normalized like imported actions: the basic views expect their own shape (e.g. a transfer with a raw amount
         // to format once its decimals are known). Added as decoded, a transfer would re-encode the dApp's calldata from
-        // the raw amount at 18 decimals. The `meta` set by the normalizer (e.g. the token-voting plugin of a mint) is
-        // kept, the basic views read it.
-        const parsedActions = actionComposerUtils
-            .normalizeDecodedActions(account, actions)
-            .map(
-                (action) =>
-                    ({ ...action, ...actionDefaults }) as IProposalActionData,
-            );
-        onAddAction(parsedActions);
+        // the raw amount at 18 decimals.
+        onAddAction(
+            actionComposerUtils.normalizeDecodedActions(account, actions),
+        );
     };
 
     const displayWalletConnectDialog = () => {
@@ -289,21 +290,6 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         open(GovernanceDialogId.WALLET_CONNECT_ACTION, { params, stack: true });
     };
 
-    // Keeps the `meta` set by the normalizer (e.g. the token-voting plugin of a mint), the basic views read it: it is
-    // not typed on the decoded actions, hence the assertion. The value stays a decimal string, as the actions views
-    // expect: `BigInt` normalises a hex value of the file and rejects a non-integer one.
-    const handleImportActions = (actions: IProposalAction[]) => {
-        const parsedActions = actions.map(
-            (action) =>
-                ({
-                    ...action,
-                    value: BigInt(action.value).toString(),
-                    ...actionDefaults,
-                }) as IProposalActionData,
-        );
-        onAddAction(parsedActions);
-    };
-
     // Reads a file of actions, picked through Upload or dropped on the zone, and adds them.
     const importFile = async (file: File) => {
         setUploadError(null);
@@ -318,21 +304,17 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 );
 
             if (result.success && result.actions) {
-                const decodedActions =
-                    await smartContractService.decodeTransactionsLight({
-                        urlParams: { network },
-                        queryParams:
-                            accountAddress != null
-                                ? { from: accountAddress }
-                                : undefined,
-                        body: result.actions,
-                    });
-
-                handleImportActions(
-                    actionComposerUtils.normalizeDecodedActions(
-                        account,
-                        decodedActions,
-                    ),
+                const decodedActions = await actionComposerUtils.decodeActions(
+                    account,
+                    result.actions,
+                );
+                // The value stays a decimal string, as the actions views expect: `BigInt` normalises a hex value of the
+                // file and rejects a non-integer one.
+                onAddAction(
+                    decodedActions.map((action) => ({
+                        ...action,
+                        value: BigInt(action.value).toString(),
+                    })),
                 );
                 setUploadError(null);
             } else if (result.errorKey) {

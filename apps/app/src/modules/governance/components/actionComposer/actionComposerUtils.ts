@@ -6,12 +6,15 @@ import {
     type IProposalAction,
     ProposalActionType,
 } from '../../api/governanceService';
-import type {
-    ISmartContractAbi,
-    ISmartContractAbiFunction,
+import {
+    type ISmartContractAbi,
+    type ISmartContractAbiFunction,
+    smartContractService,
 } from '../../api/smartContractService';
+import type { IExportedAction } from '../../utils/proposalActionsImportExportUtils';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
 import { transferActionUtils } from '../../utils/transferActionUtils';
+import type { IProposalActionData } from '../createProposalForm';
 import type { IActionComposerAccount } from './actionComposerAccount.api';
 import type { IActionComposerInputItem } from './actionComposerInput';
 import {
@@ -215,15 +218,56 @@ class ActionComposerUtils {
     };
 
     /**
+     * Whether the authorized-actions switch starts on. It starts off when actions are authorized but the account can
+     * offer none of them, e.g. only transfers for an account that has none: the menu would be empty. An empty list
+     * means nothing is authorized, so the switch starts on.
+     */
+    showsOnlyAuthorizedActions = (
+        params: IGetAllowedActionItemsParams,
+    ): boolean =>
+        params.allowedActions.length === 0 ||
+        this.getAllowedActionItems(params).length > 0;
+
+    /**
+     * Decodes raw actions as sent by the account, and shapes them with `normalizeDecodedActions`.
+     */
+    decodeActions = async (
+        account: IActionComposerAccount,
+        actions: IExportedAction[],
+    ): Promise<IProposalActionData[]> => {
+        const { network, address } = account;
+        const decodedActions =
+            await smartContractService.decodeTransactionsLight({
+                urlParams: { network },
+                queryParams: address != null ? { from: address } : undefined,
+                body: actions,
+            });
+
+        return this.normalizeDecodedActions(account, decodedActions);
+    };
+
+    /**
      * Shapes the decoded actions for the forms of the account, or leaves them all to the decoded view (`Unknown` type)
-     * when the account has no forms for decoded actions.
+     * when the account has no forms for decoded actions, and sets the values every action of the account has. The `meta`
+     * set by the account (e.g. the token-voting plugin of a mint) is kept, the basic views read it: it is not typed on
+     * the decoded actions, hence the assertion.
      */
     normalizeDecodedActions = (
         account: IActionComposerAccount,
         actions: IProposalAction[],
-    ): IProposalAction[] =>
-        account.normalizeDecodedActions?.(actions) ??
-        actions.map((action) => ({ ...action, type: 'Unknown' }));
+    ): IProposalActionData[] => {
+        const normalizedActions =
+            account.normalizeDecodedActions?.(actions) ??
+            actions.map((action) => ({ ...action, type: 'Unknown' }));
+
+        return normalizedActions.map(
+            (action) =>
+                ({
+                    ...action,
+                    ...account.actionDefaults,
+                }) as IProposalActionData,
+        );
+    };
 
     // Excluding the transfer excludes the transfers locked to a token too.
     private excludeItemsByType = (

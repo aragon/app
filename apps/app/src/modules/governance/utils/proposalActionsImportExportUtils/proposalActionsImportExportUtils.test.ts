@@ -125,26 +125,10 @@ describe('proposalActionsImportExportUtils', () => {
 
         const otherAction = generateProposalAction({ type: 'Mint' });
 
-        it('leaves every action to the decoded view outside DAO context without an account', () => {
-            const result =
-                proposalActionsImportExportUtils.normalizeDecodedActions([
-                    erc20Transfer,
-                    nativeTransfer,
-                    otherAction,
-                ]);
-
-            expect(result.map(({ type }) => type)).toEqual([
-                'Unknown',
-                'Unknown',
-                'Unknown',
-            ]);
-        });
-
         it('gives the transfers of an account their basic view, sent from it, and leaves the rest to the decoded view', () => {
             const [erc20, native, other] =
                 proposalActionsImportExportUtils.normalizeDecodedActions(
                     [erc20Transfer, nativeTransfer, otherAction],
-                    undefined,
                     account,
                 );
 
@@ -187,7 +171,6 @@ describe('proposalActionsImportExportUtils', () => {
             const [native] =
                 proposalActionsImportExportUtils.normalizeDecodedActions(
                     [nativeTransfer],
-                    undefined,
                     { ...account, network: polygon },
                 );
 
@@ -214,7 +197,6 @@ describe('proposalActionsImportExportUtils', () => {
                 proposalActionsImportExportUtils.normalizeDecodedActions(
                     [erc20Transfer],
                     dao,
-                    account,
                 );
 
             expect(erc20).toEqual(
@@ -231,15 +213,14 @@ describe('proposalActionsImportExportUtils', () => {
         });
 
         it.each([
-            ['DAO context', generateDao(), undefined],
-            ['account context', undefined, account],
+            ['DAO context', generateDao()],
+            ['account context', account],
         ])(
             'leaves a transferFrom to the decoded view in %s, keeping its calldata',
-            (_, dao, decodedAccount) => {
+            (_, decodedAccount) => {
                 const [result] =
                     proposalActionsImportExportUtils.normalizeDecodedActions(
                         [transferFrom],
-                        dao,
                         decodedAccount,
                     );
 

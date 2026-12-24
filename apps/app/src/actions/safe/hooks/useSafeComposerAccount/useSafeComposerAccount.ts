@@ -38,7 +38,6 @@ export const useSafeComposerAccount = (
             normalizeDecodedActions: (actions) =>
                 proposalActionsImportExportUtils.normalizeDecodedActions(
                     actions,
-                    undefined,
                     { network, address: safeAddress },
                 ),
         };
