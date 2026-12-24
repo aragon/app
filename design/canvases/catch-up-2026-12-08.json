@@ -1,6 +1,6 @@
 {
     "canvas": "https://claude.ai/artifact/M75CZ9Ux2vxHXstHFGK2Gx",
-    "canvasVersion": "1798121672-fea2",
+    "canvasVersion": "1798122287-4f32",
     "base": "main",
     "sourceCommit": "5d2ddfa22015ccba824323bb9a861515216f7ac3",
     "appCommit": "9a0291c20e2034a9b60a87e43e2e4274405cd6a4",
@@ -180,6 +180,6 @@
             "sha256": "b34f4bc993af8abcae23cafa7751e1c807021929532996715a5770b655c2c97e"
         }
     },
-    "canvasDigest": "af55e3e423c7b7da8ca2b52299c9082a8343a46988f812fce9614f6fc34d1356",
+    "canvasDigest": "2903ed75d2a9e8548da2332869c2392fc58963a88823253e4082ea7822bbfda8",
     "branch": "design/safe-tx-lifecycle"
 }
