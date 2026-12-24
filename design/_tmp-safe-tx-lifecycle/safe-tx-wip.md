@@ -176,9 +176,12 @@ Decided by comparing #22 on both pages. Only these five; the rest of the Sandbox
 - [x] The actions are one joined list (the kit's draft "joined" accordions).
 - [x] The order is approvals, actions, "Transaction details".
 - [x] The approval count is a bold line above the bar ("1 of 5 owners approved"), with "3 required" on its right.
-- [x] "More" under the actions is gone, and "Expand all" with it. "Download as JSON" is a round icon on the header of "Transaction details", which needs a small change to the kit's accordion header.
+- [x] "More" under the actions is gone, and "Expand all" with it. The download moved, see below.
 - [x] "Waiting for 2 more approvals" stays as the last line of the log.
-- [ ] In #22 only so far: the download is an icon-only ghost button (the kit's Button, medium; tertiary looked like a loose box) at the far right of the button row, with the tooltip "Download actions as JSON" (the app's own string). On the header of "Transaction details" it looks like it downloads the details. Open: where it goes on an executed transaction, which has no buttons.
+- [x] Whenever the main button (Approve or Execute) is yellow, its tooltip says why, with the same text as the warning icon at the top of the row: "This transaction has an incomplete action" (#22), "Runs code from an external contract address" (#23, #24, #25), "This transaction is likely to fail" (#59; the icon said "Likely to fail" before).
+- [x] The download is an icon-only ghost button (the kit's Button, medium) at the far right of the approval card's button row, on every frame that lists actions, with the tooltip "Download actions as JSON" (the app's own string). On the header of "Transaction details" it looked like it downloads the details.
+- [ ] Kit change for it: an option on Button, such as `edge="end"`, that cancels the button's own padding on that side, so the icon lines up with the edge of the card's content.
+- [ ] To confirm: on an executed transaction, which has no other buttons, the download sits alone at the bottom right of the approval card.
 
 ## Sandbox: the information hierarchy, exploring
 

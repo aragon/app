@@ -20,7 +20,7 @@ ${SUF ? '' : `<sc-if value="{{${r}.showCard}}" hint-placeholder-val="{{true}}"><
 };
 let logic = fs.readFileSync(__dirname + '/logic.js', 'utf8');
 // the download icon is proposed only: "app today" keeps the kit's footer
-if (SUF) logic = logic.replace(/      \/\/ the app's string and icon, drawn as.*\n      download: .*\n/, '');
+if (SUF) logic = logic.replace(/      \/\/ the app's string and icon, drawn as.*\n      download: .*\n/, '').replace('This transaction is likely to fail', 'Likely to fail');
 const props = {
   situation: { editor: 'enum', options: '__SITUATIONS__', default: 'acSign' },
   $preview: { width: 1440, height: 900 },

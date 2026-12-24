@@ -43,10 +43,11 @@ body{margin:0}
 <sc-if value="{{v.rejQueued}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="A rejection of this transaction is queued." variant="warning"><p>{{v.rejQueuedText}}</p></x-import></div></sc-if>
 <sc-if value="{{showActions}}" hint-placeholder-val="{{true}}">
 <div class="ws-sv-actions">
+<sc-if value="{{hasWarned}}" hint-placeholder-val="{{false}}">{{warned}}</sc-if>
 <sc-if value="{{approveButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" on-click="{{v.approve}}">Approve transaction</x-import></sc-if>
 <sc-if value="{{approveMenu}}" hint-placeholder-val="{{false}}"><div class="ws-sv-btn"><x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Approve transaction" size="md" variant="{{mainVariant}}" align="start" default-open="{{menuOpen}}"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.approveExecute}}">Approve and execute</x-import><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.approve}}">Approve only</x-import></x-import></div></sc-if>
 <sc-if value="{{v.isApproved}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Approved</x-import></sc-if>
-<sc-if value="{{v.canExecute}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
+<sc-if value="{{executeButton}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{mainVariant}}" size="md" class-name="ws-sv-btn" disabled="{{v.executeDisabled}}" on-click="{{v.execute}}">Execute Safe transaction</x-import></sc-if>
 <sc-if value="{{v.superseded}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="Another transaction already used this Safe nonce, so this one can no longer be executed." variant="warning"></x-import></sc-if>
 <sc-if value="{{simulateButton}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="{{simVariant}}" size="md" icon-left="{{simIcon}}" class-name="{{simClass}}" on-click="{{v.simulate}}">Simulate transaction</x-import></sc-if>
 <sc-if value="{{rejectButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
@@ -85,6 +86,16 @@ class Component extends DCLogic {
   renderVals() {
     const v = this.props.v || {};
     const main = !!(v.canApprove || v.isApproved || v.canExecute || v.superseded);
+    // v.warning: the main button is yellow, and its tooltip says why with the text of the row's warning icon (v.iconTooltip)
+    const K = window.GovUiKit, h = window.React && window.React.createElement;
+    const warn = !!v.warning && !!v.iconTooltip && !!K && !!h;
+    const tip = (el) => h(K.Tooltip, { content: v.iconTooltip, triggerAsChild: true }, h('div', { className: 'ws-sv-btn' }, el));
+    const look = { variant: 'warning', size: 'md' };
+    const warned = !warn ? null
+      : v.canApprove && v.approveMenu ? tip(h(K.Dropdown.Container, { ...look, label: 'Approve transaction', align: 'start', defaultOpen: !!v.menuOpen },
+          h(K.Dropdown.Item, { onClick: v.approveExecute }, 'Approve and execute'), h(K.Dropdown.Item, { onClick: v.approve }, 'Approve only')))
+      : v.canApprove ? tip(h(K.Button, { ...look, onClick: v.approve }, 'Approve transaction'))
+      : v.canExecute ? tip(h(K.Button, { ...look, disabled: v.executeDisabled, onClick: v.execute }, 'Execute Safe transaction')) : null;
     return {
       v, yes: true, six: 6, tab: v.compact ? 'BREAKDOWN' : v.tab || 'BREAKDOWN',
       // v.compact (proposed): no tabs. The Approval heading and the Votes tab give way to one line with a bar under it and an activity log;
@@ -96,7 +107,8 @@ class Component extends DCLogic {
       simVariant: 'secondary', simIcon: undefined, simClass: 'ws-sv-btn',
       showActions: main || !!v.download, rowDownload: !!v.download,
       // v.approveMenu: this approval is the last one needed, so the button opens a menu: approve and execute in one transaction, or approve only
-      approveButton: !!v.canApprove && !v.approveMenu, approveMenu: !!v.canApprove && !!v.approveMenu, menuOpen: !!v.menuOpen,
+      approveButton: !warn && !!v.canApprove && !v.approveMenu, approveMenu: !warn && !!v.canApprove && !!v.approveMenu, executeButton: !warn && !!v.canExecute,
+      hasWarned: !!warned, warned, menuOpen: !!v.menuOpen,
       // v.rejectMenu: the same for a rejection your signature completes: reject and execute in one transaction, or reject only
       rejectButton: !!v.canReject && !v.rejectMenu, rejectMenu: !!v.canReject && !!v.rejectMenu, rejectMenuOpen: !!v.rejectMenuOpen,
       // v.warning: the actions shown are not the whole of what the transaction does (the kit's warning button)

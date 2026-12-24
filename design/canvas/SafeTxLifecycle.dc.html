@@ -997,7 +997,7 @@ class Component extends DCLogic {
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
-      hasUnread: unread || code, showMain: !code, actionsCount: unread ? 2 : 1, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
+      hasUnread: unread || code, showMain: !code, actionsCount: unread ? 2 : 1, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'This transaction is likely to fail' : '',
       // the app's string and icon, drawn as a ghost button of the kit, at the end of the button row
       download: PROPOSED && !rejection && !unrecorded && window.React && window.GovUiKit ? window.React.createElement(window.GovUiKit.Tooltip, { content: 'Download actions as JSON', triggerAsChild: true }, window.React.createElement(window.GovUiKit.Button, { variant: 'ghost', size: 'md', iconLeft: 'DEPOSIT', className: 'ws-sv-dl', 'aria-label': 'Download actions as JSON' })) : null,
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
