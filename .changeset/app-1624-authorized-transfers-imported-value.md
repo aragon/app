@@ -2,4 +2,4 @@
 "@aragon/app": patch
 ---
 
-Fix picking an authorized transfer adding the first transfer's recipient or token instead of the one picked. Fix the crash when actions imported from a file send native currency, such as in forwarded cross-chain actions.
+Fix authorized transfers adding the first transfer instead of the one picked, and the crash on imported native currency transfers. Imported gauge and campaign actions now show their decoded view, so edits reach the transaction.

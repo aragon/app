@@ -453,7 +453,7 @@ describe('ActionComposer', () => {
             .spyOn(smartContractService, 'decodeTransactionsLight')
             .mockResolvedValue([nativeSend]);
         const onAddAction = jest.fn();
-        const { container } = render(createTestComponent({ onAddAction }));
+        render(createTestComponent({ onAddAction }));
 
         const exported = [
             { to: nativeSend.to, value: nativeSend.value, data: '0x' },
@@ -461,8 +461,7 @@ describe('ActionComposer', () => {
         const file = new File([JSON.stringify(exported)], 'actions.json', {
             type: 'application/json',
         });
-        const input =
-            container.querySelector<HTMLInputElement>('input[type="file"]')!;
+        const input = screen.getByLabelText(/customItem.UPLOAD_ACTIONS/);
         await userEvent.upload(input, file);
 
         await waitFor(() => expect(onAddAction).toHaveBeenCalled());
@@ -482,14 +481,13 @@ describe('ActionComposer', () => {
             .spyOn(smartContractService, 'decodeTransactionsLight')
             .mockResolvedValue([call]);
         const onAddAction = jest.fn();
-        const { container } = render(createTestComponent({ onAddAction }));
+        render(createTestComponent({ onAddAction }));
 
         const exported = [{ to: call.to, value: call.value, data: call.data }];
         const file = new File([JSON.stringify(exported)], 'actions.json', {
             type: 'application/json',
         });
-        const input =
-            container.querySelector<HTMLInputElement>('input[type="file"]')!;
+        const input = screen.getByLabelText(/customItem.UPLOAD_ACTIONS/);
         await userEvent.upload(input, file);
 
         await waitFor(() => expect(onAddAction).toHaveBeenCalled());
