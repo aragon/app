@@ -6,11 +6,11 @@
         },
         "kit": {
             "root": "kit",
-            "commit": "d9d3b3f6455c72f5617578beed9687ae77d8704b",
+            "commit": "50640b3e7dd51ad053a2afe57fd8c55464891e36",
             "dirty": [
-                "packages/gov-ui-kit/src/core/components/addressOutput/valuePopover.tsx",
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.test.tsx",
-                "packages/gov-ui-kit/src/core/components/dropdown/dropdownItem/dropdownItem.tsx"
+                "packages/gov-ui-kit/src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
+                "packages/gov-ui-kit/src/core/components/forms/switch/switch.tsx",
+                "packages/gov-ui-kit/src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx"
             ],
             "sourceVersion": "5.0.0",
             "entrypoints": {
@@ -3964,7 +3964,7 @@
                 "repository": "kit",
                 "path": "build.css",
                 "line": 1,
-                "sha256": "541ea0f7168b4f6593395b899cb09aea0e5b04a016176f9c4dd2bbcf4dc5eef0"
+                "sha256": "57c1122ab6f4e90171197517d5556235c2bfa8c0a050ca0b8d8e9096cfcc239b"
             },
             "props": [],
             "stories": [],
@@ -6514,14 +6514,14 @@
                         "repository": "kit",
                         "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                         "line": 38,
-                        "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                        "sha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                             "line": 7,
-                            "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                            "sha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
                         }
                     ],
                     "stories": [
@@ -6876,14 +6876,14 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                 "line": 38,
-                "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                "sha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                     "line": 7,
-                    "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                    "sha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
                 }
             ],
             "stories": [
@@ -6932,7 +6932,7 @@
                         "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                         "status": "changed",
                         "expectedSha256": "b4f6e1b22ec7f364bb9401cd22911e254851ed4869ee13d0511e4566ae8cacc8",
-                        "actualSha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                        "actualSha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
                     }
                 ],
                 "review": {
@@ -6962,7 +6962,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                 "line": 5,
-                "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                "sha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
             },
             "props": [],
             "stories": [
@@ -14443,7 +14443,7 @@
                 "repository": "kit",
                 "path": "src/core/components/dataList/dataListActionItem/dataListActionItem.tsx",
                 "line": 7,
-                "sha256": "c0ce9c5d05d4ef0bcd893386eeae7377fb16c9f99024f08ec15ca3ac56d1f2eb"
+                "sha256": "f9c5e43da605333f0b7c4b24c06b6c161c43637c8877b419812b277aea6eeeca"
             },
             "props": [],
             "stories": [
@@ -21842,7 +21842,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                 "line": 21,
-                "sha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                "sha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
             },
             "props": [],
             "stories": [
@@ -22196,7 +22196,7 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/switch/switch.tsx",
                 "line": 6,
-                "sha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
+                "sha256": "0edcee56079cc9a88f0f460aa5b3cbe3d382eade2cf6a67c0b4664ae2f9b2bd1"
             },
             "props": [],
             "stories": [
@@ -29787,14 +29787,14 @@
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "line": 58,
-                        "sha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                        "sha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                     },
                     "props": [
                         {
                             "repository": "kit",
                             "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                             "line": 21,
-                            "sha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                            "sha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                         }
                     ],
                     "stories": [
@@ -29875,21 +29875,21 @@
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                        "actualSha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                        "actualSha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                        "actualSha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                     },
                     {
                         "repository": "kit",
@@ -30015,14 +30015,14 @@
                 "repository": "kit",
                 "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                 "line": 58,
-                "sha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                "sha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                     "line": 21,
-                    "sha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                    "sha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                 }
             ],
             "stories": [
@@ -30071,7 +30071,7 @@
                         "path": "src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx",
                         "status": "changed",
                         "expectedSha256": "43b358dde035610c4014d5571216db2cd96bb25ed0aaffa1fc346c58fac290ad",
-                        "actualSha256": "e3e4ee216c75de918e42596859abc4f4c871c29feed6784af5f93cd484f52744"
+                        "actualSha256": "64e538c3ad4454978859c20c765fee50b3f7bc95ba278b56fceda0db4464690c"
                     }
                 ],
                 "review": {
@@ -31047,14 +31047,14 @@
                 "repository": "kit",
                 "path": "src/core/components/forms/switch/switch.tsx",
                 "line": 44,
-                "sha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
+                "sha256": "0edcee56079cc9a88f0f460aa5b3cbe3d382eade2cf6a67c0b4664ae2f9b2bd1"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/core/components/forms/switch/switch.tsx",
                     "line": 6,
-                    "sha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
+                    "sha256": "0edcee56079cc9a88f0f460aa5b3cbe3d382eade2cf6a67c0b4664ae2f9b2bd1"
                 }
             ],
             "stories": [
@@ -31127,21 +31127,21 @@
                         "path": "src/core/components/forms/switch/switch.tsx",
                         "status": "changed",
                         "expectedSha256": "16c738e4f7a11d802e753dd9aed9d0ff68ad1c8bcb38a1dd94d4d69e2d84fec8",
-                        "actualSha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
+                        "actualSha256": "0edcee56079cc9a88f0f460aa5b3cbe3d382eade2cf6a67c0b4664ae2f9b2bd1"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/switch/switch.tsx",
                         "status": "changed",
                         "expectedSha256": "16c738e4f7a11d802e753dd9aed9d0ff68ad1c8bcb38a1dd94d4d69e2d84fec8",
-                        "actualSha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
+                        "actualSha256": "0edcee56079cc9a88f0f460aa5b3cbe3d382eade2cf6a67c0b4664ae2f9b2bd1"
                     },
                     {
                         "repository": "kit",
                         "path": "src/core/components/forms/switch/switch.tsx",
                         "status": "changed",
                         "expectedSha256": "16c738e4f7a11d802e753dd9aed9d0ff68ad1c8bcb38a1dd94d4d69e2d84fec8",
-                        "actualSha256": "ba6c87561e2313543715290dbe5dc16056020c7b6ba029bd73ce3b2a1c5e3304"
+                        "actualSha256": "0edcee56079cc9a88f0f460aa5b3cbe3d382eade2cf6a67c0b4664ae2f9b2bd1"
                     },
                     {
                         "repository": "kit",

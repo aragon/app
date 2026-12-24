@@ -58,9 +58,9 @@ export const Switch: React.FC<ISwitchProps> = (props) => {
 
     const switchClassNames = classNames(
         // biome-ignore lint/plugin/noPrimitiveSpacing: the switch track around its thumb
-        'group peer w-10 cursor-default rounded-[40px] border border-surface-default-switch bg-surface-default p-1 shadow-raised ring-accent-focus focus-ring', // Default
+        'group peer w-10 cursor-pointer rounded-[40px] border border-surface-default-switch bg-surface-default p-1 shadow-raised ring-accent-focus focus-ring', // Default
         'data-[state=checked]:border-surface-selected data-[state=checked]:shadow-raised-accent-strong', // Checked
-        'disabled:bg-surface-disabled disabled:data-[state=checked]:border-surface-disabled disabled:data-[state=checked]:shadow-none', // Disabled
+        'disabled:cursor-default disabled:bg-surface-disabled disabled:data-[state=checked]:border-surface-disabled disabled:data-[state=checked]:shadow-none', // Disabled
     );
 
     const thumbClassNames = classNames(
@@ -70,9 +70,9 @@ export const Switch: React.FC<ISwitchProps> = (props) => {
     );
 
     const labelClassNames = classNames(
-        'pl-control-sm--8-12 type-label-option text-surface-secondary', // Default
+        'cursor-pointer pl-control-sm--8-12 type-label-option text-surface-secondary', // Default
         'peer-data-[state=checked]:text-surface-primary', // Checked
-        'peer-disabled:text-surface-disabled peer-data-[state=checked]:peer-disabled:text-surface-primary', // Disabled
+        'peer-disabled:cursor-default peer-disabled:text-surface-disabled peer-data-[state=checked]:peer-disabled:text-surface-primary', // Disabled
     );
 
     return (
