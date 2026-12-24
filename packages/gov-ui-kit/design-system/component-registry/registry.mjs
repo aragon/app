@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -105,32 +104,6 @@ function walkFiles(root) {
     return files.sort((a, b) => a.localeCompare(b));
 }
 
-function runGit(root, args) {
-    try {
-        return execFileSync('git', ['-C', root, ...args], {
-            encoding: 'utf8',
-            stdio: ['ignore', 'pipe', 'ignore'],
-        }).replace(/\s+$/u, '');
-    } catch {
-        return '';
-    }
-}
-
-function gitCommit(root) {
-    const commit = runGit(root, ['rev-parse', 'HEAD']).trim();
-    return /^[a-f0-9]{40}$/u.test(commit) ? commit : null;
-}
-
-function gitDirty(root, paths) {
-    const output = runGit(root, ['status', '--porcelain', '--untracked-files=all', '--', ...paths]);
-    return output
-        ? output
-              .split('\n')
-              .map((line) => line.slice(3).trim())
-              .filter(Boolean)
-              .sort()
-        : [];
-}
 function resolveRoots(options = {}) {
     const kitRoot = path.resolve(
         options.kitRoot || process.env.GOVKIT_KIT_ROOT || path.join(WORKSPACE_ROOT, 'packages/gov-ui-kit'),
@@ -683,12 +656,9 @@ function loadPreviousIntents(registryPath = REGISTRY_PATH) {
     };
 }
 
-function makeProvenance(roots, packageInfo) {
+function makeProvenance(packageInfo) {
     const kit = {
         root: 'kit',
-        commit: gitCommit(roots.kitRoot),
-        // The registry lives inside the kit; its own files are output, not build input.
-        dirty: gitDirty(roots.kitRoot, ['.', ':(exclude)design-system']),
         sourceVersion: packageInfo.packageJson.version || 'unknown',
         entrypoints: { js: packageInfo.js, css: packageInfo.css },
     };
@@ -738,7 +708,7 @@ function buildRegistry(options = {}) {
     }
     return {
         schemaVersion: DEFAULT_SCHEMA_VERSION,
-        provenance: makeProvenance(roots, packageInfo),
+        provenance: makeProvenance(packageInfo),
         components,
     };
 }
@@ -864,34 +834,19 @@ function main(argv = process.argv.slice(2)) {
         const current = readJson(REGISTRY_PATH);
         validateRegistry(current);
         const regenerated = buildRegistry({ preserveCurated: true });
-        // Staleness is a property of the recorded SOURCES, not of HEAD. The
-        // commit, dirty list and source version are provenance: commit and
-        // dirty move whenever anything is committed - including committing the
-        // registry itself - and the version moves with every kit release PR,
-        // which never re-extracts. Comparing them would fail `check` on main
-        // for no source change. Component records carry a sha256 per
-        // referenced file, so real source drift still fails below.
+        // The kit version moves with every kit release PR, which never
+        // re-extracts, so comparing it would fail `check` on main for no source
+        // change. Component records carry a sha256 per referenced file, so real
+        // source drift still fails below.
         const sources = (registry) => ({
             ...registry,
-            provenance: Object.fromEntries(
-                Object.entries(registry.provenance ?? {}).map(([key, value]) =>
-                    key === 'kit'
-                        ? [key, { ...value, commit: undefined, dirty: undefined, sourceVersion: undefined }]
-                        : [key, value],
-                ),
-            ),
+            provenance: {
+                ...registry.provenance,
+                kit: { ...registry.provenance.kit, sourceVersion: undefined },
+            },
         });
         if (!isDeepStrictEqual(sources(current), sources(regenerated))) {
             throw new Error(`Registry is stale; run node ${relativePath(process.cwd(), SCRIPT_PATH)} extract`);
-        }
-        const drift = ['kit']
-            .filter((root) => current.provenance?.[root]?.commit !== regenerated.provenance?.[root]?.commit)
-            .map(
-                (root) =>
-                    `${root} ${current.provenance?.[root]?.commit ?? 'none'} -> ${regenerated.provenance?.[root]?.commit ?? 'none'}`,
-            );
-        if (drift.length) {
-            process.stdout.write(`Recorded revision moved with unchanged sources: ${drift.join('; ')}\n`);
         }
         process.stdout.write(`Registry is current (${current.components.length} records)\n`);
         return;

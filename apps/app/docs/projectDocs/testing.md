@@ -131,18 +131,21 @@ and write them: `apps/app/e2e/README.md`.
 
 ### When a change needs one
 
-A change that adds or changes a user flow comes with an e2e spec for that flow, in the same PR. A user
-flow is something a person does in the app: opens a page or a dialog, fills a form, goes through the
-steps of a wizard, navigates.
+A change that adds or changes a user flow comes with an e2e spec for that flow, in the same PR, as the
+table says. A user flow is something a person does in the app: opens a page or a dialog, fills a form,
+goes through the steps of a wizard, navigates.
+
+Only the first row that fits applies. A PR with several changes takes a row for each.
 
 | The change | The spec |
 | --- | --- |
-| A new page, dialog or wizard step that needs no signature | A new smoke spec, or a new test in that page's spec, under `apps/app/e2e/tests/smoke/<area>/` |
-| A changed flow that already has a spec | The spec covers the changed case |
-| A changed flow that had no spec before | Wanted, not required: the review lists the scenarios as advice |
-| A flow that needs a wallet signature, a transaction, another application or a paid service a spec cannot mock | A spec under `apps/app/e2e/tests/bv/` (MetaMask through Synpress, DAOs on Sepolia), written when a person asks for it and added to the `e2e:bv` scripts of `apps/app/package.json`, which name the specs they run. The review lists the scenarios as advice and does not block |
-| A refactor, styling, copy, or logic that unit tests cover | None |
 | A change in `packages/gov-ui-kit` only | None here: the kit has its own tests and Storybook |
+| A refactor, styling, copy or logic that changes no user flow | None |
+| A bug fix in an existing flow, with a unit or component test in the same PR that fails without the fix | None |
+| A flow that needs a wallet signature, a transaction, another application or a paid service a spec cannot mock | A spec under `apps/app/e2e/tests/bv/` (MetaMask through Synpress, DAOs on Sepolia), written when a person asks for it and added to the `e2e:bv` scripts of `apps/app/package.json`, which name the specs they run. The review lists the scenarios as advice and does not block |
+| A new page, dialog or wizard step | A new smoke spec, or a new test in that page's spec, under `apps/app/e2e/tests/smoke/<area>/` |
+| A changed flow that already has a spec | The spec covers the changed case |
+| Any other changed flow | Wanted, not required: the review lists the scenarios as advice |
 
 The spec covers the happy path at least: where the user starts, what they do, and what they must see at
 the end.

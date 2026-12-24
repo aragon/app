@@ -80,8 +80,6 @@
                     "additionalProperties": false,
                     "required": [
                         "root",
-                        "commit",
-                        "dirty",
                         "sourceVersion",
                         "entrypoints"
                     ],
@@ -89,23 +87,6 @@
                         "root": {
                             "type": "string",
                             "const": "kit"
-                        },
-                        "commit": {
-                            "anyOf": [
-                                {
-                                    "type": "string",
-                                    "pattern": "^[a-f0-9]{40}$"
-                                },
-                                {
-                                    "type": "null"
-                                }
-                            ]
-                        },
-                        "dirty": {
-                            "type": "array",
-                            "items": {
-                                "type": "string"
-                            }
                         },
                         "sourceVersion": {
                             "type": "string"

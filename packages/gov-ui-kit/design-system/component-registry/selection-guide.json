@@ -2,16 +2,6 @@
     "schemaVersion": "2.0.0",
     "metadata": {
         "package": "@aragon/gov-ui-kit",
-        "sourceRegistry": {
-            "path": "registry.json",
-            "schemaVersion": "2.0.0",
-            "sha256": "b09c4728e6106d17318d4dd15044d488f2f5c64b3449c024ca48556b216fe618",
-            "totalRecords": 459,
-            "entryCount": 157,
-            "uiEntryCount": 150,
-            "utilityEntryCount": 7,
-            "sourceDerivedStatus": "All eligible UI and utility exports are included from the source registry; no human approval is inferred."
-        },
         "generation": {
             "tool": "selection-guide.mjs",
             "deterministic": true,
