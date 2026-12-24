@@ -241,6 +241,6 @@
  },
  "manySigners": {
   "differs": "The Safe has 10 owners and needs 8 approvals; 6 owners approved, and you have not.",
-  "note": "WHAT CHANGES\nThe same transaction as #9, on a Safe with 10 owners that needs 8 approvals. 6 owners approved; you have not.\nThe question is what the log does when it gets long.\n\nRECOMMENDED\nWith more than 5 approvals, the log hides the middle:\n• It starts with who created it and the first approval.\n• Then one line: \"3 hidden approvals\" and \"Show all\", which opens the rest in place.\n• It ends with the last two approvals and what the transaction waits for.\nWith 5 approvals or fewer nothing is hidden, so the other frames do not change."
+  "note": "WHAT CHANGES\nThe same transaction as #9, on a Safe with 10 owners that needs 8 approvals. 6 owners approved; you have not.\nThe question is what the log does when it gets long.\n\nRECOMMENDED\nWith more than 5 approvals, the log hides the middle:\n• It starts with who created it and the first approval.\n• Then the timeline breaks, and one button, \"Show 3 hidden approvals\", opens the rest in place.\n• It ends with the last two approvals and what the transaction waits for.\nWith 5 approvals or fewer nothing is hidden, so the other frames do not change."
  }
 }

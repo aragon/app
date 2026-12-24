@@ -16,12 +16,13 @@
 <helmet>
 <style>
 body{margin:0}
-/* a long log: its middle folds into one line, the dot becomes a dotted piece of the timeline */
-.ws-sv-log-fold{color:var(--color-neutral-500)}
-.ws-sv-log-fold .ws-sv-log-dot{justify-self:center;width:0;height:14px;border-radius:0;background:none;border-left:2px dotted var(--color-neutral-300)}
-.ws-sv-log-fold:not(:last-child)::after{top:calc(50% + 10px);height:calc(100% - 18px)}
-.ws-sv-log-more{margin-left:4px;padding:0;border:0;background:none;font:inherit;color:var(--guk-text-accent-primary);cursor:pointer}
-.ws-sv-log-more:hover{text-decoration:underline}
+/* a long log folds its middle: the timeline stops, one button stands in the gap with its icon where a dot would be, and the timeline goes on */
+.ws-sv-log-row.ws-sv-log-end::after,.ws-sv-log-row.ws-sv-log-fold::after{content:none}
+.ws-sv-log-row.ws-sv-log-fold{padding:12px 0}
+.ws-sv-log-fold .ws-sv-log-dot{display:none}
+.ws-sv-log-fold .ws-sv-log-text{grid-column:1 / -1;gap:0}
+.ws-sv-log-more{display:inline-flex;align-items:center;gap:8px;margin-left:-4px;padding:0;border:0;background:none;font:inherit;color:var(--guk-text-accent-primary);cursor:pointer}
+.ws-sv-log-more:hover{color:var(--guk-text-accent-hover)}
 .ws-sv-log-more:focus-visible{outline:2px solid var(--color-primary-400);outline-offset:2px;border-radius:2px}
 /* proposed: the download of the actions, at the far end of the button row (the parent makes it). The negative margin stands in for an edge="end"
    option on the kit's Button: it cancels the button's own 12px padding, so the icon ends where the card's content ends */
@@ -98,8 +99,9 @@ class Component extends DCLogic {
     const full = v.log || [];
     const at = full.map((e, i) => (e.approval ? i : -1)).filter((i) => i >= 0);
     const log = at.length > 5 && !this.state.logOpen && window.React
-      ? [...full.slice(0, at[0] + 1), { cls: 'ws-sv-log-row ws-sv-log-fold', text: (at.length - 3) + ' hidden approvals', date: '',
-          who: window.React.createElement('button', { type: 'button', className: 'ws-sv-log-more', onClick: () => this.setState({ logOpen: true }) }, 'Show all') }, ...full.slice(at[at.length - 2])]
+      ? [...full.slice(0, at[0]), { ...full[at[0]], cls: full[at[0]].cls + ' ws-sv-log-end' }, { cls: 'ws-sv-log-row ws-sv-log-fold', text: '', date: '',
+          who: window.React.createElement('button', { type: 'button', className: 'ws-sv-log-more', onClick: () => this.setState({ logOpen: true }) },
+            window.React.createElement(window.GovUiKit.Icon, { icon: 'CHEVRON_DOWN', size: 'md' }), 'Show ' + (at.length - 3) + ' hidden approvals') }, ...full.slice(at[at.length - 2])]
       : full;
     // v.warning: the main button is yellow, and its tooltip says why with the text of the row's warning icon (v.iconTooltip)
     const K = window.GovUiKit, h = window.React && window.React.createElement;

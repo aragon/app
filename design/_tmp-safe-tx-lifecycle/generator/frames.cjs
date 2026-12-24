@@ -86,7 +86,7 @@ for (const s of sits) {
 for (const s of ssits) writeFrame(s, sfile(s.id), 'SafeTxLifecycleSandbox', 'sandbox');
 // what the stepper changes in a frame, for its changelog
 const STEPPER = {
-  manySigners: '#60: new, only on this page. With more than 5 approvals the approval card\'s log folds its middle: the first two lines, "3 hidden approvals" with "Show all", then the last two approvals and what it waits for. "Show all" opens the rest in place.',
+  manySigners: '#60: new, only on this page. With more than 5 approvals the approval card\'s log folds its middle: the first two lines, a break in the timeline with one button, "Show 3 hidden approvals", then the last two approvals and what it waits for. The button opens the rest in place.',
   crWalletReject: '#4: "Rejected by wallet" on the Sign message step, with "Resend to wallet".',
   crQueueChanged: '#5: the number updates to 13 with no message and the flow continues.',
   crUncertain: '#6: the Submit signature step keeps its spinner while the app checks by itself. After a while (5 seconds here) Close becomes "Continue in background"; the check then finds the signature and the step completes. No orange state and no "Re-check" button.',
