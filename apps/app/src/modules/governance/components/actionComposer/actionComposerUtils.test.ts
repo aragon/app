@@ -16,6 +16,7 @@ import { GovernanceSlotId } from '../../constants/moduleSlots';
 import {
     expectTransferRule,
     generateAllowedAction,
+    generateProposalAction,
     generateSmartContractAbi,
 } from '../../testUtils';
 import { proposalActionPreparationUtils } from '../../utils/proposalActionPreparationUtils';
@@ -493,6 +494,45 @@ describe('actionComposerUtils', () => {
                 amount: parseUnits('2', 6),
                 token: allowedTarget,
             });
+        });
+
+        it('gives each allowed action matching the same native item its own ID', () => {
+            const nativeItem: IActionComposerInputItem = {
+                id: 'native-item',
+                name: 'Native item',
+                icon: IconType.SETTINGS,
+                groupId: allowedTarget,
+                info: '0x12345678',
+                defaultValue: generateProposalAction({
+                    inputData: {
+                        function: 'nativeFunction',
+                        contract: 'NativeContract',
+                        parameters: [],
+                    },
+                }),
+            };
+            const items = actionComposerUtils.getAllowedActionItems({
+                t: mockTranslations.tMock,
+                nativeItems: [nativeItem],
+                allowedActions: [
+                    generateAllowedAction({
+                        id: 'allowed-1',
+                        selector: '0x12345678',
+                        target: allowedTarget,
+                    }),
+                    generateAllowedAction({
+                        id: 'allowed-2',
+                        selector: '0x12345678',
+                        target: allowedTarget,
+                    }),
+                ],
+            });
+
+            expect(items.map((item) => item.name)).toEqual([
+                'Native item',
+                'Native item',
+            ]);
+            expect(new Set(items.map((item) => item.id)).size).toEqual(2);
         });
 
         it('forwards payable so the value field is shown', () => {

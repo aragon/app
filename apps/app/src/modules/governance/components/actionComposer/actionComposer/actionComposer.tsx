@@ -365,15 +365,17 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         open(GovernanceDialogId.WALLET_CONNECT_ACTION, { params, stack: true });
     };
 
-    // Keeps the `meta` set by `decodeActions` (e.g. the token-voting plugin of a mint), the basic views read it.
+    // Keeps the `meta` set by `decodeActions` (e.g. the token-voting plugin of a mint), the basic views read it: it is
+    // not typed on the decoded actions, hence the assertion. The value stays a decimal string, as the actions views
+    // expect: `BigInt` normalises a hex value of the file and rejects a non-integer one.
     const handleImportActions = (actions: IProposalAction[]) => {
         const parsedActions = actions.map(
             (action) =>
                 ({
                     ...action,
-                    value: BigInt(action.value),
+                    value: BigInt(action.value).toString(),
                     daoId,
-                }) as unknown as IProposalActionData,
+                }) as IProposalActionData,
         );
         onAddAction(parsedActions);
     };

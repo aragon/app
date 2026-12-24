@@ -284,17 +284,28 @@ class ActionComposerUtils {
             (action, actionIndex) => {
                 const { selector, target, decoded } = action;
 
+                // Transfers and native items share one ID per kind, so the backend ID of the action tells them apart:
+                // the input resolves the item picked by its ID.
+                const withActionId = (item: IActionComposerInputItem) => ({
+                    ...item,
+                    id: `${item.id}-${action.id}`,
+                });
+
                 // A call with no selector sends the native currency to the target; an ERC-20 transfer sends the target
                 // token. The permission sets the token, so both are locked to it.
                 if (selector === null) {
-                    return this.buildTransferNativeAction(t, {
-                        token: zeroAddress,
-                        receiver: target,
-                    });
+                    return withActionId(
+                        this.buildTransferNativeAction(t, {
+                            token: zeroAddress,
+                            receiver: target,
+                        }),
+                    );
                 }
 
                 if (selector === this.transferSelector) {
-                    return this.buildTransferNativeAction(t, { token: target });
+                    return withActionId(
+                        this.buildTransferNativeAction(t, { token: target }),
+                    );
                 }
 
                 // Use native item if available to enable proper basic view
@@ -305,7 +316,7 @@ class ActionComposerUtils {
                 );
 
                 if (nativeItem) {
-                    return nativeItem;
+                    return withActionId(nativeItem);
                 }
 
                 // Only a fully decoded action can carry `inputData`: the fallback labels belong to the
