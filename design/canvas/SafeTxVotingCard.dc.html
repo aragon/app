@@ -95,10 +95,11 @@ class Component extends DCLogic {
   renderVals() {
     const v = this.props.v || {};
     const main = !!(v.canApprove || v.isApproved || v.canExecute || v.superseded);
-    // a log with more than 5 approvals: two lines, how many are hidden, then the last two approvals and the closing line
+    // up to 8 entries (created by, and each approval) all show, as the breadcrumbs of Material UI do; from 9 on: two entries, how many are
+    // hidden, then the last two approvals and the closing line. So a fold never hides fewer than 5
     const full = v.log || [];
     const at = full.map((e, i) => (e.approval ? i : -1)).filter((i) => i >= 0);
-    const log = at.length > 5 && !this.state.logOpen && window.React
+    const log = at.length + 1 > 8 && !this.state.logOpen && window.React
       ? [...full.slice(0, at[0]), { ...full[at[0]], cls: full[at[0]].cls + ' ws-sv-log-end' }, { cls: 'ws-sv-log-row ws-sv-log-fold', text: '', date: '',
           who: window.React.createElement('button', { type: 'button', className: 'ws-sv-log-more', onClick: () => this.setState({ logOpen: true }) },
             window.React.createElement(window.GovUiKit.Icon, { icon: 'CHEVRON_DOWN', size: 'md' }), 'Show ' + (at.length - 3) + ' hidden approvals') }, ...full.slice(at[at.length - 2])]

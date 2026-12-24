@@ -248,8 +248,8 @@ const SIT = {};
 // >>> proposed only
 Object.assign(ADDR, { amara: '0xeE4bE41C7c46dDa4F5ab555710D640DAA604Cc06', jonas: '0xE572105CAD9EEabb80Dd8B7a20f6e3135D237822', priya: '0x88B61311e51Ba5516d743cBD900689729E8E4bE1', mateo: '0x64eD0Ba9DB52A21640D22e269769102a9fE8D8A9' });
 Object.assign(NAME, { amara: 'amara-diallo.eth', jonas: 'jonas-berg.eth', priya: 'priya-nair.eth', mateo: 'mateo-rossi.eth' });
-SITUATIONS.push({ id: 'manySigners', base: 'acSign', vary: ['confirmations', 'safe'], proposedOnly: true, differs: "The Safe has 10 owners and needs 8 approvals; 6 owners approved, yours would make 7, one more needed after it.", title: "A Safe with 10 owners, and a long log — AWAITING_CONFIRMATIONS", focus: 'a', summary: "The same transaction as #9 on a Safe with 10 owners that needs 8 approvals. 6 owners approved and you have not. With more than 5 approvals the log folds its middle: the first two lines, a button with how many approvals are hidden, then the last two approvals and what it waits for.",
-    build: () => W({ owners: ['nadia', 'kofi', 'lena', 'tomas', 'yuki', 'ines', 'amara', 'jonas', 'priya', 'mateo'], threshold: 8, txs: [T({ confs: [sig('kofi'), sig('lena'), sig('tomas'), sig('yuki'), sig('ines'), sig('amara')] })] }) });
+SITUATIONS.push({ id: 'manySigners', base: 'aeReady', vary: ['confirmations', 'safe', 'wallet'], proposedOnly: true, differs: "The Safe has 10 owners and needs 8 approvals; 8 owners approved, and you have not.", title: "A Safe with 10 owners, and a long log — AWAITING_EXECUTION", focus: 'a', summary: "The same transaction as #33 on a Safe with 10 owners that needs 8 approvals. 8 owners approved, you are not one of them, and it is ready to execute. The log has 9 entries, so it folds its middle: the first two, a button with how many approvals are hidden, then the last two approvals and what comes next.",
+    build: () => W({ owners: ['nadia', 'kofi', 'lena', 'tomas', 'yuki', 'ines', 'amara', 'jonas', 'priya', 'mateo'], threshold: 8, txs: [T({ confs: ['kofi', 'lena', 'tomas', 'yuki', 'ines', 'amara', 'jonas', 'priya'].map((o) => sig(o)) })] }) });
 // <<<
 SITUATIONS.forEach((s) => { SIT[s.id] = s; });
 
