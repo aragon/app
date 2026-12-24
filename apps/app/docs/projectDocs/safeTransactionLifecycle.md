@@ -92,8 +92,10 @@ This is what we display, not proof that the transaction can execute. The service
 - Content warnings (an incomplete action, a delegate call to an unknown contract) come back beside the actions and block nothing. Only a transaction whose content does not match its hash stops a signature.
 - Execution stays limited to owners, as today, although the contract accepts any account.
 - Every action that executes needs the transaction's nonce to be the Safe's current nonce. The rules check it to offer the action, and `execute` reads it from the chain again right before the wallet opens. For `rejectAndExecute` this is the nonce of the transaction being rejected.
-- With a threshold of 1, a contract wallet can execute only when another approval is tied to the hash (see [below](#executing-with-a-threshold-of-1)).
-- `createAndExecute` also needs a threshold of 1 and an empty queue. `rejectAndExecute` also needs a queued rejection that is one approval short, or no queued rejection and a threshold of 1.
+- `approveAndExecute` needs a transaction that is exactly one approval short, and a connected owner who has not approved it. This is the spec's `caller_completes_threshold`.
+- `rejectAndExecute` needs the same of the queued rejection: exactly one approval short, and not approved by the connected owner. Without a queued rejection it needs a threshold of 1.
+- `createAndExecute` needs a threshold of 1 and an empty queue.
+- An action that executes also says whether the owner must sign first, so that the dialog can announce two wallet prompts. A contract wallet that would have to sign first is blocked with `contractWalletUnsupported` (see [below](#when-the-sender-must-sign-first)).
 - `createAndExecute`, and `rejectAndExecute` without a queued rejection, execute directly, without a proposal (E8), because APP-1639 asks for one wallet transaction. The service's queue never holds them, so until they are mined only this browser knows about them.
 
 ### 4. Operations are plain functions with typed results
@@ -103,27 +105,29 @@ This is what we display, not proof that the transaction can execute. The service
 - **Reject** proposes the rejection of a nonce, or confirms it when the queue already holds it. The hash of a rejection is fixed by its nonce, so a second proposal would be the same transaction.
 - **Approve** is a message signature for an ordinary account and an on-chain `approveHash` transaction for a contract wallet. An EIP-7702 account has code but signs like an ordinary account, so having code is not enough to tell the two apart.
 - **A contract wallet creates or first rejects** in the opposite order, provided that the service accepts it. A proposal needs a signature, so the wallet would call `approveHash` first (E6), and once that is mined the app would propose with the approved-hash entry as the only signature (E7). No scenario of the spec covers that proposal, so this is decided only after a test against the service. Until then, contract wallets cannot propose a new transaction or a first rejection (`contractWalletUnsupported`). Approving a transaction that is already queued is not affected.
-- **Execute** can be sent again after the wallet dropped or delayed it, but only after reading the Safe's nonce. If it has moved, the outcome is looked up instead. If it has not, a duplicate can only revert, provided that at least one signature it needs is tied to the transaction hash.
-- **With a threshold of 1, the owner signs the hash before executing**, unless the transaction already carries a signature. See [below](#executing-with-a-threshold-of-1).
+- **Execute** can be sent again after the wallet dropped or delayed it, but only after reading the Safe's nonce. If it has moved, the outcome is looked up instead. If it has not, a duplicate can only revert, because its first approval is tied to the transaction hash.
+- **The first approval passed to the Safe is always tied to the hash.** Sometimes the owner has to sign before executing for that. See [below](#when-the-sender-must-sign-first).
 - **Every write the service has a record of** asks the backend to sync that transaction: a proposal, a confirmation, and an `approveHash` or an execution of a proposed transaction. That includes the SPP dialog, which does not today. The sync reads the transaction from the service by its hash, so there is nothing to sync after an approval that comes before the proposal (E6), where it follows the proposal instead, or after sending a direct execution (E8), which reaches the backend through the Safe's history once mined.
 - **An uncertain write** (no answer from the service) is checked against the queue before it is offered again.
 
-#### Executing with a threshold of 1
+#### When the sender must sign first
 
-`execTransaction` has no nonce parameter. The Safe computes the hash from its current nonce and checks the approvals against it, so an approval over the hash is what ties an execution to its nonce. There is one exception: an owner who sends the execution counts as approving it, and the Safe does not check any hash for that approval.
+`execTransaction` has no nonce parameter. The Safe computes the hash from its current nonce and checks the approvals against it, so an approval over the hash is what ties an execution to its nonce. There is one exception: an owner who sends the execution counts as approving it, and the Safe does not check any hash for that approval, not even when the owner called `approveHash` before.
 
-With a threshold of 2 or more, at least one other approval is tied to the hash. With a threshold of 1, the sender's approval can be the only one, and then nothing ties the execution to a nonce:
+The Safe checks only the first approvals of the payload, in ascending order of owner address, as many as the threshold **at the moment of execution**. If the sender's approval comes first and the threshold is 1 by then, it is the only one checked, and nothing ties the execution to a nonce. That includes a Safe whose threshold was 2 when the wallet opened, and was lowered by a transaction mined in between. Then:
 
 - **Wrong nonce.** If another transaction is mined first, the Safe runs this one at the next nonce. A rejection then uses up the nonce of a transaction nobody meant to reject. Reading the nonce before the wallet opens narrows this gap but does not close it.
 - **Double run.** If the execution is sent twice, both can succeed, at nonce N and N+1, and the actions run twice.
 
-So the app asks for a signature over the hash first and executes with that signature, not with the sender's implicit approval. In both cases above the Safe then reverts. It is a second wallet prompt, but still one wallet transaction, as APP-1639 asks.
+**The rule:** the first approval in the payload, sorted by owner address, is tied to the hash, whatever the threshold was when we read it. At any other nonce the Safe then reverts. `execute` builds the payload like this:
 
-**Contract wallets** cannot give that signature, because the app does not encode contract signatures (ERC-1271) yet. `approveHash` does not help: the Safe accepts the sender before it looks at approved hashes. The wrong nonce is also more likely here, because an owner that is itself a Safe can take hours to approve the execution.
+1. If the other approvals reach the threshold, the sender's untied approval is left out.
+2. If the sender's approval is needed and another owner's comes first, the sender's implicit approval is used. There is no extra prompt.
+3. If the sender's approval is needed and would come first, the owner signs the hash and that signature is used. With a threshold of 1 and no other approval this is always the case. It is a second wallet prompt, but still one wallet transaction, as APP-1639 asks.
 
-With a threshold of 1, a contract wallet can therefore execute only a transaction that already carries an approval tied to the hash: a signature, or another owner's `approveHash`. The app passes that approval to the Safe, not the sender's. Otherwise every action that executes is blocked with `contractWalletUnsupported`, including `createAndExecute` and a direct `rejectAndExecute`. A Safe whose only owner is a contract wallet cannot execute from the app until contract signatures are supported, which lifts the block.
+**Contract wallets** cannot sign in case 3, because the app does not produce contract signatures (ERC-1271) yet. The action is blocked with `contractWalletUnsupported`. The wrong nonce is also more likely for them, because an owner that is itself a Safe can take hours to approve the execution. They can still approve with `approveHash` and let another owner execute, because their approval is tied to the hash when they are not the sender. A Safe whose only owner is a contract wallet cannot execute from the app until it produces contract signatures, unless the transaction already carries one made elsewhere.
 
-This must be explained where it is implemented: in the JSDoc of `execute` and of the rule that blocks contract wallets, with a link to this section, and in tests named after the two cases, so that nobody removes the signature as a redundant prompt.
+This must be explained where it is implemented: in the JSDoc of `execute` and of the rule that blocks contract wallets, with a link to this section. The tests cover a wrong nonce, a double run, and a threshold lowered from 2 to 1 after sending, so that nobody removes the signature as a redundant prompt.
 
 ### 5. The core stays free of governance
 
@@ -156,7 +160,7 @@ The rules are tested with a table of cases taken from the spec's scenarios, each
 
 ## Out of scope
 
-Not built now, and left open by the design: deleting a queued transaction (E23), replacing one with something other than a rejection, delegates, proposals by nested owners (E2), and contract signatures (ERC-1271). Approving before proposing (E6) and executing without a proposal (E8) are built only for the cases named above.
+Not built now, and left open by the design: deleting a queued transaction (E23), replacing one with something other than a rejection, delegates, proposals by nested owners (E2), and producing contract signatures (ERC-1271). Contract signatures made elsewhere are still counted and passed to the Safe, as today. Approving before proposing (E6) and executing without a proposal (E8) are built only for the cases named above.
 
 ## Delivery
 
