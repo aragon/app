@@ -1,15 +1,22 @@
-import { IconType } from '@aragon/gov-ui-kit';
+import { addressUtils, IconType, invariant } from '@aragon/gov-ui-kit';
 import type { IDao, IDaoPermission } from '@/shared/api/daoService';
+import type { IAutocompleteInputGroup } from '@/shared/components/forms/autocompleteInput';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
+import { actionViewRegistry } from '@/shared/utils/actionViewRegistry';
 import { ipfsUtils } from '@/shared/utils/ipfsUtils';
+import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import { ProposalActionType } from '../../api/governanceService';
-import {
-    actionComposerUtils,
-    type IActionComposerAccount,
-    type IActionComposerInputItem,
+import type {
+    IActionComposerAccount,
+    IActionComposerInputItem,
 } from '../../components/actionComposer';
 import { UpdateDaoMetadataAction } from '../../components/createProposalForm/createProposalFormActions/proposalActions/updateDaoMetadataAction';
 import { UpdatePluginMetadataAction } from '../../components/createProposalForm/createProposalFormActions/proposalActions/updatePluginMetadataAction';
+import { GovernanceSlotId } from '../../constants/moduleSlots';
+import type {
+    IActionComposerPluginData,
+    IPluginActionsParams,
+} from '../../types';
 import { proposalActionsImportExportUtils } from '../proposalActionsImportExportUtils';
 
 export interface IGetDaoComposerAccountParams {
@@ -48,11 +55,28 @@ class DaoActionComposerUtils {
     ): IActionComposerAccount => {
         const { daoId, dao, hostDao, permissions, t } = params;
 
-        const { items, groups } = actionComposerUtils.getDaoActions({
-            dao,
+        const pluginActions = this.getPluginActions(dao, t);
+        const permissionActions = this.getPermissionActions(t, permissions);
+
+        // The host DAO only adds the forms of its plugins, already there when it executes the actions itself.
+        const isExecutedByHostDao =
+            hostDao == null ||
+            addressUtils.isAddressEqual(hostDao.address, dao.address);
+        const hostComponents = isExecutedByHostDao
+            ? {}
+            : this.getPluginActions(hostDao, t).components;
+
+        // Keep only plugin actions the DAO is authorized to execute, then drop plugin groups left without any items.
+        const pluginItems = this.filterItemsByPermission(
+            pluginActions.items,
+            dao.address,
             permissions,
-            t,
-        });
+        );
+        const pluginGroups = this.pruneEmptyGroups(
+            pluginActions.groups,
+            pluginItems,
+        );
+
         const daoGroup = {
             id: dao.address,
             name: t('app.governance.actionComposer.nativeGroup.DAO'),
@@ -63,26 +87,27 @@ class DaoActionComposerUtils {
         return {
             network: dao.network,
             address: dao.address,
+            // No sender: the DAO of the action sends it.
+            transfer: {},
             actions: {
                 items: [
-                    actionComposerUtils.buildTransferItem(t),
                     this.buildMetadataItem(dao, t),
-                    ...items,
+                    ...pluginItems,
+                    ...permissionActions.items,
                 ],
-                groups: [daoGroup, ...groups],
+                groups: [
+                    daoGroup,
+                    ...pluginGroups,
+                    ...permissionActions.groups,
+                ],
                 components: {
                     [ProposalActionType.METADATA_UPDATE]:
                         UpdateDaoMetadataAction,
                     [ProposalActionType.METADATA_PLUGIN_UPDATE]:
                         UpdatePluginMetadataAction,
-                    ...actionComposerUtils.getDaoPluginActions(hostDao, t)
-                        .pluginComponents,
-                    ...actionComposerUtils.getDaoPluginActions(dao, t)
-                        .pluginComponents,
-                    ...actionComposerUtils.getDaoPermissionActions({
-                        permissions,
-                        t,
-                    }).components,
+                    ...hostComponents,
+                    ...pluginActions.components,
+                    ...permissionActions.components,
                 },
             },
             actionDefaults: { daoId },
@@ -92,6 +117,149 @@ class DaoActionComposerUtils {
                     dao,
                 ),
         };
+    };
+
+    /**
+     * Filters out plugin action items whose required OSx permission is not granted
+     * to the DAO. Items without a `requiredPermissionId` are always kept.
+     *
+     * A required permission counts as granted when the DAO's permission list
+     * contains a matching `permissionId` (case-insensitive) granted to the DAO
+     * itself (`whoAddress`) on the action's target contract (`defaultValue.to`
+     * as `where`). A tagged item with no resolvable target throws, as that
+     * indicates a misconfigured action.
+     *
+     * @param items - Plugin action items to filter.
+     * @param daoAddress - Address of the DAO, which must be the grantee (`who`) of the permission.
+     * @param permissions - Permissions granted on the DAO, or undefined when not loaded.
+     * @returns The items the DAO is authorized to execute.
+     */
+    private filterItemsByPermission = (
+        items: IActionComposerInputItem[],
+        daoAddress: string,
+        permissions: IDaoPermission[] = [],
+    ): IActionComposerInputItem[] => {
+        return items.filter((item) => {
+            const { requiredPermissionId, defaultValue } = item;
+
+            // Items without a required permission are never permission-filtered.
+            if (requiredPermissionId == null) {
+                return true;
+            }
+
+            // An action that declares a required permission must have a target
+            // contract to check it against — a missing `to` means the action
+            // item is misconfigured.
+            const where = defaultValue?.to;
+            invariant(
+                where != null && where !== '',
+                `filterItemsByPermission: action "${item.id}" declares a requiredPermissionId but has no target address.`,
+            );
+
+            return permissions.some(
+                (permission) =>
+                    permission.permissionId.toLowerCase() ===
+                        requiredPermissionId.toLowerCase() &&
+                    addressUtils.isAddressEqual(
+                        permission.whereAddress,
+                        where,
+                    ) &&
+                    addressUtils.isAddressEqual(
+                        permission.whoAddress,
+                        daoAddress,
+                    ),
+            );
+        });
+    };
+
+    /**
+     * Removes groups that no longer contain any of the given items, so plugin
+     * groups whose actions were all filtered out are not rendered empty.
+     *
+     * @param groups - Candidate groups.
+     * @param items - Items that survived filtering.
+     * @returns Only the groups still referenced by at least one item's `groupId`.
+     */
+    private pruneEmptyGroups = (
+        groups: IAutocompleteInputGroup[],
+        items: IActionComposerInputItem[],
+    ): IAutocompleteInputGroup[] => {
+        const usedGroupIds = new Set(items.map((item) => item.groupId));
+
+        return groups.filter((group) => usedGroupIds.has(group.id));
+    };
+
+    /**
+     * Collects the actions of the plugins of the DAO and the forms editing them. The plugins installed on a linked
+     * account only add their forms, as their actions are executed by that account.
+     */
+    private getPluginActions = (dao: IDao, t: TranslationFunction) => {
+        const items: IActionComposerInputItem[] = [];
+        const groups: IAutocompleteInputGroup[] = [];
+        const components: IActionComposerAccount['actions']['components'] = {};
+
+        for (const plugin of dao.plugins) {
+            const pluginData = pluginRegistryUtils.getSlotFunction<
+                IPluginActionsParams,
+                IActionComposerPluginData
+            >({
+                pluginId: plugin.interfaceType,
+                slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
+            })?.({ plugin, t });
+
+            Object.assign(components, pluginData?.components);
+
+            const isLinkedAccountPlugin =
+                !!plugin.daoAddress &&
+                !addressUtils.isAddressEqual(plugin.daoAddress, dao.address);
+
+            if (pluginData != null && !isLinkedAccountPlugin) {
+                items.push(...pluginData.items);
+                groups.push(...pluginData.groups);
+            }
+        }
+
+        return { items, groups, components };
+    };
+
+    /**
+     * Collects the actions registered for the permissions and the forms editing them.
+     */
+    private getPermissionActions = (
+        t: TranslationFunction,
+        permissions: IDaoPermission[] = [],
+    ) => {
+        const items: IActionComposerInputItem[] = [];
+        const groups: IAutocompleteInputGroup[] = [];
+        const components: IActionComposerAccount['actions']['components'] = {};
+
+        // Deduplicate permissions by permissionId
+        const uniquePermissions = new Map(
+            permissions.map((permission) => [
+                permission.permissionId,
+                permission,
+            ]),
+        );
+
+        for (const {
+            permissionId,
+            whereAddress,
+        } of uniquePermissions.values()) {
+            const permissionData = actionViewRegistry.getActionsForPermissionId(
+                permissionId,
+                whereAddress,
+                t,
+            );
+
+            items.push(...permissionData.items);
+            Object.assign(components, permissionData.components);
+
+            if (permissionData.group != null) {
+                groups.push(permissionData.group);
+            }
+        }
+
+        return { items, groups, components };
     };
 
     private buildMetadataItem = (

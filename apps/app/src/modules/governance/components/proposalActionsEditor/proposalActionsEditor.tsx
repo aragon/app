@@ -1,16 +1,10 @@
-import { AlertInline, invariant } from '@aragon/gov-ui-kit';
+import { AlertInline } from '@aragon/gov-ui-kit';
 import type { IAllowedAction } from '@/modules/governance/api/executeSelectorsService';
-import {
-    type Network,
-    useAllDaoPermissions,
-    useDao,
-} from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import {
     type IProposalActionsEditorState,
     useProposalActionsEditor,
 } from '../../hooks/useProposalActionsEditor';
-import { daoActionComposerUtils } from '../../utils/daoActionComposerUtils';
 import { ActionComposer, type IActionComposerAccount } from '../actionComposer';
 import { ProposalActionsEditList } from '../proposalActionsEditList';
 
@@ -27,19 +21,18 @@ export interface IProposalActionsEditorProps {
      */
     showMoreMenu?: boolean;
     /**
-     * Account the actions are composed for, e.g. a Safe. One of `account`, `daoId` or `network` must be set, read in
-     * this order.
+     * Account the actions are composed for: a DAO (`useDaoComposerAccount`), a Safe (`useSafeComposerAccount`), or only
+     * a network when nothing else is known of it. The editor shows a loading text while it is undefined.
      */
     account?: IActionComposerAccount;
     /**
-     * ID of the DAO the actions are composed for: the editor builds its account.
+     * Set while `allowedActions` are loading: the composer waits for them, as it only reads them on mount.
      */
-    daoId?: string;
+    isLoadingAllowedActions?: boolean;
     /**
-     * Network the actions are composed for when nothing else is known of their account, such as the actions forwarded
-     * to another chain: no action of an account is offered.
+     * Shows an error in place of the loading text, when the account or the allowed actions could not be loaded.
      */
-    network?: Network;
+    hasLoadError?: boolean;
     /**
      * Action types to hide from the action composer, e.g. to stop an action from being nested into itself.
      */
@@ -73,7 +66,9 @@ export const ProposalActionsEditor: React.FC<IProposalActionsEditorProps> = (
 const ProposalActionsEditorWithOwnState: React.FC<
     IProposalActionsEditorProps
 > = (props) => {
-    const editor = useProposalActionsEditor({ daoId: props.daoId });
+    const editor = useProposalActionsEditor({
+        daoId: props.account?.actionDefaults?.daoId,
+    });
 
     return <ProposalActionsEditorContent {...props} editor={editor} />;
 };
@@ -84,24 +79,15 @@ const ProposalActionsEditorContent: React.FC<
     const {
         editor,
         showMoreMenu = true,
-        account: accountProp,
-        daoId,
-        network,
+        account,
+        isLoadingAllowedActions = false,
+        hasLoadError = false,
         excludeActionTypes,
         allowedActions,
         initialOnlyShowAuthorizedActions,
     } = props;
 
-    invariant(
-        accountProp != null || daoId != null || network != null,
-        'ProposalActionsEditor: either account, daoId or network must be set.',
-    );
-
     const { t } = useTranslations();
-    const { data: dao } = useDao(
-        { urlParams: { id: daoId ?? '' } },
-        { enabled: daoId != null },
-    );
 
     const {
         actionsMerged,
@@ -113,71 +99,44 @@ const ProposalActionsEditorContent: React.FC<
         handleDownloadActions,
     } = editor;
 
-    const { data: daoPermissions } = useAllDaoPermissions(
-        {
-            urlParams: {
-                network: dao?.network as Network,
-                daoAddress: dao?.address ?? '',
-            },
-        },
-        { enabled: dao != null },
-    );
-
-    // Undefined until the DAO is loaded: its actions and their forms are built from it.
-    const getAccount = (): IActionComposerAccount | undefined => {
-        if (accountProp != null) {
-            return accountProp;
-        }
-
-        if (daoId != null) {
-            return dao == null
-                ? undefined
-                : daoActionComposerUtils.getAccount({
-                      daoId,
-                      dao,
-                      permissions: daoPermissions,
-                      t,
-                  });
-        }
-
-        return {
-            network: network as Network,
-            actions: { items: [], groups: [], components: {} },
-        };
-    };
-    const account = getAccount();
-
     const hasActions = actionsMerged.length > 0;
 
     return (
         // The composer's zone is the list's next item, at the cards' gap.
         <div className="flex flex-col gap-related">
-            {account != null ? (
-                <>
-                    <ProposalActionsEditList
-                        account={account}
-                        actionsMerged={actionsMerged}
-                        getArrayControls={getArrayControls}
-                    />
-                    <ActionComposer
-                        account={account}
-                        allowedActions={allowedActions}
-                        excludeActionTypes={excludeActionTypes}
-                        hasActions={hasActions}
-                        hasPinErrors={hasPinErrors}
-                        initialOnlyShowAuthorizedActions={
-                            initialOnlyShowAuthorizedActions
-                        }
-                        isPinning={isPinning}
-                        onAddAction={handleAddAction}
-                        onDownloadActions={
-                            showMoreMenu ? handleDownloadActions : undefined
-                        }
-                        onRemoveAllActions={
-                            showMoreMenu ? handleRemoveAllActions : undefined
-                        }
-                    />
-                </>
+            {account != null && (
+                <ProposalActionsEditList
+                    account={account}
+                    actionsMerged={actionsMerged}
+                    getArrayControls={getArrayControls}
+                />
+            )}
+            {account != null && !isLoadingAllowedActions ? (
+                <ActionComposer
+                    account={account}
+                    allowedActions={allowedActions}
+                    excludeActionTypes={excludeActionTypes}
+                    hasActions={hasActions}
+                    hasPinErrors={hasPinErrors}
+                    initialOnlyShowAuthorizedActions={
+                        initialOnlyShowAuthorizedActions
+                    }
+                    isPinning={isPinning}
+                    onAddAction={handleAddAction}
+                    onDownloadActions={
+                        showMoreMenu ? handleDownloadActions : undefined
+                    }
+                    onRemoveAllActions={
+                        showMoreMenu ? handleRemoveAllActions : undefined
+                    }
+                />
+            ) : hasLoadError ? (
+                <AlertInline
+                    message={t(
+                        'app.governance.createProposalForm.actions.loadError',
+                    )}
+                    variant="critical"
+                />
             ) : (
                 <p className="text-accent-primary">
                     {t('app.governance.createProposalForm.actions.loading')}

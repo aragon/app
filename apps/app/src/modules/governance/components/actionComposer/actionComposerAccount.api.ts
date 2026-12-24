@@ -10,9 +10,8 @@ import type { IActionComposerInputItem } from './actionComposerInput';
  */
 export interface IActionComposerAccountActions {
     /**
-     * Composer items of the account actions, in the order they are offered. An account that can send assets lists its
-     * transfer here (`actionComposerUtils.buildTransferItem`): the transfer to a pasted address and the authorized
-     * transfers are built from it, so an account without it offers none of them.
+     * Composer items of the account actions, in the order they are offered. The transfer is not one of them, see
+     * `transfer` of the account.
      */
     items: IActionComposerInputItem[];
     /**
@@ -23,6 +22,16 @@ export interface IActionComposerAccountActions {
      * Components rendering the account actions in edit mode, keyed by action type.
      */
     components: Record<string, ProposalActionComponent<IProposalActionData>>;
+}
+
+/**
+ * How the account sends assets.
+ */
+export interface IActionComposerAccountTransfer {
+    /**
+     * Address the transfers are sent from. Left out for a DAO: the DAO of the action (`daoId`) sends them.
+     */
+    from?: string;
 }
 
 /**
@@ -39,6 +48,11 @@ export interface IActionComposerAccount {
      * so WalletConnect is only offered when it is set.
      */
     address?: string;
+    /**
+     * Set when the account can send assets. The composer then offers the transfer, listed before the other actions of
+     * the account, the transfer to a pasted address and the authorized transfers; it offers none of them when omitted.
+     */
+    transfer?: IActionComposerAccountTransfer;
     /**
      * Actions offered for the account, and the components editing them.
      */

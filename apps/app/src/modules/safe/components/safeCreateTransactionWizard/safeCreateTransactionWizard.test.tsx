@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
-import { ProposalActionType } from '@/modules/governance/api/governanceService';
 import * as proposalActionsEditor from '@/modules/governance/components/proposalActionsEditor';
 import * as useProposalActionsEditor from '@/modules/governance/hooks/useProposalActionsEditor';
 import * as useProposalActionsPreset from '@/modules/governance/hooks/useProposalActionsPreset';
@@ -158,6 +157,7 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         render(createTestComponent());
 
         const { account } = proposalActionsEditorSpy.mock.calls[0][0];
+        expect(account?.transfer).toEqual({ from: safeAddress });
         expect(account?.actions.groups).toEqual([
             expect.objectContaining({ id: safeAddress, address: safeAddress }),
         ]);
@@ -166,7 +166,6 @@ describe('<SafeCreateTransactionWizard /> component', () => {
                 ({ defaultValue }) => defaultValue?.type,
             ),
         ).toEqual([
-            ProposalActionType.TRANSFER,
             SafeActionType.ADD_OWNER,
             SafeActionType.REMOVE_OWNER,
             SafeActionType.SWAP_OWNER,

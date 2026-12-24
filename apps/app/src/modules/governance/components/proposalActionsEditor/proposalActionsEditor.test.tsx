@@ -32,6 +32,7 @@ import {
     generateDaoPermission,
     generateDaoPlugin,
     generateDialogContext,
+    generateReactQueryResultError,
     generateReactQueryResultLoading,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
@@ -46,6 +47,7 @@ import { GovernanceDialogId } from '../../constants/governanceDialogId';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import type { IVerifySmartContractDialogParams } from '../../dialogs/verifySmartContractDialog';
 import type { IWalletConnectActionDialogParams } from '../../dialogs/walletConnectActionDialog';
+import { useDaoComposerAccount } from '../../hooks/useDaoComposerAccount';
 import {
     generateAllowedAction,
     generateProposalAction,
@@ -96,6 +98,7 @@ describe('<ProposalActionsEditor /> component', () => {
     const connectItem = /customItem.CONNECT_APP/;
     const uploadItem = /customItem.UPLOAD_ACTIONS/;
     const safeItem = /actions.safe.composer.addOwnerActionName/;
+    const loadErrorText = 'app.governance.createProposalForm.actions.loadError';
     const loadingText = 'app.governance.createProposalForm.actions.loading';
     const moreButton = /actionComposer.moreActions/;
 
@@ -228,15 +231,38 @@ describe('<ProposalActionsEditor /> component', () => {
         </GukModulesProvider>
     );
 
-    const createTestComponent = (
-        props: IProposalActionsEditorProps,
-        actions?: unknown[],
-    ) => wrapEditor(<ProposalActionsEditor {...props} />, actions);
+    interface ITestEditorProps extends IProposalActionsEditorProps {
+        daoId?: string;
+        network?: Network;
+    }
 
-    const renderDao = (props?: Partial<IProposalActionsEditorProps>) =>
+    // The account as the callers of the editor build it: of a DAO, or of a network only.
+    const TestEditor = (props: ITestEditorProps) => {
+        const { daoId, network, ...editorProps } = props;
+        const { account, isError } = useDaoComposerAccount({ daoId });
+        const networkAccount = network && {
+            network,
+            actions: { items: [], groups: [], components: {} },
+        };
+
+        return (
+            <ProposalActionsEditor
+                account={networkAccount ?? account}
+                hasLoadError={isError}
+                {...editorProps}
+            />
+        );
+    };
+
+    const createTestComponent = (
+        props: ITestEditorProps,
+        actions?: unknown[],
+    ) => wrapEditor(<TestEditor {...props} />, actions);
+
+    const renderDao = (props?: ITestEditorProps) =>
         render(createTestComponent({ daoId, ...props }));
 
-    const renderCrossChain = (props?: Partial<IProposalActionsEditorProps>) =>
+    const renderCrossChain = (props?: ITestEditorProps) =>
         render(createTestComponent({ network, ...props }));
 
     // The account of the Safe as it is, with the form of the add-owner action replaced.
@@ -328,14 +354,6 @@ describe('<ProposalActionsEditor /> component', () => {
         expect(formActions[0].data).toEqual(buildActivateGaugeData(receiver));
     };
 
-    it('needs an account, a DAO or a network', () => {
-        const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-        expect(() => render(createTestComponent({}))).toThrow(
-            /either account, daoId or network must be set/,
-        );
-        consoleSpy.mockRestore();
-    });
-
     it.each([
         { account: 'a DAO', props: { daoId }, expectedDaoId: daoId },
         { account: 'no account', props: { network }, expectedDaoId: undefined },
@@ -386,8 +404,26 @@ describe('<ProposalActionsEditor /> component', () => {
             renderDao();
 
             expect(screen.getByText(loadingText)).toBeInTheDocument();
+            expect(screen.queryByText(loadErrorText)).not.toBeInTheDocument();
             expect(
-                screen.queryByTestId('action-composer-zone'),
+                screen.queryByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
+            ).not.toBeInTheDocument();
+        });
+
+        it('shows an error in place of the loading text when the DAO could not be loaded', () => {
+            useDaoSpy.mockReturnValue(
+                generateReactQueryResultError({ error: new Error('failed') }),
+            );
+            renderDao();
+
+            expect(screen.getByText(loadErrorText)).toBeInTheDocument();
+            expect(screen.queryByText(loadingText)).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole('button', {
+                    name: 'app.governance.actionComposer.addAction',
+                }),
             ).not.toBeInTheDocument();
         });
 

@@ -25,6 +25,7 @@ import {
     generateDaoPermission,
     generateDaoPlugin,
     generateDialogContext,
+    generateReactQueryResultError,
     generateReactQueryResultSuccess,
 } from '@/shared/testUtils';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
@@ -266,6 +267,19 @@ describe('<CreateExecuteActionsFormActions /> component', () => {
         renderActions([generateProposalAction({ type, inputData: null })]);
 
         expect(actionItemSpy.mock.lastCall![0].CustomComponent).toBeDefined();
+    });
+
+    it('shows an error when the DAO could not be loaded', () => {
+        useDaoSpy.mockReturnValue(
+            generateReactQueryResultError({ error: new Error('failed') }),
+        );
+        renderActions();
+
+        expect(
+            screen.getByText(
+                'app.governance.createProposalForm.actions.loadError',
+            ),
+        ).toBeInTheDocument();
     });
 
     it('leaves an action of an unknown type without a form', () => {
