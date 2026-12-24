@@ -169,6 +169,16 @@ The card inside the expanded transaction: the approval count, the Breakdown, Vot
 - [ ] **#36.** Same as #35, reading "Transaction 12 must run first" with no link.
 - [ ] **#44, #45, #46.** How transactions that compete for one number are shown is an open exploration and belongs to the list (S1). One of its options keeps today's orange alert in the card, "A rejection of this transaction is queued."
 
+## Moved from the Sandbox to "proposed"
+
+Decided by comparing #22 on both pages. Only these five; the rest of the Sandbox is still exploring.
+
+- [x] The actions are one joined list (the kit's draft "joined" accordions).
+- [x] The order is approvals, actions, "Transaction details".
+- [x] The approval count is a bold line above the bar ("1 of 5 owners approved"), with "3 required" on its right.
+- [x] "More" under the actions is gone, and "Expand all" with it. "Download as JSON" is a round icon on the header of "Transaction details", which needs a small change to the kit's accordion header.
+- [x] "Waiting for 2 more approvals" stays as the last line of the log.
+
 ## Sandbox: the information hierarchy, exploring
 
 A page of its own on the canvas ("Sandbox"), a copy of "proposed". Nothing in it changes "proposed" or "app today", and nothing in it is decided. Its page note says what it tries and how it answers each of the eight hierarchy problems. In short, top to bottom, each level with its own look:
