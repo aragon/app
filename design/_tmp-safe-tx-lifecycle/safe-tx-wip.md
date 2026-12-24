@@ -178,7 +178,7 @@ Decided by comparing #22 on both pages. Only these five; the rest of the Sandbox
 - [x] The approval count is a bold line above the bar ("1 of 5 owners approved"), with "3 required" on its right.
 - [x] "More" under the actions is gone, and "Expand all" with it. "Download as JSON" is a round icon on the header of "Transaction details", which needs a small change to the kit's accordion header.
 - [x] "Waiting for 2 more approvals" stays as the last line of the log.
-- [ ] Trying, in #22 only: the download icon at the far right of the button row, with the tooltip "Download actions as JSON" (the app's own string). On the header of "Transaction details" it looks like it downloads the details. Open: where it goes on an executed transaction, which has no buttons.
+- [ ] In #22 only so far: the download is an icon-only tertiary button (the kit's Button, medium) at the far right of the button row, with the tooltip "Download actions as JSON" (the app's own string). On the header of "Transaction details" it looks like it downloads the details. Open: where it goes on an executed transaction, which has no buttons.
 
 ## Sandbox: the information hierarchy, exploring
 
