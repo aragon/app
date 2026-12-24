@@ -125,16 +125,17 @@ Both apply only when the transaction being rejected is the next one the Safe run
 **Mock 1 (23 December), on every frame of the proposed page that shows the card:**
 
 - The "Approval" heading, "reached / not reached" and its icon are gone. The stat is the bar (all members, the tick at the threshold) and one line: "1 of 5 owners approved" on the left and "3 required" on the right.
-- The Votes tab is gone. An activity log sits under the stat: "Created by" (or "Proposed by" for a delegate), one "Approved by" per approval in time order, each with its date, then a grey last line: "Waiting for 2 more approvals" or "Ready to execute".
+- The Votes tab is gone. An activity log sits under the stat: who created it (or proposed it, for a delegate), one line per approval in time order, each with its date, then a grey last line: "Waiting for 2 more approvals" or "Ready to execute".
 - No tabs. What the Settings tab held is a card of its own, "Transaction details", between the approval card and the simulation, collapsed. #26 (gas refund) opens with it expanded. It replaces the temporary home in the Settings tab (see "#26, the proper place").
-- Each log line starts with the owner's avatar, then what they did, then the name (avatar, "Approved by", name), so the avatars form one column.
+- The bar turns blue once the approvals needed are in, and is grey until then, as the kit's progress item does by default.
+- Each log line is the person, then what they did: avatar, name, "created" / "approved" / "executed". The avatar stays beside the name, and both line up down the log.
 - "Transaction details" holds only what is fixed with the transaction. Removed from it: "Required confirmations", "Current Safe nonce" and the Safe's version, because they can change without the transaction changing.
 - The simulation card is gone. "Simulate transaction" is a secondary button between Approve or Execute and Reject, and opens the app's "Simulate actions" dialog (the one the create flows use). Both strings are the app's. Opened from a transaction, the dialog shows the kit's "Simulate again" beside "View on Tenderly", as on a proposal page, and its footer is a single "Close" (the create flow keeps "Continue" and "Cancel").
 - The card, its log and "Transaction details" stay on an executed transaction (#49, #51, #52, #53), without buttons. The summary block ("Executed by", "Total actions", "Transaction", "Executed on") is gone: the log ends with "Executed by" and the date, and the onchain transaction is the last line of "Transaction details" ("Transaction", the kit's label). Executed without the Safe service (#50), the approvals are not known, so the card shows only the "Executed by" line and no count.
 - The Simulate button stays secondary and keeps its label. It never shows the result itself. When the last simulation failed (#59, new frame at the end of both pages) the warning sits on the action at risk: the main button is yellow, the row header gets the warning icon, and the sign dialog shows a warning card "Likely to fail" / "The last simulation of this transaction failed." (the title is the kit's string, the sentence is new). A state with no main button shows only the row's warning icon.
 - The buttons and the alerts are unchanged.
 - "Transaction details" is not yet on an executed transaction (#49).
-- New strings, not in the app: "N of M owners approved", "N required", "Created by", "Proposed by", "Approved by", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
+- New strings, not in the app: "N of M owners approved", "N required", "Waiting for N more approvals", "Ready to execute". The log's rows are drawn by hand; the kit has no log component.
 - "Every frame: the count" below is dropped: the bar spans all members, so "1 of 3 approvals" would contradict it. The threshold is written as a number instead.
 - Not decided: whether the tabs stay, the log on an executed transaction (#49), and what the lines below still need once the log exists.
 

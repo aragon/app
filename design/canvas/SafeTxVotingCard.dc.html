@@ -16,9 +16,9 @@
 <helmet>
 <style>
 body{margin:0}
-/* each entry starts with the avatar, so the avatars form one column: avatar, what they did, name */
-.ws-sv-log-text .ws-sv-log-who{display:contents}
-.ws-sv-log-text .ws-sv-log-who > :first-child{order:-1;margin-right:4px}
+/* an entry: avatar, name, what they did. The space is the name's own, so an empty part takes none */
+.ws-sv-log-row .ws-sv-log-text{gap:0}
+.ws-sv-log-text .ws-sv-log-who{margin-right:4px}
 /* a long log folds its middle: the timeline stops, one button stands in the gap with its icon where a dot would be, and the timeline goes on */
 .ws-sv-log-row.ws-sv-log-end::after,.ws-sv-log-row.ws-sv-log-fold::after{content:none}
 .ws-sv-log-row.ws-sv-log-fold{padding:12px 0}
@@ -44,10 +44,10 @@ body{margin:0}
 <sc-if value="{{compact}}" hint-placeholder-val="{{false}}">
 <sc-if value="{{hasStat}}" hint-placeholder-val="{{true}}"><div class="ws-sv-stat">
 <div class="ws-sv-statline"><x-import component-from-global-scope="GovUiKit.Heading" size="h4">{{stat}}</x-import><span class="ws-sv-req">{{v.thresholdCount}} required</span></div>
-<x-import component-from-global-scope="GovUiKit.Progress" value="{{v.progress}}" threshold-indicator="{{v.threshold}}" variant="neutral" size="sm"></x-import>
+<x-import component-from-global-scope="GovUiKit.Progress" value="{{v.progress}}" threshold-indicator="{{v.threshold}}" variant="{{barVariant}}" size="sm"></x-import>
 </div></sc-if>
 <div class="{{logCls}}">
-<sc-for list="{{log}}" as="e"><div class="{{e.cls}}"><span class="ws-sv-log-dot"></span><span class="ws-sv-log-text">{{e.text}} {{e.who}}</span><span class="ws-sv-log-date">{{e.date}}</span></div></sc-for>
+<sc-for list="{{log}}" as="e"><div class="{{e.cls}}"><span class="ws-sv-log-dot"></span><span class="ws-sv-log-text">{{e.text}}{{e.who}}{{e.did}}</span><span class="ws-sv-log-date">{{e.date}}</span></div></sc-for>
 </div>
 </sc-if>
 <sc-if value="{{v.waiting}}" hint-placeholder-val="{{false}}"><div class="ws-sv-pt"><x-import component-from-global-scope="GovUiKit.AlertCard" message="{{v.waitingTitle}}" variant="warning"><p>{{v.waitingText}}</p></x-import></div></sc-if>
@@ -100,10 +100,11 @@ class Component extends DCLogic {
     const main = !!(v.canApprove || v.isApproved || v.canExecute || v.superseded);
     // up to 8 entries (created by, and each approval) all show, as the breadcrumbs of Material UI do; from 9 on: two entries, how many are
     // hidden, then the last two approvals and the closing line. So a fold never hides fewer than 5
-    const full = v.log || [];
+    // each entry is the person, then what they did (avatar, name, "approved"): the row's "Approved by" becomes the word after the name
+    const full = (v.log || []).map((e) => (/ by$/.test(e.text) ? { ...e, text: '', did: e.text.slice(0, -3).toLowerCase() } : { ...e, did: '' }));
     const at = full.map((e, i) => (e.approval ? i : -1)).filter((i) => i >= 0);
     const log = at.length + 1 > 8 && !this.state.logOpen && window.React
-      ? [...full.slice(0, at[0]), { ...full[at[0]], cls: full[at[0]].cls + ' ws-sv-log-end' }, { cls: 'ws-sv-log-row ws-sv-log-fold', text: '', date: '',
+      ? [...full.slice(0, at[0]), { ...full[at[0]], cls: full[at[0]].cls + ' ws-sv-log-end' }, { cls: 'ws-sv-log-row ws-sv-log-fold', text: '', did: '', date: '',
           who: window.React.createElement('button', { type: 'button', className: 'ws-sv-log-more', onClick: () => this.setState({ logOpen: true }) },
             window.React.createElement(window.GovUiKit.Icon, { icon: 'CHEVRON_DOWN', size: 'md' }), 'Show ' + (at.length - 3) + ' hidden approvals') }, ...full.slice(at[at.length - 2])]
       : full;
@@ -121,6 +122,8 @@ class Component extends DCLogic {
       v, log, yes: true, six: 6, tab: v.compact ? 'BREAKDOWN' : v.tab || 'BREAKDOWN',
       // v.compact (proposed): no tabs. The Approval heading and the Votes tab give way to one line with a bar under it and an activity log;
       // what the Settings tab held is the "Transaction details" card the parent draws under this one
+      // blue once the approvals needed are in, grey until then: the default of the kit's ProposalVoting.Progress.Item
+      barVariant: v.progress >= v.threshold ? 'primary' : 'neutral',
       stat: v.progressDescription ? v.progressDescription.value + ' of ' + v.ownerCount + ' owners approved' : '',
       compact: !!v.compact, full: !v.compact, hasStat: !v.noStat, logCls: v.noStat ? 'ws-sv-log ws-sv-log--alone' : 'ws-sv-log', simulateButton: !!v.compact && !!v.simulate && main,
       // the button is always plain secondary with its label and no icon. A failed simulation is carried by the main button (v.warning),
