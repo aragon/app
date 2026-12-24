@@ -16,6 +16,11 @@
 <helmet>
 <style>
 body{margin:0}
+/* #22 only, being tried: the download of the actions at the far end of the button row (the parent makes it) */
+.ws-sv-dl{display:flex;margin-left:auto;align-self:center;padding:0;border:0;border-radius:999px;background:none;cursor:pointer}
+.ws-sv-actions>:has(>.ws-sv-dl){margin-left:auto;align-self:center}
+.ws-sv-dl:hover{filter:brightness(.94)}
+.ws-sv-dl:focus-visible{outline:2px solid var(--color-primary-400);outline-offset:2px}
 .ws-sv-statline{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ws-sv-req{color:var(--color-neutral-500);font-size:16px;line-height:1.5;white-space:nowrap}
 </style>
@@ -48,6 +53,7 @@ body{margin:0}
 <sc-if value="{{rejectButton}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.Button" variant="critical" size="md" class-name="ws-sv-btn" on-click="{{v.reject}}">Reject transaction</x-import></sc-if>
 <sc-if value="{{rejectMenu}}" hint-placeholder-val="{{false}}"><div class="ws-sv-btn"><x-import component-from-global-scope="GovUiKit.Dropdown.Container" label="Reject transaction" size="md" variant="critical" align="start" default-open="{{rejectMenuOpen}}"><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.rejectExecute}}">Reject and execute</x-import><x-import component-from-global-scope="GovUiKit.Dropdown.Item" on-click="{{v.reject}}">Reject only</x-import></x-import></div></sc-if>
 <sc-if value="{{v.rejected}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="CHECKMARK" class-name="ws-sv-btn" disabled="{{yes}}">Rejection signed</x-import></sc-if>
+{{v.download.rowDownload}}
 </div>
 </sc-if>
 </x-import>

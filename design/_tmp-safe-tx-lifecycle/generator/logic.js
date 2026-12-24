@@ -798,7 +798,7 @@ class Component extends DCLogic {
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
       hasUnread: unread || code, showMain: !code, actionsCount: unread ? 2 : 1, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
       // the app's string and icon, drawn as the caret beside it is: the kit's round AvatarIcon
-      download: PROPOSED && window.React && window.GovUiKit ? window.React.createElement(window.GovUiKit.Tooltip, { content: 'Download as JSON', triggerAsChild: true }, window.React.createElement('button', { type: 'button', className: 'ws-sb-dl', 'aria-label': 'Download as JSON' }, window.React.createElement(window.GovUiKit.AvatarIcon, { icon: 'DEPOSIT' }))) : null,
+      download: ((make) => (this.sit().id === 'waIncompleteBatch' ? { rowDownload: make('Download actions as JSON', 'ws-sv-dl') } : { headDownload: make('Download as JSON', 'ws-sb-dl') }))((label, cls) => PROPOSED && window.React && window.GovUiKit ? window.React.createElement(window.GovUiKit.Tooltip, { content: label, triggerAsChild: true }, window.React.createElement('button', { type: 'button', className: cls, 'aria-label': label }, window.React.createElement(window.GovUiKit.AvatarIcon, { icon: 'DEPOSIT' }))) : null),
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
