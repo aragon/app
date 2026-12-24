@@ -127,6 +127,15 @@ describe('<MemberAvatar /> component', () => {
         expect(screen.getByRole('img')).toHaveAttribute('src', blockiesUrl);
     });
 
+    it('falls back to the blockies image when the ENS name of the address cannot be normalized', () => {
+        const blockiesUrl = 'blockies-src-test';
+        blockiesCreateMock.mockReturnValue({ toDataURL: () => blockiesUrl } as HTMLCanvasElement);
+        useEnsNameMock.mockReturnValue({ data: 'foo_bar.eth', isLoading: false } as wagmi.UseEnsNameReturnType);
+        render(createTestComponent({ address: '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7' }));
+
+        expect(screen.getByRole('img')).toHaveAttribute('src', blockiesUrl);
+    });
+
     it('does not create a blockies image on server environment', () => {
         const address = '0x028F5Ca0b3A3A14e44AB8af660B53D1e428457e7';
         isServerMock.mockReturnValue(true);

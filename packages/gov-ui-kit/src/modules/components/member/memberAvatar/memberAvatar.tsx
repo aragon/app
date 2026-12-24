@@ -26,6 +26,15 @@ export interface IMemberAvatarProps extends Omit<IAvatarProps, 'fallback'>, IWeb
     avatarSrc?: string;
 }
 
+// The owner of an address picks its ENS name, and `normalize` throws on one ENS disallows.
+const normalizeEnsName = (name?: string | null) => {
+    try {
+        return name ? normalize(name) : undefined;
+    } catch {
+        return undefined;
+    }
+};
+
 /**
  * Usage notes:
  *
@@ -61,10 +70,10 @@ export const MemberAvatar: React.FC<IMemberAvatarProps> = (props) => {
         chainId,
         config: wagmiConfig,
     });
-    const resolvedName = isValidENSName ? ensName : ensNameData;
+    const resolvedName = normalizeEnsName(isValidENSName ? ensName : ensNameData);
 
     const { data: ensAvatarData, isLoading: avatarLoading } = useEnsAvatar({
-        name: resolvedName ? normalize(resolvedName) : undefined,
+        name: resolvedName,
         assetGatewayUrls: ensUtils.avatarGatewayUrls,
         query: { enabled: resolvedName != null && avatarSrc == null },
         chainId,
@@ -74,7 +83,7 @@ export const MemberAvatar: React.FC<IMemberAvatarProps> = (props) => {
     const ensMetadataAvatarSrc =
         resolvedName == null || avatarLoading
             ? undefined
-            : `https://metadata.ens.domains/mainnet/avatar/${normalize(resolvedName)}`;
+            : `https://metadata.ens.domains/mainnet/avatar/${resolvedName}`;
     const resolvedAvatarSrc = avatarSrc ?? ensAvatarData ?? ensMetadataAvatarSrc;
     // Match Ethereum Blockies' lowercase seed convention so security icons stay comparable across apps.
     const blockiesSrc =
