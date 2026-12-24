@@ -3,19 +3,19 @@ const fs = require('fs');
 const K = 'component-from-global-scope="GovUiKit.';
 const SUF = ''; // SANDBOX: a fork of markup.cjs + logic.js. It writes only SafeTxLifecycleSandbox.dc.html
 const summary = (r, icon, variant, tip) => `<dc-import name="WsListItemSummary" icon="{{${r}.${icon}}}" icon-variant="{{${r}.${variant}}}" ${tip ? `icon-tooltip="{{${r}.iconTooltip}}" ` : ''}title="{{${r}.title}}" identifier="{{${r}.summaryIdentifier}}" description="{{${r}.meta}}" tag-label="{{${r}.statusLabel}}" tag-variant="{{${r}.statusVariant}}" hint-size="100%,48px"></dc-import>`;
-const action = (r, a, n, say) => `<div class="ws-sb-act"><span class="ws-sb-say">{{${r}.${say}}}</span><x-import component-from-global-scope="ActionViews.Item" action="{{${r}.${a}}}" action-function-selector="{{${r}.selector}}" chain-id="{{one}}" index="{{${n}}}" read-only="{{yes}}"></x-import></div>`;
+const action = (r, a, n) => `<div class="ws-sb-act"><x-import component-from-global-scope="ActionViews.Item" action="{{${r}.${a}}}" action-function-selector="{{${r}.selector}}" chain-id="{{one}}" index="{{${n}}}" read-only="{{yes}}"></x-import></div>`;
 const row = (k) => {
   const r = 'r' + k;
   return `<sc-if value="{{show.${r}}}" hint-placeholder-val="{{${k === 0 ? 'true' : 'false'}}}"><x-import ${K}Accordion.Item" value="${r}"><x-import ${K}Accordion.ItemHeader"><div class="ws-sum-host">${summary(r, 'icon', 'iconVariant', true)}</div></x-import><x-import ${K}Accordion.ItemContent"><div class="ws-sb-tx">
 <section class="ws-sb-gov" aria-label="Approvals"><dc-import name="SafeTxVotingCardSandbox" v="{{${r}}}" hint-size="100%,200px"></dc-import></section>
 <section class="ws-sb-stack" aria-label="Actions"><sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-list"><x-import ${K}ProposalActions.Root" actions-count="{{${r}.actionsCount}}">
-<x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}">${action(r, 'action', 'zero', 'say0')}</sc-if><sc-if value="{{${r}.extra1}}" hint-placeholder-val="{{false}}">${action(r, 'action1', 'one', 'say1')}</sc-if><sc-if value="{{${r}.extra2}}" hint-placeholder-val="{{false}}">${action(r, 'action2', 'two', 'say2')}</sc-if><sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if></x-import>
+<x-import ${K}ProposalActions.Container" empty-state-description=""><sc-if value="{{${r}.showMain}}" hint-placeholder-val="{{true}}">${action(r, 'action', 'zero')}</sc-if><sc-if value="{{${r}.extra1}}" hint-placeholder-val="{{false}}">${action(r, 'action1', 'one')}</sc-if><sc-if value="{{${r}.extra2}}" hint-placeholder-val="{{false}}">${action(r, 'action2', 'two')}</sc-if><sc-if value="{{${r}.hasUnread}}" hint-placeholder-val="{{false}}"><sc-if value="{{${r}.codeFlag}}" hint-placeholder-val="{{false}}"><div class="ws-flag-src" style="display:none"><x-import ${K}Icon" icon="WARNING" size="md" class-name="icon-warning-primary"></x-import><div class="ws-flag-alert"><x-import ${K}AlertCard" message="{{${r}.flagTitle}}" variant="warning">{{${r}.flagText}}</x-import></div></div></sc-if><div class="ws-unread"><x-import ${K}GukModulesProvider" values="{{${r}.unreadCopy}}"><x-import ${K}ProposalActions.Item" action="{{${r}.unreadAction}}" action-function-selector="{{${r}.flagSelector}}" chain-id="{{one}}" index="{{${r}.flagIndex}}" read-only="{{yes}}"></x-import></x-import></div></sc-if></x-import>
 </x-import></div></sc-if>
 <sc-if value="{{${r}.isRejection}}" hint-placeholder-val="{{false}}"><x-import ${K}Card" class-name="flex w-full flex-col border border-surface-default shadow-raised"><p class="ws-sb-none type-body--unstepped text-surface-secondary">This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed.</p></x-import></sc-if>
 <sc-if value="{{${r}.actionsError}}" hint-placeholder-val="{{false}}"><x-import ${K}Card" class-name="flex w-full flex-col border border-surface-default shadow-raised"><div class="ws-sb-alert"><x-import ${K}AlertInline" message="The actions of this transaction could not be loaded. Try again later." variant="critical"></x-import></div></x-import></sc-if>
 <sc-if value="{{${r}.actionsLoading}}" hint-placeholder-val="{{false}}"><div><x-import ${K}ProposalActions.Root" actions-count="{{one}}" is-loading="{{yes}}"><x-import ${K}ProposalActions.Container" empty-state-description=""></x-import></x-import></div></sc-if>
 </section>
-<div class="ws-sb-end"><div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div><sc-if value="{{${r}.hasActions}}" hint-placeholder-val="{{true}}"><div class="ws-sb-dl">{{${r}.download}}</div></sc-if></div>
+<div class="ws-tx-details"><x-import ${K}Accordion.Container" is-multi="{{yes}}" default-value="{{${r}.detailsOpen}}"><x-import ${K}Accordion.Item" value="details"><x-import ${K}Accordion.ItemHeader"><p class="type-title-item--picker-row text-surface-primary">Transaction details</p></x-import><x-import ${K}Accordion.ItemContent"><x-import ${K}DefinitionList.Container"><sc-for list="{{${r}.settings}}" as="it"><x-import ${K}DefinitionList.Item" term="{{it.term}}" description="{{it.description}}" copy-value="{{it.copyValue}}" link="{{it.link}}">{{it.definition}}</x-import></sc-for></x-import></x-import></x-import></x-import></div>
 </div></x-import></x-import></sc-if>`;
 };
 const logic = fs.readFileSync(__dirname + '/sandbox.logic.js', 'utf8');
@@ -54,7 +54,7 @@ const html = `<!doctype html>
 <style>
 body{margin:0}
 .ws-sum-host{flex:1 1 0;min-width:0}
-/* SANDBOX. Three levels: approving is a card with a state and a decision; the actions are one joined list; the details, with the download, come last */
+/* SANDBOX. Three levels: approving is a card with a state and a decision; the actions are one joined list; the details come last */
 .ws-sb-tx{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
 /* "joined" accordions, from the draft of the kit's joined variant (claude.ai artifact 8c077f87, source/joined-variant.patch.txt): one card around
    the list, a lighter line between the rows, a fill on hover, no outline on an open row. Only for the actions of a transaction. Written on the
@@ -66,14 +66,7 @@ body{margin:0}
 .ws-sb-act>.sc-host-x>[data-state]>h3>[aria-hidden],.ws-unread>.sc-host-x>.sc-host-x>[data-state]>h3>[aria-hidden]{display:none}
 .ws-sb-act>.sc-host-x>[data-state=closed]:hover,.ws-unread>.sc-host-x>.sc-host-x>[data-state=closed]:hover{background:var(--guk-bg-surface-hover)}
 .ws-sb-act,.ws-unread{position:relative}
-/* "Download as JSON", icon only, on the header of the details, left of the caret. The kit's accordion header has no place for a button beside its
-   caret, and a button cannot be inside the button that opens the row, so here it is a sibling placed over the header */
-.ws-sb-end{position:relative}
-.ws-sb-dl{position:absolute;z-index:1;top:12px;right:57px}
 .ws-sb-alert,.ws-sb-none{margin:0;padding:16px}
-.ws-sb-say:empty{display:none!important}
-.ws-sb-say{display:block;position:relative;z-index:1;padding:16px 16px 0;margin-bottom:-12px;font-size:16px;line-height:1.5;color:var(--color-neutral-800);pointer-events:none}
-@media (min-width:900px){.ws-sb-say{position:absolute;z-index:1;right:60px;top:14px;padding:0;margin:0;text-align:right}}
 /* the kit draws a line under every row of the list except the last. Each row here sits in a wrapper of the canvas, so each one is a last
    child and loses its line: this puts it back */
 .ws-tx-details dl>:not(:last-child)>div,.ws-tx-details dl>:not(:last-child)>*>div:has(>dt){border-bottom:1px solid var(--guk-border-surface-secondary)}

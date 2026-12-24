@@ -758,11 +758,9 @@ const FLAG = unread ? ['This transaction has an incomplete action', 'Action is i
       // SANDBOX. The action array is a level of its own: heading, list, footer, and what is said about the list as a whole
       actionTotal: unrecorded || rejection ? '' : String(count), extra1: batch, extra2: batch,
       action1: transferOf(ADDR.ines, '400000000'), action2: transferOf(ADDR.tomas, '1250000000'),
-      // each level says what it is: the row's title is what the transaction does, a line of the list what that action does
+      // each level says what it is: the row's title is what the transaction does
       title: unrecorded ? 'Northstar Council Safe' : rejection ? 'Onchain rejection' : count > 1 ? count + ' actions' : code ? 'signMessage on SignMessageLib' : 'Transfer ' + says(c.amount, c.recipient),
       meta: (unrecorded ? '' : 'Northstar Council Safe, ') + at(t.exec ? execAt : when),
-      // with one action the title already says it, so the line does not say it again
-      say0: rejection || count < 2 ? '' : says(c.amount, c.recipient), say1: says('400000000', ADDR.ines), say2: says('1250000000', ADDR.tomas),
       simWarning: simFail, canSimulate: !rejection && !t.exec, footerCls: 'ws-sb-foot',
       // the transaction's own facts: its history, always shown, and its fields behind a plain button
       factsOpen: this.factsOpen(t, refund), factsIcon: this.factsOpen(t, refund) ? 'CHEVRON_UP' : 'CHEVRON_DOWN', toggleFacts: () => this.setState({ facts: Object.assign({}, this.state.facts, { [t.id]: !this.factsOpen(t, refund) }) }),
@@ -819,14 +817,15 @@ const FLAG = unread ? ['This transaction has an incomplete action', 'Action is i
       ].filter((x) => !(typeof PROPOSED !== 'undefined' && PROPOSED && unrecorded) || x.term === 'Safe address').concat(typeof PROPOSED !== 'undefined' && PROPOSED && t.exec ? [
         // the onchain transaction that executed it: the "Transaction" line of the kit's execution summary, which the log replaces
         { term: 'Transaction', definition: window.React.createElement(kit.HashOutput, { value: hx('exec' + t.id + t.nonce) }), link: { href: 'https://etherscan.io/tx/' + hx('exec' + t.id + t.nonce), isExternal: true } },
+      ] : []).concat(!rejection && !unrecorded ? [
+        // the app's string ("Download as JSON"): the file holds the actions, so the row says so
+        { term: 'Actions', definition: window.React.createElement(kit.Link, { href: '#', onClick: (e) => e.preventDefault() }, 'Download as JSON') },
       ] : []),
       action, selector: rejection ? '0x' : c.data.slice(0, 10),
       // #22: the bytes of the bundle the app could not split into actions, shown as one more item the way an undecoded action is
       // (no inputData: "Unknown", the header's warning icon, the raw view). The case drawn: the action's stated data length runs
       // past the end of the bundle, so its address was read and only its data is missing; the main buttons take the kit's warning variant
       hasUnread: unread || code, showMain: !code, actionsCount: count, warning: unread || code || (PROPOSED && simFail), simFailed: simFail, iconTooltip: unread || code ? FLAG[0] : PROPOSED && simFail ? 'Likely to fail' : '',
-      // the app's string and icon; the name of an icon-only button is its tooltip, as on the kit's remove button
-      download: window.React && window.GovUiKit ? window.React.createElement(window.GovUiKit.Tooltip, { content: 'Download as JSON', triggerAsChild: true }, window.React.createElement(window.GovUiKit.Button, { variant: 'tertiary', size: 'sm', iconLeft: 'DEPOSIT', 'aria-label': 'Download as JSON' })) : null,
       flagIndex: code ? 0 : 1, flagSelector: unread ? '0xa9059cbb' : named ? '0x85a5affe' : undefined, flagTip: FLAG[1],
       // the item's alert takes #22's own wording: the kit reads it from the modules provider's copy
       codeFlag: code, flagTitle: FLAG[1], flagText: FLAG[2],
