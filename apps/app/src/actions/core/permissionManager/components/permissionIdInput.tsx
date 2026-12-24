@@ -2,7 +2,7 @@
 
 import {
     addressUtils,
-    Button,
+    Icon,
     IconType,
     InputContainer,
 } from '@aragon/gov-ui-kit';
@@ -189,15 +189,17 @@ export const PermissionIdInput: React.FC<IPermissionIdInputProps> = (props) => {
                 </p>
             </div>
             <div className="mr-control-sm flex shrink-0 flex-row items-center self-center">
-                <Button
+                {/* The clear icon of every field, as in the kit's AddressInput: a circled ×, no border. */}
+                <button
                     aria-label={t(
                         'app.actions.core.permissionActionCreate.changePermission',
                     )}
-                    iconLeft={IconType.CLOSE}
+                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md icon-surface-default-clear ring-accent-focus focus-ring"
                     onClick={handleClear}
-                    size="sm"
-                    variant="tertiary"
-                />
+                    type="button"
+                >
+                    <Icon icon={IconType.REMOVE} size="md" />
+                </button>
             </div>
         </InputContainer>
     );

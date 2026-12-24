@@ -21,15 +21,16 @@ export const AutocompleteInputGroup: React.FC<IAutocompleteInputGroupProps> = (
     return (
         <div className={classNames('flex flex-col', className)} {...otherProps}>
             {group && (
-                <div className="flex flex-row items-center gap-related px-inset-item-flat--fixed-12 py-inset-item-flat--fixed-8">
-                    <p className="shrink-0 type-title-group--compact text-surface-primary">
+                // The header of the kit's address picker, the other list on `Listbox`.
+                <div className="flex flex-row items-center gap-related px-inset-item-flat--fixed-12 py-inset-tight--fixed-8">
+                    <p className="shrink-0 type-supporting text-surface-primary">
                         {group.name}
                     </p>
-                    <hr className="h-[1px] w-full border-surface-secondary" />
-                    <p className="shrink-0 type-supporting--compact-detail text-surface-secondary">
+                    <hr className="h-px w-full border-surface-secondary" />
+                    <p className="shrink-0 type-supporting--compact-meta text-surface-secondary">
                         {addressText}
                     </p>
-                    <hr className="h-[1px] w-5 border-surface-secondary" />
+                    <hr className="h-px w-5 shrink-0 border-surface-secondary" />
                 </div>
             )}
             {children}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Create process: proposal creation rules</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -28,7 +29,7 @@ body{margin:0}
       <sc-for list="{{bodies}}" as="b" hint-placeholder-count="1">
         <x-import component-from-global-scope="GovUiKit.CheckboxCard" class-name="w-full" label="{{b.label}}" description="{{b.description}}" checked="{{b.checked}}" on-checked-change="{{b.onChecked}}" avatar="{{b.avatar}}">
           <sc-if value="{{b.hasMinReq}}" hint-placeholder-val="{{no}}">
-            <div style="text-align:left"><x-import component-from-global-scope="GovUiKit.InputNumber" help-text="The voting power or token balance required to create proposals." placeholder="≥ 1" prefix="≥" min="{{zero}}" value="{{b.minReq}}" on-change="{{b.onMinReq}}" alert="{{b.minReqAlert}}"></x-import></div>
+            <div style="text-align:left"><x-import component-from-global-scope="GovUiKit.InputNumber" label="Minimum requirement" help-text="The voting power or token balance required to create proposals." placeholder="≥ 1" prefix="≥" value="{{b.minReq}}" on-change="{{b.onMinReq}}" alert="{{b.minReqAlert}}"></x-import></div>
           </sc-if>
         </x-import>
       </sc-for>

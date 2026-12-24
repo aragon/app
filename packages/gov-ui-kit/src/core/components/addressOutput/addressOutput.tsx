@@ -217,7 +217,9 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
         <span className="flex items-center gap-related--12-16">
             {popover.renderAvatar?.(checksumAddress, network)}
             <span className="flex min-w-0 grow flex-col gap-y-tight--2-4">
-                <PopoverTitle isPlaceholder={title == null}>{title?.label ?? texts.unnamedAddress}</PopoverTitle>
+                <PopoverTitle isPlaceholder={title == null}>
+                    {title?.fullLabel ?? title?.label ?? texts.unnamedAddress}
+                </PopoverTitle>
                 {headerSource != null && (
                     <bdi className="truncate type-supporting--compact-meta text-surface-secondary">{headerSource}</bdi>
                 )}
@@ -240,7 +242,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     className="shrink-0"
                     iconLeft={IconType.PEN}
                     onClick={handleEdit}
-                    size="sm"
+                    size="md"
                     title={texts.editName}
                     variant="ghost"
                 />
@@ -258,7 +260,7 @@ const AddressPopoverBody: React.FC<IAddressPopoverBodyProps> = (props) => {
                     <span className="flex min-w-0 items-center gap-x-tight" key={key}>
                         <WarningIcons texts={texts} warnings={name.warnings} />
                         <bdi className="truncate">
-                            <bdi className="type-strong text-surface-primary">{name.label}</bdi>{' '}
+                            <bdi className="type-strong text-surface-primary">{name.fullLabel ?? name.label}</bdi>{' '}
                             <bdi className="text-surface-secondary">{sourceText}</bdi>
                         </bdi>
                     </span>

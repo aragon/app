@@ -24,9 +24,11 @@ export const workspaceDialogsDefinitions: Record<
     [WorkspaceDialogId.ADD_WORKSPACE]: {
         Component: AddWorkspaceDialog,
     },
-    // Not `requiresWallet`: the address book is stored locally.
+    // Not `requiresWallet`: the address book is stored locally. Large: a full address with its copy and explorer
+    // buttons fits on one line.
     [WorkspaceDialogId.ALIAS]: {
         Component: WorkspaceAliasDialog,
+        size: 'lg',
     },
     // Opened through `useWorkspaceCreateAccountDialog`, which asks for a wallet first: the signers start with it, and the
     // stacked deploy dialog goes with it on disconnect.

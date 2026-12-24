@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Northstar Proposal</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="address-book.js"></script>
+<script src="action-views.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -49,12 +52,12 @@ body{margin:0}
               </div>
               <x-import component-from-global-scope="GovUiKit.ProposalVoting.StageContainer" active-stage="{{activeStage}}" on-stage-click="{{onStageClick}}">
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.Stage" name="Council approval" status="{{s0.status}}" index="{{zero}}" body-list="{{bodies0}}" end-date="{{s0.end}}" min-advance="{{s0.minAdv}}" max-advance="{{s0.maxAdv}}"><x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummary"><x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryList">
-<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" body-brand="{{safeBrand}}"><p style="margin: 0; font-size: 18px; line-height: 1.25; color: var(--guk-text-surface-primary);"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" label="council.northstar.eth" copy="{{no}}"></x-import> <span style="{{council.sumStyle}}">{{council.sumText}}</span></p></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0x566805a83e872e67a32d84596b81d16faa7ba6a2"><sc-if value="{{core.progress}}" hint-placeholder-val="{{no}}"><div style="display:flex;flex-direction:column;gap:12px;width:100%;"><p style="margin: 0; font-size: 18px; line-height: 1.25; color: var(--guk-text-surface-primary);">Core Team <span style="color: var(--guk-text-surface-secondary);">approval</span></p><x-import component-from-global-scope="GovUiKit.Progress" value="{{core.value}}" threshold-indicator="66.67" variant="neutral"></x-import><p style="margin: 0; font-size: 16px; line-height: 1.25; color: var(--guk-text-surface-primary);">{{core.approvals}} <span style="color: var(--guk-text-surface-secondary);">of 3 members</span></p></div></sc-if><sc-if value="{{core.plain}}" hint-placeholder-val="{{yes}}"><p style="margin: 0; font-size: 18px; line-height: 1.25; color: var(--guk-text-surface-primary);">Core Team <span style="{{core.sumStyle}}">{{core.sumText}}</span></p></sc-if></x-import>
-</x-import><div style="display:flex;flex-direction:column;gap:8px;"><sc-if value="{{s0.fRequired}}" hint-placeholder-val="{{no}}"><p style="margin: 0; font-size: 16px; line-height: 24px; text-align: right; color: var(--guk-text-surface-secondary);"><span style="color: var(--guk-text-surface-primary);">1 body</span> required to approve</p></sc-if><sc-if value="{{s0.fAdvance}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" on-click="{{act.advance}}">Advance proposal</x-import></sc-if><sc-if value="{{s0.fExpired}}" hint-placeholder-val="{{no}}"><span style="margin: 0; font-size: 16px; line-height: 24px; text-align: right; color: var(--guk-text-surface-secondary); display:block;">Proposal not advanced in time</span></sc-if></div></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" body-brand="{{safeBrand}}"><p class="type-title-item text-surface-primary" style="margin: 0;"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x515fec2e8f6553948b1d57c14c1243a1405c02e2"></x-import> <span style="{{council.sumStyle}}">{{council.sumText}}</span></p></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0x566805a83e872e67a32d84596b81d16faa7ba6a2"><sc-if value="{{core.progress}}" hint-placeholder-val="{{no}}"><div class="flex w-full flex-col gap-related"><p class="type-title-item text-surface-primary" style="margin: 0;">Core Team <span style="color: var(--guk-text-surface-secondary);">approval</span></p><x-import component-from-global-scope="GovUiKit.Progress" value="{{core.value}}" threshold-indicator="66.67" variant="neutral"></x-import><p style="margin: 0; font-size: 16px; line-height: 1.25; color: var(--guk-text-surface-primary);">{{core.approvals}} <span style="color: var(--guk-text-surface-secondary);">of 3 members</span></p></div></sc-if><sc-if value="{{core.plain}}" hint-placeholder-val="{{yes}}"><p class="type-title-item text-surface-primary" style="margin: 0;">Core Team <span style="{{core.sumStyle}}">{{core.sumText}}</span></p></sc-if></x-import>
+</x-import><div class="flex flex-col gap-related--fixed-8"><sc-if value="{{s0.fRequired}}" hint-placeholder-val="{{no}}"><p class="type-supporting--body-size text-surface-secondary" style="margin: 0; text-align: right;"><span style="color: var(--guk-text-surface-primary);">1 body</span> required to approve</p></sc-if><sc-if value="{{s0.fAdvance}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" on-click="{{act.advance}}">Advance proposal</x-import></sc-if><sc-if value="{{s0.fExpired}}" hint-placeholder-val="{{no}}"><span style="margin: 0; font-size: 16px; line-height: 24px; text-align: right; color: var(--guk-text-surface-secondary); display:block;">Proposal not advanced in time</span></sc-if></div></x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="council.northstar.eth" status="{{s0.status}}" body-id="0x515fec2e8f6553948b1d57c14c1243a1405c02e2" hide-tabs="{{hideVotes}}" body-brand="{{safeBrand}}">
 <x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
-<div class="flex w-full min-w-fit flex-row justify-between p-inset-item gap-related--fixed-8 rounded-xl border border-surface-secondary bg-surface-primary shadow-surface-sm" style="{{council.cardStyle}}">{{council.cardLabel}}<sc-if value="{{council.cardIcon}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{council.cardIcon}}" variant="{{council.cardVariant}}"></x-import></sc-if></div>
+<div class="flex w-full min-w-fit flex-row justify-between p-inset-item gap-related--fixed-8 rounded-surface border border-surface-secondary bg-surface-primary shadow-raised" style="{{council.cardStyle}}">{{council.cardLabel}}<sc-if value="{{council.cardIcon}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{council.cardIcon}}" variant="{{council.cardVariant}}"></x-import></sc-if></div>
 <sc-if value="{{council.showAction}}" hint-placeholder-val="{{no}}">
 <div class="flex w-full flex-col gap-section ns-vt-pt">
 <sc-if value="{{council.canAct}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="If you are an owner of this address you can connect with WalletConnect to vote on this proposal." variant="info"></x-import></sc-if>
@@ -82,9 +85,9 @@ body{margin:0}
 </x-import>
 </x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.Stage" name="Community veto" status="{{s1.status}}" index="{{one}}" body-list="{{bodies1}}" end-date="{{s1.end}}"><x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummary"><x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryList">
-<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0x65bcf0e7d2a74d45fe702135d19f954d59658f36"><sc-if value="{{tv.progress}}" hint-placeholder-val="{{no}}"><div style="display:flex;flex-direction:column;gap:12px;width:100%;"><p style="margin: 0; font-size: 18px; line-height: 1.25; color: var(--guk-text-surface-primary);">NSP Token Holders <span style="color: var(--guk-text-surface-secondary);">veto support</span></p><x-import component-from-global-scope="GovUiKit.Progress" value="{{tv.value}}" threshold-indicator="50" variant="primary"></x-import><p style="margin: 0; font-size: 16px; line-height: 1.25; color: var(--guk-text-surface-primary);">{{tv.yesText}} <span style="color: var(--guk-text-surface-secondary);">of {{tv.totalText}} NSP</span></p></div></sc-if><sc-if value="{{tv.plain}}" hint-placeholder-val="{{yes}}"><p style="margin: 0; font-size: 18px; line-height: 1.25; color: var(--guk-text-surface-primary);">NSP Token Holders <span style="{{tv.sumStyle}}">{{tv.sumText}}</span></p></sc-if></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e" body-brand="{{safeBrand}}"><p style="margin: 0; font-size: 18px; line-height: 1.25; color: var(--guk-text-surface-primary);"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e" label="guardian.northstar.eth" copy="{{no}}"></x-import> <span style="{{guardian.sumStyle}}">{{guardian.sumText}}</span></p></x-import>
-</x-import><div style="display:flex;flex-direction:column;gap:8px;"><sc-if value="{{s1.fRequired}}" hint-placeholder-val="{{no}}"><p style="margin: 0; font-size: 16px; line-height: 24px; text-align: right; color: var(--guk-text-surface-secondary);"><span style="color: var(--guk-text-surface-primary);">1 body</span> required to veto</p></sc-if></div></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0x65bcf0e7d2a74d45fe702135d19f954d59658f36"><sc-if value="{{tv.progress}}" hint-placeholder-val="{{no}}"><div class="flex w-full flex-col gap-related"><p class="type-title-item text-surface-primary" style="margin: 0;">NSP Token Holders <span style="color: var(--guk-text-surface-secondary);">veto support</span></p><x-import component-from-global-scope="GovUiKit.Progress" value="{{tv.value}}" threshold-indicator="50" variant="primary"></x-import><p style="margin: 0; font-size: 16px; line-height: 1.25; color: var(--guk-text-surface-primary);">{{tv.yesText}} <span style="color: var(--guk-text-surface-secondary);">of {{tv.totalText}} NSP</span></p></div></sc-if><sc-if value="{{tv.plain}}" hint-placeholder-val="{{yes}}"><p class="type-title-item text-surface-primary" style="margin: 0;">NSP Token Holders <span style="{{tv.sumStyle}}">{{tv.sumText}}</span></p></sc-if></x-import>
+<x-import component-from-global-scope="GovUiKit.ProposalVoting.BodySummaryListItem" id="0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e" body-brand="{{safeBrand}}"><p class="type-title-item text-surface-primary" style="margin: 0;"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e"></x-import> <span style="{{guardian.sumStyle}}">{{guardian.sumText}}</span></p></x-import>
+</x-import><div class="flex flex-col gap-related--fixed-8"><sc-if value="{{s1.fRequired}}" hint-placeholder-val="{{no}}"><p class="type-supporting--body-size text-surface-secondary" style="margin: 0; text-align: right;"><span style="color: var(--guk-text-surface-primary);">1 body</span> required to veto</p></sc-if></div></x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="NSP Token Holders" status="{{s1.status}}" body-id="0x65bcf0e7d2a74d45fe702135d19f954d59658f36">
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.BreakdownToken" is-veto="{{yes}}" total-yes="{{tv.yes}}" total-no="{{tv.no}}" total-abstain="{{tv.abstain}}" support-threshold="{{fifty}}" min-participation="{{five}}" token-symbol="NSP" token-total-supply="{{supply}}"></x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.Votes">
@@ -105,7 +108,7 @@ body{margin:0}
 </x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalVoting.BodyContent" name="guardian.northstar.eth" status="{{s1.status}}" body-id="0xf361d5ca8adaa59365a6a6144db5fa7d0b4f465e" hide-tabs="{{hideVotes}}" body-brand="{{safeBrand}}">
 <x-import component-from-global-scope="GovUiKit.Tabs.Content" value="BREAKDOWN">
-<div class="flex w-full min-w-fit flex-row justify-between p-inset-item gap-related--fixed-8 rounded-xl border border-surface-secondary bg-surface-primary shadow-surface-sm" style="{{guardian.cardStyle}}">{{guardian.cardLabel}}<sc-if value="{{guardian.cardIcon}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{guardian.cardIcon}}" variant="{{guardian.cardVariant}}"></x-import></sc-if></div>
+<div class="flex w-full min-w-fit flex-row justify-between p-inset-item gap-related--fixed-8 rounded-surface border border-surface-secondary bg-surface-primary shadow-raised" style="{{guardian.cardStyle}}">{{guardian.cardLabel}}<sc-if value="{{guardian.cardIcon}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AvatarIcon" icon="{{guardian.cardIcon}}" variant="{{guardian.cardVariant}}"></x-import></sc-if></div>
 <sc-if value="{{guardian.showAction}}" hint-placeholder-val="{{no}}">
 <div class="flex w-full flex-col gap-section ns-vt-pt">
 <sc-if value="{{guardian.canAct}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.AlertInline" message="If you are an owner of this address you can connect with WalletConnect to vote on this proposal." variant="info"></x-import></sc-if>
@@ -126,11 +129,11 @@ body{margin:0}
               <sc-if value="{{p.showSim}}" hint-placeholder-val="{{yes}}"><x-import component-from-global-scope="GovUiKit.ActionSimulation" total-actions="{{p.actionCount}}" is-enabled="{{yes}}" is-loading="{{simLoading}}" last-simulation="{{simLast}}" on-simulate="{{onSimulate}}"></x-import></sc-if>
               <x-import component-from-global-scope="GovUiKit.ProposalActions.Root" actions-count="{{p.actionCount}}">
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Container" empty-state-description="">
-<x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p.action0}}" action-function-selector="{{p.selector0}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
-<sc-if value="{{p.hasAction1}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.ProposalActions.Item" action="{{p.action1}}" action-function-selector="{{p.selector1}}" chain-id="{{one}}" index="{{one}}" read-only="{{yes}}"></x-import></sc-if>
+<x-import component-from-global-scope="ActionViews.Item" action="{{p.action0}}" action-function-selector="{{p.selector0}}" chain-id="{{one}}" index="{{zero}}" read-only="{{yes}}"></x-import>
+<sc-if value="{{p.hasAction1}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="ActionViews.Item" action="{{p.action1}}" action-function-selector="{{p.selector1}}" chain-id="{{one}}" index="{{one}}" read-only="{{yes}}"></x-import></sc-if>
 </x-import>
 <x-import component-from-global-scope="GovUiKit.ProposalActions.Footer" dropdown-items="{{dropdownItems}}">
-<sc-if value="{{p.footHint}}" hint-placeholder-val="{{yes}}"><p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--guk-text-surface-secondary);">The proposal must pass before its actions can be executed.</p></sc-if>
+<sc-if value="{{p.footHint}}" hint-placeholder-val="{{yes}}"><p class="type-caption text-surface-secondary" style="margin: 0;">The proposal must pass before its actions can be executed.</p></sc-if>
 <sc-if value="{{p.footExecute}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" on-click="{{act.execute}}">Execute</x-import></sc-if>
 <sc-if value="{{p.footExecuted}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.Button" variant="success" size="md" icon-right="LINK_EXTERNAL" href="{{p.executedLink}}" target="_blank">Executed</x-import></sc-if>
 </x-import>
@@ -139,7 +142,7 @@ body{margin:0}
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import><x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">Details</x-import><x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Onchain ID" copy-value="{{p.onchainId}}"><p class="truncate text-surface-secondary">{{p.onchainId}}</p></x-import></div>
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ID"><p class="truncate text-surface-secondary">{{p.id}}</p></x-import></div>
 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Proposed by" copy-value="{{p.creatorAddress}}" link="{{p.creatorLink}}" children="{{p.creatorName}}"></x-import></div>
@@ -147,14 +150,14 @@ body{margin:0}
 <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Status"><x-import component-from-global-scope="GovUiKit.Tag" label="{{p.tag.label}}" variant="{{p.tag.variant}}" class-name="w-fit"></x-import></x-import>
 </x-import></x-import>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import><div style="display: flex; flex-direction: column; gap: 16px;"><x-import component-from-global-scope="GovUiKit.Link" href="{{p.forum}}" is-external="{{yes}}" show-url="{{yes}}">Forum discussion</x-import><x-import component-from-global-scope="GovUiKit.Link" href="{{p.risk}}" is-external="{{yes}}" show-url="{{yes}}">Risk assessment</x-import></div></x-import>
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">Links</x-import><div class="flex flex-col gap-group--fixed-12"><x-import component-from-global-scope="GovUiKit.Link" href="{{p.forum}}" is-external="{{yes}}" show-url="{{yes}}">Forum discussion</x-import><x-import component-from-global-scope="GovUiKit.Link" href="{{p.risk}}" is-external="{{yes}}" show-url="{{yes}}">Risk assessment</x-import></div></x-import>
           </aside>
         </div>
         <dc-import name="TxFlowDialog" open="{{txOpen}}" title="{{tx.title}}" description="{{tx.description}}" steps="{{noSteps}}" submit-label="{{tx.submitLabel}}" success-label="{{tx.successLabel}}" summary="{{tx.summary}}" on-close="{{closeTx}}" on-success="{{txDone}}" hint-size="100%,1px"></dc-import>
       </div>
 </x-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"proposal":{"editor":"text","default":"NSP-8"}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accountCrumb":{"editor":null},"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null},"proposal":{"editor":"text","default":"NSP-8"}}'>
 // PART of the Northstar DAO prototype (mounted by NorthstarDao.dc.html). Props: proposal (slug NSP-1 ... NSP-8; unknown slugs show NSP-8), onNav(target),
 // wallet ('connected' | ''), onConnect() opens the connect dialog. One template, driven by the data of the eight proposals (data-spp.cjs), draws the staged voting
 // terminal of apps/app (plugins/sppPlugin/components/sppVotingTerminal): ProposalVoting.StageContainer (accordion, one stage open) > Stage > BodySummary
@@ -199,11 +202,13 @@ const NSPP_FMT = (n) => n >= 1e6 ? String(Math.round(n / 1e4) / 100) + 'M' : n >
 const NSPP_LINK = (a) => ({ href: 'https://etherscan.io/address/' + a, isOnchainEntity: true });
 const NSPP_TX = (h) => ({ href: 'https://etherscan.io/tx/' + h });
 const NSPP_SAFE = (addr, short) => [
-  { term: 'Plugin address', definition: addr, description: 'Safe ' + short, link: NSPP_LINK(addr) },
+  { term: 'Plugin address', definition: window.AddressBook.definition(addr), description: 'Safe ' + short },
   { term: 'Launched', definition: 'December 2025', link: NSPP_TX('0x350264a8296d3b22cb75d8c310e9991fd9fab80bd18d85b9fa0148c3be5a955f') },
   { term: 'ENS name', definition: short === '0x515f…02e2' ? 'council.northstar.eth' : 'guardian.northstar.eth', link: { href: 'https://etherscan.io/address/' + addr } },
   { term: 'Address', definition: addr, link: NSPP_LINK(addr) }
 ];
+// Inside a workspace on "All accounts", the breadcrumbs start with the account the page belongs to (prop accountCrumb, from Workspace).
+const accountCrumb = (c) => (c.props.accountCrumb ? [c.props.accountCrumb] : []);
 class Component extends DCLogic {
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
@@ -312,7 +317,7 @@ class Component extends DCLogic {
         btnVariant: canAct ? 'primary' : 'secondary', btnIcon: canAct ? undefined : 'CHECKMARK', btnLabel: canAct ? 'Approve proposal' : 'Approved',
         btnClick: canAct ? gate('core') : noop,
         settings: [
-          { term: 'Plugin address', definition: '0x566805a83e872e67a32d84596b81d16faa7ba6a2', description: 'Multisig v1.3', link: NSPP_LINK('0x566805a83e872e67a32d84596b81d16faa7ba6a2') },
+          { term: 'Plugin address', definition: window.AddressBook.definition('0x566805a83e872e67a32d84596b81d16faa7ba6a2'), description: 'Multisig v1.3' },
           { term: 'Launched', definition: 'January 2026', link: NSPP_TX('0x350264a8296d3b22cb75d8c310e9991fd9fab80bd18d85b9fa0148c3be5a955f') },
           { term: 'Minimum approval', definition: '2 of 3 members' },
           { term: 'Proposal creation', definition: 'Multisig members' }
@@ -331,7 +336,7 @@ class Component extends DCLogic {
         value: tvYes + tvNo > 0 ? tvYes / (tvYes + tvNo) * 100 : 0, yesText: tvYes ? NSPP_FMT(tvYes) : '0', totalText: tvTotal ? NSPP_FMT(tvTotal) : '0',
         sumText: sum[0], sumStyle: NSPP_COLOR[sum[1]],
         settings: [
-          { term: 'Plugin address', definition: '0x65bcf0e7d2a74d45fe702135d19f954d59658f36', description: 'Token Voting v1.3', link: NSPP_LINK('0x65bcf0e7d2a74d45fe702135d19f954d59658f36') },
+          { term: 'Plugin address', definition: window.AddressBook.definition('0x65bcf0e7d2a74d45fe702135d19f954d59658f36'), description: 'Token Voting v1.3' },
           { term: 'Launched', definition: 'January 2026', link: NSPP_TX('0x3995ecdb4ac48b1d2129986ea48b2668d1fc8f8f4cb3fb59dad4f99f4e868c6e') },
           { term: 'Veto support threshold', definition: '> 50%' },
           { term: 'Minimum participation', definition: '≥ 5.00%  (≥ 5M NSP)' },
@@ -403,7 +408,7 @@ class Component extends DCLogic {
     return {
       click: this.click,
       yes: true, no: false, zero: 0, one: 1, two: 2, three: 3, five: 5, six: 6, fifty: 50, supply: 100000000, noSteps: [],
-      breadcrumbs: [{ label: 'Proposals', href: '#nav:proposals' }, { label: 'NSP-' + n }],
+      breadcrumbs: [...accountCrumb(this), { label: 'Proposals', href: '#nav:proposals' }, { label: 'NSP-' + n }],
       p, s0: s0o, s1: s1o, council, guardian, core, tv, cv: rowsOf(cvList, 3), tvv: rowsOf(tvList, 7),
       hideVotes: ['VOTES'],
       safeBrand: { logo: 'assets/safeWallet.png', label: 'Safe{Wallet}' },

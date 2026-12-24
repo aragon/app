@@ -6,6 +6,22 @@
 @import "tailwindcss";
 @import "./breakpoints.css";
 
+/* Hover classes apply whenever the pointer is over the element. Tailwind v4 also asks the device whether it can hover
+   (`@media (hover: hover)`), and some Windows machines used with a mouse answer no, which hid every hover there. */
+@custom-variant hover (&:hover);
+
+/* `truncate` cuts text off sideways only. With `overflow: hidden` it also cut off whatever reached below the text box,
+   such as the dotted underline of an address, which then showed in part or not at all depending on the font. `clip`
+   on the inline axis still ends the text with an ellipsis; `min-width: 0` keeps a flex or grid item able to shrink, as
+   `overflow: hidden` did. Tailwind keeps its own `.truncate`, so this one doubles the class to win over it. */
+@layer utilities {
+    .truncate.truncate {
+        overflow-x: clip;
+        overflow-y: visible;
+        min-width: 0;
+    }
+}
+
 /* Class names of the workspace packages the app renders: the kit ships as a bundle, the chat as source. */
 @source "../../../../../../node_modules/@aragon/gov-ui-kit/dist";
 @source "../../../../../../node_modules/@aragon/assistant-chat/src";

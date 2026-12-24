@@ -40,12 +40,12 @@ describe('createAddressResolver', () => {
         });
     });
 
-    it('shows an Aragon registry name without its suffix, after the checks on the full name', async () => {
+    it('shows an Aragon registry name without its suffix, with the full name for the popover, after the checks on the full name', async () => {
         getEnsNameMock.mockResolvedValue('alice.aragon.eth');
         getEnsAddressMock.mockResolvedValue(address);
 
         await expect(resolve(address)).resolves.toEqual([
-            { label: 'alice', source: 'ens' },
+            { label: 'alice', fullLabel: 'alice.aragon.eth', source: 'ens' },
         ]);
         expect(getEnsAddressMock).toHaveBeenCalledWith(config, {
             name: 'alice.aragon.eth',

@@ -215,7 +215,8 @@
         "CreateProcessFlowPermissions": {
             "sources": [
                 "apps/app/src/modules/createDao/components/createProcessForm/**",
-                "apps/app/src/modules/settings/components/permission*/**"
+                "apps/app/src/modules/settings/components/permission*/**",
+                "apps/app/src/modules/governance/components/actionComposer/**"
             ]
         },
         "CreateProcessFlowProposalCreation": {
@@ -244,10 +245,8 @@
         },
         "CreateProposalFlowActions": {
             "sources": [
-                "apps/app/src/modules/governance/components/actionComposer/**",
-                "apps/app/src/modules/governance/components/proposalActions*/**",
-                "apps/app/src/modules/finance/components/transferAssetForm/**",
-                "apps/app/src/modules/finance/components/assetInput/**"
+                "apps/app/src/modules/governance/components/createProposalForm/**",
+                "apps/app/src/modules/governance/components/proposalActionsEditor/**"
             ]
         },
         "CreateProposalFlowAssetDialog": {
@@ -260,12 +259,6 @@
         "CreateProposalFlowMetadata": {
             "sources": [
                 "apps/app/src/modules/governance/components/createProposalForm/**"
-            ]
-        },
-        "CreateProposalFlowNext": {
-            "sources": [
-                "apps/app/src/modules/governance/components/createProposalForm/**",
-                "apps/app/src/shared/components/wizards/**"
             ]
         },
         "CreateProposalFlowSettings": {
@@ -805,7 +798,9 @@
         "WizardActions": {
             "sources": [
                 "apps/app/src/shared/components/wizards/**",
-                "apps/app/src/modules/application/components/navigations/**"
+                "apps/app/src/modules/application/components/navigations/**",
+                "apps/app/src/modules/governance/components/actionsFooterTools/**",
+                "apps/app/src/modules/governance/components/actionsMoreMenu/**"
             ]
         },
         "WizardNav": {
@@ -940,6 +935,11 @@
                 "apps/app/src/modules/createDao/dialogs/publishDaoDialog/**"
             ]
         },
+        "WsDeleteWorkspaceDialogs": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceDelete*Dialog/**"
+            ]
+        },
         "WsGettingStarted": {
             "route": "/workspace",
             "sources": [
@@ -991,6 +991,13 @@
                 "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/**"
             ]
         },
+        "WsSelectProcessDialog": {
+            "sources": [
+                "apps/app/src/modules/governance/dialogs/selectPluginDialog/**",
+                "apps/app/src/shared/components/processDataListItem/**",
+                "apps/app/src/modules/workspace/hooks/useWorkspaceCreate*/**"
+            ]
+        },
         "WsTodos": {
             "route": "/workspace/[workspaceId]/all/todos",
             "sources": [
@@ -1018,9 +1025,141 @@
                 "apps/app/src/modules/workspace/dialogs/workspaceWelcomeDialog/**"
             ]
         },
+        "WsWorkspaceAdmin": {
+            "route": "/workspace/[workspaceId]/settings",
+            "sources": [
+                "apps/app/src/modules/workspace/pages/workspaceAdminPage/**",
+                "apps/app/src/modules/workspace/components/workspaceAddressRow/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountItem/**"
+            ]
+        },
         "XeDepositDialog": {
             "sources": [
                 "apps/app/src/modules/finance/dialogs/depositDialog/**"
+            ]
+        },
+        "ActionComposer": {
+            "sources": [
+                "apps/app/src/modules/governance/components/actionComposer/**",
+                "apps/app/src/shared/components/forms/autocompleteInput/**",
+                "apps/app/src/modules/governance/utils/proposalActionsImportExportUtils/**"
+            ]
+        },
+        "ActionsEditor": {
+            "sources": [
+                "apps/app/src/modules/governance/components/proposalActions*/**",
+                "apps/app/src/modules/finance/components/transferAssetForm/**",
+                "apps/app/src/modules/finance/components/assetInput/**",
+                "apps/app/src/actions/safe/**",
+                "apps/app/src/plugins/tokenPlugin/components/tokenActions/**",
+                "apps/app/src/plugins/tokenPlugin/components/tokenSetupGovernance/**",
+                "apps/app/src/modules/createDao/components/createDaoForm/**"
+            ]
+        },
+        "ActionConnectDialog": {
+            "sources": [
+                "apps/app/src/modules/governance/dialogs/walletConnectActionDialog/**"
+            ]
+        },
+        "ActionOwnerDialog": {
+            "sources": [
+                "apps/app/src/actions/safe/dialogs/**"
+            ]
+        },
+        "WsAddressNameDialogs": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceAliasDialog/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceRemoveAliasDialog/**",
+                "apps/app/src/shared/components/forms/networkInput/**",
+                "apps/app/src/modules/addressBook/**"
+            ]
+        },
+        "WsEditDetailsDialog": {
+            "sources": [
+                "apps/app/src/modules/workspace/dialogs/workspaceEditDetailsDialog/**",
+                "apps/app/src/modules/workspace/components/createWorkspaceForm/**"
+            ]
+        },
+        "AddressStates": {
+            "sources": [
+                "packages/gov-ui-kit/src/core/components/addressOutput/**",
+                "packages/gov-ui-kit/src/core/components/addressResolution/**",
+                "packages/gov-ui-kit/src/modules/components/addressInput/**",
+                "apps/app/src/modules/addressBook/**"
+            ]
+        },
+        "DaoTransactionDialog": {
+            "sources": [
+                "apps/app/src/modules/finance/dialogs/transactionDetailDialog/**",
+                "apps/app/src/modules/finance/components/transactionExecution*/**"
+            ]
+        },
+        "PermissionsGraph": {
+            "sources": [
+                "apps/app/src/modules/settings/components/permissionsGraph/**"
+            ]
+        },
+        "DaoSettingsDialogs": {
+            "sources": [
+                "apps/app/src/modules/createDao/dialogs/createProcessDetailsDialog/**",
+                "apps/app/src/shared/components/wizardDetailsDialog/**",
+                "apps/app/src/modules/settings/dialogs/updateDaoContractsListDialog/**",
+                "apps/app/src/modules/settings/dialogs/prepareDaoContractsUpdateDialog/**",
+                "apps/app/src/modules/settings/dialogs/uninstallPluginAlertDialog/**",
+                "apps/app/src/modules/settings/dialogs/governanceProcessRequiredDialog/**",
+                "apps/app/src/modules/settings/dialogs/preparePluginUninstallationDialog/**",
+                "apps/app/src/modules/governance/dialogs/selectPluginDialog/**",
+                "apps/app/src/modules/settings/components/updateDaoContracts/**"
+            ]
+        },
+        "FormStates": {
+            "sources": [
+                "apps/app/src/modules/governance/components/proposalActionsEditor/**",
+                "apps/app/src/modules/governance/components/createProposalForm/createProposalFormActions/**",
+                "apps/app/src/modules/governance/components/actionsMoreMenu/**",
+                "apps/app/src/modules/governance/hooks/usePrepareProposalActions/**",
+                "apps/app/src/modules/governance/utils/proposalActionsImportExportUtils/**",
+                "apps/app/src/modules/finance/components/transferAssetForm/**",
+                "apps/app/src/modules/finance/components/assetInput/**",
+                "apps/app/src/modules/workspace/dialogs/workspaceSelectAccountDialog/**",
+                "apps/app/src/modules/workspace/hooks/useWorkspaceSafeValuations/**",
+                "packages/gov-ui-kit/src/core/components/states/stateSkeletonBar/**"
+            ]
+        },
+        "WorkspaceStates": {
+            "sources": [
+                "apps/app/src/modules/workspace/components/workspaceGate/**",
+                "apps/app/src/modules/workspace/components/workspaceAccountStateCard/**",
+                "apps/app/src/modules/workspace/components/workspaceExternalAccountBanner/**",
+                "apps/app/src/shared/components/banner/**",
+                "apps/app/src/shared/components/errorFeedback/**"
+            ]
+        },
+        "DaoCouncilProposal": {
+            "route": "/dao/[network]/[addressOrEns]/proposals/[proposalSlug]",
+            "sources": [
+                "apps/app/src/modules/governance/pages/daoProposalDetailsPage/**",
+                "apps/app/src/modules/governance/components/proposal*/**",
+                "apps/app/src/modules/governance/components/nestedActionsList/**",
+                "apps/app/src/modules/governance/components/voteList/**",
+                "apps/app/src/modules/governance/dialogs/voteDialog/**",
+                "apps/app/src/modules/governance/dialogs/executeDialog/**",
+                "apps/app/src/modules/governance/dialogs/nestedActionsDialog/**",
+                "apps/app/src/plugins/multisigPlugin/**"
+            ]
+        },
+        "DaoCouncilProcess": {
+            "route": "/dao/[network]/[addressOrEns]/settings/[slug]",
+            "sources": [
+                "apps/app/src/modules/settings/pages/daoProcessDetailsPage/**",
+                "apps/app/src/modules/settings/components/daoProcessDetailsInfo/**",
+                "apps/app/src/modules/settings/components/daoProccessAllowedActions/**",
+                "apps/app/src/modules/settings/components/permission*/**",
+                "apps/app/src/modules/settings/components/*ConditionSlot/**",
+                "apps/app/src/modules/settings/dialogs/**",
+                "apps/app/src/modules/governance/components/permissionsDefinitionList/**",
+                "apps/app/src/shared/components/governanceBodyInfo/**",
+                "apps/app/src/plugins/multisigPlugin/**"
             ]
         }
     }

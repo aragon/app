@@ -111,7 +111,8 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
             <div
                 className={classNames(
                     'flex flex-row items-center rounded-control border py-control-lg pr-control-md--8-12 pl-inset-item--12-24 transition-state',
-                    'border-surface-default bg-surface-primary text-surface-secondary shadow-raised',
+                    // The typed search reads at full strength, as in every input.
+                    'border-surface-default bg-surface-primary text-surface-primary shadow-raised',
                     'type-control',
                     'hover:border-surface-hover hover:shadow-raised-strong',
                     'focus-within:border-accent-active focus-within:shadow-raised-accent-strong',
@@ -136,7 +137,7 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
                 )}
                 <input
                     className={classNames(
-                        'size-full search-cancel-hidden truncate bg-transparent pl-control-md caret-(--guk-text-surface-secondary) outline-hidden',
+                        'size-full search-cancel-hidden truncate bg-transparent pl-control-md caret-(--guk-bg-surface-secondary-inverse) outline-hidden',
                         'placeholder:type-control placeholder:text-surface-placeholder',
                     )}
                     onBlur={handleInputBlur}
@@ -153,7 +154,7 @@ export const DataListFilter: React.FC<IDataListFilterProps> = (props) => {
                         onClick={handleClear}
                         type="button"
                     >
-                        <Icon className="icon-surface-default" icon={IconType.CLOSE} size="sm" />
+                        <Icon className="icon-surface-default-clear" icon={IconType.REMOVE} size="sm" />
                     </button>
                 )}
                 <div className="flex flex-row gap-related--8-12">

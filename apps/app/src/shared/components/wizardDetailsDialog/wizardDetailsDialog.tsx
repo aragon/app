@@ -64,7 +64,7 @@ export const WizardDetailsDialog: React.FC<IWizardDetailsDialogProps> = (
                             className="size-16 rounded-round border border-surface-secondary"
                             object={step.icon}
                         />
-                        <p className="grow py-group type-body--unstepped text-surface-primary">
+                        <p className="grow type-body--unstepped text-surface-primary">
                             {step.label}
                         </p>
                         <p className="type-body--unstepped text-surface-secondary">
@@ -75,7 +75,7 @@ export const WizardDetailsDialog: React.FC<IWizardDetailsDialogProps> = (
                     </div>
                 ))}
             </div>
-            <div className="flex gap-x-group pt-section">
+            <div className="flex gap-x-group">
                 <Button href={wizardLink} onClick={handleActionClick}>
                     {actionLabel}
                 </Button>

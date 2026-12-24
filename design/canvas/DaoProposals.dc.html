@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>DAO Proposals</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -19,25 +20,49 @@
           <main class="page-main page-main--titled">
             <header class="page-main__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h1">Proposals</x-import>
-              <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" href="CreateProposalFlow.dc.html">Proposal</x-import>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" on-click="{{openProposal}}">Proposal</x-import>
             </header>
+            <div class="flex flex-col gap-related--8-12">
+            <x-import component-from-global-scope="GovUiKit.ToggleGroup" is-multi-select="{{no}}" value="{{tab}}" on-change="{{setTab}}">
+              <x-import component-from-global-scope="GovUiKit.Toggle" value="all" label="All proposals"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Toggle" value="mgp" label="Meridian Token Voting"></x-import>
+              <x-import component-from-global-scope="GovUiKit.Toggle" value="mcm" label="Meridian Council"></x-import>
+            </x-import>
             <x-import component-from-global-scope="GovUiKit.DataList.Root" entity-label="Proposals" items-count="{{count}}" page-size="{{pageSize}}" state="idle">
               <x-import component-from-global-scope="GovUiKit.DataList.Container">
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-8" title="Fund the Q1 2027 Ecosystem Grants Program" summary="Allocate 250,000 USDC and 400,000 MRD to the Ecosystem Grants Program to fund integrations, tooling and research during Q1 2027." status="ACTIVE" date="{{dates.mgp8}}" publisher="{{people.lena}}" href="#nav:proposal:MGP-8"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-7" title="Adopt the Meridian Constitution v2" summary="Ratify the revised constitution that formalises working groups, conflict-of-interest disclosures and emergency procedures." status="PENDING" date="{{dates.mgp7}}" publisher="{{people.nadia}}" href="#nav:proposal:MGP-7"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-6" title="Allocate 120 ETH to Uniswap v4 liquidity provisioning" summary="Move 120 ETH from the treasury to the Liquidity Operations Safe to seed the MRD/ETH v4 pool with a dynamic-fee hook." status="{{status6}}" date="{{dates.mgp6}}" publisher="{{people.kofi}}" href="#nav:proposal:MGP-6"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-5" title="Signal: Expand the delegate compensation framework" summary="Non-binding signal to expand delegate compensation to the top 30 delegates by voting power, funded from the community budget." status="ACCEPTED" date="{{dates.mgp5}}" publisher="{{people.sofia}}" href="#nav:proposal:MGP-5"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-4" title="Reduce proposal threshold to 25,000 MRD" summary="Lower the minimum voting power required to submit a proposal from 100,000 MRD to 25,000 MRD to broaden participation." status="REJECTED" date="{{dates.mgp4}}" publisher="{{people.anon}}" href="#nav:proposal:MGP-4"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-3" title="Update DAO metadata and website links" summary="Refresh the DAO description to reflect the cross-chain routing roadmap and add the new Discord and forum links." status="EXECUTED" date="{{dates.mgp3}}" publisher="{{people.kofi}}" href="#nav:proposal:MGP-3"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-2" title="Q4 2026 Contributor Compensation" summary="Approve the Q4 2026 compensation budget of 180,000 USDC for the core contributor team, paid to the Contributors Safe." status="EXECUTED" date="{{dates.mgp2}}" publisher="{{people.nadia}}" href="#nav:proposal:MGP-2"></x-import>
-<x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-1" title="Sponsor the ETHDenver 2027 Community Hub" summary="Proposal to sponsor a Meridian community hub at ETHDenver 2027 for 85,000 USDC to grow developer adoption." status="REJECTED" date="{{dates.mgp1}}" publisher="{{people.lena}}" href="#nav:proposal:MGP-1"></x-import>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-8" title="Fund the Q1 2027 Ecosystem Grants Program" summary="Allocate 250,000 USDC and 400,000 MRD to the Ecosystem Grants Program to fund integrations, tooling and research during Q1 2027." status="ACTIVE" date="{{dates.mgp8}}" publisher="{{people.lena}}" href="#nav:proposal:MGP-8"></x-import></sc-if>
+<sc-if value="{{show.mcm}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MCM-2" title="Renew the RPC infrastructure subscription" summary="Renew the yearly RPC and indexing subscription for 18,500 USDC." status="ACTIVE" date="{{dates.mcm2}}" publisher="{{people.tomas}}" href="#nav:proposal:MCM-2"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-7" title="Adopt the Meridian Constitution v2" summary="Ratify the revised constitution that formalises working groups, conflict-of-interest disclosures and emergency procedures." status="PENDING" date="{{dates.mgp7}}" publisher="{{people.nadia}}" href="#nav:proposal:MGP-7"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-6" title="Allocate 120 ETH to Uniswap v4 liquidity provisioning" summary="Move 120 ETH from the treasury to the Liquidity Operations Safe to seed the MRD/ETH v4 pool with a dynamic-fee hook." status="{{status6}}" date="{{dates.mgp6}}" publisher="{{people.kofi}}" href="#nav:proposal:MGP-6"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-5" title="Signal: Expand the delegate compensation framework" summary="Non-binding signal to expand delegate compensation to the top 30 delegates by voting power, funded from the community budget." status="ACCEPTED" date="{{dates.mgp5}}" publisher="{{people.sofia}}" href="#nav:proposal:MGP-5"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-4" title="Reduce proposal threshold to 25,000 MRD" summary="Lower the minimum voting power required to submit a proposal from 100,000 MRD to 25,000 MRD to broaden participation." status="REJECTED" date="{{dates.mgp4}}" publisher="{{people.anon}}" href="#nav:proposal:MGP-4"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-3" title="Update DAO metadata and website links" summary="Refresh the DAO description to reflect the cross-chain routing roadmap and add the new Discord and forum links." status="EXECUTED" date="{{dates.mgp3}}" publisher="{{people.kofi}}" href="#nav:proposal:MGP-3"></x-import></sc-if>
+<sc-if value="{{show.mcm}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MCM-1" title="Pay the Q4 smart contract audit invoice" summary="Pay 40,000 USDC to the auditors of the routing contracts, as budgeted in MGP-2." status="EXECUTED" date="{{dates.mcm1}}" publisher="{{people.nadia}}" href="#nav:proposal:MCM-1"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-2" title="Q4 2026 Contributor Compensation" summary="Approve the Q4 2026 compensation budget of 180,000 USDC for the core contributor team, paid to the Contributors Safe." status="EXECUTED" date="{{dates.mgp2}}" publisher="{{people.nadia}}" href="#nav:proposal:MGP-2"></x-import></sc-if>
+<sc-if value="{{show.mgp}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="GovUiKit.ProposalDataListItem.Structure" id="MGP-1" title="Sponsor the ETHDenver 2027 Community Hub" summary="Proposal to sponsor a Meridian community hub at ETHDenver 2027 for 85,000 USDC to grow developer adoption." status="REJECTED" date="{{dates.mgp1}}" publisher="{{people.lena}}" href="#nav:proposal:MGP-1"></x-import></sc-if>
 </x-import>
               <x-import component-from-global-scope="GovUiKit.DataList.Pagination"></x-import>
             </x-import>
+            </div>
           </main>
 
           <aside class="page-aside">
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <sc-if value="{{is.all}}" hint-placeholder-val="{{true}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">All proposals</x-import>
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
+                <div class="stat-grid">
+                  <div class="stat-card"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">10</x-import><p class="stat-card__label">Total</p></div>
+                  <div class="stat-card"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">2</x-import><p class="stat-card__label">Types</p></div>
+                  <div class="stat-card"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{executedCount}}</x-import><p class="stat-card__label">Executed</p></div>
+                  <div class="stat-card"><x-import component-from-global-scope="GovUiKit.Heading" size="h3">{{recentValue}}<span class="stat-card__suffix"> {{recentUnit}}</span></x-import><p class="stat-card__label">Most recent</p></div>
+                </div>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:settings">View governance settings</x-import>
+              </div>
+            </x-import>
+            </sc-if>
+            <sc-if value="{{is.mgp}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Token Voting (MGP)</x-import>
               <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
                 <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-section);">
@@ -45,14 +70,28 @@
                   <x-import component-from-global-scope="GovUiKit.Link" href="https://docs.meridian.xyz/governance" is-external="{{yes}}" show-url="{{yes}}">Governance docs</x-import>
                 </div>
                 <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
-                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" copy-value="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda" description="Token Voting v1.3" link="{{pluginLink}}" children="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda"></x-import></div>
+                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="Token Voting v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda" href="{{pluginLink.href}}" mode="address"></x-import></x-import></div>
                   <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" link="{{launchLink}}" children="October 2025"></x-import>
                 </x-import>
-                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:settings">View governance process</x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:process:mgp">View governance process</x-import>
               </div>
             </x-import>
+            </sc-if>
+            <sc-if value="{{is.mcm}}" hint-placeholder-val="{{false}}">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
+              <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Meridian Council (MCM)</x-import>
+              <div style="display: flex; flex-direction: column; row-gap: var(--guk-space-gap-group);">
+                <p class="page-aside__text">Five elected council members handle routine upkeep and urgent fixes. Three approvals are required to execute.</p>
+                <x-import component-from-global-scope="GovUiKit.DefinitionList.Container">
+                  <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Plugin address" description="Multisig v1.3"><x-import component-from-global-scope="GovUiKit.AddressOutput" address="0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" href="https://etherscan.io/address/0x5e4b9a2d7c8f13a06b9d4c2e8f1a3b5c7d9e0a41" mode="address"></x-import></x-import></div>
+                  <x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Launched" children="March 2026"></x-import>
+                </x-import>
+                <x-import component-from-global-scope="GovUiKit.Button" variant="tertiary" icon-right="CHEVRON_RIGHT" href="#nav:process:mcm">View governance process</x-import>
+              </div>
+            </x-import>
+            </sc-if>
 
-            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+            <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Notifications</x-import>
               <p class="page-aside__text">Get notified on Telegram about new proposals and other activity.</p>
               <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="SOCIAL_TELEGRAM" href="https://t.me/aragon_test_bot" target="_blank" class-name="w-full">Subscribe</x-import>
@@ -60,17 +99,21 @@
           </aside>
         </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="meridian" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"onNav":{"editor":null},"wallet":{"editor":null},"onConnect":{"editor":null}}'>
-// PART of the DAO prototype (mounted by Dao.dc.html). Props: onNav(target), wallet, onConnect (unused here). "+ Proposal" is a real link to CreateProposalFlow.dc.html.
-// The app shows no status tabs, search or sort on this page for a one-process DAO (Meridian): process tabs only appear with 2+ processes, so the list is static, as in the app.
+// PART of the DAO prototype (mounted by Dao.dc.html). Props: onNav(target), wallet, onConnect. Meridian has two processes (token
+// voting MGP, council multisig MCM), so the app draws a toggle "All proposals | process | process" above the list, "All" first and
+// selected, and the aside follows it: the stats card on All, the process's own card otherwise. A row names its process by the slug
+// of its id only. "+ Proposal" opens the select dialog of DaoSettingsDialogs (flow proposal), then CreateProposalFlow.dc.html.
 // Every link on the page has href="#nav:<target>"; one delegated click handler on the root turns it into onNav(target)
 // (kit Breadcrumbs / AddressOutput / list items take no onClick, only href).
 // Proposals list (apps/app: modules/governance/pages/daoProposalsPage). Mock data: design/baseline-check/data.cjs.
 // The list items are written out one by one at the start of the line, not looped or indented: the kit's pagination
 // counts the list's direct children, and the canvas runtime counts a loop as one child and indentation as another.
 class Component extends DCLogic {
+  state = { tab: 'all', flow: '' };
   renderVals() {
     // Kit components print proposal dates relative to the viewer's clock ("3 days left"), so dates are offsets from
     // now: the labels then read the same as in the reference screenshots on any day.
@@ -79,6 +122,9 @@ class Component extends DCLogic {
     const now = Date.now();
     const person = (address, name) => ({ address, name, link: '#nav:member:' + address });
     const nav = (t) => { if (this.props.onNav) this.props.onNav(t); };
+    const tab = this.state.tab;
+    // The newest proposal is MCM-2, published 20 hours ago: "20 hours ago", as the stats card splits it.
+    const [recentValue, recentUnit] = (GovUiKit.formatterUtils.formatDate(now - 20 * hour, { format: GovUiKit.DateFormat.RELATIVE }) || '').split(' ');
     return {
       onClick: (e) => {
         const a = e.target && e.target.closest ? e.target.closest('a') : null;
@@ -88,7 +134,11 @@ class Component extends DCLogic {
       yes: true,
       // MGP-6 executed from its page (DaoProposal keeps that on window)
       status6: window.__daoExecuted ? 'EXECUTED' : 'EXECUTABLE',
-      count: 8,
+      count: tab === 'all' ? 10 : tab === 'mgp' ? 8 : 2,
+      tab, setTab: (v) => { if (v) this.setState({ tab: v }); }, is: { all: tab === 'all', mgp: tab === 'mgp', mcm: tab === 'mcm' },
+      show: { mgp: tab !== 'mcm', mcm: tab !== 'mgp' }, nav, no: false,
+      executedCount: window.__daoExecuted ? 4 : 3, recentValue, recentUnit: recentUnit ? recentUnit + ' ago' : '',
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }), openProposal: () => this.setState({ flow: 'proposal' }), connect: () => { if (this.props.onConnect) this.props.onConnect(); },
       pageSize: 10,
       dates: {
         mgp8: now + 3 * day + hour,
@@ -98,14 +148,17 @@ class Component extends DCLogic {
         mgp4: now - 13 * day - hour,
         mgp3: now - 26 * day - hour,
         mgp2: now - 39 * day - hour,
-        mgp1: now - 62 * day - hour
+        mgp1: now - 62 * day - hour,
+        mcm2: now + 6 * day + hour,
+        mcm1: now - 30 * day - hour
       },
       people: {
         lena: person('0x826e7eb63d237333d9063dc74e7ce8e222b0fc05', 'lenaweber.eth'),
         nadia: person('0x9cb2a4c4d6169507a60086dbdb9616ecff27d98a', 'nadia.eth'),
         kofi: person('0xac6399087027f972e6d2ab830dc9b33cda035642', 'kofi-mensah.eth'),
         sofia: person('0xd7ae7a08d86bdd5c6d4d95961f6af3264351ae7a', 'sofiaruiz.eth'),
-        anon: person('0x865f1f2c83b0ee4a9116da01bcc1e2661086e089', undefined)
+        anon: person('0x865f1f2c83b0ee4a9116da01bcc1e2661086e089', undefined),
+        tomas: person('0xb8616ba616766bd8fbdc69ded1b02e41b482b98e', 'tomas.eth')
       },
       pluginLink: { href: 'https://etherscan.io/address/0xa147f2ed0bb4a9739ae43eaf09e5ce318c9c8fda', isOnchainEntity: true },
       launchLink: { href: 'https://etherscan.io/tx/0x45bb30f18a31d380003fb757d247a11ddae38c7ca421a7fb18abc972ff7fc412' }

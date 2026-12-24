@@ -4,13 +4,13 @@
         "radius": {
             "$type": "dimension",
             "surface": {
-                "$value": "{radius.xl}"
+                "$value": "{radius.lg}"
             },
             "control": {
-                "$value": "{radius.base}"
+                "$value": "{radius.lg}"
             },
             "control-sm": {
-                "$value": "{radius.md}"
+                "$value": "{radius.base}"
             },
             "control-avatar": {
                 "$value": "{radius.full}"
@@ -19,16 +19,13 @@
                 "$value": "{radius.md}"
             },
             "nested-xs": {
-                "$value": "{radius.lg}"
+                "$value": "{radius.md}"
             },
             "nested-sm": {
                 "$value": "{radius.md}"
             },
             "nested-md": {
-                "$value": {
-                    "value": 0,
-                    "unit": "px"
-                }
+                "$value": "{radius.md}"
             }
         }
     }

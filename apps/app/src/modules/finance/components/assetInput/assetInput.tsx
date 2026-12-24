@@ -326,7 +326,8 @@ export const AssetInput: React.FC<IAssetInputProps> = (props) => {
                     type="number"
                     value={isWaitingForToken ? '' : (amountField.value ?? '')}
                 />
-                <p>{formattedAmountValue}</p>
+                {/* A hint worked out from the amount, not a value: gray, like other hints inside fields. */}
+                <p className="text-surface-secondary">{formattedAmountValue}</p>
             </InputContainer>
             {isPercentageSelectionEnabled && (
                 <ToggleGroup

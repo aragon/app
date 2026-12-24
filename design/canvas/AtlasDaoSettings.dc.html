@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas DAO settings page</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -34,7 +35,7 @@
                     <p class="settings-info__note">Not changeable</p>
                   </div>
                 </x-import></div>
-                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS name" copy-value="0x31154ff59ea91264c4fd75aba7d8a2fc5a69d368" description="Not changeable" link="{{daoLink}}" children="atlas-grants.dao.eth"></x-import></div>
+                <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="ENS name" description="Not changeable" link="{{daoLink}}" children="atlas-grants.dao.eth"></x-import></div>
                 <div class="dl-row"><x-import component-from-global-scope="GovUiKit.DefinitionList.Item" term="Summary">
                   <x-import component-from-global-scope="GovUiKit.Collapsible" button-label-closed="Read more" button-label-opened="Read less" collapsed-lines="{{four}}"><p class="text-surface-secondary">The Atlas Grants Council reviews and funds open-source tooling, research and community initiatives. Grants are approved by a 3-of-5 elected council.</p></x-import>
                 </x-import></div>
@@ -49,13 +50,14 @@
             </x-import>
           </div>
 
-          <div class="page-section page-section--compact" id="governance">
+          <div class="page-section" id="governance">
             <div class="page-section__header">
               <div class="page-section__title">
                 <x-import component-from-global-scope="GovUiKit.Heading" size="h2">Governance</x-import>
               </div>
-              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" href="CreateProcessFlow.dc.html">Process</x-import>
+              <x-import component-from-global-scope="GovUiKit.Button" variant="secondary" size="md" icon-left="PLUS" on-click="{{open.process}}">Process</x-import>
             </div>
+            <div class="flex flex-col gap-related">
             <x-import component-from-global-scope="GovUiKit.DataList.Item" href="#nav:process:agc" class-name="px-inset-item py-inset-item--12-24">
               <div class="process-item">
                 <div class="process-item__title">
@@ -65,11 +67,12 @@
                 <p class="process-item__description">Five elected council members approve grant disbursements. Three approvals are required to execute.</p>
               </div>
             </x-import>
+            </div>
           </div>
         </main>
 
         <aside class="page-aside">
-          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-group p-inset-surface-wide">
+          <x-import component-from-global-scope="GovUiKit.Card" class-name="flex shrink-0 flex-col gap-related--fixed-8 p-inset-surface-wide">
             <div class="aside-card__header">
               <x-import component-from-global-scope="GovUiKit.Heading" size="h3">Contracts</x-import>
             </div>
@@ -81,6 +84,7 @@
         </aside>
       </div>
       </div>
+<dc-import name="DaoSettingsDialogs" account="atlas" flow="{{flow}}" wallet="{{wallet}}" on-connect="{{connect}}" on-close="{{closeFlow}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"on-nav":{"editor":null},"wallet":{"editor":"enum","options":["","connected"],"default":""},"on-connect":{"editor":null},"$preview":{"width":1100,"height":900}}'>
@@ -90,6 +94,7 @@
 // (capitalFlowAutomation off, as on new.app.aragon.org). Aside: DaoVersionInfo + UpdateDaoContracts (osxUpdates on).
 // Process item: shared/components/processDataListItem. Mock data: design/baseline-check/data.cjs (Atlas Grants Council, multisig DAO).
 class Component extends DCLogic {
+  state = { flow: '' };
   // Links to other DAO pages carry href="#nav:<target>"; one delegated handler turns them into onNav(target).
   click = (e) => {
     const a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -108,7 +113,14 @@ class Component extends DCLogic {
       pluginLink: { href: 'https://etherscan.io/address/0x2c50cdfaebb0d839f5efdfd5cb0addc1ab8ca5ae', isOnchainEntity: true }
     };
   }
-  renderVals() { return Object.assign({ click: this.click }, this.baseVals()); }
+  renderVals() {
+    return Object.assign({
+      click: this.click,
+      flow: this.state.flow, wallet: this.props.wallet, closeFlow: () => this.setState({ flow: '' }),
+      open: { process: () => this.setState({ flow: 'process' }), upgrade: () => this.setState({ flow: 'upgrade' }), uninstall: () => this.setState({ flow: 'uninstall' }) },
+      connect: () => { if (this.props.onConnect) this.props.onConnect(); }, nav: (t) => { if (this.props.onNav) this.props.onNav(t); }
+    }, this.baseVals());
+  }
 }
 </script>
 </body>

@@ -53,8 +53,14 @@ export const ValueBox: React.FC<IValueBoxProps> = ({ value, copyLabel, href }) =
 
     return (
         <InputContainer {...containerProps} disabled={true} useCustomWrapper={false}>
-            {/* The whole value on one line where it fits; on a narrow screen it wraps, anywhere, as it is one long word. */}
-            <span className={classNames(inputProps.className, 'h-auto! self-center wrap-anywhere whitespace-normal')}>
+            {/* The whole value on one line where it fits; on a narrow screen it wraps, anywhere, as it is one long word.
+            A value to read, not a control: body-sm, not the input's control role. */}
+            <span
+                className={classNames(
+                    inputProps.className,
+                    'h-auto! self-center type-body-sm wrap-anywhere whitespace-normal',
+                )}
+            >
                 {value}
             </span>
             {/* Top-aligned to the first line when the value wraps: 7px below the field's inner edge puts the 32px buttons

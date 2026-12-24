@@ -21,6 +21,10 @@ export interface IResolvedName {
      * `AddressOutput` does, or use `useResolveAddressText` for plain text.
      */
     label: string;
+    /**
+     * The name in full, when `label` is a shorter form of it. The popover shows it; inline text shows `label`.
+     */
+    fullLabel?: string;
     source: IAddressEntry['source'];
     sourceLabel?: string;
     /**
@@ -80,7 +84,8 @@ const parseKey = (key: string) => {
 };
 
 const isSameEntry = (a: IAddressEntry, b: IAddressEntry) =>
-    a === b || (a.label === b.label && a.source === b.source && a.sourceLabel === b.sourceLabel);
+    a === b ||
+    (a.label === b.label && a.fullLabel === b.fullLabel && a.source === b.source && a.sourceLabel === b.sourceLabel);
 
 const isSameList = (a: readonly IAddressEntry[] = [], b: readonly IAddressEntry[] = []) =>
     a === b || (a.length === b.length && a.every((entry, index) => isSameEntry(entry, b[index] as IAddressEntry)));
@@ -318,8 +323,10 @@ export class AddressResolutionStore {
         (this.cache.get(address)?.entries ?? []).filter(hasName).map((entry) => ({ entry, chainId: 0 }));
 
     private toName = (hit: IHit, address: string): IResolvedName => {
-        const { label, source, sourceLabel } = hit.entry;
+        const { label, fullLabel, source, sourceLabel } = hit.entry;
         const checked = checkLabel(hit.entry);
+        // The full form only for a name that passes, and only when it passes too: otherwise the short one shows alone.
+        const showsFull = checked.ok && fullLabel != null && fullLabel !== label && checkLabel({ label: fullLabel }).ok;
         // A name that fails the checks still shows, with a warning and its unsafe characters made visible.
         const show = checked.ok ? (text: string) => text : revealUnsafeCharacters;
         const failure: AddressWarning = !checked.ok && checked.isAddressLike ? 'address-like-name' : 'invalid-label';
@@ -331,6 +338,7 @@ export class AddressResolutionStore {
 
         return {
             label: show(label),
+            ...(showsFull && { fullLabel }),
             source,
             chainId: hit.chainId,
             warnings,

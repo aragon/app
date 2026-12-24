@@ -122,7 +122,7 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
                             aria-label={copy.addressInput.removeRecent}
                             className={classNames(
                                 // The pointer turns it into × a little before it reaches the hint.
-                                'group/remove relative flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-md text-surface-secondary ring-accent-focus focus-ring before:absolute before:-inset-2 hover:text-surface-primary',
+                                'group/remove relative flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-md icon-surface-default-clear ring-accent-focus focus-ring before:absolute before:-inset-2',
                                 { 'pointer-fine:invisible': !isActive },
                             )}
                             onClick={(event) => {
@@ -140,7 +140,9 @@ export const AddressInputPicker: React.FC<IAddressInputPickerProps> = (props) =>
                             />
                         </button>
                     ) : (
-                        isActive && <KeyHint>↵</KeyHint>
+                        // On every row, shown on the active one only: its room stays, so the address never moves and
+                        // lines up with the recent rows, whose remove button holds the same room.
+                        <KeyHint className={classNames({ invisible: !isActive })}>↵</KeyHint>
                     )}
                 </span>
             </div>

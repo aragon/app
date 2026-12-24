@@ -1,7 +1,7 @@
 {
     "canvas": "https://claude.ai/artifact/NnpGqxhynigQPwVyKgsc5p",
     "branch": "main",
-    "appCommit": "7cb6627abe2cfd5f46d40afe48d8c071a770472d",
+    "appCommit": "608faf7a7e8887f4d5d75a322cc5b9a08e6869b3",
     "kit": {
         "artifact": "https://claude.ai/artifact/XkBmSpR3iXii2onniUDV5x",
         "folder": "aragon-gov-ui-kit",
@@ -10,6 +10,7 @@
             "components/bundle.js",
             "components/index.d.ts",
             "components/lib/react-hook-form.js",
+            "fonts/InterVariable.woff2",
             "fonts/Manrope-Regular.ttf",
             "fonts/Manrope-SemiBold.ttf",
             "tokens.css",
@@ -195,7 +196,9 @@
             "helpCenter": true,
             "linkedAccount": true,
             "osxUpdates": true,
-            "safeAccountPage": false,
+            "sioColour": true,
+            "sioSpacing": true,
+            "sioTypography": true,
             "supportChat": true,
             "supportChatDocs": true,
             "telegramSubscription": true,

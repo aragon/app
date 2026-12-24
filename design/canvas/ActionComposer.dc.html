@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Action composer</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+<script src="actions.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<div class="action-composer">
+  <sc-if value="{{showZone}}" hint-placeholder-val="{{yes}}">
+    <div class="action-composer__zone">
+      <div class="{{zoneClass}}" data-testid="action-composer-zone" onDragEnter="{{dragOver}}" onDragOver="{{dragOver}}" onDragLeave="{{dragLeave}}" onDrop="{{drop}}">
+        <x-import component-from-global-scope="GovUiKit.Button" variant="ghost" size="md" icon-left="PLUS" class-name="action-dropzone__button" on-click="{{open}}" id="{{buttonId}}">Add action</x-import>
+        <sc-if value="{{showHelp}}" hint-placeholder-val="{{yes}}">
+          <p class="action-dropzone__help"><span class="action-dropzone__help-short">Search for an action.</span><span class="action-dropzone__help-long">Search for an action, or drop a JSON file of actions here.</span></p>
+        </sc-if>
+        <sc-if value="{{showDropHelp}}" hint-placeholder-val="{{no}}">
+          <p class="action-dropzone__help action-dropzone__help--dragging">Drop the file to add its actions.</p>
+        </sc-if>
+      </div>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="GovUiKit.AlertInline" message="Decoding actions, please wait." variant="info"></x-import>
+      </sc-if>
+      <sc-if value="{{hasError}}" hint-placeholder-val="{{no}}">
+        <x-import component-from-global-scope="GovUiKit.AlertInline" message="{{error}}" variant="critical"></x-import>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{showButton}}" hint-placeholder-val="{{no}}">
+    <x-import component-from-global-scope="GovUiKit.Button" variant="primary" size="md" icon-left="PLUS" class-name="w-fit" on-click="{{open}}" id="{{buttonId}}">Add action</x-import>
+  </sc-if>
+  <sc-if value="{{isOpen}}" hint-placeholder-val="{{no}}">
+    <div class="{{searchClass}}" id="{{searchId}}">
+      <x-import component-from-global-scope="GovUiKit.InputText" id="{{inputId}}" placeholder="Search by action, contract name, or address" value="{{query}}" on-change="{{changeQuery}}" on-blur="{{blurQuery}}" on-key-down="{{keyQuery}}" auto-complete="off" wrapper-class-name="autocomplete__input--open" dc-props="{{comboboxProps}}"></x-import>
+      <x-import component-from-global-scope="GovUiKit.ListboxMenu" anchor="{{anchor}}" min-height="{{minMenuHeight}}" class-name="autocomplete-menu">
+        <div class="autocomplete-menu__list" id="{{listId}}" role="listbox">
+          <sc-for list="{{groups}}" as="group" hint-placeholder-count="2">
+            <div class="autocomplete-group">
+              <sc-if value="{{group.hasName}}" hint-placeholder-val="{{no}}">
+                <div class="autocomplete-group__header"><p class="autocomplete-group__name">{{group.name}}</p><hr class="autocomplete-group__rule"><p class="autocomplete-group__info">{{group.info}}</p><hr class="autocomplete-group__rule autocomplete-group__rule--end"></div>
+              </sc-if>
+              <sc-for list="{{group.items}}" as="item" hint-placeholder-count="2">
+                <div class="{{item.className}}" id="{{item.domId}}" role="option" aria-selected="{{item.selected}}" onMouseEnter="{{item.activate}}" onMouseDown="{{item.press}}">
+                  <span class="autocomplete-item__lead"><x-import component-from-global-scope="GovUiKit.Icon" icon="{{item.icon}}" class-name="{{item.iconClass}}"></x-import><p class="autocomplete-item__name">{{item.name}}</p></span>
+                  <span class="autocomplete-item__trail">
+                    <sc-if value="{{item.hasInfo}}" hint-placeholder-val="{{no}}"><span class="autocomplete-item__info">{{item.info}}</span></sc-if>
+                    <sc-if value="{{item.isActive}}" hint-placeholder-val="{{no}}"><x-import component-from-global-scope="GovUiKit.KeyHint">↵</x-import></sc-if>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <x-import component-from-global-scope="GovUiKit.ListboxFooter" class-name="autocomplete-menu__footer" navigate-label="Select" pick-label="Add action"></x-import>
+      </x-import>
+    </div>
+  </sc-if>
+  <input class="action-composer__file" type="file" accept="application/json,.json" aria-label="Upload actions from a JSON file" tabindex="-1" id="{{fileId}}" onChange="{{changeFile}}">
+  <p class="action-composer__status" aria-live="polite">{{added}}</p>
+</div>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"account":{"editor":"enum","options":["dao","safe"],"default":"dao"},"layout":{"editor":"enum","options":["zone","button"],"default":"zone"},"hasActions":{"editor":"boolean","default":false},"contract":{"editor":"boolean","default":false},"openRequest":{"editor":null},"onPick":{"editor":null},"onImport":{"editor":null},"$preview":{"width":800,"height":420}}'>
+// The action composer (apps/app: modules/governance/components/actionComposer/actionComposer + actionComposerInput, shared/components/forms/
+// autocompleteInput). A zone that reads "Add action": large in place of an empty list, a slim row after the last action. It opens the
+// search in its place; the search stays open as actions are added, until Escape or a click elsewhere. What it offers is in actions.js.
+//   <dc-import name="ActionComposer" account="dao" has-actions="{{no}}" on-pick="{{fn}}" on-import="{{fn}}" hint-size="100%,216px"></dc-import>
+// Props:
+//   account      'dao' (Meridian) | 'safe' (the Northstar Council Safe): the contracts of the account, after the entries any account has.
+//   layout       'zone' (default) | 'button': a plain button, for a composer that picks functions (create process, "Specific actions"):
+//                no zone, file, WalletConnect, transfer or raw calldata.
+//   hasActions   the slim zone.   contract  the sample contract (USD Coin) was added: its functions are offered.
+//   openRequest  a number: the search opens each time it grows (the app opens it once a contract is added).
+//   onPick(kind, query)  an entry was chosen (kinds: actions.js).   onImport(actions)  a file of actions was read, uploaded or dropped.
+// The zone's border turns dashed while a file is dragged over the page. Not drawn: the "Only show allowed actions" switch, which the app
+// shows only when the process has an allowlist; no prototype process has one, and a Safe never does.
+const INPUT = 'action-composer-input', BUTTON = 'action-composer-button', SEARCH = 'action-composer-search', LIST = 'action-composer-list', FILE = 'action-composer-file';
+class Component extends DCLogic {
+  state = { isOpen: false, query: '', active: null, anchor: null, isDragging: false, isFileOverPage: false, isLoading: false, error: '', added: '' };
+  isZone = () => this.props.layout !== 'button';
+  componentDidMount() {
+    this.depth = 0;
+    this.pageDrag = { dragenter: this.pageEnter, dragleave: this.pageLeave, dragover: this.pageOver, drop: this.pageDrop };
+    if (this.isZone()) Object.entries(this.pageDrag).forEach(([name, fn]) => window.addEventListener(name, fn));
+    window.addEventListener('keydown', this.escape, true);
+  }
+  componentDidUpdate(prev) {
+    if ((this.props.openRequest || 0) > (prev.openRequest || 0)) this.timer = setTimeout(this.open, 50); // once the dialog has given the focus back
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer); clearTimeout(this.loadTimer); clearTimeout(this.revealTimer);
+    Object.entries(this.pageDrag).forEach(([name, fn]) => window.removeEventListener(name, fn));
+    window.removeEventListener('keydown', this.escape, true);
+  }
+
+  // ---- open and close ----
+  open = () => {
+    this.setState({ isOpen: true, query: '', active: null, error: '' }, () => {
+      const input = document.getElementById(INPUT);
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      this.setState({ anchor: input.parentElement });
+      this.reveal();
+    });
+  };
+  close = (focusButton) => {
+    this.setState({ isOpen: false, query: '', active: null, anchor: null }, () => {
+      const button = focusButton && document.getElementById(BUTTON);
+      if (button) button.focus({ preventScroll: true });
+    });
+  };
+  // Caught on the window, so a dialog around the composer does not close with the search.
+  escape = (e) => {
+    if (e.key !== 'Escape' || !this.state.isOpen || e.target.id !== INPUT) return;
+    e.stopPropagation(); e.preventDefault(); this.close(true);
+  };
+  // Scrolls down only as far as needed for 80% of the search to show, never past its top. Waits until an action just added has its full
+  // height: the search stops moving down.
+  reveal = (last) => {
+    clearTimeout(this.revealTimer);
+    this.revealTimer = setTimeout(() => {
+      const search = this.isZone() && document.getElementById(SEARCH);
+      if (!search) return;
+      const top = Math.round(search.getBoundingClientRect().top + window.scrollY);
+      if (top === last) this.scrollToSearch(search); else this.reveal(top);
+    }, 60);
+  };
+  scrollToSearch(search) {
+    let parent = search.parentElement;
+    while (parent && !(/(auto|scroll)/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight)) parent = parent.parentElement;
+    const inPage = !parent || parent === document.documentElement || parent === document.body;
+    const view = inPage ? { top: 0, bottom: window.innerHeight } : parent.getBoundingClientRect();
+    const { top, bottom, height } = search.getBoundingClientRect();
+    const offset = Math.min(bottom - height * 0.2 - view.bottom, top - view.top);
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (offset > 0) (inPage ? window : parent).scrollBy({ top: offset, behavior });
+  }
+
+  // ---- search ----
+  matches(item, group, query) {
+    const q = query.toLowerCase();
+    return [item.name, item.info, group.name, group.address].some((v) => v && v.toLowerCase().includes(q));
+  }
+  groupsFor(query) {
+    const all = AppActions.menuGroups({ account: this.props.account || 'dao', contract: !!this.props.contract, picksOnly: !this.isZone() });
+    return all.map((g) => ({ ...g, items: g.items.filter((it) => {
+      if (it.kind === 'upload' && this.state.isLoading) return false;
+      return it.alwaysVisible || (it.onlyForAddress ? AppActions.isAddress(query) : this.matches(it, g, query));
+    }) })).filter((g) => g.items.length > 0);
+  }
+  // The item Enter picks: the one the arrows or the pointer moved to, else the first the search matches, else the first.
+  activeIndex(groups) {
+    const { active, query } = this.state;
+    if (active != null) return active;
+    const flat = groups.flatMap((g) => g.items.map((it) => (it.onlyForAddress || this.matches(it, g, query))));
+    return query === '' ? 0 : Math.max(flat.indexOf(true), 0);
+  }
+  changeQuery = (e) => this.setState({ query: e.target.value, active: null });
+  blurQuery = () => { if (this.state.isOpen) this.close(false); };
+  keyQuery = (e) => {
+    const groups = this.groupsFor(this.state.query), items = groups.flatMap((g) => g.items), index = this.activeIndex(groups);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = (index + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      this.setState({ active: next }, () => { const el = document.getElementById(LIST + '-' + items[next].id); if (el) el.scrollIntoView({ block: 'nearest' }); });
+    } else if (e.key === 'Enter') { e.preventDefault(); if (items[index]) this.pick(items[index]); }
+  };
+  pick = (item) => {
+    const { query } = this.state;
+    if (item.closesMenu) this.close(true);
+    else {
+      this.setState((s) => ({ query: '', active: null, added: (AppActions.NAMES[item.kind] || item.name) + ' added' + (s.added.endsWith('\u00a0') ? '' : '\u00a0') }));
+      this.reveal();
+    }
+    if (item.kind === 'upload') { const file = document.getElementById(FILE); if (file) file.click(); return; }
+    if (this.props.onPick) this.props.onPick(item.kind, query);
+  };
+
+  // ---- a file of actions ----
+  importFile = (file) => {
+    if (!file) { this.setState({ error: 'Not a valid actions file.' }); return; }
+    this.setState({ error: '', isLoading: true });
+    file.text().then((text) => {
+      this.loadTimer = setTimeout(() => { // the app decodes each action online
+        const result = AppActions.parseFile(text, this.props.account || 'dao');
+        this.setState({ isLoading: false, error: result.error || '' });
+        if (result.actions && this.props.onImport) this.props.onImport(result.actions);
+      }, 700);
+    });
+  };
+  changeFile = (e) => { const file = e.target.files[0]; e.target.value = ''; if (file) this.importFile(file); };
+  dragOver = (e) => { e.preventDefault(); if (!this.state.isDragging) this.setState({ isDragging: !this.state.isLoading }); };
+  dragLeave = (e) => { if (!e.currentTarget.contains(e.relatedTarget)) this.setState({ isDragging: false }); };
+  drop = (e) => { e.preventDefault(); this.setState({ isDragging: false }); if (!this.state.isLoading) this.importFile(e.dataTransfer.files[0]); };
+  isFile = (e) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files');
+  pageEnter = (e) => { if (this.isFile(e)) { this.depth += 1; this.setState({ isFileOverPage: true }); } };
+  pageLeave = (e) => { if (this.isFile(e)) { this.depth = Math.max(this.depth - 1, 0); if (this.depth === 0) this.setState({ isFileOverPage: false }); } };
+  // A file dropped beside the zone would replace the page and lose the draft.
+  pageOver = (e) => { if (this.isFile(e) && !e.defaultPrevented) { e.preventDefault(); e.dataTransfer.dropEffect = 'none'; } };
+  pageDrop = (e) => { if (this.isFile(e)) e.preventDefault(); this.depth = 0; this.setState({ isFileOverPage: false, isDragging: false }); };
+
+  renderVals() {
+    const s = this.state, isZone = this.isZone(), hasActions = !!this.props.hasActions;
+    const groups = s.isOpen ? this.groupsFor(s.query) : [], current = this.activeIndex(groups);
+    let index = 0;
+    const view = groups.map((g) => ({ name: g.name, info: g.info, hasName: g.name != null, items: g.items.map((it) => {
+      const at = index++, isActive = at === current;
+      return { ...it, domId: LIST + '-' + it.id, isActive, selected: isActive ? 'true' : 'false', hasInfo: !!it.info,
+        className: 'autocomplete-item' + (isActive ? ' autocomplete-item--active' : ''), iconClass: isActive ? '' : 'icon-surface-default',
+        activate: () => { if (this.state.active !== at) this.setState({ active: at }); },
+        press: (e) => { if (e && e.preventDefault) e.preventDefault(); this.pick(it); } };
+    }) }));
+    const active = view.flatMap((g) => g.items)[current];
+    return {
+      yes: true, no: false,
+      isOpen: s.isOpen, showZone: isZone && !s.isOpen, showButton: !isZone && !s.isOpen,
+      zoneClass: 'action-dropzone ' + (hasActions ? 'action-dropzone--slim' : 'action-dropzone--lg') + (s.isFileOverPage || s.isDragging ? ' action-dropzone--dashed' : '') + (s.isDragging ? ' action-dropzone--dragging' : ''),
+      showHelp: !hasActions && !s.isDragging, showDropHelp: !hasActions && s.isDragging,
+      isLoading: s.isLoading, hasError: s.error !== '', error: s.error, added: s.added,
+      searchClass: 'action-composer__search' + (isZone ? ' action-composer__search--zone' : ''),
+      buttonId: BUTTON, inputId: INPUT, searchId: SEARCH, listId: LIST, fileId: FILE,
+      query: s.query, anchor: s.anchor, minMenuHeight: 128, groups: view,
+      comboboxProps: { role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': true, 'aria-controls': LIST, 'aria-activedescendant': active ? active.domId : undefined },
+      open: this.open, changeQuery: this.changeQuery, blurQuery: this.blurQuery, keyQuery: this.keyQuery, changeFile: this.changeFile,
+      dragOver: this.dragOver, dragLeave: this.dragLeave, drop: this.drop,
+    };
+  }
+}
+</script>
+</body>
+</html>

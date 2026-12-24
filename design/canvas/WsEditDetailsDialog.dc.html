@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit workspace details</title>
+<script src="./support.js"></script>
+<script src="flags.js"></script>
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
+<link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="proto.css">
+<script src="ds/aragon-gov-ui-kit/components/lib/react-hook-form.js"></script>
+<script src="ds/aragon-gov-ui-kit/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="GovUiKit.Dialog.Root" open="{{isOpen}}" on-open-change="{{openChange}}" on-open-auto-focus="{{noFocus}}" container-class-name="dlg-container--static">
+  <x-import component-from-global-scope="GovUiKit.Dialog.Header" title="Edit details" description="Update how your workspace is described to visitors." on-close="{{close}}"></x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Content">
+    <div class="dlg-form">
+      <div class="ca-fields">
+        <x-import component-from-global-scope="GovUiKit.InputText" label="Workspace name" max-length="{{d128}}" value="{{name}}" alert="{{nameAlert}}" on-change="{{changeName}}" on-blur="{{blurName}}"></x-import>
+        <x-import component-from-global-scope="GovUiKit.InputFileAvatar" label="Logo" help-text="JPG, PNG, GIF, or WebP of no more than 1 MB and less than 1024x1024px." is-optional="{{yes}}" max-file-size="{{d1mb}}" max-dimension="{{d1024}}" value="{{avatar}}" on-change="{{changeAvatar}}"></x-import>
+        <x-import component-from-global-scope="GovUiKit.TextArea" label="Description" help-text="This is shown on the workspace pages so visitors know what this workspace covers." is-optional="{{yes}}" max-length="{{d480}}" value="{{description}}" on-change="{{changeDescription}}"></x-import>
+        <dc-import name="ResourcesInput" vm="{{resourcesVm}}" hint-size="100%,120px"></dc-import>
+      </div>
+    </div>
+  </x-import>
+  <x-import component-from-global-scope="GovUiKit.Dialog.Footer" primary-action="{{saveAction}}" secondary-action="{{cancelAction}}"></x-import>
+</x-import>
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open":{"editor":"boolean","default":true},"details":{"editor":null},"takenNames":{"editor":null},"onClose":{"editor":null},"onSave":{"editor":null},"$preview":{"width":1440,"height":900}}'>
+// "Edit details" of a workspace (apps/app: modules/workspace/dialogs/workspaceEditDetailsDialog, components/createWorkspaceForm). PART of WsWorkspaceAdmin.
+// Props: open, details { name, description, links [{ name, url }], avatar (an image address) }, takenNames (the other workspaces' names),
+//   onClose(), onSave(details). Save changes is disabled without a name; a taken name and a resource without a URL are said on their field.
+// Not drawn: the "Unable to save the details" error.
+class Component extends DCLogic {
+  state = this.initial();
+  initial() {
+    const d = this.props.details || {};
+    return {
+      name: d.name || 'Meridian Ecosystem', touched: false, taken: false, description: d.description || '',
+      avatar: d.avatar ? { url: d.avatar } : undefined,
+      resources: (d.links || []).map((l) => ({ name: l.name || '', url: l.url || '', touched: false }))
+    };
+  }
+  componentDidUpdate(prev) { if (prev.open !== this.props.open && this.props.open) this.setState(this.initial()); }
+  close = () => { if (this.props.onClose) this.props.onClose(); };
+  save = () => {
+    const s = this.state, name = s.name.trim();
+    const taken = (this.props.takenNames || []).some((n) => n.trim().toLowerCase() === name.toLowerCase());
+    if (taken || s.resources.some((r) => !r.url.trim())) { this.setState({ taken, resources: s.resources.map((r) => ({ ...r, touched: true })) }); return; }
+    if (this.props.onSave) this.props.onSave({ name, description: s.description.trim(), avatar: s.avatar && s.avatar.url, links: s.resources.map((r) => ({ name: r.name.trim(), url: r.url.trim() })) });
+    this.close();
+  };
+  renderVals() {
+    const s = this.state, empty = s.name.trim() === '';
+    const patch = (i, p) => this.setState((st) => ({ resources: st.resources.map((r, j) => (j === i ? { ...r, ...p } : r)) }));
+    const alert = (message) => ({ message, variant: 'critical' });
+    return {
+      yes: true, d128: 128, d480: 480, d1024: 1024, d1mb: 1024 * 1024,
+      isOpen: this.props.open !== false, noFocus: (e) => e.preventDefault(), openChange: (o) => { if (!o) this.close(); }, close: this.close,
+      name: s.name, nameAlert: s.taken ? alert('You already have a workspace with this name.') : s.touched && empty ? alert('Workspace name is mandatory.') : undefined,
+      changeName: (e) => this.setState({ name: e.target.value, taken: false }), blurName: () => this.setState({ touched: true, name: s.name.trim() }),
+      avatar: s.avatar, changeAvatar: (avatar) => this.setState({ avatar }),
+      description: s.description, changeDescription: (e) => this.setState({ description: e.target.value }),
+      resourcesVm: {
+        helpText: 'These are shown as links on the workspace pages. They are best suited for your website, social media, or other communication channels.',
+        resources: s.resources.map((r, i) => ({
+          url: r.url, name: r.name, namePlaceholder: 'e.g. Website', urlAlert: r.touched && !r.url.trim() ? alert('URL is mandatory.') : undefined,
+          onUrl: (e) => patch(i, { url: e.target.value }), onUrlBlur: () => patch(i, { touched: true }), onName: (e) => patch(i, { name: e.target.value }),
+          onRemove: () => this.setState((st) => ({ resources: st.resources.filter((_, j) => j !== i) }))
+        })),
+        onAdd: () => this.setState((st) => ({ resources: st.resources.concat([{ url: '', name: '', touched: false }]) }))
+      },
+      saveAction: { label: 'Save changes', disabled: empty, onClick: this.save }, cancelAction: { label: 'Cancel', onClick: this.close }
+    };
+  }
+}
+</script>
+</body>
+</html>

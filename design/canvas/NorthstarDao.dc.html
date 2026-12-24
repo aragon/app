@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Northstar DAO prototype</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -13,7 +16,7 @@
 </head>
 <body>
 <x-dc>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider" chain-id="1">
 <div class="app-page app-page--sidebar">
   <div class="app-shell">
     <dc-import name="DaoNav" dao-name="Northstar Protocol" dao-avatar="assets/mock/avatar/northstar.svg" dao-address="0xa767846912853e30403f3efb946a5250e8e6a063" active="{{active}}" wallet="{{wallet}}" on-nav="{{nav}}" on-connect="{{connect}}" on-user="{{openUser}}" on-disconnect="{{disconnect}}" hint-size="256px,900px"></dc-import>
@@ -71,6 +74,7 @@
 <sc-if value="{{dialog.user}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletUser" on-close="{{closeDialog}}" on-disconnect="{{disconnect}}" on-nav="{{nav}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"startPage":{"editor":"enum","options":["dashboard","safe"],"default":"dashboard"},"$preview":{"width":1440,"height":900}}'>

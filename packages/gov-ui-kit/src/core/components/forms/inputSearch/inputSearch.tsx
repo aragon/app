@@ -79,7 +79,7 @@ export const InputSearch = forwardRef<HTMLInputElement, IInputSearchProps>((prop
             />
             {displayClearIcon && (
                 <button className="mr-control-lg cursor-pointer" onClick={handleClear} type="button">
-                    <Icon className="icon-surface-default-clear" icon={IconType.CLOSE} />
+                    <Icon className="icon-surface-default-clear" icon={IconType.REMOVE} />
                 </button>
             )}
         </InputContainer>

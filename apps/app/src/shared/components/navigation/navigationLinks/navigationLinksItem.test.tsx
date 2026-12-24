@@ -61,6 +61,16 @@ describe('<NavigationLinksItem /> component', () => {
         expect(link).toHaveClass(
             'bg-surface-selected text-surface-selected-label',
         );
+        expect(link).not.toHaveClass('hover:bg-surface-hover');
+    });
+
+    it('gives an inactive column link the hover fill', () => {
+        usePathnameSpy.mockReturnValue('/other');
+        render(createTestComponent({ variant: 'column', href: '/test' }));
+
+        const link = screen.getByRole('link');
+        expect(link).toHaveClass('hover:bg-surface-hover');
+        expect(link).not.toHaveClass('bg-surface-selected');
     });
 
     it('correctly renders the link as active in row variant', () => {

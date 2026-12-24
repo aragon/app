@@ -77,14 +77,14 @@ describe('<DataList.Filter /> component', () => {
         const props = { searchValue: 'test' };
         render(createTestComponent({ props }));
         expect(screen.getByRole('button')).toBeInTheDocument();
-        expect(screen.getByTestId(IconType.CLOSE)).toBeInTheDocument();
+        expect(screen.getByTestId(IconType.REMOVE)).toBeInTheDocument();
     });
 
     it('calls the onSearchValueChange callback with undefined on clear icon click', async () => {
         const user = userEvent.setup();
         const props = { searchValue: 'test', onSearchValueChange: jest.fn() };
         render(createTestComponent({ props }));
-        await user.click(screen.getByTestId(IconType.CLOSE));
+        await user.click(screen.getByTestId(IconType.REMOVE));
         expect(props.onSearchValueChange).toHaveBeenCalledWith(undefined);
     });
 

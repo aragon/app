@@ -155,7 +155,7 @@ Displays an address, named through the AddressResolutionProvider: its name inlin
 
 **References**
 
-- `kit:src/core/components/addressOutput/addressOutput.tsx:284`
+- `kit:src/core/components/addressOutput/addressOutput.tsx:286`
 - `kit:src/core/components/addressOutput/addressOutput.stories.tsx:1`
 
 ### AddressPair
@@ -1021,7 +1021,7 @@ Shared label/helpText/alert/length chrome for input components; wraps a custom o
 
 **References**
 
-- `kit:src/core/components/forms/inputContainer/inputContainer.tsx:35`
+- `kit:src/core/components/forms/inputContainer/inputContainer.tsx:36`
 - `kit:src/core/components/forms/inputContainer/inputContainer.stories.tsx:1`
 
 ### InputDate

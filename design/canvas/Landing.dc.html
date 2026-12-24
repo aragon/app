@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <title>Landing</title>
 <script src="./support.js"></script>
+<script src="flags.js"></script>
+<script src="links.js"></script>
+<script src="address-book.js"></script>
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/tokens.css">
 <link rel="stylesheet" href="ds/aragon-gov-ui-kit/components/bundle.css">
 <link rel="stylesheet" href="app.css">
@@ -18,7 +21,7 @@
 body{margin:0}
 </style>
 </helmet>
-<x-import component-from-global-scope="GovUiKit.GukModulesProvider">
+<x-import component-from-global-scope="AddressBook.Provider">
 <sc-if value="{{opening}}" hint-placeholder-val="{{false}}">
   <main class="ld-opening" aria-busy="true">
     <a id="open-workspace" href="WsGettingStarted.dc.html">Getting started…</a>
@@ -90,6 +93,7 @@ body{margin:0}
 <sc-if value="{{dialog.connect}}" hint-placeholder-val="{{false}}">
   <dc-import name="DaoWalletConnect" start="appkit" on-close="{{closeDialog}}" on-pick="{{pickWallet}}" hint-size="1px,1px"></dc-import>
 </sc-if>
+<dc-import name="WsAddressNameDialogs" hint-size="0px,0px"></dc-import>
 </x-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
