@@ -298,11 +298,12 @@ const addrEntries = () => {
 };
 
 // The avatar left of the name in an address popover, as the app's AddressPopoverAvatar: the Safe's logo for the Safe, else the address's own.
+// The owners are made up, so an empty avatarSrc skips the ENS lookup: it can only fail, and the avatars stay grey while it retries.
 const addrAvatar = (address) => {
   const h = window.React.createElement, K = window.GovUiKit;
   return String(address).toLowerCase() === SAFE.toLowerCase()
     ? h(K.Avatar, { src: 'assets/safeWallet.png', size: 'md', className: 'shrink-0' })
-    : h(K.MemberAvatar, { address, size: 'md', className: 'shrink-0' });
+    : h(K.MemberAvatar, { address, avatarSrc: '', size: 'md', className: 'shrink-0' });
 };
 
 // The dimensions of a Safe transaction's situation. A frame differs from the others of its row only in the ones its situation
@@ -739,7 +740,7 @@ class Component extends DCLogic {
 const FLAG = unread ? ['This transaction has an incomplete action', 'Action is incomplete', 'Some of this action’s data is missing, so its effects may not be what you or whoever created it intend.']
       : ['Runs code from an external contract address', 'Runs code from an external contract address', 'This action runs another contract’s code as if it were the Safe’s own.'];
     // Proposed mock: the activity log that takes the Votes tab's place. Created, then each approval in order, then what it waits for.
-    const who = (o) => window.React ? window.React.createElement('span', { className: 'ws-sv-log-who' }, window.React.createElement(kit.MemberAvatar, { address: ADDR[o], ensName: NAME[o], size: 'sm' }), window.React.createElement(kit.AddressOutput, { address: ADDR[o] })) : NAME[o];
+    const who = (o) => window.React ? window.React.createElement('span', { className: 'ws-sv-log-who' }, window.React.createElement(kit.MemberAvatar, { address: ADDR[o], ensName: NAME[o], avatarSrc: '', size: 'sm' }), window.React.createElement(kit.AddressOutput, { address: ADDR[o] })) : NAME[o];
     const at = (ms) => kit.formatterUtils.formatDate(ms, { format: kit.DateFormat.YEAR_MONTH_DAY_TIME });
     const missing = w.threshold - signers.length;
     // executed without the Safe service (#50): who created and approved it is not known, so the log is the execution alone
