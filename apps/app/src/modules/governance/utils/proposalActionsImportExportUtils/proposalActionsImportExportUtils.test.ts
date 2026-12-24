@@ -1,7 +1,13 @@
 import { encodeFunctionData, erc20Abi, zeroAddress } from 'viem';
-import { Network } from '@/shared/api/daoService';
+import { MultisigProposalActionType } from '@/plugins/multisigPlugin/types/enum';
+import {
+    generateTokenPluginSettings,
+    generateTokenPluginSettingsToken,
+} from '@/plugins/tokenPlugin/testUtils';
+import { TokenProposalActionType } from '@/plugins/tokenPlugin/types';
+import { Network, PluginInterfaceType } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { generateDao } from '@/shared/testUtils';
+import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
 import { ProposalActionType } from '../../api/governanceService';
 import { generateProposalAction } from '../../testUtils';
 import { proposalActionsImportExportUtils } from './proposalActionsImportExportUtils';
@@ -240,5 +246,144 @@ describe('proposalActionsImportExportUtils', () => {
                 expect(result).toEqual({ ...transferFrom, type: 'Unknown' });
             },
         );
+
+        // The shape the plugin forms read: their own fields, and the plugin as `meta`.
+        describe('of the plugins of a DAO', () => {
+            const tokenSettings = generateTokenPluginSettings({
+                token: generateTokenPluginSettingsToken({
+                    address: token,
+                    decimals: 6,
+                }),
+            });
+            const multisig = generateDaoPlugin({
+                address: '0x1111111111111111111111111111111111111111',
+                interfaceType: PluginInterfaceType.MULTISIG,
+            });
+            const tokenVoting = generateDaoPlugin({
+                address: '0x2222222222222222222222222222222222222222',
+                interfaceType: PluginInterfaceType.TOKEN_VOTING,
+                settings: tokenSettings,
+            });
+            const dao = generateDao({ plugins: [multisig, tokenVoting] });
+
+            const buildAction = (
+                type: string,
+                to: string,
+                ...values: unknown[]
+            ) =>
+                generateProposalAction({
+                    type,
+                    to,
+                    inputData: {
+                        function: 'function',
+                        contract: 'Contract',
+                        parameters: values.map((value) => ({
+                            name: 'name',
+                            type: 'type',
+                            value,
+                        })),
+                    },
+                });
+
+            const cases = [
+                {
+                    action: buildAction(
+                        MultisigProposalActionType.MULTISIG_ADD_MEMBERS,
+                        multisig.address,
+                        [owner, receiver],
+                    ),
+                    expected: {
+                        members: [{ address: owner }, { address: receiver }],
+                        meta: multisig,
+                    },
+                },
+                {
+                    action: buildAction(
+                        MultisigProposalActionType.MULTISIG_REMOVE_MEMBERS,
+                        multisig.address,
+                        [owner],
+                    ),
+                    expected: { members: [{ address: owner }], meta: multisig },
+                },
+                {
+                    action: buildAction(
+                        MultisigProposalActionType.UPDATE_MULTISIG_SETTINGS,
+                        multisig.address,
+                        [true, '2'],
+                    ),
+                    expected: {
+                        proposedSettings: { onlyListed: true, minApprovals: 2 },
+                        meta: multisig,
+                    },
+                },
+                {
+                    action: buildAction(
+                        TokenProposalActionType.UPDATE_VOTE_SETTINGS,
+                        tokenVoting.address,
+                        ['1', '500000', '150000', '3600', '2500000'],
+                    ),
+                    expected: {
+                        proposedSettings: {
+                            votingMode: 1,
+                            supportThreshold: 50,
+                            minParticipation: 15,
+                            minDuration: 3600,
+                            minProposerVotingPower: '2.5',
+                        },
+                        meta: tokenVoting,
+                    },
+                },
+                {
+                    // A mint calls the token, and finds the plugin through it.
+                    action: buildAction(
+                        TokenProposalActionType.MINT,
+                        token,
+                        receiver,
+                        '2500000',
+                    ),
+                    expected: {
+                        receiver: { address: receiver },
+                        amount: '2.5',
+                        meta: tokenVoting,
+                    },
+                },
+            ].map((testCase) => ({ ...testCase, type: testCase.action.type }));
+
+            it.each(cases)(
+                'shapes $type for its form',
+                ({ action, expected }) => {
+                    const result =
+                        proposalActionsImportExportUtils.normalizeDecodedActions(
+                            [action],
+                            dao,
+                        );
+
+                    expect(result).toEqual([{ ...action, ...expected }]);
+                },
+            );
+
+            it.each(cases)(
+                'leaves $type to the decoded view for a contract of another DAO',
+                ({ action }) => {
+                    const result =
+                        proposalActionsImportExportUtils.normalizeDecodedActions(
+                            [action],
+                            generateDao({ plugins: [] }),
+                        );
+
+                    expect(result).toEqual([{ ...action, type: 'Unknown' }]);
+                },
+            );
+
+            it('leaves any other action to the decoded view', () => {
+                const result =
+                    proposalActionsImportExportUtils.normalizeDecodedActions(
+                        [{ ...otherAction, type: 'Other' }],
+                        dao,
+                    );
+
+                expect(result).toEqual([{ ...otherAction, type: 'Unknown' }]);
+            });
+        });
     });
 });
