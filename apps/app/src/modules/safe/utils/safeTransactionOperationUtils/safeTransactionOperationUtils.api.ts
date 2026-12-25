@@ -1,5 +1,5 @@
 import type { EthSafeTransaction } from '@safe-global/protocol-kit';
-import type { Hex } from 'viem';
+import type { Hex, TransactionReceipt } from 'viem';
 import type { Network } from '@/shared/api/daoService';
 import type {
     ISafeConfirmation,
@@ -116,6 +116,17 @@ export interface ISafeApprovalReference extends ISafeTransactionReference {
      * Signature of the owner. Left out for an onchain approval, which has none of its own.
      */
     signature?: string;
+}
+
+export interface IIsHashApprovedParams
+    extends Pick<
+        ISafeApprovalReference,
+        'safeAddress' | 'safeTxHash' | 'owner'
+    > {
+    /**
+     * Receipt of the transaction that was meant to approve the hash.
+     */
+    receipt: TransactionReceipt;
 }
 
 /**

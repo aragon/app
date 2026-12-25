@@ -131,35 +131,6 @@ describe('workspaceTransaction utils', () => {
         });
     });
 
-    describe('getSafeTransactionTitle', () => {
-        it('prefixes the nonce with the initials of the account name', () => {
-            expect(
-                workspaceTransactionUtils.getSafeTransactionTitle(
-                    '43',
-                    'treasury  safe',
-                ),
-            ).toBe('TS-43');
-        });
-
-        it('ignores leading punctuation of a word', () => {
-            expect(
-                workspaceTransactionUtils.getSafeTransactionTitle(
-                    '7',
-                    '(Ops) Safe',
-                ),
-            ).toBe('OS-7');
-        });
-
-        it('falls back to the nonce alone when the account has no name', () => {
-            expect(
-                workspaceTransactionUtils.getSafeTransactionTitle('43'),
-            ).toBe('#43');
-            expect(
-                workspaceTransactionUtils.getSafeTransactionTitle('43', '  '),
-            ).toBe('#43');
-        });
-    });
-
     describe('getSafeTransactionUrl', () => {
         it('names the transaction on the transactions of the scope, keeping the workspace selection', () => {
             expect(

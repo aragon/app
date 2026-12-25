@@ -87,20 +87,6 @@ class WorkspaceTransactionUtils {
     };
 
     /**
-     * Title of a Safe transaction: the initials of its account followed by its nonce (e.g. `TS-43` for nonce 43 of
-     * "Treasury Safe"), or the nonce alone when the account has no name.
-     */
-    getSafeTransactionTitle = (nonce: string, accountName?: string): string => {
-        const initials = (accountName ?? '')
-            .split(/\s+/)
-            .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? '')
-            .join('')
-            .toUpperCase();
-
-        return initials.length > 0 ? `${initials}-${nonce}` : `#${nonce}`;
-    };
-
-    /**
      * URL of a Safe transaction: the transactions of the scope, which hold the transaction of an account in scope and
      * expand the one named by `workspaceSafeTransactionParam`. A transaction has no page of its own.
      * @param safeTxHash - Hash of the Safe transaction.

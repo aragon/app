@@ -33,8 +33,8 @@ export interface ISafeCreateTransactionDialogParams {
      */
     simulation?: ISimulatedActions;
     /**
-     * Called once the transaction is created and the dialog is left, for the caller to move on from the actions it
-     * just submitted.
+     * Called when the dialog is left after the transaction was or may have been queued, for the caller to move on from
+     * the actions it just submitted.
      */
     onCreated?: () => void;
 }

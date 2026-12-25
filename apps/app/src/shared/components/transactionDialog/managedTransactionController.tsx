@@ -55,7 +55,9 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         preventCloseWhileBusy = false,
         children,
         prepareTransaction,
+        getPrepareErrorLabel,
         onCancelClick,
+        verifyReceipt,
         onSuccess,
         onIndexed,
         network = Network.ETHEREUM_MAINNET,
@@ -168,7 +170,10 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         mutate: prepareTransactionMutate,
         status: prepareTransactionStatus,
         data: transaction,
+        error: prepareError,
     } = useMutation({ mutationFn: prepareTransaction, onSuccess: nextStep });
+    const prepareErrorLabel =
+        prepareError == null ? undefined : getPrepareErrorLabel?.(prepareError);
 
     // Resume identity: explicit `intent.id` when the calldata is non-deterministic (e.g. proposals),
     // otherwise derived from the prepared transaction, which is stable for the same action.
@@ -212,8 +217,19 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         data: txReceipt,
         status: waitTxStatus,
         fetchStatus: waitTxFetchStatus,
-        error: waitTxError,
+        error: receiptError,
     } = receipt;
+    const isReceiptRefused =
+        waitTxStatus === 'success' && verifyReceipt?.(txReceipt) === false;
+    const waitTxError = useMemo(
+        () =>
+            isReceiptRefused
+                ? new Error(
+                      'TransactionDialog: the mined transaction did not have the expected effect.',
+                  )
+                : receiptError,
+        [isReceiptRefused, receiptError],
+    );
 
     // Flips once the transaction has been unconfirmed for longer than the confirm-step timeout,
     // computed from the broadcast timestamp so a resumed long-stuck transaction warns immediately.
@@ -396,7 +412,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
     // A long-unconfirmed transaction surfaces as a warning (possibly stuck) instead of an endless
     // spinner; a receipt result arriving later still wins over the timeout.
     const confirmQueryStatus = transactionDialogUtils.queryToStepState(
-        waitTxStatus,
+        isReceiptRefused ? 'error' : waitTxStatus,
         waitTxFetchStatus,
     );
     const confirmStepStatus =
@@ -479,10 +495,14 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
             order: (customSteps?.length ?? 0) + index,
             meta: {
                 label: t(`app.shared.transactionDialog.step.${stepId}.label`),
-                errorLabel: t(
-                    stepErrorLabelKey[stepId] ??
-                        `app.shared.transactionDialog.step.${stepId}.errorLabel`,
-                ),
+                errorLabel:
+                    stepId === TransactionDialogStep.PREPARE &&
+                    prepareErrorLabel != null
+                        ? prepareErrorLabel
+                        : t(
+                              stepErrorLabelKey[stepId] ??
+                                  `app.shared.transactionDialog.step.${stepId}.errorLabel`,
+                          ),
                 warningLabel:
                     stepId === TransactionDialogStep.CONFIRM
                         ? t(
@@ -499,6 +519,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         transactionType,
         customSteps,
         t,
+        prepareErrorLabel,
         stepErrorLabelKey,
         transactionStepStates,
         transactionStepActions,
@@ -592,7 +613,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
     }, [waitTxError, transaction, handleTransactionError]);
 
     useEffect(() => {
-        if (waitTxStatus !== 'success') {
+        if (waitTxStatus !== 'success' || isReceiptRefused) {
             return;
         }
 
@@ -614,6 +635,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         nextStep();
     }, [
         waitTxStatus,
+        isReceiptRefused,
         nextStep,
         txReceipt,
         transactionType,

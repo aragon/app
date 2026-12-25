@@ -21,6 +21,7 @@ export type SafeOperationErrorReason =
     | 'notOwner'
     | 'invalidThreshold'
     | 'hashMismatch'
+    | 'alreadyApproved'
     | 'notExecutable'
     | 'contractWalletUnsupported';
 

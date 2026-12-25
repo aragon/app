@@ -1,6 +1,13 @@
 import { addressUtils } from '@aragon/gov-ui-kit';
 import type { EthSafeTransaction } from '@safe-global/protocol-kit';
-import { encodeFunctionData, type Hex, hexToBool, isHex, parseAbi } from 'viem';
+import {
+    encodeFunctionData,
+    type Hex,
+    hexToBool,
+    isHex,
+    parseAbi,
+    parseEventLogs,
+} from 'viem';
 import {
     call,
     getBytecode,
@@ -44,6 +51,7 @@ import {
     type ICanSignParams,
     type IExecuteSafeTransactionParams,
     type IFollowSafeExecutionParams,
+    type IIsHashApprovedParams,
     type IPreparedSafeTransaction,
     type IPrepareSafeApprovalParams,
     type IPrepareSafeExecutionParams,
@@ -75,6 +83,7 @@ type SafeReceiptWithHash = ISafeExecutionReceipt & {
 
 const approveHashAbi = parseAbi([
     'function approveHash(bytes32 hashToApprove)',
+    'event ApproveHash(bytes32 indexed approvedHash, address indexed owner)',
 ]);
 
 /**
@@ -284,9 +293,28 @@ class SafeTransactionOperationUtils {
             value: BigInt(0),
             data: encodeFunctionData({
                 abi: approveHashAbi,
+                functionName: 'approveHash',
                 args: [safeTxHash as Hex],
             }),
         };
+    };
+
+    /**
+     * Whether the Safe recorded the onchain approval of the owner in a mined transaction. A receipt alone does not tell:
+     * the wallet may have cancelled the approval, or a contract wallet may have failed to call the Safe.
+     */
+    isHashApproved = (params: IIsHashApprovedParams): boolean => {
+        const { receipt, safeAddress, safeTxHash, owner } = params;
+
+        return parseEventLogs({
+            abi: approveHashAbi,
+            logs: receipt.logs,
+        }).some(
+            ({ address, args }) =>
+                addressUtils.isAddressEqual(address, safeAddress) &&
+                addressUtils.isAddressEqual(args.owner, owner) &&
+                isSameHash(args.approvedHash, safeTxHash),
+        );
     };
 
     /**

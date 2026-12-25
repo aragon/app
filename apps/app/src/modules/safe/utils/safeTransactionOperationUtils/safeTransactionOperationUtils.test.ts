@@ -5,6 +5,7 @@ import {
     InsufficientFundsError,
     pad,
     parseAbi,
+    type TransactionReceipt,
     toEventSelector,
     UserRejectedRequestError,
 } from 'viem';
@@ -575,6 +576,68 @@ describe('safeTransactionOperation utils', () => {
                     data,
                 }).args,
             ).toEqual([safeTxHash]);
+        });
+    });
+
+    describe('isHashApproved', () => {
+        const generateApproval = (params?: {
+            emitter?: string;
+            approvedHash?: Hex;
+            owner?: string;
+        }) => ({
+            address: (params?.emitter ?? safeAddress) as Hex,
+            topics: [
+                toEventSelector('ApproveHash(bytes32,address)'),
+                params?.approvedHash ?? safeTxHash,
+                pad((params?.owner ?? firstOwner) as Hex),
+            ],
+            data: '0x' as const,
+        });
+
+        it.each([
+            {
+                receipt: 'the approval of the owner',
+                logs: [
+                    generateApproval({ owner: secondOwner }),
+                    generateApproval(),
+                ],
+                isApproved: true,
+            },
+            {
+                receipt: 'no event, as after a cancellation in the wallet',
+                logs: [],
+                isApproved: false,
+            },
+            {
+                receipt: 'the approval of another owner',
+                logs: [generateApproval({ owner: secondOwner })],
+                isApproved: false,
+            },
+            {
+                receipt: 'the approval of another transaction',
+                logs: [
+                    generateApproval({
+                        approvedHash: `0x${'cd'.repeat(32)}`,
+                    }),
+                ],
+                isApproved: false,
+            },
+            {
+                receipt: 'the event of another contract',
+                logs: [generateApproval({ emitter: stranger })],
+                isApproved: false,
+            },
+        ])('is $isApproved for a receipt with $receipt', (params) => {
+            const { logs, isApproved } = params;
+
+            expect(
+                safeTransactionOperationUtils.isHashApproved({
+                    receipt: { logs } as unknown as TransactionReceipt,
+                    safeAddress,
+                    safeTxHash,
+                    owner: firstOwner,
+                }),
+            ).toBe(isApproved);
         });
     });
 
