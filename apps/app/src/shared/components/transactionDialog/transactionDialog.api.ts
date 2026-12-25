@@ -215,6 +215,10 @@ export interface ITransactionDialogProps<
      */
     analytics?: ITransactionDialogAnalytics;
     /**
+     * Whether what is confirmed needs caution, shown by the primary action.
+     */
+    hasWarning?: boolean;
+    /**
      * When true, the cancel button in the dialog footer is permanently disabled.
      */
     disableCancel?: boolean;
@@ -296,6 +300,10 @@ export interface ITransactionDialogCustomProps<
      * Action shown when the caller marks the flow complete.
      */
     completion?: ITransactionDialogCompletion;
+    /**
+     * Whether what is confirmed needs caution, shown by the primary action.
+     */
+    hasWarning?: boolean;
     /**
      * Type of the transaction to opt custom flows into the shared indexing step.
      */

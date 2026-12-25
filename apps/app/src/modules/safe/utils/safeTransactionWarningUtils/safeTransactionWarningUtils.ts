@@ -23,6 +23,10 @@ export enum SafeTransactionWarning {
      */
     INCOMPLETE_ACTION = 'incompleteAction',
     /**
+     * The Safe pays for the gas of the execution, at a price and to a receiver chosen by whoever created it.
+     */
+    GAS_REFUND = 'gasRefund',
+    /**
      * The last simulation of the transaction failed.
      */
     LIKELY_TO_FAIL = 'likelyToFail',
@@ -76,8 +80,12 @@ class SafeTransactionWarningUtils {
      */
     getWarnings = (
         transaction: ISafeMultisigTransaction,
-    ): SafeTransactionWarning[] =>
-        this.getCallWarnings(this.collectCalls(transaction));
+    ): SafeTransactionWarning[] => [
+        ...this.getCallWarnings(this.collectCalls(transaction)),
+        ...(BigInt(transaction.gasPrice) > BigInt(0)
+            ? [SafeTransactionWarning.GAS_REFUND]
+            : []),
+    ];
 
     /**
      * Warnings of each action of a transaction, in the order the backend lists the actions: the calls of a batch it can
@@ -92,7 +100,7 @@ class SafeTransactionWarningUtils {
         );
 
         if (status !== SafeBatchStatus.COMPLETE || calls.length === 0) {
-            return [this.getWarnings(transaction)];
+            return [this.getCallWarnings(this.collectCalls(transaction))];
         }
 
         return calls.map((call) => {

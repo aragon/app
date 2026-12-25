@@ -243,11 +243,13 @@ describe('<SafeApproveTransactionDialog /> component', () => {
             renderDialog();
             await act(() => transactionDialogProps().prepareTransaction());
 
+            expect(transactionDialogProps().hasWarning).toBeTruthy();
             expect(screen.getByText(/externalCode.title/)).toBeInTheDocument();
 
             await act(async () =>
                 transactionDialogProps().onSuccess?.({} as TransactionReceipt),
             );
+            expect(transactionDialogProps().hasWarning).toBeFalsy();
             expect(
                 screen.queryByText(/externalCode.title/),
             ).not.toBeInTheDocument();

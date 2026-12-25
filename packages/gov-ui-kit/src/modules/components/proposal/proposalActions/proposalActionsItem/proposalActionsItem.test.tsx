@@ -220,6 +220,33 @@ describe('<ProposalActionsItem /> component', () => {
         expect(screen.getByText(modulesCopy.proposalActionsItem.nativeSendDescription('1', 'POL')));
     });
 
+    it.each([
+        { label: 'a contract call', data: '0x1234' },
+        { label: 'a native send', data: '0x' },
+    ])('marks $label with its warnings and explains them inside', async ({ data }) => {
+        const action = generateProposalAction({
+            data,
+            value: '0',
+            inputData: { function: 'sign', contract: 'Lib', parameters: [] },
+        });
+        const warnings = [
+            { message: 'Runs external code', description: 'As if it were its own.' },
+            { message: 'Is incomplete', description: 'Some data is missing.' },
+        ];
+        render(createTestComponent({ action, warnings }));
+
+        const icon = screen.getByRole('img', { name: 'Runs external code. Is incomplete' });
+        expect(screen.queryByText('Some data is missing.')).not.toBeInTheDocument();
+
+        await userEvent.hover(icon);
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('Runs external code. Is incomplete');
+
+        await userEvent.click(icon);
+        expect(screen.getByText('Runs external code')).toBeInTheDocument();
+        expect(screen.getByText('As if it were its own.')).toBeInTheDocument();
+        expect(screen.getByText('Some data is missing.')).toBeInTheDocument();
+    });
+
     it('renders decode warning when action is raw calldata and raw view is active', async () => {
         const action = generateProposalAction({ type: 'RAW_CALLDATA', inputData: null });
         render(createTestComponent({ action }));

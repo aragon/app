@@ -92,6 +92,10 @@ export interface ITransactionDialogFooterProps<
      * When true, the cancel button in the dialog footer is permanently disabled.
      */
     disableCancel?: boolean;
+    /**
+     * Whether what is confirmed needs caution, shown by the primary action.
+     */
+    hasWarning?: boolean;
 }
 
 const stepStateSubmitLabel: Partial<
@@ -145,6 +149,7 @@ export const TransactionDialogFooter = <TCustomStepId extends string = string>(
         primaryActionDisabled = false,
         onDismiss,
         dismissLabel,
+        hasWarning,
     } = props;
 
     // For two step transactions we move from first to second step automatically on success, so in those cases
@@ -292,6 +297,7 @@ export const TransactionDialogFooter = <TCustomStepId extends string = string>(
 
     return (
         <DialogFooter
+            hasWarning={hasWarning}
             primaryAction={{
                 label: processedSubmitLabel,
                 onClick: handlePrimaryActionClick,

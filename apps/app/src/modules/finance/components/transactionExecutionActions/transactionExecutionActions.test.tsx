@@ -80,6 +80,22 @@ describe('<TransactionExecutionActions /> component', () => {
         expect(proposalActionsItemSpy).not.toHaveBeenCalled();
     });
 
+    it('displays the warnings of an action on that action', () => {
+        const warning = { message: 'Is incomplete', description: 'No data.' };
+        render(
+            createTestComponent({
+                actions: [action, action],
+                actionCount: 2,
+                actionWarnings: [[], [warning]],
+            }),
+        );
+
+        const [firstAction, secondAction] = screen.getAllByRole('button');
+        const icon = screen.getByRole('img', { name: warning.message });
+        expect(firstAction).not.toContainElement(icon);
+        expect(secondAction).toContainElement(icon);
+    });
+
     it('renders the normalized actions in the context of the DAO when set', () => {
         const normalizedAction = { ...action, to: '0xnormalized' };
 

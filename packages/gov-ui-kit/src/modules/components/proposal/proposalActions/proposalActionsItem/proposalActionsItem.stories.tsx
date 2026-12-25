@@ -237,6 +237,26 @@ export const Moveable: Story = {
 };
 
 /**
+ * Use the `warnings` property for what the action itself does not tell, such as how it is executed.
+ */
+export const Warnings: Story = {
+    render: defaultRender,
+    args: {
+        index: 0,
+        action: generateProposalAction({
+            to: '0x767f4616E322e36AF4d2d63f0b35c256545b25C9',
+            inputData: { function: 'signMessage', contract: 'SignMessageLib', parameters: [] },
+        }),
+        warnings: [
+            {
+                message: 'Runs code from an external contract address',
+                description: "This action runs another contract's code as if it were the Safe's own.",
+            },
+        ],
+    },
+};
+
+/**
  * The contract and/or function names are truncated when too long or on small viewports.
  */
 export const LongNames: Story = {

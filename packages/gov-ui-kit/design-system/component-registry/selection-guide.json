@@ -1537,7 +1537,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx:32",
+                "source": "kit:src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx:37",
                 "stories": [
                     "kit:src/core/components/dialogs/dialog/dialogFooter/dialogFooter.stories.tsx:1"
                 ]
@@ -2584,7 +2584,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23",
+                "source": "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:24",
                 "stories": [
                     "kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1"
                 ]
@@ -3238,7 +3238,7 @@
             "constraints": [],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:58",
+                "source": "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:62",
                 "stories": [
                     "kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1"
                 ]
