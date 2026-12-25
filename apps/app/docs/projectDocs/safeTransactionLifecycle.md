@@ -96,7 +96,7 @@ This is what we display, not proof that the transaction can execute. The service
 
 - The rules return codes and never translated text.
 - Content warnings (an incomplete action, a delegate call to an unknown contract) are not part of the lifecycle and block none of its actions. Only a transaction whose content does not match its hash stops a signature.
-- Execution stays limited to owners, as today, although the contract accepts any account.
+- `execute` is open to any connected wallet once there are enough approvals, as the contract allows and as Safe's own app does. An account that is not an owner adds no approval, so it can only send those already given and never has to sign first. Every other action needs an owner, also the ones that approve or create and execute in one step. Today the rules, the cards and the dialogs limit `execute` to owners: that ends together with the new execute dialog (step 4), and with step 5 for a Safe body, so that no button opens a dialog that refuses the wallet.
 - `approve` stays available past the threshold, also while the transaction waits for its nonce. The voting card of a Safe body offers that already, the approval card in workspaces follows.
 - An execution sent from this browser blocks only the actions that execute. Owners can still approve or reject while it is stuck.
 - Every action that executes needs the transaction's nonce to be the Safe's current nonce. The rules check it to offer the action, and `execute` reads it from the chain again right before the wallet opens. For `rejectAndExecute` this is the nonce of the transaction being rejected.
