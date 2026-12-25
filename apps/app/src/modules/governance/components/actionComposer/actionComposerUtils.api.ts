@@ -1,12 +1,9 @@
 import type { IDao, IDaoPermission } from '@/shared/api/daoService';
-import type { IAutocompleteInputGroup } from '@/shared/components/forms/autocompleteInput';
 import type { TranslationFunction } from '@/shared/components/translationsProvider';
 import type { IAllowedAction } from '../../api/executeSelectorsService';
 import type { ISmartContractAbi } from '../../api/smartContractService';
-import type {
-    IActionComposerInputItem,
-    IActionComposerInputProps,
-} from './actionComposerInput';
+import type { IActionComposerAccount } from './actionComposerAccount.api';
+import type { IActionComposerInputProps } from './actionComposerInput';
 
 export enum ActionItemId {
     CUSTOM_ACTION = 'CUSTOM_ACTION',
@@ -17,49 +14,28 @@ export enum ActionItemId {
     UPLOAD_ACTIONS = 'UPLOAD_ACTIONS',
 }
 
-export interface IGetActionBaseParams {
+export interface IGetActionGroupsParams {
     /**
-     * DAO to build the native action groups for.
+     * Account the actions are composed for.
      */
-    dao?: IDao;
+    account: IActionComposerAccount;
     /**
-     * Translation function for group labels.
-     */
-    t: TranslationFunction;
-}
-
-export interface IGetNativeActionGroupsParams extends IGetActionBaseParams {
-    /**
-     * Additional action groups.
-     */
-    nativeGroups: IAutocompleteInputGroup[];
-}
-
-export interface IGetNativeActionItemsParams extends IGetActionBaseParams {
-    /**
-     * Additional action items.
-     */
-    nativeItems: IActionComposerInputItem[];
-    /**
-     * Address of the account the actions are executed from outside DAO context, e.g. a Safe. Adds the transfer
-     * action, sent from this account, to the items. Ignored when `dao` is set.
-     */
-    accountAddress?: string;
-}
-
-export interface IGetCustomActionParams extends IGetActionBaseParams {
-    /**
-     * Smart contract ABIs to be processed.
+     * ABIs of the imported smart contracts.
      */
     abis: ISmartContractAbi[];
 }
 
 export interface IGetActionItemsParams
-    extends IGetCustomActionParams,
-        IGetNativeActionItemsParams,
-        Pick<IActionComposerInputProps, 'excludeActionTypes' | 'entryItems'> {}
+    extends IGetActionGroupsParams,
+        Pick<IActionComposerInputProps, 'excludeActionTypes' | 'entryItems'> {
+    /**
+     * Translation function for the item labels.
+     */
+    t: TranslationFunction;
+}
 
-export interface IGetAllowedActionBaseParams extends IGetActionBaseParams {
+export interface IGetAllowedActionGroupsParams
+    extends Pick<IGetActionItemsParams, 'account' | 't'> {
     /**
      * List of allowed actions to transform into action items.
      */
@@ -67,11 +43,11 @@ export interface IGetAllowedActionBaseParams extends IGetActionBaseParams {
 }
 
 export interface IGetAllowedActionItemsParams
-    extends IGetAllowedActionBaseParams,
-        Pick<IGetNativeActionItemsParams, 'nativeItems'> {}
+    extends IGetAllowedActionGroupsParams,
+        Pick<IGetActionItemsParams, 'excludeActionTypes'> {}
 
 export interface IBuildUnverifiedAllowedActionParams
-    extends Pick<IGetActionBaseParams, 't'> {
+    extends Pick<IGetActionItemsParams, 't'> {
     /**
      * Address of the contract being called (`where`).
      */
@@ -90,7 +66,11 @@ export interface IBuildUnverifiedAllowedActionParams
     index: number;
 }
 
-export interface IGetDaoActionsParams extends IGetActionBaseParams {
+export interface IGetDaoActionsParams extends Pick<IGetActionItemsParams, 't'> {
+    /**
+     * DAO to build the actions for.
+     */
+    dao?: IDao;
     /**
      * Permissions granted to DAO.
      */
@@ -110,4 +90,12 @@ export interface IBuildDefaultActionTransferParams {
      * Account the transfer is sent from. Left empty in DAO context, where the DAO of the action sends it.
      */
     from?: string;
+}
+
+export interface IBuildLockedTransferItemParams
+    extends Pick<IBuildDefaultActionTransferParams, 'receiver'> {
+    /**
+     * Token the transfer is locked to, the zero address for the native currency.
+     */
+    token: string;
 }

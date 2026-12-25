@@ -17,8 +17,9 @@ import {
     ActionItemId,
 } from '@/modules/governance/components/actionComposer';
 import type { IProposalActionData } from '@/modules/governance/components/createProposalForm/createProposalFormDefinitions';
+import { daoActionComposerUtils } from '@/modules/governance/utils/daoActionComposerUtils';
 import { proposalActionUtils } from '@/modules/governance/utils/proposalActionUtils';
-import { useAllDaoPermissions } from '@/shared/api/daoService';
+import { useAllDaoPermissions, useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useFormField } from '@/shared/hooks/useFormField';
 import { daoUtils } from '@/shared/utils/daoUtils';
@@ -52,6 +53,16 @@ export const CreateProcessFormPermissions: React.FC<
     const { data: daoPermissions } = useAllDaoPermissions({
         urlParams: { network, daoAddress },
     });
+    const { data: dao } = useDao({ urlParams: { id: daoId } });
+    const account =
+        dao == null
+            ? undefined
+            : daoActionComposerUtils.getAccount({
+                  daoId,
+                  dao,
+                  permissions: daoPermissions,
+                  t,
+              });
 
     const { ANY, SELECTED } = ProcessPermission;
 
@@ -196,17 +207,18 @@ export const CreateProcessFormPermissions: React.FC<
                             </InputContainer>
                         </fieldset>
                     )}
-                    <ActionComposer
-                        daoId={daoId}
-                        daoPermissions={daoPermissions}
-                        excludeActionTypes={[
-                            ProposalActionType.TRANSFER,
-                            ActionItemId.RAW_CALLDATA,
-                        ]}
-                        hideWalletConnect={true}
-                        layout="button"
-                        onAddAction={addPermissionSelector}
-                    />
+                    {account != null && (
+                        <ActionComposer
+                            account={account}
+                            excludeActionTypes={[
+                                ProposalActionType.TRANSFER,
+                                ActionItemId.RAW_CALLDATA,
+                            ]}
+                            hideWalletConnect={true}
+                            layout="button"
+                            onAddAction={addPermissionSelector}
+                        />
+                    )}
                 </>
             )}
         </div>

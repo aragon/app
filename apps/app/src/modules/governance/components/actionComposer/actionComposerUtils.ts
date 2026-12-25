@@ -7,7 +7,6 @@ import {
     type ActionViewCreateComponent,
     actionViewRegistry,
 } from '@/shared/utils/actionViewRegistry';
-import { ipfsUtils } from '@/shared/utils/ipfsUtils';
 import { permissionNameUtils } from '@/shared/utils/permissionNameUtils';
 import { pluginRegistryUtils } from '@/shared/utils/pluginRegistryUtils';
 import {
@@ -26,18 +25,18 @@ import type {
 } from '../../types';
 import { proposalActionUtils } from '../../utils/proposalActionUtils';
 import { transferActionUtils } from '../../utils/transferActionUtils';
+import type { IActionComposerAccount } from './actionComposerAccount.api';
 import type { IActionComposerInputItem } from './actionComposerInput';
 import {
     ActionItemId,
     type IBuildDefaultActionTransferParams,
+    type IBuildLockedTransferItemParams,
     type IBuildUnverifiedAllowedActionParams,
+    type IGetActionGroupsParams,
     type IGetActionItemsParams,
-    type IGetAllowedActionBaseParams,
+    type IGetAllowedActionGroupsParams,
     type IGetAllowedActionItemsParams,
-    type IGetCustomActionParams,
     type IGetDaoActionsParams,
-    type IGetNativeActionGroupsParams,
-    type IGetNativeActionItemsParams,
 } from './actionComposerUtils.api';
 
 const setMetadataPermissionId = permissionNameUtils.getPermissionId(
@@ -245,43 +244,37 @@ class ActionComposerUtils {
 
     getAllowedActionGroups = ({
         t,
-        dao,
+        account,
         allowedActions,
-    }: IGetAllowedActionBaseParams): IAutocompleteInputGroup[] => {
-        const daoAddress = dao?.address;
-        const [daoGroup] = this.getNativeActionGroups({
-            t,
-            dao,
-            nativeGroups: [],
-        });
-
-        const actionGroups: IAutocompleteInputGroup[] = allowedActions.map(
-            (action) =>
-                addressUtils.isAddressEqual(action.target, daoAddress)
-                    ? daoGroup
-                    : this.buildCustomActionGroup({
-                          name:
-                              action.decoded?.contractName ??
-                              t(
-                                  'app.governance.actionComposer.unverifiedContract',
-                              ),
-                          address: action.target,
-                      }),
+    }: IGetAllowedActionGroupsParams): IAutocompleteInputGroup[] => {
+        const accountGroup = account.actions.groups.find((group) =>
+            addressUtils.isAddressEqual(group.id, account.address),
         );
 
-        return actionGroups;
+        return allowedActions.map((action) =>
+            accountGroup != null &&
+            addressUtils.isAddressEqual(action.target, account.address)
+                ? accountGroup
+                : this.buildCustomActionGroup({
+                      name:
+                          action.decoded?.contractName ??
+                          t('app.governance.actionComposer.unverifiedContract'),
+                      address: action.target,
+                  }),
+        );
     };
 
     getAllowedActionItems = (
         params: IGetAllowedActionItemsParams,
     ): IActionComposerInputItem[] => {
-        const { t, allowedActions } = params;
-        const nativeActionItems = this.getNativeActionItems(params).map(
+        const { t, account, allowedActions, excludeActionTypes } = params;
+        const nativeActionItems = account.actions.items.map(
             this.infoToSelectorMapper,
         );
+        const transferItem = this.findTransferItem(account.actions.items);
 
-        const actionItems: IActionComposerInputItem[] = allowedActions.map(
-            (action, actionIndex) => {
+        const actionItems = allowedActions.map(
+            (action, actionIndex): IActionComposerInputItem | undefined => {
                 const { selector, target, decoded } = action;
 
                 // Transfers and native items share one ID per kind, so the backend ID of the action tells them apart:
@@ -292,20 +285,23 @@ class ActionComposerUtils {
                 });
 
                 // A call with no selector sends the native currency to the target; an ERC-20 transfer sends the target
-                // token. The permission sets the token, so both are locked to it.
-                if (selector === null) {
-                    return withActionId(
-                        this.buildTransferNativeAction(t, {
-                            token: zeroAddress,
-                            receiver: target,
-                        }),
-                    );
-                }
+                // token. The permission sets the token, so both are locked to it. The account sends them as it does its
+                // own transfer: not offered when it has none, as nothing tells who sends them.
+                if (selector === null || selector === this.transferSelector) {
+                    const isNativeTransfer = selector === null;
 
-                if (selector === this.transferSelector) {
-                    return withActionId(
-                        this.buildTransferNativeAction(t, { token: target }),
-                    );
+                    return transferItem == null
+                        ? undefined
+                        : withActionId(
+                              this.buildLockedTransferItem(transferItem, {
+                                  token: isNativeTransfer
+                                      ? zeroAddress
+                                      : target,
+                                  receiver: isNativeTransfer
+                                      ? target
+                                      : undefined,
+                              }),
+                          );
                 }
 
                 // Use native item if available to enable proper basic view
@@ -350,33 +346,25 @@ class ActionComposerUtils {
             },
         );
 
-        return actionItems;
+        return this.excludeItemsByType(
+            actionItems.filter((item) => item != null),
+            excludeActionTypes,
+        );
     };
 
     getActionGroups = (
-        params: IGetCustomActionParams & IGetNativeActionGroupsParams,
+        params: IGetActionGroupsParams,
     ): IAutocompleteInputGroup[] => {
-        const { t, dao, abis, nativeGroups } = params;
+        const { account, abis } = params;
+        const { groups } = account.actions;
 
-        const completeNativeGroups = this.getNativeActionGroups({
-            dao,
-            t,
-            nativeGroups,
-        });
-        const completeCustomGroups = abis.map(this.buildCustomActionGroup);
-
-        const nativeGroupIds = new Set(
-            [
-                ...completeNativeGroups.map((group) => group.id),
-                dao?.address,
-            ].filter(Boolean),
-        );
-        const filteredCustomGroups = completeCustomGroups.filter(
-            (customGroup) => !nativeGroupIds.has(customGroup.id),
-        );
+        const accountGroupIds = new Set(groups.map((group) => group.id));
+        const customGroups = abis
+            .map(this.buildCustomActionGroup)
+            .filter((customGroup) => !accountGroupIds.has(customGroup.id));
 
         // NOTE: order of groups is not important here, as it's determined by the autocomplete input component based on items order.
-        return [...filteredCustomGroups, ...completeNativeGroups];
+        return [...customGroups, ...groups];
     };
 
     getActionItems = (
@@ -384,27 +372,22 @@ class ActionComposerUtils {
     ): IActionComposerInputItem[] => {
         const {
             t,
-            dao,
+            account,
             abis,
-            nativeItems,
             excludeActionTypes,
-            accountAddress,
             entryItems = [],
         } = params;
 
         // Show items in the following order:
         // 1. NO CONTRACT: first show actions not belonging to any group (i.e. add contract, the entry items, transfer)
         // 2. CUSTOM ACTIONS: second, show imported custom contracts with its actions, but only contracts which are unique, i.e. there is no collision with some of the native contracts.
-        // 3. NATIVE ACTIONS: finally, show native contracts with its actions, but merge them with custom actions if they have the same groupId (i.e. DAO address).
+        // 3. NATIVE ACTIONS: finally, show native contracts with its actions, but merge them with custom actions if they have the same groupId (i.e. account address).
         const completeCustomItems = this.getCustomActionItems({ t, abis }).map(
             this.infoToSelectorMapper,
         );
-        const completeNativeItems = this.getNativeActionItems({
-            t,
-            dao,
-            nativeItems,
-            accountAddress,
-        }).map(this.infoToSelectorMapper);
+        const completeNativeItems = account.actions.items.map(
+            this.infoToSelectorMapper,
+        );
 
         const {
             nonGroupItems: nonGroupCustomItems,
@@ -436,16 +419,19 @@ class ActionComposerUtils {
             ...finalNativeItems,
         ];
 
-        if (excludeActionTypes?.length) {
-            return allItems.filter(
-                ({ defaultValue }) =>
-                    defaultValue?.type == null ||
-                    !excludeActionTypes.includes(defaultValue.type),
-            );
-        }
-
-        return allItems;
+        return this.excludeItemsByType(allItems, excludeActionTypes);
     };
+
+    /**
+     * Shapes the decoded actions for the forms of the account, or leaves them all to the decoded view (`Unknown` type)
+     * when the account has no forms for decoded actions.
+     */
+    normalizeDecodedActions = (
+        account: IActionComposerAccount,
+        actions: IProposalAction[],
+    ): IProposalAction[] =>
+        account.normalizeDecodedActions?.(actions) ??
+        actions.map((action) => ({ ...action, type: 'Unknown' }));
 
     getDefaultActionPluginMetadataItem = (
         plugin: IDaoPlugin,
@@ -468,6 +454,27 @@ class ActionComposerUtils {
             requiredPermissionId: setMetadataPermissionId,
         };
     };
+
+    // Excluding the transfer excludes the transfers locked to a token too.
+    private excludeItemsByType = (
+        items: IActionComposerInputItem[],
+        excludeActionTypes: string[] = [],
+    ): IActionComposerInputItem[] => {
+        const excludedTypes = new Set(excludeActionTypes);
+
+        if (excludedTypes.has(ProposalActionType.TRANSFER)) {
+            excludedTypes.add(this.transferActionLocked);
+        }
+
+        return items.filter(
+            ({ defaultValue }) =>
+                defaultValue?.type == null ||
+                !excludedTypes.has(defaultValue.type),
+        );
+    };
+
+    private findTransferItem = (items: IActionComposerInputItem[]) =>
+        items.find((item) => item.id === ProposalActionType.TRANSFER);
 
     private groupActionItems = (items: IActionComposerInputItem[]) =>
         items.reduce<{
@@ -577,7 +584,10 @@ class ActionComposerUtils {
     private getCustomActionItems = ({
         abis,
         t,
-    }: IGetCustomActionParams): IActionComposerInputItem[] => {
+    }: Pick<
+        IGetActionItemsParams,
+        'abis' | 't'
+    >): IActionComposerInputItem[] => {
         const customActionItems = abis.map((abi) => {
             const functionActions = abi.functions.map((abiFunction, index) =>
                 this.buildDefaultCustomAction(abi, abiFunction, index),
@@ -606,64 +616,12 @@ class ActionComposerUtils {
         ];
     };
 
-    private getNativeActionGroups = (
-        params: IGetNativeActionGroupsParams,
-    ): IAutocompleteInputGroup[] => {
-        const { t, dao, nativeGroups } = params;
-
-        if (dao == null) {
-            return nativeGroups;
-        }
-
-        return [
-            {
-                id: dao.address,
-                name: t('app.governance.actionComposer.nativeGroup.DAO'),
-                address: dao.address,
-                indexData: [dao.address],
-            },
-            ...nativeGroups,
-        ];
-    };
-
-    private getNativeActionItems = (
-        params: IGetNativeActionItemsParams,
-    ): IActionComposerInputItem[] => {
-        const { t, dao, nativeItems, accountAddress } = params;
-
-        if (dao == null) {
-            return accountAddress == null
-                ? nativeItems
-                : [
-                      this.buildTransferNativeAction(t, {
-                          from: accountAddress,
-                      }),
-                      ...nativeItems,
-                  ];
-        }
-
-        const transferAction = this.buildTransferNativeAction(t);
-        const metadataUpdateAction = {
-            id: ProposalActionType.METADATA_UPDATE,
-            name: t(
-                `app.governance.actionComposer.nativeItem.${ProposalActionType.METADATA_UPDATE}`,
-            ),
-            icon: IconType.SETTINGS,
-            groupId: dao.address,
-            defaultValue: this.buildDefaultActionMetadata(dao),
-        };
-
-        return [transferAction, metadataUpdateAction, ...nativeItems];
-    };
-
     // A transfer to the address typed or pasted in the search, shown only then: the composer fills its recipient.
     private getTransferToAddressItems = (
         t: TranslationFunction,
         nonGroupItems: IActionComposerInputItem[],
     ): IActionComposerInputItem[] => {
-        const transferItem = nonGroupItems.find(
-            (item) => item.id === ProposalActionType.TRANSFER,
-        );
+        const transferItem = this.findTransferItem(nonGroupItems);
 
         return transferItem == null
             ? []
@@ -683,24 +641,45 @@ class ActionComposerUtils {
               ];
     };
 
-    private buildTransferNativeAction = (
+    /**
+     * Builds the transfer item of an account, listed first in its items.
+     * @param t - Translation function.
+     * @param params - Sender of the transfer, left out for a DAO: the DAO of the action sends it.
+     */
+    buildTransferItem = (
         t: TranslationFunction,
-        params: IBuildDefaultActionTransferParams = {},
-    ) => ({
+        params: Pick<IBuildDefaultActionTransferParams, 'from'> = {},
+    ): IActionComposerInputItem => ({
         id: ProposalActionType.TRANSFER,
         name: t(
             `app.governance.actionComposer.nativeItem.${ProposalActionType.TRANSFER}`,
         ),
         icon: IconType.APP_TRANSACTIONS,
         defaultValue: this.buildDefaultActionTransfer(params),
-        // In the group of the target its permission names: the recipient of an allowed native send, else the token of
-        // an allowed ERC-20 transfer. Only an ERC-20 transfer calls `transfer`, so only it shows the selector.
-        groupId: params.receiver ?? params.token,
-        info:
-            params.token != null && !addressUtils.isNativeToken(params.token)
-                ? this.transferSelector
-                : undefined,
     });
+
+    // The transfer of the account, same sender included, locked to the token and recipient of a permission.
+    private buildLockedTransferItem = (
+        transferItem: IActionComposerInputItem,
+        params: IBuildLockedTransferItemParams,
+    ): IActionComposerInputItem => {
+        const { token, receiver } = params;
+
+        return {
+            ...transferItem,
+            defaultValue: this.buildDefaultActionTransfer({
+                token,
+                receiver,
+                from: transferItem.defaultValue?.from,
+            }),
+            // In the group of the target its permission names: the recipient of an allowed native send, else the token
+            // of an allowed ERC-20 transfer. Only an ERC-20 transfer calls `transfer`, so only it shows the selector.
+            groupId: receiver ?? token,
+            info: addressUtils.isNativeToken(token)
+                ? undefined
+                : this.transferSelector,
+        };
+    };
 
     private buildDefaultActionPluginMetadata = (
         plugin: IDaoPlugin,
@@ -851,38 +830,6 @@ class ActionComposerUtils {
                 lockedReceiver: receiver,
             }),
         } as IProposalAction;
-    };
-
-    private buildDefaultActionMetadata = (dao: IDao) => {
-        const { avatar, address, name, description, links: resources } = dao;
-        const existingMetadata = {
-            avatar: { url: ipfsUtils.cidToSrc(avatar) },
-            name,
-            description,
-            resources,
-        };
-
-        return {
-            type: ProposalActionType.METADATA_UPDATE,
-            to: address,
-            from: '',
-            data: '',
-            value: '0',
-            existingMetadata,
-            proposedMetadata: existingMetadata,
-            inputData: {
-                function: 'setMetadata',
-                contract: 'DAO',
-                parameters: [
-                    {
-                        name: '_metadata',
-                        type: 'bytes',
-                        value: '',
-                        notice: 'The IPFS hash of the new metadata object',
-                    },
-                ],
-            },
-        };
     };
 }
 

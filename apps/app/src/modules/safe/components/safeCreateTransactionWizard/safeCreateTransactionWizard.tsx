@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { safeActionComposerUtils } from '@/actions/safe';
+import { useSafeComposerAccount } from '@/actions/safe';
 import { ActionsFooterTools } from '@/modules/governance/components/actionsFooterTools';
 import {
     CreateExecuteActionsForm,
@@ -83,10 +83,7 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
     const [actionsStep] = safeCreateTransactionWizardSteps;
 
     // The Safe's own actions, e.g. the ones changing its owners, only run on the Safe the transaction is created on.
-    const accountActions = useMemo(
-        () => safeActionComposerUtils.getActions({ safeAddress, t }),
-        [safeAddress, t],
-    );
+    const account = useSafeComposerAccount({ network, safeAddress });
 
     // The Safe runs the actions from one of its owners, so the simulation needs no connected wallet.
     const simulationTarget = useMemo<SimulateActionsTarget>(
@@ -125,10 +122,8 @@ const SafeCreateTransactionWizardActionsStep: React.FC<
             {/* Without a DAO the composer offers the actions any account can run: transfers from the Safe, contract calls,
             raw calldata and WalletConnect requests made as the Safe. It adds the Safe's own owner actions. */}
             <ProposalActionsEditor
-                accountActions={accountActions}
-                accountAddress={safeAddress}
+                account={account}
                 editor={editor}
-                network={network}
                 showMoreMenu={false}
             />
         </WizardPage.Step>

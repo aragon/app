@@ -6,7 +6,6 @@ import {
     Button,
     IconType,
     invariant,
-    type ProposalActionComponent,
     Switch,
 } from '@aragon/gov-ui-kit';
 import classNames from 'classnames';
@@ -18,16 +17,10 @@ import {
     useState,
 } from 'react';
 import { flushSync } from 'react-dom';
-import {
-    type IDaoPermission,
-    type Network,
-    useDao,
-} from '@/shared/api/daoService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import {
     autocompleteMenuFooterHeight,
     autocompleteMenuListMaxHeight,
-    type IAutocompleteInputGroup,
 } from '@/shared/components/forms/autocompleteInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import type { IAllowedAction } from '../../../api/executeSelectorsService';
@@ -39,13 +32,11 @@ import type { ISmartContractAbi } from '../../../api/smartContractService';
 import { GovernanceDialogId } from '../../../constants/governanceDialogId';
 import type { IVerifySmartContractDialogParams } from '../../../dialogs/verifySmartContractDialog';
 import type { IWalletConnectActionDialogParams } from '../../../dialogs/walletConnectActionDialog';
-import {
-    type IDecodedActionsAccount,
-    proposalActionsImportExportUtils,
-} from '../../../utils/proposalActionsImportExportUtils';
+import { proposalActionsImportExportUtils } from '../../../utils/proposalActionsImportExportUtils';
 import { ActionsMoreMenu } from '../../actionsMoreMenu';
 import type { IProposalActionData } from '../../createProposalForm';
 import { useImportedContractAbis } from '../../importedContractAbisProvider';
+import type { IActionComposerAccount } from '../actionComposerAccount.api';
 import {
     ActionComposerInput,
     type IActionComposerInputItem,
@@ -54,36 +45,12 @@ import {
 import { actionComposerUtils } from '../actionComposerUtils';
 import { ActionItemId } from '../actionComposerUtils.api';
 
-/**
- * Actions the composer offers for the account the actions are executed from, e.g. the owner actions of a Safe.
- */
-export interface IActionComposerAccountActions {
-    /**
-     * Composer items of the account actions.
-     */
-    items: IActionComposerInputItem[];
-    /**
-     * Composer groups the account action items belong to.
-     */
-    groups: IAutocompleteInputGroup[];
-    /**
-     * Components rendering the account actions in edit mode, keyed by action type.
-     */
-    components: Record<string, ProposalActionComponent<IProposalActionData>>;
-}
-
 export interface IActionComposerProps
     extends Pick<IActionComposerInputProps, 'excludeActionTypes'> {
     /**
-     * ID of the DAO. When omitted the composer runs in network-only mode, outside DAO context.
-     * No DAO-, plugin- or permission-specific actions are offered and only the decoded action view is supported.
-     * Either `daoId` or `network` must be set.
+     * Account the actions are composed for: what the composer offers for it, and how the actions added are shaped.
      */
-    daoId?: string;
-    /**
-     * Network to build network-scoped actions for. Falls back to the DAO network when `daoId` is set.
-     */
-    network?: Network;
+    account: IActionComposerAccount;
     /**
      * Callback called when an action is added.
      * @param value - single action or array of actions to be added.
@@ -101,15 +68,6 @@ export interface IActionComposerProps
      */
     layout?: 'zone' | 'button';
     /**
-     * Address of the account the actions are executed from outside DAO context, e.g. a Safe. Offers the transfer
-     * action from this account and connects WalletConnect dApps to it. In DAO context the DAO is that account.
-     */
-    accountAddress?: string;
-    /**
-     * Actions of the account the actions are executed from, offered next to the DAO actions.
-     */
-    accountActions?: Pick<IActionComposerAccountActions, 'items' | 'groups'>;
-    /**
      * Allowed actions to show instead of default actions. An empty list restricts the composer to no
      * action at all, leave it undefined to offer every action. Only read on mount, so it must be
      * resolved before the composer is rendered. The authorized-actions switch is only shown when set.
@@ -123,10 +81,6 @@ export interface IActionComposerProps
      * Callback triggered when the user downloads all actions.
      */
     onDownloadActions?: () => void;
-    /**
-     * Granted permissions for DAO.
-     */
-    daoPermissions?: IDaoPermission[];
     /**
      * Callback called when all actions should be removed.
      */
@@ -205,18 +159,14 @@ const revealSearch = (search: HTMLElement, behavior: ScrollBehavior) => {
 
 export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     const {
-        daoId,
-        network,
+        account,
         onAddAction,
         excludeActionTypes,
         hideWalletConnect = false,
         layout = 'zone',
-        accountAddress,
-        accountActions,
         allowedActions,
         hasActions = false,
         onDownloadActions,
-        daoPermissions,
         onRemoveAllActions,
         isPinning = false,
         hasPinErrors = false,
@@ -225,37 +175,10 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         initialOnlyShowAuthorizedActions = allowedActions != null,
     } = props;
 
-    invariant(
-        daoId != null || network != null,
-        'ActionComposer: either daoId or network must be set.',
-    );
-
-    const daoUrlParams = { id: daoId ?? '' };
-    const { data: dao } = useDao(
-        { urlParams: daoUrlParams },
-        { enabled: daoId != null },
-    );
-
-    const resolvedNetwork = network ?? dao?.network;
-    const executorAddress = accountAddress ?? dao?.address;
-
-    // Outside DAO context the account runs the actions, so the decoded transfers it brings in (imported or through
-    // WalletConnect) get their basic view, sent from it.
-    const decodedActionsAccount: IDecodedActionsAccount | undefined =
-        daoId == null && accountAddress != null && resolvedNetwork != null
-            ? { network: resolvedNetwork, address: accountAddress }
-            : undefined;
+    const { network, address: accountAddress, actionDefaults } = account;
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
-
-    const daoActions = actionComposerUtils.getDaoActions({
-        dao,
-        permissions: daoPermissions,
-        t,
-    });
-    const items = [...daoActions.items, ...(accountActions?.items ?? [])];
-    const groups = [...daoActions.groups, ...(accountActions?.groups ?? [])];
 
     const autocompleteInputRef = useRef<HTMLInputElement | null>(null);
     const fileUploadInputRef = useRef<HTMLInputElement | null>(null);
@@ -309,7 +232,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     // Kept outside the composer state as the composer unmounts with the dialog hosting it, which
     // would otherwise drop the imported contracts on every close of the nested actions dialog.
     const { abis: importedContractAbis, addAbi: addImportedContractAbi } =
-        useImportedContractAbis(resolvedNetwork);
+        useImportedContractAbis(network);
 
     const handleAddAction = () => {
         setUploadError(null);
@@ -323,13 +246,8 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
     };
 
     const handleVerifySmartContract = (initialValue?: string) => {
-        invariant(
-            resolvedNetwork != null,
-            'handleVerifySmartContract: `resolvedNetwork` not found',
-        );
-
         const params: IVerifySmartContractDialogParams = {
-            network: resolvedNetwork,
+            network,
             onSubmit: handleAbiSubmit,
             initialValue,
         };
@@ -344,28 +262,31 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         // to format once its decimals are known). Added as decoded, a transfer would re-encode the dApp's calldata from
         // the raw amount at 18 decimals. The `meta` set by the normalizer (e.g. the token-voting plugin of a mint) is
         // kept, the basic views read it.
-        const parsedActions = proposalActionsImportExportUtils
-            .normalizeDecodedActions(actions, dao, decodedActionsAccount)
-            .map((action) => ({ ...action, daoId }) as IProposalActionData);
+        const parsedActions = actionComposerUtils
+            .normalizeDecodedActions(account, actions)
+            .map(
+                (action) =>
+                    ({ ...action, ...actionDefaults }) as IProposalActionData,
+            );
         onAddAction(parsedActions);
     };
 
     const displayWalletConnectDialog = () => {
         invariant(
-            executorAddress != null && resolvedNetwork != null,
-            'displayWalletConnectDialog: account address and network are required for WalletConnect dialog',
+            accountAddress != null,
+            'displayWalletConnectDialog: the address of the account is required for WalletConnect dialog',
         );
 
         setUploadError(null);
         const params: IWalletConnectActionDialogParams = {
             onAddActionsClick: handleAddWalletConnectActions,
-            address: executorAddress,
-            network: resolvedNetwork,
+            address: accountAddress,
+            network,
         };
         open(GovernanceDialogId.WALLET_CONNECT_ACTION, { params, stack: true });
     };
 
-    // Keeps the `meta` set by `decodeActions` (e.g. the token-voting plugin of a mint), the basic views read it: it is
+    // Keeps the `meta` set by the normalizer (e.g. the token-voting plugin of a mint), the basic views read it: it is
     // not typed on the decoded actions, hence the assertion. The value stays a decimal string, as the actions views
     // expect: `BigInt` normalises a hex value of the file and rejects a non-integer one.
     const handleImportActions = (actions: IProposalAction[]) => {
@@ -374,7 +295,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 ({
                     ...action,
                     value: BigInt(action.value).toString(),
-                    daoId,
+                    ...actionDefaults,
                 }) as IProposalActionData,
         );
         onAddAction(parsedActions);
@@ -382,11 +303,6 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
 
     // Reads a file of actions, picked through Upload or dropped on the zone, and adds them.
     const importFile = async (file: File) => {
-        invariant(
-            resolvedNetwork != null,
-            'importFile: `resolvedNetwork` not found',
-        );
-
         setUploadError(null);
         setIsUploadLoading(true);
 
@@ -402,9 +318,16 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 const decodedActions =
                     await proposalActionsImportExportUtils.decodeActions(
                         result.actions,
-                        resolvedNetwork,
-                        dao,
-                        decodedActionsAccount,
+                        network,
+                        undefined,
+                        accountAddress != null
+                            ? { network, address: accountAddress }
+                            : undefined,
+                        (decoded) =>
+                            actionComposerUtils.normalizeDecodedActions(
+                                account,
+                                decoded,
+                            ),
                     );
 
                 handleImportActions(decodedActions);
@@ -487,7 +410,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 : name;
 
             // removed custom action id with crypto.randomUUID(), because it messes the internal RFH id!
-            onAddAction([{ ...value, daoId, meta }]);
+            onAddAction([{ ...value, ...actionDefaults, meta }]);
             requestReveal();
             setAddedMessage((previous) => ({
                 id: (previous?.id ?? 0) + 1,
@@ -510,8 +433,7 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
         onDownloadActions != null && onRemoveAllActions != null && hasActions;
 
     const shouldRenderWalletConnect =
-        executorAddress != null &&
-        resolvedNetwork != null &&
+        accountAddress != null &&
         !hideWalletConnect &&
         !onlyShowAuthorizedActions;
 
@@ -808,16 +730,13 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
                 style={isZoneOpen ? { minHeight: openSearchHeight } : undefined}
             >
                 <ActionComposerInput
-                    accountAddress={accountAddress}
+                    account={account}
                     allowedActions={
                         onlyShowAuthorizedActions ? allowedActions : undefined
                     }
-                    daoId={daoId}
                     entryItems={entryItems}
                     excludeActionTypes={excludeActionTypes}
                     importedContractAbis={importedContractAbis}
-                    nativeGroups={groups}
-                    nativeItems={items}
                     onActionSelected={handleItemSelected}
                     onOpenChange={handleOpenChange}
                     ref={autocompleteInputRef}

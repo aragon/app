@@ -5,17 +5,26 @@ import {
 } from '@aragon/gov-ui-kit';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { useWatch } from 'react-hook-form';
-import { toFunctionSelector } from 'viem';
+import {
+    encodeFunctionData,
+    erc20Abi,
+    type Hex,
+    toFunctionSelector,
+} from 'viem';
 import * as wagmi from 'wagmi';
 import { initPermissionManagerActionViews } from '@/actions/core/permissionManager';
 import { permissionActionAbis } from '@/actions/core/permissionManager/constants/permissionActionSelectors';
+import { initGaugeVoterActionViews } from '@/actions/gaugeVoter';
+import { activateGaugeAbi } from '@/actions/gaugeVoter/constants/addressGaugeVoterAbi';
+import { useSafeComposerAccount } from '@/actions/safe/hooks/useSafeComposerAccount';
 import { SafeActionType } from '@/actions/safe/types/enum/safeActionType';
-import { safeActionComposerUtils } from '@/actions/safe/utils/safeActionComposerUtils';
 import * as financeService from '@/modules/finance/api/financeService';
 import * as daoService from '@/shared/api/daoService';
 import { Network } from '@/shared/api/daoService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import * as useTokenModule from '@/shared/hooks/useToken/useToken';
 import {
     FormWrapper,
@@ -36,6 +45,7 @@ import { smartContractService } from '../../api/smartContractService';
 import { GovernanceDialogId } from '../../constants/governanceDialogId';
 import { GovernanceSlotId } from '../../constants/moduleSlots';
 import type { IVerifySmartContractDialogParams } from '../../dialogs/verifySmartContractDialog';
+import type { IWalletConnectActionDialogParams } from '../../dialogs/walletConnectActionDialog';
 import {
     generateAllowedAction,
     generateProposalAction,
@@ -89,9 +99,13 @@ describe('<ProposalActionsEditor /> component', () => {
     const loadingText = 'app.governance.createProposalForm.actions.loading';
     const moreButton = /actionComposer.moreActions/;
 
-    const PluginActionForm = () => <p>plugin action form</p>;
+    const PluginActionForm = ({ chainId }: { chainId?: number }) => (
+        <>
+            <p>plugin action form</p>
+            <p>chain {chainId}</p>
+        </>
+    );
     const GatedActionForm = () => <p>gated action form</p>;
-    const DaoRegistryForm = () => <p>DAO registry form</p>;
     const OwnerActionForm = () => <p>owner action form</p>;
 
     const buildPluginItem = (
@@ -114,14 +128,7 @@ describe('<ProposalActionsEditor /> component', () => {
     beforeAll(() => {
         Element.prototype.scrollIntoView = jest.fn();
         initPermissionManagerActionViews();
-        // As the gauge and capital distributor forms: from the registry, and needing a DAO.
-        actionViewRegistry.register({
-            actionType: 'DaoRegistryAction',
-            functionSelector: toFunctionSelector(
-                'function daoRegistryAction()',
-            ),
-            componentCreate: DaoRegistryForm,
-        });
+        initGaugeVoterActionViews();
         pluginRegistryUtils.registerSlotFunction({
             slotId: GovernanceSlotId.GOVERNANCE_PLUGIN_ACTIONS,
             pluginId,
@@ -208,15 +215,12 @@ describe('<ProposalActionsEditor /> component', () => {
         return null;
     };
 
-    const createTestComponent = (
-        props: IProposalActionsEditorProps,
-        actions: unknown[] = [],
-    ) => (
+    const wrapEditor = (editor: ReactNode, actions: unknown[] = []) => (
         <GukModulesProvider>
             <FormWrapper defaultValues={{ actions }}>
                 <ImportedContractAbisProvider>
                     <CreateProposalFormProvider value={formContext}>
-                        <ProposalActionsEditor {...props} />
+                        {editor}
                     </CreateProposalFormProvider>
                     <FormActionsProbe />
                 </ImportedContractAbisProvider>
@@ -224,33 +228,34 @@ describe('<ProposalActionsEditor /> component', () => {
         </GukModulesProvider>
     );
 
+    const createTestComponent = (
+        props: IProposalActionsEditorProps,
+        actions?: unknown[],
+    ) => wrapEditor(<ProposalActionsEditor {...props} />, actions);
+
     const renderDao = (props?: Partial<IProposalActionsEditorProps>) =>
         render(createTestComponent({ daoId, ...props }));
 
     const renderCrossChain = (props?: Partial<IProposalActionsEditorProps>) =>
         render(createTestComponent({ network, ...props }));
 
-    // The items of the Safe as they are, with the form of the add-owner action replaced.
-    const renderSafe = () => {
-        const actions = safeActionComposerUtils.getActions({
-            safeAddress,
-            t: (key) => key,
-        });
-        const accountActions = {
-            ...actions,
-            components: {
-                ...actions.components,
-                [SafeActionType.ADD_OWNER]: OwnerActionForm,
-            },
+    // The account of the Safe as it is, with the form of the add-owner action replaced.
+    const SafeEditor = () => {
+        const account = useSafeComposerAccount({ network, safeAddress });
+        const { actions } = account;
+        const components = {
+            ...actions.components,
+            [SafeActionType.ADD_OWNER]: OwnerActionForm,
         };
-        return render(
-            createTestComponent({
-                network,
-                accountAddress: safeAddress,
-                accountActions,
-            }),
+
+        return (
+            <ProposalActionsEditor
+                account={{ ...account, actions: { ...actions, components } }}
+            />
         );
     };
+
+    const renderSafe = () => render(wrapEditor(<SafeEditor />));
 
     const openSearch = () =>
         userEvent.click(
@@ -292,22 +297,41 @@ describe('<ProposalActionsEditor /> component', () => {
         inputData: null,
     });
 
-    const daoRegistryAction = generateProposalAction({
+    // A call whose registered form is not used for an imported action: it reads the DAO of the action, and throws
+    // without one, and its calldata is only prepared for its own action type.
+    const gaugeAddress = '0x5555555555555555555555555555555555555555';
+    const gaugeForm = /gaugeVoterActivateGaugeActionCreate.emptyCard.heading/;
+    const buildActivateGaugeData = (gauge: Hex) =>
+        encodeFunctionData({ abi: [activateGaugeAbi], args: [gauge] });
+    const activateGauge = generateProposalAction({
         type: 'Unknown',
         to: receiver,
-        data: '0x12345678',
+        data: buildActivateGaugeData(gaugeAddress),
         value: '0',
         inputData: {
-            function: 'daoRegistryAction',
-            contract: 'Contract',
-            parameters: [],
+            function: activateGaugeAbi.name,
+            contract: 'GaugeVoter',
+            parameters: [
+                { name: '_gauge', type: 'address', value: gaugeAddress },
+            ],
         },
     });
 
-    it('needs either a DAO or a network', () => {
+    const expectDecodedGaugeAction = async () => {
+        expect(screen.queryByText(gaugeForm)).not.toBeInTheDocument();
+        const gaugeField = screen.getByRole('textbox', { name: /^_gauge/ });
+        expect(gaugeField).toHaveValue(gaugeAddress);
+        expect(formActions[0].data).toEqual(activateGauge.data);
+
+        await userEvent.clear(gaugeField);
+        await userEvent.type(gaugeField, receiver);
+        expect(formActions[0].data).toEqual(buildActivateGaugeData(receiver));
+    };
+
+    it('needs an account, a DAO or a network', () => {
         const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
         expect(() => render(createTestComponent({}))).toThrow(
-            /either daoId or network must be set/,
+            /either account, daoId or network must be set/,
         );
         consoleSpy.mockRestore();
     });
@@ -405,15 +429,12 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(screen.getByText('gated action form')).toBeInTheDocument();
         });
 
-        it('leaves an imported action whose form prepares the calldata to its decoded view', async () => {
+        it('edits an imported action whose form prepares the calldata in its decoded view', async () => {
             const { container } = renderDao();
-            await importAction(container, daoRegistryAction);
+            await importAction(container, activateGauge);
 
             expect(formActions[0].daoId).toEqual(daoId);
-            expect(
-                screen.queryByText('DAO registry form'),
-            ).not.toBeInTheDocument();
-            expect(screen.getByText('daoRegistryAction')).toBeInTheDocument();
+            await expectDecodedGaugeAction();
         });
 
         describe('with authorized actions', () => {
@@ -473,6 +494,17 @@ describe('<ProposalActionsEditor /> component', () => {
                 ]);
             });
 
+            it('hides the excluded action types', async () => {
+                renderDao({
+                    allowedActions,
+                    excludeActionTypes: ['PluginAction'],
+                });
+                await openSearch();
+
+                expect(queryItem(/harvest/)).toBeInTheDocument();
+                expect(queryItem(openPluginItem)).not.toBeInTheDocument();
+            });
+
             it('offers every action once the switch is off', async () => {
                 renderDao({ allowedActions });
                 await userEvent.click(screen.getByRole('switch'));
@@ -482,6 +514,15 @@ describe('<ProposalActionsEditor /> component', () => {
                 expect(queryItem(openPluginItem)).toBeInTheDocument();
                 expect(queryItem(/harvest/)).not.toBeInTheDocument();
             });
+        });
+
+        it('edits the actions on the chain of the account', async () => {
+            renderDao();
+            await pickItem(openPluginItem);
+
+            // Not mainnet, which the actions list of the kit falls back to.
+            const { id: chainId } = networkDefinitions[network];
+            expect(screen.getByText(`chain ${chainId}`)).toBeInTheDocument();
         });
 
         it('hides the excluded action types', async () => {
@@ -507,6 +548,33 @@ describe('<ProposalActionsEditor /> component', () => {
             },
         );
     });
+
+    it.each([
+        {
+            sender: 'the DAO',
+            renderEditor: () => renderDao(),
+            from: daoAddress,
+        },
+        { sender: 'the Safe', renderEditor: renderSafe, from: safeAddress },
+        {
+            sender: 'no sender for another chain',
+            renderEditor: () => renderCrossChain(),
+            from: undefined,
+        },
+    ])(
+        'decodes an uploaded file with $sender',
+        async ({ renderEditor, from }) => {
+            const { container } = renderEditor();
+            await importAction(container, nativeSend);
+
+            expect(decodeSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    urlParams: { network },
+                    queryParams: from != null ? { from } : undefined,
+                }),
+            );
+        },
+    );
 
     describe('for a Safe', () => {
         it('offers the transfer and the owner actions of the Safe, and nothing of a DAO', async () => {
@@ -548,6 +616,69 @@ describe('<ProposalActionsEditor /> component', () => {
             expect(formActions[0].daoId).toBeUndefined();
         });
 
+        it('edits an imported action whose form needs a DAO in its decoded view, keeping its calldata until then', async () => {
+            const { container } = renderSafe();
+            await importAction(container, activateGauge);
+            await expectDecodedGaugeAction();
+        });
+
+        it('sends a token transfer requested through WalletConnect from the Safe, as requested', async () => {
+            const open = jest.fn();
+            useDialogContextSpy.mockReturnValue(
+                generateDialogContext({ open }),
+            );
+            renderSafe();
+            await pickItem(connectItem);
+            const [id, { params }] = open.mock.lastCall as [
+                string,
+                { params: IWalletConnectActionDialogParams },
+            ];
+            expect(id).toEqual(GovernanceDialogId.WALLET_CONNECT_ACTION);
+            expect(params.address).toEqual(safeAddress);
+
+            const tokenAddress = '0x6666666666666666666666666666666666666666';
+            const rawAmount = '2500000';
+            const data = encodeFunctionData({
+                abi: erc20Abi,
+                functionName: 'transfer',
+                args: [receiver, BigInt(rawAmount)],
+            });
+            const request = generateProposalAction({
+                type: ProposalActionType.TRANSFER,
+                from: receiver,
+                to: tokenAddress,
+                value: '0',
+                data,
+                inputData: {
+                    function: 'transfer',
+                    contract: 'USDC',
+                    parameters: [
+                        { name: '_to', type: 'address', value: receiver },
+                        { name: '_value', type: 'uint256', value: rawAmount },
+                    ],
+                },
+            });
+            act(() => params.onAddActionsClick([request]));
+
+            expect(formActions).toEqual([
+                expect.objectContaining({
+                    type: ProposalActionType.TRANSFER,
+                    from: safeAddress,
+                    to: tokenAddress,
+                    data,
+                    receiver: expect.objectContaining({ address: receiver }),
+                    rawAmount,
+                    asset: expect.objectContaining({
+                        token: expect.objectContaining({
+                            address: tokenAddress,
+                            network,
+                        }),
+                    }),
+                }),
+            ]);
+            expect(formActions[0].daoId).toBeUndefined();
+        });
+
         it('sends an imported transfer from the Safe', async () => {
             const { container } = renderSafe();
             await importAction(container, nativeSend);
@@ -579,6 +710,27 @@ describe('<ProposalActionsEditor /> component', () => {
 
             expect(formActions[0].type).toEqual('Unknown');
             expect(formActions[0].daoId).toBeUndefined();
+        });
+
+        it('edits an imported action whose form needs a DAO in its decoded view, keeping its calldata until then', async () => {
+            const { container } = renderCrossChain();
+            await importAction(container, activateGauge);
+            await expectDecodedGaugeAction();
+        });
+
+        it('offers no authorized transfer, as nothing tells who sends it', async () => {
+            renderCrossChain({
+                allowedActions: [
+                    generateAllowedAction({ selector: null, target: receiver }),
+                    generateAllowedAction({
+                        selector: '0xa9059cbb',
+                        target: receiver,
+                    }),
+                ],
+            });
+            await openSearch();
+
+            expect(queryItem(transferItem)).not.toBeInTheDocument();
         });
 
         it.each(Object.values(permissionActionAbis))(

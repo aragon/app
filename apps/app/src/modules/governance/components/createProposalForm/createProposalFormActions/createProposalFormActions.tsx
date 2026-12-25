@@ -1,18 +1,13 @@
-import {
-    AlertInline,
-    addressUtils,
-    type ProposalActionComponent,
-} from '@aragon/gov-ui-kit';
+import { AlertInline, addressUtils } from '@aragon/gov-ui-kit';
 import { useAllAllowedActions } from '@/modules/governance/api/executeSelectorsService';
 import { useAllDaoPermissions, useDao } from '@/shared/api/daoService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { daoUtils } from '@/shared/utils/daoUtils';
 import type { IProposalActionsEditorState } from '../../../hooks/useProposalActionsEditor';
-import { ActionComposer, actionComposerUtils } from '../../actionComposer';
+import { daoActionComposerUtils } from '../../../utils/daoActionComposerUtils';
+import { ActionComposer } from '../../actionComposer';
 import { ProposalActionsEditList } from '../../proposalActionsEditList';
-import type { IProposalActionData } from '../createProposalFormDefinitions';
-import { coreCustomActionComponents } from './coreCustomActionComponents';
 
 export interface ICreateProposalFormActionsProps {
     /**
@@ -54,7 +49,7 @@ export const CreateProposalFormActions: React.FC<
         ? daoId
         : `${dao!.network}-${targetDaoAddress}`;
 
-    // Fetch the target DAO so that the ActionComposer has it available.
+    // Fetch the target DAO, the account the actions are composed for.
     // When targeting the parent DAO this resolves instantly from cache.
     const { data: targetDao } = useDao({ urlParams: { id: targetDaoId } });
 
@@ -72,44 +67,35 @@ export const CreateProposalFormActions: React.FC<
         urlParams: { network: dao!.network, daoAddress: targetDaoAddress },
     });
 
-    const { pluginComponents } = actionComposerUtils.getDaoPluginActions(
-        dao,
-        t,
-    );
-    const { components: permissionActionComponents } =
-        actionComposerUtils.getDaoPermissionActions({
-            t,
-            permissions: daoPermissions,
-        });
+    const account =
+        targetDao == null
+            ? undefined
+            : daoActionComposerUtils.getAccount({
+                  daoId: targetDaoId,
+                  dao: targetDao,
+                  hostDao: dao,
+                  permissions: daoPermissions,
+                  t,
+              });
 
-    const customActionComponents: Record<
-        string,
-        ProposalActionComponent<IProposalActionData>
-    > = {
-        ...coreCustomActionComponents,
-        ...pluginComponents,
-        ...permissionActionComponents,
-    };
-
-    const showActionComposer =
-        (!hasConditionalPermissions || allowedActions != null) &&
-        targetDao != null;
+    const isLoadingAllowedActions =
+        hasConditionalPermissions && allowedActions == null;
     const hasActions = actionsMerged.length > 0;
 
     return (
         // The composer's zone is the list's next item, at the cards' gap.
         <div className="flex flex-col gap-related">
-            <ProposalActionsEditList
-                actionsMerged={actionsMerged}
-                chainId={chainId}
-                customActionComponents={customActionComponents}
-                getArrayControls={getArrayControls}
-            />
-            {showActionComposer ? (
+            {account != null && (
+                <ProposalActionsEditList
+                    account={account}
+                    actionsMerged={actionsMerged}
+                    getArrayControls={getArrayControls}
+                />
+            )}
+            {account != null && !isLoadingAllowedActions ? (
                 <ActionComposer
+                    account={account}
                     allowedActions={allowedActions}
-                    daoId={targetDaoId}
-                    daoPermissions={daoPermissions}
                     hasActions={hasActions}
                     onAddAction={handleAddAction}
                 />
