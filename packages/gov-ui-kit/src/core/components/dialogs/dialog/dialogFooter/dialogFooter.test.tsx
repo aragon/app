@@ -21,4 +21,12 @@ describe('<Dialog.Footer/> component', () => {
         render(createTestComponent({ secondaryAction }));
         expect(screen.getByRole('button', { name: secondaryAction.label })).toBeInTheDocument();
     });
+
+    it.each([
+        { props: { hasWarning: true }, className: 'bg-warning-default' },
+        { props: { hasWarning: true, hasError: true }, className: 'bg-critical-default' },
+    ])('renders the primary action with $className when set to $props', ({ props, className }) => {
+        render(createTestComponent({ primaryAction: { label: 'primary action' }, ...props }));
+        expect(screen.getByRole('button', { name: 'primary action' })).toHaveClass(className);
+    });
 });

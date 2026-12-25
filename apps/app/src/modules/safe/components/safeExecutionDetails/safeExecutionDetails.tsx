@@ -4,9 +4,13 @@ import { CardEmptyState, TransactionDetailSummary } from '@aragon/gov-ui-kit';
 import type { ITransactionExecution } from '@/modules/finance/api/financeService';
 import { TransactionExecutionActions } from '@/modules/finance/components/transactionExecutionActions';
 import { transactionExecutionUtils } from '@/modules/finance/utils/transactionExecutionUtils';
-import { useSafeTransactionActions } from '@/shared/api/safeService';
+import {
+    type ISafeMultisigTransaction,
+    useSafeTransactionActions,
+} from '@/shared/api/safeService';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
+import { safeTransactionWarningUtils } from '../../utils/safeTransactionWarningUtils';
 
 /**
  * Execution behind a Safe transaction. A Safe transaction still waiting to be executed has no onchain hash nor block.
@@ -42,9 +46,14 @@ export interface ISafeExecutionDetailsProps {
      * Whether the Safe transaction is the onchain rejection of its nonce, which has no actions to show.
      */
     isRejection?: boolean;
+    /**
+     * The Safe transaction as queued, whose actions are marked with their warnings. Undefined once executed.
+     */
+    queuedTransaction?: ISafeMultisigTransaction;
 }
 
 const translationKey = 'app.safe.safeExecutionDetails';
+const warningKey = 'app.safe.safeTransactionWarning.action';
 
 /**
  * Summary and decoded actions of a Safe execution transaction, or only its decoded actions while the Safe transaction
@@ -54,7 +63,13 @@ const translationKey = 'app.safe.safeExecutionDetails';
 export const SafeExecutionDetails: React.FC<ISafeExecutionDetailsProps> = (
     props,
 ) => {
-    const { transaction, safeAddress, safeTxHash, isRejection } = props;
+    const {
+        transaction,
+        safeAddress,
+        safeTxHash,
+        isRejection,
+        queuedTransaction,
+    } = props;
 
     const { t } = useTranslations();
 
@@ -82,6 +97,20 @@ export const SafeExecutionDetails: React.FC<ISafeExecutionDetailsProps> = (
         actionData,
         safeAddress,
     );
+
+    const actionWarnings =
+        queuedTransaction == null
+            ? undefined
+            : safeTransactionWarningUtils
+                  .getActionWarnings(queuedTransaction)
+                  .map((warnings) =>
+                      warnings.map((warning) => ({
+                          message: t(`${warningKey}.${warning}.title`),
+                          description: t(
+                              `${warningKey}.${warning}.description`,
+                          ),
+                      })),
+                  );
 
     const chainId = networkDefinitions[transaction.network].id;
     // The empty call of a rejection is not an action.
@@ -115,6 +144,7 @@ export const SafeExecutionDetails: React.FC<ISafeExecutionDetailsProps> = (
                 <TransactionExecutionActions
                     actionCount={actionCount}
                     actions={actions}
+                    actionWarnings={actionWarnings}
                     chainId={chainId}
                     // A failed poll keeps the actions already read, so only a read that never succeeded is reported.
                     isError={actionData == null && isError}

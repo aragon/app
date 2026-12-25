@@ -34,6 +34,17 @@ export interface IProposalActionsArrayControls<TAction extends IProposalAction =
     remove: IProposalActionsArrayControl<TAction>;
 }
 
+export interface IProposalActionsItemWarning {
+    /**
+     * What the warning is about, also shown as the tooltip of the warning icon in the header.
+     */
+    message: string;
+    /**
+     * Why the action needs caution.
+     */
+    description: string;
+}
+
 export interface IProposalActionsItemProps<TAction extends IProposalAction = IProposalAction>
     extends IWeb3ComponentProps {
     /**
@@ -76,4 +87,8 @@ export interface IProposalActionsItemProps<TAction extends IProposalAction = IPr
      * @default mainnet.id
      */
     chainId?: number;
+    /**
+     * Warnings about the action that the action itself does not tell, displayed above its content.
+     */
+    warnings?: IProposalActionsItemWarning[];
 }

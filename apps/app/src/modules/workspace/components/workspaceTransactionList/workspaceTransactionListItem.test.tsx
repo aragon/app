@@ -8,11 +8,19 @@ import { generateToken } from '@/modules/finance/testUtils';
 import * as safeExecutionDetails from '@/modules/safe/components/safeExecutionDetails';
 import * as safeTransactionSimulation from '@/modules/safe/components/safeTransactionSimulation';
 import * as safeTransactionVoting from '@/modules/safe/components/safeTransactionVoting';
+import { safeQueueReadLimit } from '@/modules/safe/constants/safeQueries';
 import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
+import { generateSafeMultisigTransaction } from '@/plugins/safeMultisigPlugin/testUtils';
 import { Network, PluginInterfaceType } from '@/shared/api/daoService';
+import * as safeService from '@/shared/api/safeService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
-import { generateDao, generateDaoPlugin } from '@/shared/testUtils';
+import {
+    generateDao,
+    generateDaoPlugin,
+    generateReactQueryResultSuccess,
+} from '@/shared/testUtils';
 import { AddressBookWrapper } from '@/shared/testUtils/addressBookTestUtils';
+import { generateSafeQueueResponse } from '@/shared/testUtils/generators/safeResponse';
 import { WorkspaceAccountType } from '../../api/workspaceService';
 import {
     generateWorkspaceAccount,
@@ -43,9 +51,21 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         'SafeTransactionSimulation',
     );
     const isRejectionSpy = jest.spyOn(safeTransactionUtils, 'isRejection');
+    const useSafePendingTransactionsSpy = jest.spyOn(
+        safeService,
+        'useSafePendingTransactions',
+    );
+
+    const mockQueue = (results: safeService.ISafeMultisigTransaction[]) =>
+        useSafePendingTransactionsSpy.mockReturnValue(
+            generateReactQueryResultSuccess({
+                data: generateSafeQueueResponse({ results }),
+            }),
+        );
 
     beforeEach(() => {
         isRejectionSpy.mockReturnValue(false);
+        mockQueue([]);
         assetTransferSpy.mockReturnValue(<div>asset-transfer</div>);
         transactionExecutionDetailsSpy.mockReturnValue(
             <div>execution-detail</div>,
@@ -63,6 +83,7 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
     afterEach(() => {
         isRejectionSpy.mockReset();
+        useSafePendingTransactionsSpy.mockReset();
         assetTransferSpy.mockReset();
         transactionExecutionDetailsSpy.mockReset();
         safeExecutionDetailsSpy.mockReset();
@@ -576,6 +597,78 @@ describe('<WorkspaceTransactionListItem /> component', () => {
 
         expect(screen.getByText('execution-detail')).toBeInTheDocument();
         expect(safeExecutionDetailsSpy).not.toHaveBeenCalled();
+    });
+
+    describe('with a queued transaction that needs caution', () => {
+        const safeTxHash = '0x2632';
+        const queuedTransaction = generateSafeMultisigTransaction({
+            safeTxHash,
+            operation: 1,
+        });
+
+        beforeEach(() => {
+            mockQueue([generateSafeMultisigTransaction(), queuedTransaction]);
+        });
+
+        const queryWarning = () =>
+            screen.queryByRole('img', { name: /externalCode.label/ });
+
+        it('marks the collapsed row and hands the transaction to its actions', async () => {
+            const transaction = generateWorkspacePendingTransaction({
+                safeTxHash,
+            });
+            render(createTestComponent({ transaction }));
+
+            expect(queryWarning()).toBeInTheDocument();
+            expect(useSafePendingTransactionsSpy).toHaveBeenCalledWith(
+                {
+                    urlParams: {
+                        network: transaction.network,
+                        address: transaction.account.address,
+                    },
+                    queryParams: { limit: safeQueueReadLimit },
+                },
+                { enabled: true },
+            );
+
+            await userEvent.click(screen.getByRole('button'));
+            expect(safeExecutionDetailsSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ queuedTransaction }),
+                undefined,
+            );
+        });
+
+        it('does not mark another transaction of the Safe', () => {
+            render(
+                createTestComponent({
+                    transaction: generateWorkspacePendingTransaction({
+                        safeTxHash: '0xother',
+                    }),
+                }),
+            );
+
+            expect(queryWarning()).not.toBeInTheDocument();
+        });
+
+        it('neither marks an executed transaction nor reads the queue for it', () => {
+            render(
+                createTestComponent({
+                    transaction: generateWorkspaceTransaction({
+                        side: TransactionSide.EXECUTION,
+                        safeTxHash,
+                    }),
+                    account: generateWorkspaceAccount({
+                        type: WorkspaceAccountType.SAFE,
+                    }),
+                }),
+            );
+
+            expect(queryWarning()).not.toBeInTheDocument();
+            expect(useSafePendingTransactionsSpy).toHaveBeenCalledWith(
+                expect.anything(),
+                { enabled: false },
+            );
+        });
     });
 
     describe('after a Safe state change', () => {
