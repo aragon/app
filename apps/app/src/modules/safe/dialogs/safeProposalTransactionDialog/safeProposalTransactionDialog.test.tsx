@@ -64,6 +64,7 @@ jest.mock('@safe-global/protocol-kit', () => ({
     EthSafeTransaction: jest.fn(),
 }));
 
+const lowerOwner = '0x0000000000000000000000000000000000000010' as const;
 const owner = '0x0000000000000000000000000000000000000011' as const;
 const thirdOwner = '0x0000000000000000000000000000000000000013' as const;
 const secondOwner = '0x0000000000000000000000000000000000000012' as const;
@@ -109,6 +110,10 @@ const getTransactionHistorySpy = jest.spyOn(
     safeServiceApi.safeService,
     'getSafeTransactionHistory',
 );
+const syncSafeTransactionSpy = jest.spyOn(
+    safeServiceApi.safeService,
+    'syncSafeTransaction',
+);
 const useReadContractSpy = jest.spyOn(Wagmi, 'useReadContract');
 const usePublicClientSpy = jest.spyOn(Wagmi, 'usePublicClient');
 const decodeTransactionsSpy = jest.spyOn(
@@ -130,6 +135,7 @@ let protocolKit: {
     signTypedData: jest.Mock;
     getThreshold: jest.Mock;
     getOwners: jest.Mock;
+    getNonce: jest.Mock;
     isValidTransaction: jest.Mock;
     getEncodedTransaction: jest.Mock;
 };
@@ -224,6 +230,7 @@ const createSafeTransaction = (): void => {
         }),
         getThreshold: jest.fn().mockResolvedValue(2),
         getOwners: jest.fn().mockResolvedValue([owner, secondOwner]),
+        getNonce: jest.fn(() => Promise.resolve(safeTransaction.data.nonce)),
         isValidTransaction: jest.fn().mockResolvedValue(true),
         getEncodedTransaction: jest
             .fn()
@@ -541,6 +548,7 @@ beforeEach(() => {
         makePage(serviceTransaction == null ? [] : [serviceTransaction]),
     );
     getTransactionHistorySpy.mockResolvedValue(makePage([]));
+    syncSafeTransactionSpy.mockResolvedValue(undefined);
     useReadContractSpy.mockReturnValue({
         data: undefined,
         isPending: true,
@@ -550,7 +558,7 @@ beforeEach(() => {
     usePublicClientSpy.mockReturnValue(undefined);
     decodeTransactionsSpy.mockResolvedValue([]);
     jest.mocked(WagmiActions.watchConnection).mockReturnValue(jest.fn());
-    jest.mocked(WagmiActions.getBytecode).mockResolvedValue('0x1234');
+    jest.mocked(WagmiActions.getBytecode).mockResolvedValue(undefined);
     jest.mocked(WagmiActions.sendTransaction).mockResolvedValue(submittedHash);
     jest.mocked(WagmiActions.waitForTransactionReceipt).mockReset();
     jest.mocked(WagmiActions.getTransactionReceipt).mockReset();
@@ -566,7 +574,7 @@ afterEach(() => {
 });
 
 describe('SafeProposalTransactionDialog', () => {
-    it('executes the final owner approval with one wallet transaction instead of a separate signature', async () => {
+    it('has the only approving owner sign first, then executes without proposing', async () => {
         configureThresholdOne();
         jest.mocked(WagmiActions.waitForTransactionReceipt).mockResolvedValue(
             successfulReceipt(),
@@ -579,26 +587,21 @@ describe('SafeProposalTransactionDialog', () => {
         expect(
             screen.queryByRole('button', { name: actionLabels.signSubmit }),
         ).not.toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'app.plugins.safeMultisig.safeMultisigSubmitVote.review.signedExecution',
+            ),
+        ).toBeInTheDocument();
         await userEvent.click(action);
 
         await waitFor(() =>
             expect(WagmiActions.sendTransaction).toHaveBeenCalledTimes(1),
         );
-        const expectedSignature =
-            protocolKitModule.generatePreValidatedSignature(owner);
+        expect(protocolKit.signTypedData).toHaveBeenCalledTimes(1);
+        expect(safeTransaction.addSignature).toHaveBeenCalledTimes(1);
         expect(safeTransaction.addSignature).toHaveBeenCalledWith(
-            expectedSignature,
+            expect.objectContaining({ signer: owner, data: signatureData }),
         );
-        const expectedEncodedSignatures = protocolKitModule.buildSignatureBytes(
-            [expectedSignature],
-        );
-        expect(safeTransaction.encodedSignatures()).toBe(
-            expectedEncodedSignatures,
-        );
-        expect(
-            jest.mocked(WagmiActions.sendTransaction).mock.calls[0][1].data,
-        ).toContain(expectedEncodedSignatures);
-        expect(protocolKit.signTypedData).not.toHaveBeenCalled();
         expect(proposeMutateAsync).not.toHaveBeenCalled();
         expect(confirmMutateAsync).not.toHaveBeenCalled();
     });
@@ -607,19 +610,26 @@ describe('SafeProposalTransactionDialog', () => {
         const existing = makeTransaction({
             confirmations: [
                 generateSafeConfirmation({
-                    owner: secondOwner,
+                    owner: lowerOwner,
                     signature: `0x${'4'.repeat(130)}`,
                 }),
             ],
             confirmationsRequired: 2,
         });
         serviceTransaction = existing;
+        safeInfo.owners = [lowerOwner, owner];
+        protocolKit.getOwners.mockResolvedValue([lowerOwner, owner]);
         jest.mocked(WagmiActions.waitForTransactionReceipt).mockResolvedValue(
             successfulReceipt(),
         );
 
         renderDialog({ pendingTransaction: existing });
         await waitForExecuteStep();
+        expect(
+            screen.getByText(
+                'app.plugins.safeMultisig.safeMultisigSubmitVote.review.bundledExecution',
+            ),
+        ).toBeInTheDocument();
         await clickPrimary(actionLabels.execute);
 
         await waitFor(() =>
@@ -637,12 +647,12 @@ describe('SafeProposalTransactionDialog', () => {
         );
         expect(safeTransaction.addSignature).toHaveBeenCalledWith(
             expect.objectContaining({
-                signer: secondOwner,
+                signer: lowerOwner,
                 data: `0x${'4'.repeat(130)}`,
             }),
         );
         const expectedExistingSignature = protocolKitModule.EthSafeSignature(
-            secondOwner,
+            lowerOwner,
             `0x${'4'.repeat(130)}`,
             false,
         );
@@ -655,6 +665,38 @@ describe('SafeProposalTransactionDialog', () => {
         expect(
             jest.mocked(WagmiActions.sendTransaction).mock.calls[0][1].data,
         ).toContain(expectedEncodedSignatures);
+    });
+
+    it('refuses a contract wallet that would have to sign first', async () => {
+        configureThresholdOne();
+        jest.mocked(WagmiActions.getBytecode).mockResolvedValue('0x1234');
+
+        renderDialog();
+        await waitForExecuteStep();
+        await clickPrimary(actionLabels.execute);
+
+        expect(
+            await screen.findByText(
+                'app.plugins.safeMultisig.safeMultisigSubmitVote.contractWalletUnsupported',
+            ),
+        ).toBeInTheDocument();
+        expect(WagmiActions.sendTransaction).not.toHaveBeenCalled();
+    });
+
+    it('does not send an execution whose nonce was used since the last check', async () => {
+        configureThresholdOne();
+        protocolKit.getNonce.mockResolvedValue(1);
+
+        renderDialog();
+        await waitForExecuteStep();
+        await clickPrimary(actionLabels.execute);
+
+        expect(
+            await screen.findByText(
+                'app.plugins.safeMultisig.safeMultisigSubmitVote.replaced',
+            ),
+        ).toBeInTheDocument();
+        expect(WagmiActions.sendTransaction).not.toHaveBeenCalled();
     });
 
     it('does not double-count a sender confirmation during bundled execution', async () => {
@@ -799,6 +841,9 @@ describe('SafeProposalTransactionDialog', () => {
             );
         });
         expect(proposeMutateAsync).not.toHaveBeenCalled();
+        expect(syncSafeTransactionSpy).toHaveBeenCalledWith({
+            urlParams: { network, address: safeAddress, safeTxHash },
+        });
     });
 
     it('refreshes the confirmation observer when Done follows delayed service visibility', async () => {
@@ -1529,7 +1574,6 @@ describe('SafeProposalTransactionDialog', () => {
             ).toBeInTheDocument();
         });
         expect(pendingTransactionManager.get(intentId)).toBeUndefined();
-        expect(protocolKit.signTypedData).not.toHaveBeenCalled();
         expect(proposeMutateAsync).not.toHaveBeenCalled();
         expect(confirmMutateAsync).not.toHaveBeenCalled();
     });

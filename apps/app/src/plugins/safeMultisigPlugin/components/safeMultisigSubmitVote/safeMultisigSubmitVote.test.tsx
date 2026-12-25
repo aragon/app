@@ -1,4 +1,4 @@
-import { GukModulesProvider, ProposalStatus } from '@aragon/gov-ui-kit';
+import { GukModulesProvider } from '@aragon/gov-ui-kit';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
@@ -6,7 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { DateTime } from 'luxon';
 import * as permissionCheckGuardApi from '@/modules/governance/hooks/usePermissionCheckGuard';
 import { SafeDialogId } from '@/modules/safe/constants';
-import { SafeTransactionState } from '@/modules/safe/types';
+import type { ISafeLifecycleWallet } from '@/modules/safe/types';
+import { safeTransactionLifecycleUtils } from '@/modules/safe/utils/safeTransactionLifecycleUtils';
 import {
     generateSppPluginSettings,
     generateSppProposal,
@@ -19,7 +20,10 @@ import {
     Network,
     PluginInterfaceType,
 } from '@/shared/api/daoService';
-import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
+import type {
+    ISafeInfo,
+    ISafeMultisigTransaction,
+} from '@/shared/api/safeService';
 import * as dialogProvider from '@/shared/components/dialogProvider';
 import { type DaoRoute, DaoRouteContext } from '@/shared/hooks/useDaoRoute';
 import {
@@ -28,11 +32,12 @@ import {
     generateDialogContext,
 } from '@/shared/testUtils';
 import type {
-    ISafeMultisigBodyReport,
     ISafeMultisigSettledReport,
+    IUseSafeMultisigBodyStateReturn,
 } from '../../hooks/useSafeMultisigBodyState';
 import * as safeBodyStateApi from '../../hooks/useSafeMultisigBodyState';
 import {
+    generateSafeBodyReport,
     generateSafeBodyState,
     generateSafeConfirmation,
     generateSafeInfo,
@@ -45,6 +50,7 @@ import {
 
 describe('<SafeMultisigSubmitVote /> component', () => {
     const owner = '0x0000000000000000000000000000000000000011';
+    const otherOwner = '0x0000000000000000000000000000000000000012';
     const safeAddress = '0x0000000000000000000000000000000000000001';
     const usePermissionCheckGuardSpy = jest.spyOn(
         permissionCheckGuardApi,
@@ -58,16 +64,75 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
     const useDaoSpy = jest.spyOn(daoService, 'useDao');
 
-    const safeInfo = generateSafeInfo({
-        address: safeAddress,
-        threshold: 1,
-        owners: [owner],
-    });
-    const baseState = generateSafeBodyState({
-        safeInfo,
-        minApprovals: 1,
-        membersCount: 1,
-    });
+    interface IBodyFacts {
+        /**
+         * Safe of the body, by default a 1-of-1 Safe of the connected owner.
+         */
+        safe?: Partial<ISafeInfo>;
+        /**
+         * Queued report of the body, none by default.
+         */
+        transaction?: Partial<ISafeMultisigTransaction>;
+        /**
+         * Whether another transaction shares the nonce of the report.
+         */
+        hasNonceCompetition?: boolean;
+        /**
+         * Whether nothing queued holds the current nonce of the Safe.
+         */
+        isCurrentNonceFree?: boolean;
+        /**
+         * Connected wallet, by default the owner. Null when there is none.
+         */
+        wallet?: ISafeLifecycleWallet | null;
+    }
+
+    // The real rules answer what the wallet can do, so that a case states facts and not their outcome.
+    const createBodyState = (
+        facts: IBodyFacts = {},
+        state?: Partial<IUseSafeMultisigBodyStateReturn>,
+    ) => {
+        const {
+            transaction,
+            hasNonceCompetition,
+            isCurrentNonceFree = true,
+        } = facts;
+        const safe = generateSafeInfo({
+            address: safeAddress,
+            threshold: 1,
+            owners: [owner],
+            ...facts.safe,
+        });
+        const wallet =
+            facts.wallet === undefined
+                ? { address: owner, isContractWallet: false }
+                : (facts.wallet ?? undefined);
+
+        return generateSafeBodyState({
+            safeInfo: safe,
+            minApprovals: safe.threshold,
+            membersCount: safe.owners.length,
+            pendingReport:
+                transaction &&
+                generateSafeBodyReport({
+                    transaction,
+                    safe,
+                    wallet,
+                    hasNonceCompetition,
+                }),
+            draftActions: safeTransactionLifecycleUtils.getDraftActions({
+                safe,
+                isCurrentNonceFree,
+                wallet,
+            }),
+            ...state,
+        });
+    };
+
+    const mockBodyState = (...params: Parameters<typeof createBodyState>) =>
+        useSafeBodyStateSpy.mockReturnValue(createBodyState(...params));
+
+    const baseState = createBodyState();
     const proposal = generateSppProposal({
         id: 'proposal-id',
         network: Network.ETHEREUM_SEPOLIA,
@@ -81,23 +146,6 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     const executionHref = `https://sepolia.etherscan.io/tx/${executionTransactionHash}`;
     const explorerLinkName =
         'app.plugins.safeMultisig.safeMultisigSubmitVote.viewOnExplorer (explorer=Etherscan)';
-
-    const createPendingReport = (
-        transaction?: Partial<ISafeMultisigTransaction>,
-        overrides?: Partial<ISafeMultisigBodyReport>,
-    ): ISafeMultisigBodyReport => ({
-        transaction: generateSafeMultisigTransaction(transaction),
-        report: {
-            proposalId: BigInt(1),
-            stageId: 1,
-            resultType: SppProposalType.APPROVAL,
-            tryAdvance: false,
-        },
-        state: SafeTransactionState.LIVE,
-        status: ProposalStatus.ACTIVE,
-        hasNonceCompetition: false,
-        ...overrides,
-    });
 
     const createSettledReport = (): ISafeMultisigSettledReport => ({
         transaction: generateSafeMultisigTransaction({
@@ -214,11 +262,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('uses an inline alert for an advanceable stage and makes the Safe action secondary', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            canStillAffectOutcome: true,
-            pendingReport: createPendingReport({ nonce: '0' }),
-        });
+        mockBodyState({ safe: { threshold: 2 }, transaction: { nonce: '0' } });
 
         const advanceableStage = generateSppStage({
             stageIndex: 0,
@@ -263,14 +307,10 @@ describe('<SafeMultisigSubmitVote /> component', () => {
             maxAdvance: 60 * 60 * 24,
             approvalThreshold: 0,
         });
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            canStillAffectOutcome: true,
-            hasConnectedWalletSigned: true,
-            pendingReport: createPendingReport({
+        mockBodyState({
+            transaction: {
                 confirmations: [generateSafeConfirmation({ owner })],
-                confirmationsRequired: 1,
-            }),
+            },
         });
 
         renderCard({
@@ -302,10 +342,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('removes the action and expired-stage prose when the body cannot affect the outcome', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            canStillAffectOutcome: false,
-        });
+        mockBodyState({}, { canStillAffectOutcome: false });
 
         renderCard();
 
@@ -331,18 +368,13 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('changes mode without executing until the primary action is clicked', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            hasConnectedWalletSigned: false,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({
+        mockBodyState({
+            safe: { owners: [owner, otherOwner] },
+            transaction: {
                 confirmations: [
-                    generateSafeConfirmation({
-                        owner: '0x0000000000000000000000000000000000000012',
-                    }),
+                    generateSafeConfirmation({ owner: otherOwner }),
                 ],
-                confirmationsRequired: 1,
-            }),
+            },
         });
 
         renderCard();
@@ -416,11 +448,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('uses bundled approval as the direct default action', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({ confirmationsRequired: 1 }),
-        });
+        mockBodyState({ transaction: {} });
 
         renderCard();
         await userEvent.click(
@@ -443,11 +471,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
             check,
             result: false,
         });
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({ confirmationsRequired: 1 }),
-        });
+        mockBodyState({ transaction: {} });
 
         renderCard();
         await selectVoteMode('approveOnly');
@@ -462,21 +486,14 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('keeps an unsigned owner able to sign when quorum is queued', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            canStillAffectOutcome: true,
-            hasConnectedWalletSigned: false,
-            isExecutableNow: false,
-            nonceDistance: 2,
-            pendingReport: createPendingReport({
+        mockBodyState({
+            safe: { owners: [owner, otherOwner], nonce: '4' },
+            transaction: {
                 confirmations: [
-                    generateSafeConfirmation({
-                        owner: '0x0000000000000000000000000000000000000012',
-                    }),
+                    generateSafeConfirmation({ owner: otherOwner }),
                 ],
-                confirmationsRequired: 1,
                 nonce: '6',
-            }),
+            },
         });
 
         renderCard();
@@ -500,15 +517,10 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('keeps a signed owner on execute-only after quorum', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            canStillAffectOutcome: true,
-            hasConnectedWalletSigned: true,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({
+        mockBodyState({
+            transaction: {
                 confirmations: [generateSafeConfirmation({ owner })],
-                confirmationsRequired: 1,
-            }),
+            },
         });
 
         renderCard();
@@ -532,12 +544,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('offers the same bundled and sign-only choices for veto', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            hasConnectedWalletSigned: false,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({ confirmationsRequired: 1 }),
-        });
+        mockBodyState({ transaction: {} });
 
         renderCard({ isVeto: true });
         const bundledAction = screen.getByRole('button', {
@@ -578,11 +585,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('opens the Safe dialog with bundled execution for approve-and-execute', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({ confirmationsRequired: 1 }),
-        });
+        mockBodyState({ transaction: {} });
 
         renderCard();
         await clickVoteAction('approveAndExecute');
@@ -597,11 +600,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('opens the Safe dialog without bundled execution for approve-only', async () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            isExecutableNow: true,
-            pendingReport: createPendingReport({ confirmationsRequired: 1 }),
-        });
+        mockBodyState({ transaction: {} });
 
         renderCard();
         await clickVoteAction('approveOnly');
@@ -616,10 +615,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('links a queued report to the Safe on the block explorer', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            pendingReport: createPendingReport({ nonce: '4' }),
-        });
+        mockBodyState({ transaction: { nonce: '4' } });
 
         renderCard();
 
@@ -695,13 +691,10 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('offers neither retry nor an action, only the explorer, while reads are rate limited', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            isError: true,
-            isRateLimited: true,
-            isStale: true,
-            pendingReport: createPendingReport({ nonce: '4' }),
-        });
+        mockBodyState(
+            { transaction: { nonce: '4' } },
+            { isError: true, isRateLimited: true, isStale: true },
+        );
 
         renderCard();
 
@@ -739,13 +732,12 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('splits the nonce competition warning into a headline and description', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            pendingReport: createPendingReport(
-                { confirmations: [generateSafeConfirmation({ owner })] },
-                { hasNonceCompetition: true },
-            ),
-            hasConnectedWalletSigned: true,
+        mockBodyState({
+            safe: { threshold: 2 },
+            transaction: {
+                confirmations: [generateSafeConfirmation({ owner })],
+            },
+            hasNonceCompetition: true,
         });
 
         renderCard();
@@ -763,22 +755,12 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('splits the queued-behind-nonce warning and suppresses the threshold note', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            safeInfo: generateSafeInfo({
-                address: safeAddress,
-                owners: [owner],
-                threshold: 1,
-                nonce: '4',
-            }),
-            pendingReport: createPendingReport({
+        mockBodyState({
+            safe: { nonce: '4' },
+            transaction: {
                 confirmations: [generateSafeConfirmation({ owner })],
-                confirmationsRequired: 1,
                 nonce: '6',
-            }),
-            hasConnectedWalletSigned: true,
-            isExecutableNow: false,
-            nonceDistance: 2,
+            },
         });
 
         renderCard();
@@ -821,28 +803,18 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         useDaoSpy.mockReturnValue({
             data: blockerDao,
         } as UseQueryResult<IDao, Error>);
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            safeInfo: generateSafeInfo({
-                address: safeAddress,
-                owners: [owner],
-                threshold: 2,
-                nonce: '7',
-            }),
-            pendingReport: createPendingReport({
-                confirmations: [],
-                confirmationsRequired: 2,
-                nonce: '8',
-            }),
-            nonceDistance: 1,
-            nonceBlockerReport: {
-                daoId: 'other-dao',
-                bodyId: '0x0000000000000000000000000000000000000077',
-                proposalId: 1,
-                stageId: 0,
-                resultType: 1,
+        mockBodyState(
+            { safe: { threshold: 2, nonce: '7' }, transaction: { nonce: '8' } },
+            {
+                nonceBlockerReport: {
+                    daoId: 'other-dao',
+                    bodyId: '0x0000000000000000000000000000000000000077',
+                    proposalId: 1,
+                    stageId: 0,
+                    resultType: 1,
+                },
             },
-        });
+        );
 
         renderCard();
 
@@ -878,28 +850,18 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         useDaoSpy.mockReturnValue({
             data: blockerDao,
         } as UseQueryResult<IDao, Error>);
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            safeInfo: generateSafeInfo({
-                address: safeAddress,
-                owners: [owner],
-                threshold: 2,
-                nonce: '7',
-            }),
-            pendingReport: createPendingReport({
-                confirmations: [],
-                confirmationsRequired: 2,
-                nonce: '8',
-            }),
-            nonceDistance: 1,
-            nonceBlockerReport: {
-                daoId: 'other-dao',
-                bodyId: '0x0000000000000000000000000000000000000077',
-                proposalId: 1,
-                stageId: 0,
-                resultType: 1,
+        mockBodyState(
+            { safe: { threshold: 2, nonce: '7' }, transaction: { nonce: '8' } },
+            {
+                nonceBlockerReport: {
+                    daoId: 'other-dao',
+                    bodyId: '0x0000000000000000000000000000000000000077',
+                    proposalId: 1,
+                    stageId: 0,
+                    resultType: 1,
+                },
             },
-        });
+        );
 
         renderCard(undefined, undefined, {
             kind: 'workspace',
@@ -917,28 +879,18 @@ describe('<SafeMultisigSubmitVote /> component', () => {
         useDaoSpy.mockReturnValue({
             data: undefined,
         } as UseQueryResult<IDao, Error>);
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            safeInfo: generateSafeInfo({
-                address: safeAddress,
-                owners: [owner],
-                threshold: 2,
-                nonce: '7',
-            }),
-            pendingReport: createPendingReport({
-                confirmations: [],
-                confirmationsRequired: 2,
-                nonce: '8',
-            }),
-            nonceDistance: 1,
-            nonceBlockerReport: {
-                daoId: 'unknown-dao',
-                bodyId: '0x0000000000000000000000000000000000000088',
-                proposalId: 3,
-                stageId: 0,
-                resultType: 1,
+        mockBodyState(
+            { safe: { threshold: 2, nonce: '7' }, transaction: { nonce: '8' } },
+            {
+                nonceBlockerReport: {
+                    daoId: 'unknown-dao',
+                    bodyId: '0x0000000000000000000000000000000000000088',
+                    proposalId: 3,
+                    stageId: 0,
+                    resultType: 1,
+                },
             },
-        });
+        );
 
         renderCard();
 
@@ -953,20 +905,9 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('shows a queued warning before threshold without disabling sign-only', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            safeInfo: generateSafeInfo({
-                address: safeAddress,
-                owners: [owner],
-                threshold: 2,
-                nonce: '7',
-            }),
-            pendingReport: createPendingReport({
-                confirmations: [],
-                confirmationsRequired: 2,
-                nonce: '8',
-            }),
-            nonceDistance: 1,
+        mockBodyState({
+            safe: { threshold: 2, nonce: '7' },
+            transaction: { nonce: '8' },
         });
 
         renderCard();
@@ -994,13 +935,11 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('renders a signed waiting-owner state as a linked secondary checkmark', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            pendingReport: createPendingReport({
+        mockBodyState({
+            safe: { threshold: 2 },
+            transaction: {
                 confirmations: [generateSafeConfirmation({ owner })],
-                confirmationsRequired: 2,
-            }),
-            hasConnectedWalletSigned: true,
+            },
         });
 
         renderCard();
@@ -1018,13 +957,11 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('disables a signed waiting action on a network with no block explorer', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            pendingReport: createPendingReport({
+        mockBodyState({
+            safe: { threshold: 2 },
+            transaction: {
                 confirmations: [generateSafeConfirmation({ owner })],
-                confirmationsRequired: 2,
-            }),
-            hasConnectedWalletSigned: true,
+            },
         });
 
         // The test wagmi configuration holds no ZKsync chain, so no explorer resolves.
@@ -1040,20 +977,20 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('renders a recovered settled result as a linked completed action', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            canStillAffectOutcome: false,
-            isExecutableNow: false,
-            isStageCurrent: false,
-            nonceDistance: 2,
-            pendingReport: createPendingReport({
-                confirmations: [generateSafeConfirmation({ owner })],
-                confirmationsRequired: 1,
-                nonce: '6',
-            }),
-            settledResultType: SppProposalType.APPROVAL,
-            settledReport: createSettledReport(),
-        });
+        mockBodyState(
+            {
+                transaction: {
+                    confirmations: [generateSafeConfirmation({ owner })],
+                    nonce: '6',
+                },
+            },
+            {
+                canStillAffectOutcome: false,
+                isStageCurrent: false,
+                settledResultType: SppProposalType.APPROVAL,
+                settledReport: createSettledReport(),
+            },
+        );
 
         renderCard();
 
@@ -1078,13 +1015,7 @@ describe('<SafeMultisigSubmitVote /> component', () => {
     });
 
     it('splits the superseded warning and keeps the re-queue action', () => {
-        useSafeBodyStateSpy.mockReturnValue({
-            ...baseState,
-            pendingReport: createPendingReport(
-                { nonce: '0' },
-                { state: SafeTransactionState.SUPERSEDED },
-            ),
-        });
+        mockBodyState({ safe: { nonce: '1' }, transaction: { nonce: '0' } });
 
         renderCard();
 
@@ -1127,5 +1058,128 @@ describe('<SafeMultisigSubmitVote /> component', () => {
                 name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approvedAndExecuted',
             }),
         ).toHaveAttribute('href', addressHref);
+    });
+
+    it('proposes the report again for an owner who approved the replaced one', async () => {
+        mockBodyState({
+            safe: { nonce: '1', threshold: 2 },
+            transaction: {
+                nonce: '0',
+                confirmations: [generateSafeConfirmation({ owner })],
+            },
+        });
+
+        renderCard();
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approveAndRequeue',
+            }),
+        );
+
+        expect(dialogOpen).toHaveBeenCalledWith(
+            SafeDialogId.PROPOSAL_TRANSACTION,
+            expect.objectContaining({
+                params: expect.objectContaining({
+                    bundleExecution: false,
+                    pendingTransaction: undefined,
+                }),
+            }),
+        );
+    });
+
+    it.each([
+        { label: 'no connected wallet', wallet: null },
+        {
+            label: 'a wallet that is not an owner',
+            wallet: { address: otherOwner, isContractWallet: false },
+        },
+    ])('offers the same choices to $label', ({ wallet }) => {
+        mockBodyState({ transaction: {}, wallet });
+
+        renderCard();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approveAndExecute',
+            }),
+        ).toBeEnabled();
+    });
+
+    it('proposes a new report without executing while the current nonce is taken', () => {
+        mockBodyState({ isCurrentNonceFree: false });
+
+        renderCard();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approve',
+            }),
+        ).toBeEnabled();
+        expect(
+            screen.queryByRole('button', {
+                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.moreVotingOptions',
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it.each([
+        {
+            label: 'propose a report',
+            transaction: undefined,
+            action: 'approve',
+        },
+        {
+            label: 'execute with only its on-chain approval',
+            transaction: {
+                confirmations: [
+                    generateSafeConfirmation({
+                        owner,
+                        signature: `0x${'0'.repeat(128)}01`,
+                    }),
+                ],
+            },
+            action: 'executeSafeTransaction',
+        },
+    ])(
+        'explains why a contract wallet cannot $label',
+        ({ transaction, action }) => {
+            mockBodyState({
+                transaction,
+                wallet: { address: owner, isContractWallet: true },
+            });
+
+            renderCard();
+
+            expect(
+                screen.getByRole('button', {
+                    name: `app.plugins.safeMultisig.safeMultisigSubmitVote.${action}`,
+                }),
+            ).toBeDisabled();
+            expect(
+                screen.getByText(
+                    'app.plugins.safeMultisig.safeMultisigSubmitVote.contractWalletUnsupported',
+                ),
+            ).toBeInTheDocument();
+        },
+    );
+
+    it('lets a contract wallet approve a queued report it cannot execute', () => {
+        mockBodyState({
+            transaction: {},
+            wallet: { address: owner, isContractWallet: true },
+        });
+
+        renderCard();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'app.plugins.safeMultisig.safeMultisigSubmitVote.approve',
+            }),
+        ).toBeEnabled();
+        expect(
+            screen.queryByText(
+                'app.plugins.safeMultisig.safeMultisigSubmitVote.contractWalletUnsupported',
+            ),
+        ).not.toBeInTheDocument();
     });
 });

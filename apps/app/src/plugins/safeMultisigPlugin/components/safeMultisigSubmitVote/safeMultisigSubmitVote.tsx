@@ -17,8 +17,11 @@ import { usePermissionCheckGuard } from '@/modules/governance/hooks/usePermissio
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
 import { SafeDialogId } from '@/modules/safe/constants';
 import type { ISafeProposalTransactionDialogParams } from '@/modules/safe/dialogs/safeProposalTransactionDialog';
-import { SafeTransactionState } from '@/modules/safe/types';
-import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
+import {
+    type ISafeAction,
+    SafeActionBlockedReason,
+    SafeLifecycleState,
+} from '@/modules/safe/types';
 import { workspaceUrlUtils } from '@/modules/workspace/utils/workspaceUrlUtils';
 import type { ISppVotingTerminalBodyVoteDefaultProps } from '@/plugins/sppPlugin/components/sppVotingTerminal/components/sppVotingTerminalBodyVoteDefault';
 import { sppStageUtils } from '@/plugins/sppPlugin/utils/sppStageUtils';
@@ -45,6 +48,13 @@ interface IAlert {
     variant: 'info' | 'warning';
     message: string;
 }
+
+// Connection and ownership are checked by the vote guard on click, so they do not withhold an action.
+const isOffered = (action?: ISafeAction) =>
+    action != null &&
+    (action.blockedReason == null ||
+        action.blockedReason === SafeActionBlockedReason.WALLET_REQUIRED ||
+        action.blockedReason === SafeActionBlockedReason.NOT_OWNER);
 
 export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
     props,
@@ -91,17 +101,14 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
     const {
         safeInfo,
         pendingReport,
-        hasConnectedWalletSigned,
+        draftActions,
         settledResultType,
         settledReport,
         isStale,
         isRateLimited,
         isError,
         isLoading,
-        isExecutableNow,
-        isCurrentNonceFree,
         nonceBlockerReport,
-        nonceDistance,
         canStillAffectOutcome,
     } = useSafeMultisigBodyState({
         network: proposal.network,
@@ -110,63 +117,51 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
         stage,
     });
 
+    // Without a report that can still execute, the action proposes a new one.
     const liveReport =
-        pendingReport?.state === SafeTransactionState.LIVE
+        pendingReport?.lifecycle.slot.isNonceUsed === false
             ? pendingReport
             : undefined;
+    const lifecycle = liveReport?.lifecycle;
     const thresholdReached =
-        liveReport != null &&
-        safeTransactionUtils.isThresholdReached(liveReport.transaction);
-
-    /**
-     * Whether this owner's confirmation is the one that reaches the threshold, so execution can
-     * follow in the same flow without a second visit.
-     *
-     * Covers the first confirmation too: on a 1-of-n Safe, proposing already satisfies the
-     * threshold, so execution can be offered as the next explicit step.
-     */
-    const willCompleteThreshold =
-        !thresholdReached &&
-        !hasConnectedWalletSigned &&
-        (liveReport != null
-            ? liveReport.transaction.confirmations.length + 1 >=
-              liveReport.transaction.confirmationsRequired
-            : safeInfo != null && safeInfo.threshold <= 1);
-
-    /**
-     * Whether execution can actually follow the confirmation. Reaching the threshold is not enough:
-     * a Safe executes in strict nonce order, so a transaction sitting behind another is signed and
-     * waiting, and attempting it would pay gas for a revert.
-     */
-    const canBundleExecution =
-        willCompleteThreshold &&
-        (liveReport != null ? isExecutableNow : isCurrentNonceFree);
+        lifecycle?.state === SafeLifecycleState.AWAITING_EXECUTION;
+    const hasApproved = lifecycle?.approvals.hasWalletApproved === true;
 
     const hasSettled = settledResultType != null;
     const isSuperseded =
-        !hasSettled && pendingReport?.state === SafeTransactionState.SUPERSEDED;
+        !hasSettled &&
+        pendingReport?.lifecycle.state === SafeLifecycleState.OUTCOME_UNKNOWN;
     const isWaitingForOwners =
-        liveReport != null && hasConnectedWalletSigned && !thresholdReached;
+        liveReport != null && hasApproved && !thresholdReached;
 
     // A live report can be queued before threshold; that warning is separate from the execution
     // gate below, which only disables execution once a signed transaction is behind the nonce.
-    const hasQueuedNonce =
-        !hasSettled && liveReport != null && nonceDistance > 0;
-    const isQueuedBehindNonce =
-        !hasSettled && thresholdReached && nonceDistance > 0;
+    const hasQueuedNonce = !hasSettled && lifecycle?.slot.isNext === false;
+    const isQueuedBehindNonce = hasQueuedNonce && thresholdReached;
 
     // An unsigned owner can still add a confirmation whenever their wallet can affect the outcome:
     // below threshold it counts toward it, at or past threshold it adds weight for majority or
     // unanimity, or simply avoids paying gas.
-    const canSignNow =
-        !hasSettled && !hasConnectedWalletSigned && canStillAffectOutcome;
+    const canSignNow = !hasSettled && !hasApproved && canStillAffectOutcome;
 
-    // Whether execution can follow in this same flow now: the threshold is met - by this signature
-    // or already - and the transaction sits at an executable nonce, not queued behind one.
+    // Whether execution can follow in this same flow now: with this signature or with those already given. A new report
+    // executes at once only on a free current nonce, as a Safe executes in strict nonce order.
     const canExecuteNow =
         !hasSettled &&
-        !isQueuedBehindNonce &&
-        (canBundleExecution || (thresholdReached && isExecutableNow));
+        (lifecycle == null
+            ? isOffered(draftActions?.createAndExecute)
+            : isOffered(lifecycle.actions.approveAndExecute) ||
+              isOffered(lifecycle.actions.execute));
+
+    const signAction = lifecycle?.actions.approve ?? draftActions?.create;
+    const primaryAction =
+        thresholdReached && hasApproved
+            ? lifecycle.actions.execute
+            : signAction;
+    const isContractWalletBlocked =
+        !hasSettled &&
+        primaryAction?.blockedReason ===
+            SafeActionBlockedReason.CONTRACT_WALLET_UNSUPPORTED;
 
     const stageStatus = sppStageUtils.getStageStatus(proposal, stage);
     const isAdvanceable = stageStatus === ProposalStatus.ADVANCEABLE;
@@ -286,6 +281,14 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
             });
         }
 
+        if (isContractWalletBlocked && canStillAffectOutcome) {
+            alerts.push({
+                key: 'contractWalletUnsupported',
+                variant: 'info',
+                message: t(`${translationKey}.contractWalletUnsupported`),
+            });
+        }
+
         if (hasQueuedNonce) {
             alerts.push({
                 key: 'nonceQueued',
@@ -351,7 +354,9 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
         hasSettled || isWaitingForOwners || isAdvanceable
             ? 'secondary'
             : 'primary';
-    const isActionDisabled = !hasSettled && (isQueuedBehindNonce || isLoading);
+    const isActionDisabled =
+        !hasSettled &&
+        (isQueuedBehindNonce || isLoading || isContractWalletBlocked);
     // A signed-and-waiting body links the Safe, a settled one the executed transaction, both on the
     // explorer. Both read as a completed checkmark rather than a button to press.
     const completedLinkProps =
@@ -568,7 +573,7 @@ export const SafeMultisigSubmitVote: React.FC<ISafeMultisigSubmitVoteProps> = (
                         ) : showSignOnly ? (
                             <Button
                                 className="w-full md:w-fit"
-                                disabled={isLoading}
+                                disabled={isLoading || isContractWalletBlocked}
                                 onClick={() => handleVoteClick(false)}
                                 size="md"
                                 variant={actionVariant}

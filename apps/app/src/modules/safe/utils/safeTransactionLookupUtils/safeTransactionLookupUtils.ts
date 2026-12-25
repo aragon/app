@@ -1,9 +1,9 @@
-import { safeQueueReadLimit } from '@/plugins/safeMultisigPlugin/constants';
 import type { Network } from '@/shared/api/daoService';
 import {
     type ISafeMultisigTransaction,
     safeService,
 } from '@/shared/api/safeService';
+import { safeQueueReadLimit } from '../../constants/safeQueries';
 
 export interface IFindSafeTransactionParams {
     /**

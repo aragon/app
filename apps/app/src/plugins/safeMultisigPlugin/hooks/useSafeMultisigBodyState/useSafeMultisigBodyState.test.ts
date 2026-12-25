@@ -1,6 +1,11 @@
 import { renderHook } from '@testing-library/react';
 import * as walletAccountApi from '@/modules/application/hooks/useWalletAccount';
-import { SafeTransactionState } from '@/modules/safe/types';
+import { safeBodyPollInterval } from '@/modules/safe/constants/safeQueries';
+import * as isContractWalletApi from '@/modules/safe/hooks/useIsContractWallet';
+import {
+    SafeActionBlockedReason,
+    SafeLifecycleState,
+} from '@/modules/safe/types';
 import {
     generateSppPluginSettings,
     generateSppProposal,
@@ -8,8 +13,8 @@ import {
 } from '@/plugins/sppPlugin/testUtils';
 import { SppProposalType } from '@/plugins/sppPlugin/types';
 import { Network } from '@/shared/api/daoService';
+import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
 import * as safeServiceApi from '@/shared/api/safeService';
-import { safeBodyPollInterval } from '../../constants';
 import {
     generateSafeConfirmation,
     generateSafeInfo,
@@ -39,12 +44,29 @@ describe('useSafeMultisigBodyState hook', () => {
         walletAccountApi,
         'useWalletAccount',
     );
+    const useIsContractWalletSpy = jest.spyOn(
+        isContractWalletApi,
+        'useIsContractWallet',
+    );
+
+    // One of the owners `generateSafeInfo` gives the Safe.
+    const owner = generateSafeInfo().owners[0];
+    const connectOwner = () =>
+        useWalletAccountSpy.mockReturnValue({
+            address: owner as `0x${string}`,
+            chainId: 1,
+            isConnecting: false,
+            isReconnecting: false,
+        });
 
     /**
      * A real queued transaction: the calldata comes from the production encoder, so correlation runs
      * for real instead of against a hand-written payload.
      */
-    const mockQueuedTransaction = (nonce: string) => {
+    const mockQueuedTransaction = (
+        nonce: string,
+        transaction?: Partial<ISafeMultisigTransaction>,
+    ) => {
         useSafePendingTransactionsSpy.mockReturnValue({
             data: {
                 results: [
@@ -58,6 +80,7 @@ describe('useSafeMultisigBodyState hook', () => {
                                 resultType: SppProposalType.APPROVAL,
                             },
                         ),
+                        ...transaction,
                     }),
                 ],
                 meta: { stale: false },
@@ -116,6 +139,7 @@ describe('useSafeMultisigBodyState hook', () => {
             isConnecting: false,
             isReconnecting: false,
         });
+        useIsContractWalletSpy.mockReturnValue(false);
         useSafeSettledReportSpy.mockReturnValue({
             settledReport: undefined,
             isLoading: false,
@@ -137,42 +161,113 @@ describe('useSafeMultisigBodyState hook', () => {
         jest.clearAllMocks();
     });
 
-    it('treats a transaction sitting on the current nonce as executable now', () => {
+    it('lets an owner execute a report on the current nonce', () => {
+        connectOwner();
         mockQueuedTransaction('6');
 
         const { result } = renderState();
 
-        expect(result.current.pendingReport).toBeDefined();
-        expect(result.current.isExecutableNow).toBe(true);
-        expect(result.current.nonceDistance).toEqual(0);
+        const { slot, actions } = result.current.pendingReport!.lifecycle;
+        expect(slot.isNext).toBe(true);
+        expect(actions.approveAndExecute.blockedReason).toBeUndefined();
     });
 
     it('withholds execution across empty nonce slots', () => {
         // Only nonce 8 is queued; the missing slots 6 and 7 still prevent execution.
+        connectOwner();
         mockQueuedTransaction('8');
 
         const { result } = renderState();
 
-        expect(result.current.isExecutableNow).toBe(false);
-        expect(result.current.nonceDistance).toEqual(2);
+        expect(
+            result.current.pendingReport?.lifecycle.actions.approveAndExecute
+                .blockedReason,
+        ).toBe(SafeActionBlockedReason.WAITING_FOR_NONCE);
     });
 
-    it('reports the current nonce free when nothing in the queue holds it', () => {
-        // Allocation hands out the lowest free slot, so a report proposed now would land on the
-        // current nonce and execute as soon as it reaches threshold.
-        mockQueuedTransaction('8');
+    it.each([
+        // Allocation hands out the lowest free nonce, so a new report would take the current one.
+        { label: 'lets', nonce: '8', blockedReason: undefined },
+        {
+            label: 'does not let',
+            nonce: '6',
+            blockedReason: SafeActionBlockedReason.WAITING_FOR_NONCE,
+        },
+    ])(
+        '$label a new report execute at once at current nonce 6 when nonce $nonce is queued',
+        ({ nonce, blockedReason }) => {
+            connectOwner();
+            mockQueuedTransaction(nonce);
 
-        const { result } = renderState();
+            const { result } = renderState();
 
-        expect(result.current.isCurrentNonceFree).toBe(true);
-    });
+            expect(
+                result.current.draftActions?.createAndExecute.blockedReason,
+            ).toBe(blockedReason);
+        },
+    );
 
-    it('reports the current nonce taken when the queue occupies it', () => {
+    it('blocks a contract wallet from proposing and from executing with its own approval', () => {
+        connectOwner();
+        useIsContractWalletSpy.mockReturnValue(true);
         mockQueuedTransaction('6');
 
         const { result } = renderState();
 
-        expect(result.current.isCurrentNonceFree).toBe(false);
+        expect(result.current.draftActions?.create.blockedReason).toBe(
+            SafeActionBlockedReason.CONTRACT_WALLET_UNSUPPORTED,
+        );
+        expect(
+            result.current.pendingReport?.lifecycle.actions.approveAndExecute
+                .blockedReason,
+        ).toBe(SafeActionBlockedReason.CONTRACT_WALLET_UNSUPPORTED);
+    });
+
+    it('counts a queued report by the current owners and the live threshold', () => {
+        const removedOwner = '0x0000000000000000000000000000000000000066';
+        mockQueuedTransaction('6', {
+            confirmationsRequired: 3,
+            confirmations: [
+                generateSafeConfirmation({ owner: removedOwner }),
+                generateSafeConfirmation({ owner }),
+            ],
+        });
+
+        const { result } = renderState();
+
+        expect(result.current.signers).toEqual([owner]);
+        expect(result.current.approvalsAmount).toBe(1);
+        expect(result.current.minApprovals).toBe(1);
+    });
+
+    it('shows the report that can still execute over one whose nonce is used', () => {
+        const report = generateSafeMultisigTransaction({
+            to: plugin,
+            data: safeMultisigTransactionUtils.buildReportProposalResultData({
+                proposalId: BigInt(proposalIndex),
+                stageId: stageIndex,
+                resultType: SppProposalType.APPROVAL,
+            }),
+        });
+        useSafePendingTransactionsSpy.mockReturnValue({
+            data: {
+                results: [
+                    { ...report, nonce: '5', safeTxHash: '0xused' },
+                    { ...report, nonce: '7', safeTxHash: '0xqueued' },
+                ],
+                meta: { stale: false },
+            },
+            isLoading: false,
+            isError: false,
+        } as unknown as ReturnType<
+            typeof safeServiceApi.useSafePendingTransactions
+        >);
+
+        const { result } = renderState();
+
+        expect(result.current.pendingReport?.transaction.safeTxHash).toBe(
+            '0xqueued',
+        );
     });
 
     it('serves a settled body the confirmations that executed it', () => {
@@ -350,10 +445,11 @@ describe('useSafeMultisigBodyState hook', () => {
 
         const { result } = renderState();
 
-        expect(result.current.pendingReport?.state).toBe(
-            SafeTransactionState.SUPERSEDED,
+        expect(result.current.pendingReport?.lifecycle.state).toBe(
+            SafeLifecycleState.OUTCOME_UNKNOWN,
         );
         expect(result.current.approvalsAmount).toBe(2);
+        expect(result.current.minApprovals).toBe(2);
         expect(result.current.signers).toEqual([signer, body]);
     });
 

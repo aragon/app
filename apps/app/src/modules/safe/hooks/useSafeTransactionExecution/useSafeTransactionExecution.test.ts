@@ -8,10 +8,9 @@ import {
 } from 'viem';
 import * as WagmiActions from 'wagmi/actions';
 import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
+import { SafeExecutionResult } from '../../utils/safeTransactionOperationUtils';
 import {
-    parseSafeRecoveryContext,
     SafeExecutionPendingError,
-    SafeExecutionResult,
     SafeExecutionSubmissionError,
     useSafeTransactionExecution,
 } from './useSafeTransactionExecution';
@@ -364,33 +363,6 @@ describe('useSafeTransactionExecution hook', () => {
         });
         expect(WagmiActions.sendTransaction).not.toHaveBeenCalled();
         expect(WagmiActions.waitForTransactionReceipt).not.toHaveBeenCalled();
-    });
-
-    it('rejects malformed persisted recovery envelope data', () => {
-        expect(
-            parseSafeRecoveryContext({
-                safeAddress,
-                chainId: 11_155_111,
-                safeTxHash,
-                reviewedTx: {
-                    to: safeAddress,
-                    value: '0',
-                    data: '0x',
-                    operation: 0,
-                    safeTxGas: '0',
-                    baseGas: '0',
-                    gasPrice: '0',
-                    gasToken: safeAddress,
-                    refundReceiver: safeAddress,
-                    nonce: 'not-a-number',
-                },
-                proposal: {
-                    proposalId: 'proposal',
-                    pluginAddress: safeAddress,
-                    stageIndex: 0,
-                },
-            }),
-        ).toBeUndefined();
     });
 
     it('does not ask whether an effect landed when the Safe transaction itself failed', async () => {

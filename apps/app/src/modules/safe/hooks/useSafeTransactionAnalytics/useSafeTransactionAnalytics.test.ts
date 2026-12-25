@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
-import { SafeExecutionResult } from '../useSafeTransactionExecution';
+import { SafeExecutionResult } from '../../utils/safeTransactionOperationUtils';
 import { useSafeTransactionAnalytics } from './useSafeTransactionAnalytics';
 
 describe('useSafeTransactionAnalytics hook', () => {

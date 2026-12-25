@@ -1,11 +1,5 @@
-import {
-    IconType,
-    ProposalStatus,
-    ProposalVotingTab,
-    Tabs,
-} from '@aragon/gov-ui-kit';
+import { IconType, ProposalVotingTab, Tabs } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import { SafeTransactionState } from '@/modules/safe/types';
 import { Network } from '@/shared/api/daoService';
 import {
     generateSppProposal,
@@ -14,6 +8,7 @@ import {
 import { SppProposalType } from '../../../sppPlugin/types';
 import * as safeBodyStateApi from '../../hooks/useSafeMultisigBodyState';
 import {
+    generateSafeBodyReport,
     generateSafeBodyState,
     generateSafeConfirmation,
     generateSafeInfo,
@@ -45,24 +40,13 @@ describe('<SafeMultisigProposalVotingBreakdown /> component', () => {
         }),
         isLoading: false,
         isError: false,
-        pendingReport: {
-            transaction: generateSafeMultisigTransaction({
+        pendingReport: generateSafeBodyReport({
+            transaction: {
                 nonce: '7',
-                confirmationsRequired: 2,
                 confirmations: [generateSafeConfirmation({ owner: signer })],
-            }),
-            report: {
-                proposalId: BigInt(42),
-                stageId: 1,
-                resultType: SppProposalType.VETO,
-                tryAdvance: false,
             },
-            state: SafeTransactionState.LIVE,
-            status: ProposalStatus.ACTIVE,
-            hasNonceCompetition: false,
-        },
+        }),
         signers: [signer],
-        hasConnectedWalletSigned: true,
         approvalsAmount: 1,
         minApprovals: 2,
         membersCount: 3,
