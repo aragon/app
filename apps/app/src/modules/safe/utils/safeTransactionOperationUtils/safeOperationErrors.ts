@@ -23,6 +23,7 @@ export type SafeOperationErrorReason =
     | 'hashMismatch'
     | 'alreadyApproved'
     | 'notExecutable'
+    | 'simulationFailed'
     | 'contractWalletUnsupported';
 
 /**

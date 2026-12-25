@@ -499,7 +499,7 @@ Never send raw error messages, stacks, revert reasons, provider payloads, callda
 | `workspace_export` | The export is downloaded | | |
 | `workspace_delete` | A workspace is deleted from this browser | | |
 
-The `safe_transaction_sign_*` and `safe_transaction_execute_*` events come from the dialogs of the Safe queue (`SafeApproveTransactionDialog`, also for approving a queued rejection, and `SafeTransactionDialog`) and from `SafeProposalTransactionDialog` (a Safe that is a body of a DAO process), which also keeps its `transaction_*` events.
+The `safe_transaction_sign_*` and `safe_transaction_execute_*` events come from the dialogs of the Safe queue (`SafeApproveTransactionDialog`, also for approving a queued rejection, and `SafeExecuteTransactionDialog`) and from `SafeProposalTransactionDialog` (a Safe that is a body of a DAO process), which also keeps its `transaction_*` events.
 
 Each attempt sends one start and at most one success or failure. A request the user rejected in the wallet fails with `status: wallet_rejected`; any other error with `errorClass`, the error's name, as for `transaction_failed`. `status: rejected` of `safe_transaction_execute_failed` is not the user: the Safe's own validity check refused the transaction before it was sent. `step` is the part of the attempt that failed: `check` (the checks against fresh Safe state), `sign` (the wallet signature) or `submit` (the call to the Safe transaction service).
 
@@ -549,7 +549,7 @@ Each row names the component, dialog, hook or util that fires the events and the
 | `account_add_*` | `workspaceAnalyticsUtils` | `WorkspaceAddAccountsDialog`, `WorkspaceCreateAccountDialog`, `WorkspaceExternalAccountBanner`, `WorkspaceGettingStarted`, `workspaceDetailsPageClient` |
 | `todo_click` | `workspaceAnalyticsUtils` | `WorkspaceTodoListItem`, `WorkspaceTodoPreviewItem` |
 | `safe_transaction_create_*` | `useSafeTransactionAnalytics` | `SafeCreateTransactionDialog` |
-| `safe_transaction_sign_*`, `safe_transaction_execute_*` | `useSafeTransactionAnalytics` | `SafeApproveTransactionDialog`, `SafeTransactionDialog`, `SafeProposalTransactionDialog` |
+| `safe_transaction_sign_*`, `safe_transaction_execute_*` | `useSafeTransactionAnalytics` | `SafeApproveTransactionDialog`, `SafeExecuteTransactionDialog`, `SafeProposalTransactionDialog` |
 | `address_book_contact_*` | Dialog | `WorkspaceAliasDialog`, `WorkspaceRemoveAliasDialog` |
 | `workspace_export` | Hook | `useExportWorkspace` |
 | `workspace_delete` | Dialog | `WorkspaceDeleteConfirmDialog` |

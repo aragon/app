@@ -399,16 +399,18 @@ describe('<SafeSignatureDialog /> component', () => {
             label: 'a transaction executed in the meantime',
             error: new SafeOperationError('notExecutable'),
             text: 'app.safe.safeOperationError.notExecutable',
+            button: retryLabel,
             refreshes: 1,
         },
         {
             label: 'any other failure',
             error: new Error('Down'),
             text: `${translationKey}.step.sign.errorLabel`,
+            button: `${sharedKey}.footer.approve.error`,
             refreshes: 0,
         },
     ])('does not blame the wallet for $label', async (params) => {
-        const { error, text, refreshes } = params;
+        const { error, text, button, refreshes } = params;
         prepare
             .mockResolvedValueOnce(generatePrepared())
             .mockRejectedValue(error);
@@ -417,6 +419,7 @@ describe('<SafeSignatureDialog /> component', () => {
         await clickSign();
 
         expect(await screen.findByText(text)).toBeInTheDocument();
+        expect(await findButton(button)).toBeInTheDocument();
         expect(signSpy).not.toHaveBeenCalled();
         expect(onSafeStateChange).toHaveBeenCalledTimes(refreshes);
     });

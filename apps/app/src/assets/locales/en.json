@@ -4003,8 +4003,8 @@
         "completion": "Done",
         "confirmationRecorded": "Your confirmation is recorded in Safe. The proposal result counts only after the Safe transaction executes.",
         "executionVerified": "Safe execution and the proposal result were verified onchain and indexed.",
-        "recoveryPending": "Execution is being verified. You can close this dialog and return through Execute Safe transaction on the proposal.",
-        "submissionUnknown": "Execution may have been submitted. You can close this dialog and return through Execute Safe transaction; no further transaction will be sent.",
+        "recoveryPending": "Execution is being verified. You can close this dialog and open it again from the proposal.",
+        "submissionUnknown": "Execution may have been submitted. You can close this dialog and open it again from the proposal. No further transaction will be sent.",
         "actions": {
           "review": "Review again",
           "sign_submit": "Sign and submit",
@@ -4025,33 +4025,6 @@
           "chain_confirmation": "Waiting for chain confirmation",
           "result_verification": "Verifying Safe execution and proposal result",
           "execute": "Execute"
-        }
-      },
-      "safeTransactionDialog": {
-        "title": "Review Safe transaction",
-        "description": "Review the exact Safe transaction before approving or executing it.",
-        "loading": "Preparing the Safe transaction…",
-        "signing": "Approving the Safe transaction…",
-        "executing": "Executing the Safe transaction…",
-        "confirmed": "Your approval was added to the Safe transaction.",
-        "executed": "Safe transaction executed successfully.",
-        "failed": "The Safe transaction could not be processed.",
-        "walletRequired": "Connect an owner wallet on the Safe's network to approve or execute this transaction.",
-        "signatureRejected": "The approval was rejected in your wallet. Nothing was submitted.",
-        "executionRejected": "The execution was rejected in your wallet. Nothing was sent.",
-        "networkSwitchRejected": "The network switch was rejected. Switch to the Safe's network to continue.",
-        "transactionUnavailable": "This Safe transaction is no longer available from the service.",
-        "alreadyExecuted": "This Safe transaction has already been executed.",
-        "nonceConsumed": "Another transaction already used this Safe nonce, so this one can no longer be executed.",
-        "executionUnavailable": "This Safe transaction is no longer ready to execute.",
-        "executionFailed": "The Safe transaction could not be executed.",
-        "uncertain": "The result is not confirmed yet. Re-check before trying again.",
-        "actions": {
-          "confirm": "Approve transaction",
-          "execute": "Execute",
-          "recheck": "Re-check",
-          "done": "Done",
-          "close": "Close"
         }
       },
       "safeTransactionSimulation": {
@@ -4097,19 +4070,17 @@
         "simulate": "Simulate transaction",
         "submitLabel": "Create transaction"
       },
+      "safeExecuteTransactionDialog": {
+        "title": "Execute transaction",
+        "description": "To execute the transaction, confirm the onchain transaction in your wallet.",
+        "done": "Done",
+        "uncertain": "May have been submitted"
+      },
       "safeExecutionDetails": {
         "rejection": {
           "heading": "Onchain rejection",
           "description": "This transaction performs no action. Executing it uses up its Safe nonce, so any other transaction queued on that nonce can no longer be executed."
         }
-      },
-      "safeOwnerSigning": {
-        "walletRequired": "Connect an owner wallet on the Safe's network to continue.",
-        "providerUnavailable": "The connected wallet provider is unavailable.",
-        "notOwner": "The connected wallet is not a current Safe owner.",
-        "invalidThreshold": "The Safe returned an invalid owner threshold.",
-        "unsupportedContractOwner": "This Safe version cannot verify signatures from a smart contract wallet. Connect an owner wallet that is not a contract.",
-        "hashMismatch": "The transaction fields do not match the Safe transaction hash."
       },
       "safeOperationError": {
         "notOwner": "Not an owner of this Safe",
@@ -4117,6 +4088,7 @@
         "hashMismatch": "Transaction hash doesn't match",
         "alreadyApproved": "Already approved",
         "notExecutable": "No longer executable",
+        "simulationFailed": "Simulation failed",
         "contractWalletUnsupported": "Not available for smart contract wallets yet"
       },
       "safeSignatureDialog": {
