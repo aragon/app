@@ -46,6 +46,14 @@ export const WithError: Story = {
     render: DialogStoryComponent('footer'),
 };
 
+/**
+ * Set the `hasWarning` property to true when the primary action of the `Dialog.Footer` component needs caution.
+ */
+export const WithWarning: Story = {
+    args: { hasWarning: true },
+    render: DialogStoryComponent('footer'),
+};
+
 export const WithChildren: Story = {
     args: { children: <div className="flex h-12 w-full items-center justify-center bg-warning-400">hello</div> },
     render: DialogStoryComponent('footer'),

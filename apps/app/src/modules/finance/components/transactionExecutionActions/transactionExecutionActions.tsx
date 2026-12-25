@@ -4,6 +4,7 @@ import {
     AlertInline,
     type IProposalAction as IGukProposalAction,
     type IProposalActionsFooterDropdownItem,
+    type IProposalActionsItemWarning,
     ProposalActions,
 } from '@aragon/gov-ui-kit';
 import type { IProposalAction } from '@/modules/governance/api/governanceService';
@@ -49,6 +50,10 @@ export interface ITransactionExecutionActionsProps {
      * depend on the DAO are resolved.
      */
     daoId?: string;
+    /**
+     * Warnings of each action, in the order of the actions. Not displayed on the actions of a DAO.
+     */
+    actionWarnings?: IProposalActionsItemWarning[][];
 }
 
 /**
@@ -66,6 +71,7 @@ export const TransactionExecutionActions: React.FC<
         chainId,
         transactionId,
         daoId,
+        actionWarnings,
     } = props;
 
     const { t } = useTranslations();
@@ -127,6 +133,7 @@ export const TransactionExecutionActions: React.FC<
                             CustomComponent={customActionView?.componentDetails}
                             chainId={chainId}
                             key={key}
+                            warnings={actionWarnings?.[index]}
                         />
                     );
                 })}

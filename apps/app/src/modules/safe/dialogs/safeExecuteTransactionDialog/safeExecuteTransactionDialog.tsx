@@ -447,6 +447,7 @@ export const SafeExecuteTransactionDialog: React.FC<
             customSteps={steps}
             description={t(`${translationKey}.description`)}
             disableCancel={isExecuted || (isConfirming && !isSlow)}
+            hasWarning={warnings.length > 0}
             isComplete={isExecuted}
             mode="custom"
             network={network}

@@ -134,6 +134,7 @@ export const SafeApproveTransactionDialogOnchain: React.FC<
             description={t(`${translationKey}.${action}.onchainDescription`)}
             dialogId={dialogId}
             getPrepareErrorLabel={getErrorLabel}
+            hasWarning={warnings.length > 0}
             network={network}
             onSuccess={handleSuccess}
             prepareTransaction={prepareTransaction}

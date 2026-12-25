@@ -29,8 +29,12 @@ import {
 import { SafeExecutionDetails } from '@/modules/safe/components/safeExecutionDetails';
 import { SafeTransactionSimulation } from '@/modules/safe/components/safeTransactionSimulation';
 import { SafeTransactionVoting } from '@/modules/safe/components/safeTransactionVoting';
+import { SafeTransactionWarningTooltip } from '@/modules/safe/components/safeTransactionWarningTooltip';
+import { safeQueueReadLimit } from '@/modules/safe/constants/safeQueries';
+import { useSafeTransactionWarnings } from '@/modules/safe/hooks/useSafeTransactionWarnings';
 import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
 import type { IDao } from '@/shared/api/daoService';
+import { useSafePendingTransactions } from '@/shared/api/safeService';
 import { ListItemSummary } from '@/shared/components/listItemSummary';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
@@ -406,6 +410,29 @@ export const WorkspaceTransactionListItem: React.FC<
         refreshTransactions();
     };
 
+    // Read from the queue of the Safe, which its approval card shares, once for all the rows of that Safe.
+    const isPending = workspaceTransactionUtils.isPendingExecution(transaction);
+    const { data: queue } = useSafePendingTransactions(
+        {
+            urlParams: {
+                network: transaction.network,
+                address: transaction.account.address,
+            },
+            queryParams: { limit: safeQueueReadLimit },
+        },
+        { enabled: isPending },
+    );
+    const queuedTransaction = isPending
+        ? queue?.results.find(
+              ({ safeTxHash }) => safeTxHash === transaction.safeTxHash,
+          )
+        : undefined;
+    const warnings = useSafeTransactionWarnings({
+        network: transaction.network,
+        safeAddress: transaction.account.address,
+        transaction: queuedTransaction,
+    });
+
     if (row.kind === 'explorerLink') {
         return (
             <TransactionList.Item index={index} transaction={row.transaction} />
@@ -462,11 +489,17 @@ export const WorkspaceTransactionListItem: React.FC<
                 <Accordion.ItemHeader>
                     <ListItemSummary
                         avatar={
-                            <AvatarIcon
-                                icon={icon}
-                                responsiveSize={{ md: 'md' }}
-                                variant={iconVariant}
-                            />
+                            warnings.length > 0 ? (
+                                <SafeTransactionWarningTooltip
+                                    warnings={warnings}
+                                />
+                            ) : (
+                                <AvatarIcon
+                                    icon={icon}
+                                    responsiveSize={{ md: 'md' }}
+                                    variant={iconVariant}
+                                />
+                            )
                         }
                         description={
                             isRejection
@@ -559,6 +592,7 @@ export const WorkspaceTransactionListItem: React.FC<
                             )}
                             <SafeExecutionDetails
                                 isRejection={isRejection}
+                                queuedTransaction={queuedTransaction}
                                 safeAddress={row.transaction.account.address}
                                 safeTxHash={row.safeTxHash}
                                 transaction={row.transaction}

@@ -34,6 +34,7 @@ import type { ISafeCreateTransactionDialogParams } from '../../dialogs/safeCreat
 import type { ISafeExecuteTransactionDialogParams } from '../../dialogs/safeExecuteTransactionDialog';
 import { useIsContractWallet } from '../../hooks/useIsContractWallet';
 import { useSafeOwnerGuard } from '../../hooks/useSafeOwnerGuard';
+import { useSafeTransactionWarnings } from '../../hooks/useSafeTransactionWarnings';
 import {
     type ISafeAction,
     SafeActionBlockedReason,
@@ -42,6 +43,8 @@ import {
 import { safeSettingsUtils } from '../../utils/safeSettingsUtils';
 import { safeTransactionLifecycleUtils } from '../../utils/safeTransactionLifecycleUtils';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
+
+import { SafeTransactionWarningTooltip } from '../safeTransactionWarningTooltip';
 import { SafeVoteList } from '../safeVoteList';
 import { SafeVotingBreakdown } from '../safeVotingBreakdown';
 
@@ -141,6 +144,12 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             },
             { ...queryOptions, enabled: isRejectable },
         );
+
+    const warnings = useSafeTransactionWarnings({
+        network,
+        safeAddress,
+        transaction: transaction ?? undefined,
+    });
 
     // Once executed, the transaction leaves the queue before the transaction list refreshes: it has nothing left to
     // confirm, so the card is not rendered rather than showing a misleading empty state.
@@ -269,6 +278,34 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                   ...safeSettingsUtils.liveConfigurationRows({ safeInfo, t }),
               ];
 
+    const renderMainButton = (params: {
+        label: string;
+        onClick: () => void;
+        disabled?: boolean;
+    }) => {
+        const { label, onClick, disabled } = params;
+        const hasWarning = warnings.length > 0;
+        const button = (
+            <Button
+                className="w-full md:w-fit"
+                disabled={disabled}
+                onClick={onClick}
+                size="md"
+                variant={hasWarning ? 'warning' : 'primary'}
+            >
+                {label}
+            </Button>
+        );
+
+        return hasWarning ? (
+            <SafeTransactionWarningTooltip warnings={warnings}>
+                {button}
+            </SafeTransactionWarningTooltip>
+        ) : (
+            button
+        );
+    };
+
     const renderAction = () => {
         if (isOutcomeUnknown) {
             return (
@@ -291,20 +328,15 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             (isWaitingForNonce && isOffered(actions.approve))
         ) {
             return isOffered(actions.approve) ? (
-                <Button
-                    className="w-full md:w-fit"
-                    onClick={() =>
+                renderMainButton({
+                    label: t(`${translationKey}.approve`),
+                    onClick: () =>
                         openApproveDialog({
                             action: 'approve',
                             safeTxHash,
                             onSafeStateChange,
-                        })
-                    }
-                    size="md"
-                    variant="primary"
-                >
-                    {t(`${translationKey}.approve`)}
-                </Button>
+                        }),
+                })
             ) : (
                 <Button
                     className="w-full md:w-fit"
@@ -318,17 +350,13 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             );
         }
 
-        return state === SafeLifecycleState.AWAITING_EXECUTION ? (
-            <Button
-                className="w-full md:w-fit"
-                disabled={!isOffered(actions.execute)}
-                onClick={openExecuteDialog}
-                size="md"
-                variant="primary"
-            >
-                {t(`${translationKey}.execute`)}
-            </Button>
-        ) : null;
+        return state === SafeLifecycleState.AWAITING_EXECUTION
+            ? renderMainButton({
+                  label: t(`${translationKey}.execute`),
+                  disabled: !isOffered(actions.execute),
+                  onClick: openExecuteDialog,
+              })
+            : null;
     };
 
     const renderRejectAction = () => {

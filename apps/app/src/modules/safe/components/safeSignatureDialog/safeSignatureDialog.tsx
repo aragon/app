@@ -422,6 +422,7 @@ export const SafeSignatureDialog: React.FC<ISafeSignatureDialogProps> = (
             dismissLabel={
                 isSlow ? t(`${sharedKey}.footer.proceedAnyway`) : undefined
             }
+            hasWarning={warnings.length > 0}
             isComplete={isComplete}
             mode="custom"
             network={network}

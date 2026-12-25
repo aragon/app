@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { TransactionSide } from '@/modules/finance/api/financeService';
 import * as transactionExecutionActions from '@/modules/finance/components/transactionExecutionActions';
 import { generateTransaction } from '@/modules/finance/testUtils';
+import { generateSafeMultisigTransaction } from '@/plugins/safeMultisigPlugin/testUtils';
 import { Network } from '@/shared/api/daoService';
 import * as safeService from '@/shared/api/safeService';
 import {
@@ -210,6 +211,29 @@ describe('<SafeExecutionDetails /> component', () => {
 
         expect(transactionExecutionActionsSpy).toHaveBeenCalledWith(
             expect.objectContaining({ isError: false }),
+            undefined,
+        );
+    });
+
+    it('marks the actions of a queued transaction with their warnings', () => {
+        const queuedTransaction = generateSafeMultisigTransaction({
+            operation: 1,
+        });
+        render(createTestComponent({ queuedTransaction }));
+
+        expect(transactionExecutionActionsSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                actionWarnings: [
+                    [
+                        {
+                            message:
+                                'app.safe.safeTransactionWarning.action.externalCode.title',
+                            description:
+                                'app.safe.safeTransactionWarning.action.externalCode.description',
+                        },
+                    ],
+                ],
+            }),
             undefined,
         );
     });

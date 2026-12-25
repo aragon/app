@@ -64,6 +64,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         analytics,
         indexingFallbackUrl,
         disableCancel,
+        hasWarning,
     } = props;
     const {
         activeStep,
@@ -644,6 +645,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
                     activeStep={activeStepInfo}
                     dialogId={dialogId}
                     disableCancel={isCancelBlocked}
+                    hasWarning={hasWarning}
                     indexingFallbackUrl={indexingFallbackUrl}
                     onCancelClick={onCancelClick}
                     onError={handleTransactionError(activeStepInfo?.id)}

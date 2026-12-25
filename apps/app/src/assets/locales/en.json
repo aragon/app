@@ -4124,6 +4124,16 @@
         }
       },
       "safeTransactionWarning": {
+        "action": {
+          "externalCode": {
+            "title": "Runs code from an external contract address",
+            "description": "This action runs another contract's code as if it were the Safe's own."
+          },
+          "incompleteAction": {
+            "title": "Action is incomplete",
+            "description": "Some of this action's data is missing, so its effects may not be what you or whoever created it intend."
+          }
+        },
         "externalCode": {
           "label": "Runs code from an external contract address",
           "title": "Runs code from an external contract address",

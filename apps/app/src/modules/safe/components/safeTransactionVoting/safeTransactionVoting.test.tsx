@@ -686,4 +686,40 @@ describe('<SafeTransactionVoting /> component', () => {
             screen.queryByRole('button', { name: /safeTransactionVoting/ }),
         ).not.toBeInTheDocument();
     });
+
+    describe('with a transaction that needs caution', () => {
+        const findMainButton = (name: RegExp) =>
+            screen.getByRole('button', { name });
+
+        it.each([
+            { name: /safeTransactionVoting.approve/, signers: [ownerTwo] },
+            {
+                name: /safeTransactionVoting.execute/,
+                signers: [ownerOne, ownerTwo],
+            },
+        ])(
+            'turns only the main button into a warning that says why ($name)',
+            async ({ name, signers }) => {
+                const transaction = generateTransaction(signers);
+                mockSafe({ transaction });
+                const { rerender } = render(createTestComponent());
+                expect(findMainButton(name)).toHaveClass('bg-accent-default');
+
+                mockSafe({ transaction: { ...transaction, operation: 1 } });
+                rerender(createTestComponent());
+                expect(findMainButton(name)).toHaveClass('bg-warning-default');
+                expect(
+                    findMainButton(/safeTransactionVoting\.reject$/),
+                ).toHaveClass('bg-critical-default');
+
+                await userEvent.hover(findMainButton(name));
+                expect(await screen.findByRole('tooltip')).toHaveTextContent(
+                    /externalCode.label/,
+                );
+
+                await userEvent.click(findMainButton(name));
+                expect(open).toHaveBeenCalled();
+            },
+        );
+    });
 });

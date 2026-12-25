@@ -621,11 +621,15 @@ describe('<SafeSignatureDialog /> component', () => {
             mockTransaction();
             render(createTestComponent());
 
-            await findButton(signLabel);
+            expect(await findButton(signLabel)).toHaveClass(
+                'bg-warning-default',
+            );
             expect(screen.getByText(/externalCode.title/)).toBeInTheDocument();
 
             await clickSign();
-            await findButton(doneLabel);
+            expect(await findButton(doneLabel)).not.toHaveClass(
+                'bg-warning-default',
+            );
             expect(
                 screen.queryByText(/externalCode.title/),
             ).not.toBeInTheDocument();
@@ -635,7 +639,9 @@ describe('<SafeSignatureDialog /> component', () => {
             mockTransaction();
             render(createTestComponent({ action: 'create', isQueued: false }));
 
-            await findButton(signLabel);
+            expect(await findButton(signLabel)).not.toHaveClass(
+                'bg-warning-default',
+            );
             expect(
                 screen.queryByText(/externalCode.title/),
             ).not.toBeInTheDocument();
