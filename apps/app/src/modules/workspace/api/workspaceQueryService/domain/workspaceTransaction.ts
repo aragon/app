@@ -54,6 +54,11 @@ export interface IWorkspaceTransactionExecution
      */
     nonce?: string;
     /**
+     * Whether what the Safe transaction was meant to do succeeded, set on the executions of Safe accounts. A failed
+     * execution is included onchain and uses its nonce all the same.
+     */
+    isSuccessful?: boolean;
+    /**
      * Slug of the proposal that triggered the execution, when the endpoint provides it.
      */
     proposalSlug?: string;
@@ -71,6 +76,7 @@ export interface IWorkspaceTransactionPendingExecution
         | 'blockTimestamp'
         | 'safeTxHash'
         | 'nonce'
+        | 'isSuccessful'
     > {
     /**
      * Status of the transaction.

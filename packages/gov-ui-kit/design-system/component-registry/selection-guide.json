@@ -3799,7 +3799,7 @@
             ],
             "composition": [],
             "references": {
-                "source": "kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:7",
+                "source": "kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:15",
                 "stories": [
                     "kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx:1"
                 ]

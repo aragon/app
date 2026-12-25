@@ -43,6 +43,21 @@ describe('<TransactionDetailSummary /> component', () => {
         expect(screen.getByText('7')).toBeInTheDocument();
     });
 
+    it('says the actions are loading until their number is known', () => {
+        const { rerender } = render(createTestComponent({ totalActions: undefined, isLoadingActions: true }));
+        expect(screen.getByText('Total actions')).toBeInTheDocument();
+        expect(screen.getByText('Loading actions data')).toBeInTheDocument();
+
+        rerender(createTestComponent({ totalActions: 7, isLoadingActions: true }));
+        expect(screen.getByText('7')).toBeInTheDocument();
+        expect(screen.queryByText('Loading actions data')).not.toBeInTheDocument();
+    });
+
+    it('omits the total actions row when their number is unknown', () => {
+        render(createTestComponent({ totalActions: undefined }));
+        expect(screen.queryByText('Total actions')).not.toBeInTheDocument();
+    });
+
     it('renders the proposal row only when a proposal id is provided', () => {
         const { rerender } = render(createTestComponent());
         expect(screen.queryByText('Proposal')).not.toBeInTheDocument();

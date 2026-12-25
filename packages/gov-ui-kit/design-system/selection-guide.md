@@ -1870,7 +1870,7 @@ Renders the executed-by/summary rows of an execution detail; label/address/href/
 
 **References**
 
-- `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:7`
+- `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx:15`
 - `kit:src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx:1`
 
 ### ValueBox

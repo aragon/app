@@ -192,6 +192,34 @@ describe('<SafeTransactionVoting /> component', () => {
         ).toBeInTheDocument();
     });
 
+    it('lists the technical details of the transaction after the settings of the Safe, and no gas refund without one', async () => {
+        mockSafe({ transaction: generateTransaction([ownerTwo]) });
+        render(createTestComponent());
+        await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+
+        const terms = screen
+            .getAllByRole('term')
+            .map(({ textContent }) => textContent);
+        expect(terms[0]).toMatch(/safeSettings\.safe$/);
+        expect(terms).toContain('app.safe.safeTransactionDetails.safeTxHash');
+        expect(terms).not.toContain('app.safe.safeGasRefund.term');
+    });
+
+    it('starts the settings with the gas refund the transaction pays', async () => {
+        mockSafe({
+            transaction: {
+                ...generateTransaction([ownerTwo]),
+                gasPrice: '1',
+            },
+        });
+        render(createTestComponent());
+        await userEvent.click(screen.getByRole('tab', { name: 'Settings' }));
+
+        expect(screen.getAllByRole('term')[0]).toHaveTextContent(
+            'app.safe.safeGasRefund.term',
+        );
+    });
+
     it('opens the approval once the wallet is known to be an owner', async () => {
         const onSafeStateChange = jest.fn();
         mockSafe({ transaction: generateTransaction([ownerTwo]) });

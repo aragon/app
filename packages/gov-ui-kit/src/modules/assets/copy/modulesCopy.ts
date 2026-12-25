@@ -201,6 +201,7 @@ export const modulesCopy = {
         executedBy: 'Executed by',
         proposal: 'Proposal',
         totalActions: 'Total actions',
+        loadingActions: 'Loading actions data',
         transaction: 'Transaction',
         executedOn: 'Executed on',
     },
