@@ -31,7 +31,7 @@ import {
 } from '../../constants/safeQueries';
 import type { ISafeApproveTransactionDialogParams } from '../../dialogs/safeApproveTransactionDialog';
 import type { ISafeCreateTransactionDialogParams } from '../../dialogs/safeCreateTransactionDialog';
-import type { ISafeTransactionDialogParams } from '../../dialogs/safeTransactionDialog';
+import type { ISafeExecuteTransactionDialogParams } from '../../dialogs/safeExecuteTransactionDialog';
 import { useIsContractWallet } from '../../hooks/useIsContractWallet';
 import { useSafeOwnerGuard } from '../../hooks/useSafeOwnerGuard';
 import {
@@ -71,10 +71,12 @@ export interface ISafeTransactionVotingProps {
 
 const translationKey = 'app.safe.safeTransactionVoting';
 
-// A disconnected viewer is offered the action and asked to connect first.
+// A disconnected viewer is offered the action and asked to connect first; one that is not an owner is told why it
+// cannot take it.
 const isOffered = ({ blockedReason }: ISafeAction) =>
     blockedReason == null ||
-    blockedReason === SafeActionBlockedReason.WALLET_REQUIRED;
+    blockedReason === SafeActionBlockedReason.WALLET_REQUIRED ||
+    blockedReason === SafeActionBlockedReason.NOT_OWNER;
 
 /**
  * Confirmation progress, confirming owners and Safe settings of a queued Safe transaction, with the actions the
@@ -215,7 +217,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
         });
 
     const openExecuteDialog = () => {
-        const params: ISafeTransactionDialogParams = {
+        const params: ISafeExecuteTransactionDialogParams = {
             network,
             safeAddress,
             safeTxHash,
@@ -223,7 +225,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
         };
 
         checkWalletConnection({
-            onSuccess: () => open(SafeDialogId.TRANSACTION, { params }),
+            onSuccess: () => open(SafeDialogId.EXECUTE_TRANSACTION, { params }),
         });
     };
 
@@ -279,10 +281,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
 
         const { state, actions } = lifecycle ?? {};
 
-        if (
-            actions == null ||
-            actions.approve.blockedReason === SafeActionBlockedReason.NOT_OWNER
-        ) {
+        if (actions == null) {
             return null;
         }
 

@@ -1,5 +1,4 @@
 export { SafeActionBlockedReason } from './safeActionBlockedReason';
-export { SafeApprovalReadiness } from './safeApprovalReadiness';
 export { SafeCancellation, SafeLifecycleState } from './safeLifecycleState';
 export type {
     ISafeAction,

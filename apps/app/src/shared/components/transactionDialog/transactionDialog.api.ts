@@ -312,6 +312,10 @@ export interface ITransactionDialogCustomProps<
      */
     primaryActionDisabled?: boolean;
     /**
+     * Warns that a transaction sent to the wallet is not confirmed yet.
+     */
+    showConfirmWarning?: boolean;
+    /**
      * Disables dismissal while caller-owned work is pending.
      */
     disableCancel?: boolean;
