@@ -28,10 +28,7 @@ import {
     type IProposalAction,
     ProposalActionType,
 } from '../../../api/governanceService';
-import {
-    type ISmartContractAbi,
-    smartContractService,
-} from '../../../api/smartContractService';
+import type { ISmartContractAbi } from '../../../api/smartContractService';
 import { GovernanceDialogId } from '../../../constants/governanceDialogId';
 import type { IVerifySmartContractDialogParams } from '../../../dialogs/verifySmartContractDialog';
 import type { IWalletConnectActionDialogParams } from '../../../dialogs/walletConnectActionDialog';
@@ -319,21 +316,21 @@ export const ActionComposer: React.FC<IActionComposerProps> = (props) => {
 
             if (result.success && result.actions) {
                 const decodedActions =
-                    await smartContractService.decodeTransactionsLight({
-                        urlParams: { network },
-                        queryParams:
-                            accountAddress != null
-                                ? { from: accountAddress }
-                                : undefined,
-                        body: result.actions,
-                    });
+                    await proposalActionsImportExportUtils.decodeActions(
+                        result.actions,
+                        network,
+                        undefined,
+                        accountAddress != null
+                            ? { network, address: accountAddress }
+                            : undefined,
+                        (decoded) =>
+                            actionComposerUtils.normalizeDecodedActions(
+                                account,
+                                decoded,
+                            ),
+                    );
 
-                handleImportActions(
-                    actionComposerUtils.normalizeDecodedActions(
-                        account,
-                        decodedActions,
-                    ),
-                );
+                handleImportActions(decodedActions);
                 setUploadError(null);
             } else if (result.errorKey) {
                 setUploadError(t(result.errorKey));

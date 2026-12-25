@@ -163,13 +163,15 @@ class ProposalActionsImportExportUtils {
 
     /**
      * Decodes imported actions using the smart contract service. The DAO is optional to support decoding
-     * outside a DAO context, see `normalizeDecodedActions` for the views the actions then get.
+     * outside a DAO context, see `normalizeDecodedActions` for the views the actions then get, unless a `normalize`
+     * function is given to shape the decoded actions instead.
      */
     decodeActions = async (
         actions: IExportedAction[],
         network: Network,
         dao?: IDao,
         account?: IDecodedActionsAccount,
+        normalize?: (decodedActions: IProposalAction[]) => IProposalAction[],
     ): Promise<IProposalAction[]> => {
         const from = dao?.address ?? account?.address;
         const decodedActions =
@@ -179,7 +181,9 @@ class ProposalActionsImportExportUtils {
                 body: actions,
             });
 
-        return this.normalizeDecodedActions(decodedActions, dao, account);
+        return normalize != null
+            ? normalize(decodedActions)
+            : this.normalizeDecodedActions(decodedActions, dao, account);
     };
 
     /**
