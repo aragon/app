@@ -34,10 +34,8 @@ import {
     useSafeTransactionAnalytics,
 } from '../../hooks/useSafeTransactionAnalytics';
 import {
-    type ISafeExecutionOutcomeReport,
     isUserRejectionError,
     SafeExecutionPendingError,
-    SafeExecutionResult,
     SafeExecutionSubmissionError,
     useSafeTransactionExecution,
 } from '../../hooks/useSafeTransactionExecution';
@@ -45,6 +43,10 @@ import { SafeApprovalReadiness } from '../../types';
 import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
 import { safeProtocolKitUtils } from '../../utils/safeProtocolKitUtils';
 import { safeTransactionLookupUtils } from '../../utils/safeTransactionLookupUtils';
+import {
+    type ISafeExecutionOutcomeReport,
+    SafeExecutionResult,
+} from '../../utils/safeTransactionOperationUtils';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
 import type { ISafeTransactionDialogProps } from './safeTransactionDialog.api';
 

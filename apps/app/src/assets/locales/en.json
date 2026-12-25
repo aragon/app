@@ -3409,6 +3409,7 @@
           "unsupportedContractOwner": "This Safe owner contract cannot sign this transaction with the installed Safe version.",
           "walletRejected": "The wallet rejected the request. Nothing was submitted.",
           "authorityChanged": "The Safe's owners or threshold changed after these confirmations were collected, so they no longer authorise this transaction. Your confirmation is kept — the remaining owners can still sign.",
+          "contractWalletUnsupported": "Smart contract wallets can't take this action here yet. Connect another owner's wallet or use the Safe app.",
           "awaitingExecution": "The result won't be counted until the Safe transaction is executed.",
           "rateLimited": "Too many Safe{Wallet} read attempts.",
           "retry": "Retry",
@@ -3428,11 +3429,12 @@
           "nonceQueuedDescriptionBlocker": "It can be executed once the Safe reaches nonce {{transactionNonce}} — see",
           "nonceShared": "Another queued Safe transaction has this same nonce.",
           "nonceSharedDescription": "Whichever is executed first will replace the other, along with its confirmations.",
-          "replaced": "Another Safe transaction was executed at this nonce.",
-          "replacedDescription": "This one can no longer be executed and its confirmations are lost.",
+          "replaced": "The Safe already used the nonce of this transaction.",
+          "replacedDescription": "It was either executed or replaced by another one. If it was replaced, its confirmations are lost.",
           "reportGone": "This Safe transaction is no longer in the queue — it was executed or removed while this page was open. Nothing was signed.",
           "review": {
             "bundledExecution": "Confirm one transaction in your wallet to add your confirmation and execute this Safe transaction. This costs network gas.",
+            "signedExecution": "Your wallet will ask twice: first for your signature, which costs no gas, then to execute this Safe transaction, which costs network gas.",
             "executionOnly": "This transaction already carries every signature it needs, so your wallet will ask once, to execute it onchain, which costs gas.",
             "gasless": "Signing costs no gas. Aragon submits your signature to the Safe for you.",
             "reportOnly": "Reports this body's result for \"{{proposal}}\" to the governance process.",
@@ -3458,13 +3460,6 @@
         "safeMultisigVotePermissionCheck": {
           "ownerOnly": "Not an owner of this Safe",
           "ownership": "Safe ownership"
-        },
-        "safeMultisigVoteList": {
-          "empty": {
-            "description": "Owner confirmations appear here as they are collected.",
-            "heading": "No confirmations yet"
-          },
-          "entity": "Confirmations"
         }
       },
       "spp": {
@@ -4068,19 +4063,28 @@
       "safeTransactionVoting": {
         "approve": "Approve transaction",
         "approved": "Approved",
+        "contractWalletUnsupported": "Smart contract wallets can't take the disabled actions here yet. Connect another owner's wallet or use the Safe app.",
         "execute": "Execute Safe transaction",
         "loadError": "The Safe transaction could not be loaded. Try again later.",
+        "queueUnknown": "The queue of this Safe could not be read in full, so this transaction can't be rejected here right now.",
         "reject": "Reject transaction",
         "rejected": "Rejection signed",
         "rejectionQueued": {
           "title": "A rejection of this transaction is queued.",
           "description": "It has {{approvals}} of {{threshold}} approvals. Nonce {{nonce}} can be used once, so this transaction can no longer be executed after the rejection is."
         },
-        "superseded": "Another transaction already used this Safe nonce, so this one can no longer be executed.",
+        "outcomeUnknown": "The Safe already used this nonce, so this transaction was either executed or replaced by another one.",
         "waitingForNonce": {
           "title": "This transaction is queued behind nonce {{currentNonce}}.",
           "description": "It can be executed once the Safe reaches nonce {{nonce}}."
         }
+      },
+      "safeVoteList": {
+        "empty": {
+          "description": "Owner confirmations appear here as they are collected.",
+          "heading": "No confirmations yet"
+        },
+        "entity": "Confirmations"
       },
       "safeCreateTransactionWizard": {
         "steps": {

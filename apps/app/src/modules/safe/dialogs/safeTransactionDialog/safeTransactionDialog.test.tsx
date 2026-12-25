@@ -27,12 +27,10 @@ import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResp
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
-import {
-    SafeExecutionPendingError,
-    SafeExecutionResult,
-} from '../../hooks/useSafeTransactionExecution';
+import { SafeExecutionPendingError } from '../../hooks/useSafeTransactionExecution';
 import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
 import { safeTransactionLookupUtils } from '../../utils/safeTransactionLookupUtils';
+import { SafeExecutionResult } from '../../utils/safeTransactionOperationUtils';
 import { SafeTransactionDialog } from './safeTransactionDialog';
 import type { ISafeTransactionDialogParams } from './safeTransactionDialog.api';
 
