@@ -263,12 +263,19 @@ const buildExecutionStatus = (
     t: TranslationFunction,
 ): ITagProps => {
     if (!workspaceTransactionUtils.isPendingExecution(execution)) {
-        return {
-            label: t(
-                'app.workspace.workspaceTransactionList.item.status.executed',
-            ),
-            variant: 'success',
-        };
+        return execution.isSuccessful === false
+            ? {
+                  label: t(
+                      'app.workspace.workspaceTransactionList.item.status.failed',
+                  ),
+                  variant: 'critical',
+              }
+            : {
+                  label: t(
+                      'app.workspace.workspaceTransactionList.item.status.executed',
+                  ),
+                  variant: 'success',
+              };
     }
 
     const status = workspaceTransactionUtils.isExecutable(execution)

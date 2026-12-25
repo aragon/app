@@ -23084,7 +23084,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.api.ts",
                 "line": 14,
-                "sha256": "10a9c885024b6ad4bf560a4b560e89117109f48c9582ee391c39b86c79831ce6"
+                "sha256": "539958f3ac081e80d1de0c06aa213d3fe3a6fbdaf016001dd5886c02c5456af1"
             },
             "props": [],
             "stories": [],
@@ -23129,7 +23129,7 @@
                 "repository": "kit",
                 "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.api.ts",
                 "line": 39,
-                "sha256": "10a9c885024b6ad4bf560a4b560e89117109f48c9582ee391c39b86c79831ce6"
+                "sha256": "539958f3ac081e80d1de0c06aa213d3fe3a6fbdaf016001dd5886c02c5456af1"
             },
             "props": [],
             "stories": [],
@@ -25269,7 +25269,7 @@
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
                 "line": 6,
-                "sha256": "ef3e9709978fc2ff946de3877f27a14505ec0fb35ba84e66bddab104e5701d09"
+                "sha256": "ce536403e8efb804625d6d674b0e983275cc74a4ec269d426663b3b18470c980"
             },
             "props": [],
             "stories": [],
@@ -25313,8 +25313,8 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/assets/copy/modulesCopy.ts",
-                "line": 215,
-                "sha256": "ef3e9709978fc2ff946de3877f27a14505ec0fb35ba84e66bddab104e5701d09"
+                "line": 216,
+                "sha256": "ce536403e8efb804625d6d674b0e983275cc74a4ec269d426663b3b18470c980"
             },
             "props": [],
             "stories": [],
@@ -33417,21 +33417,21 @@
             "source": {
                 "repository": "kit",
                 "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx",
-                "line": 7,
-                "sha256": "efd6efca381391312ee1971716d4254b1e6259e0059ef12d321bb745dd142d4d"
+                "line": 15,
+                "sha256": "f06080eba6a846cfafc9e2a0b3a67438166bdf95b104ed048f6f38f5a28d2791"
             },
             "props": [
                 {
                     "repository": "kit",
                     "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.api.ts",
                     "line": 1,
-                    "sha256": "10a9c885024b6ad4bf560a4b560e89117109f48c9582ee391c39b86c79831ce6"
+                    "sha256": "539958f3ac081e80d1de0c06aa213d3fe3a6fbdaf016001dd5886c02c5456af1"
                 },
                 {
                     "repository": "kit",
                     "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.api.ts",
                     "line": 39,
-                    "sha256": "10a9c885024b6ad4bf560a4b560e89117109f48c9582ee391c39b86c79831ce6"
+                    "sha256": "539958f3ac081e80d1de0c06aa213d3fe3a6fbdaf016001dd5886c02c5456af1"
                 }
             ],
             "stories": [
@@ -33439,7 +33439,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx",
                     "line": 1,
-                    "sha256": "2ba25db6909cf0adadebbd4525f5acb0e2e1f1a24772319e7ea0131d5e63c8a5"
+                    "sha256": "01198649857b5dbed949709d0688dff10705573ced814b45431eadaa42c0fda7"
                 }
             ],
             "tests": [
@@ -33447,7 +33447,7 @@
                     "repository": "kit",
                     "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.test.tsx",
                     "line": 1,
-                    "sha256": "5ab3dcad272a1a5306351640f522491dd7c3bab8692cccb276d4afd8e4a6a344"
+                    "sha256": "dfbd78efa79e509e0fc7a35c5d2c9406e083da079cf96fbab87d935405392707"
                 }
             ],
             "docs": [],
@@ -33502,28 +33502,28 @@
                         "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.tsx",
                         "status": "changed",
                         "expectedSha256": "6fbf17d6439ddaf576f14e81ed3b97bbfe4257a913e80ff06e7549bc1558d264",
-                        "actualSha256": "efd6efca381391312ee1971716d4254b1e6259e0059ef12d321bb745dd142d4d"
+                        "actualSha256": "f06080eba6a846cfafc9e2a0b3a67438166bdf95b104ed048f6f38f5a28d2791"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.api.ts",
                         "status": "changed",
                         "expectedSha256": "8085ebeec3c710bd5b6c5509c0e70574af79957f80963b6db4ddb6c3607d6f97",
-                        "actualSha256": "10a9c885024b6ad4bf560a4b560e89117109f48c9582ee391c39b86c79831ce6"
+                        "actualSha256": "539958f3ac081e80d1de0c06aa213d3fe3a6fbdaf016001dd5886c02c5456af1"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.api.ts",
                         "status": "changed",
                         "expectedSha256": "8085ebeec3c710bd5b6c5509c0e70574af79957f80963b6db4ddb6c3607d6f97",
-                        "actualSha256": "10a9c885024b6ad4bf560a4b560e89117109f48c9582ee391c39b86c79831ce6"
+                        "actualSha256": "539958f3ac081e80d1de0c06aa213d3fe3a6fbdaf016001dd5886c02c5456af1"
                     },
                     {
                         "repository": "kit",
                         "path": "src/modules/components/transaction/transactionDetailSummary/transactionDetailSummary.stories.tsx",
-                        "status": "current",
+                        "status": "changed",
                         "expectedSha256": "2ba25db6909cf0adadebbd4525f5acb0e2e1f1a24772319e7ea0131d5e63c8a5",
-                        "actualSha256": "2ba25db6909cf0adadebbd4525f5acb0e2e1f1a24772319e7ea0131d5e63c8a5"
+                        "actualSha256": "01198649857b5dbed949709d0688dff10705573ced814b45431eadaa42c0fda7"
                     }
                 ],
                 "review": {

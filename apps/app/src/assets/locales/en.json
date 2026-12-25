@@ -3956,6 +3956,23 @@
         "unknownVersion": "unknown version",
         "versionHelp": "Safe {{version}}"
       },
+      "safeTransactionDetails": {
+        "baseGas": "Base gas",
+        "domainHash": "Domain hash",
+        "gasPrice": "Gas price",
+        "gasToken": "Gas token",
+        "messageHash": "Message hash",
+        "nonce": "Nonce",
+        "refundReceiver": "Refund receiver",
+        "safeTxGas": "Safe tx gas",
+        "safeTxHash": "Transaction hash"
+      },
+      "safeGasRefund": {
+        "term": "Gas refund",
+        "toExecutor": "Pays up to {{amount}} for gas to whoever executes.",
+        "toReceiver": "Pays up to {{amount}} for gas to the refund receiver below.",
+        "unknownToken": "{{amount}} units of the gas token below"
+      },
       "safeTransactionReviewDialog": {
         "callTarget": "Call with {{value}} wei to",
         "codelessDelegateCall": "This transaction delegate-calls an address that holds no code. It will use up a Safe nonce, report success, and run none of the calls listed below. Do not sign or execute it.",
@@ -4921,7 +4938,8 @@
           "status": {
             "active": "Active",
             "executable": "Executable",
-            "executed": "Executed"
+            "executed": "Executed",
+            "failed": "Failed"
           }
         },
         "partial": "Some accounts of this workspace could not be read, so this list may be incomplete.",

@@ -92,6 +92,12 @@ export class SafeServiceError extends Error {
         this.hasCode(error, SafeServiceErrorCode.UNSUPPORTED_CHAIN);
 
     /**
+     * The backend does not hold what was asked for, which can still appear once it reads it.
+     */
+    static isNotFoundError = (error: unknown) =>
+        this.hasCode(error, SafeServiceErrorCode.NOT_FOUND);
+
+    /**
      * The shared Safe API quota is exhausted. Callers should degrade instead of retrying.
      */
     static isRateLimitedError = (error: unknown) =>

@@ -54,9 +54,14 @@ export interface ITransactionDetailSummaryProps extends ComponentPropsWithoutRef
      */
     proposalHref?: string;
     /**
-     * Total number of actions bundled in the execution.
+     * Total number of actions bundled in the execution. The row is omitted when not set, unless the actions are loading.
      */
-    totalActions: number;
+    totalActions?: number;
+    /**
+     * Whether the actions are still loading, displayed until `totalActions` is set.
+     * @default false
+     */
+    isLoadingActions?: boolean;
     /**
      * Hash of the execution transaction. Rendered truncated with an explorer link and a copy button.
      */
