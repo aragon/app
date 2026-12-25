@@ -6,11 +6,13 @@ interface Eip1193Provider {
  * Browser init script for the BV context. On Sepolia MetaMask prices a transaction at `eth_gasPrice`
  * with no headroom, so the transaction falls below the base fee as soon as blocks fill up and stays
  * in the mempool. This gives every transaction the page sends a max fee of twice the latest base fee
- * plus the tip, which MetaMask takes as the site's suggested fees. Runs in the page, so it must not
- * reference anything outside its own body.
+ * plus a fixed tip, which MetaMask takes as the site's suggested fees. A failed fee read rejects the
+ * transaction. Runs in the page, so it must not reference anything outside its own body.
  */
 export function addFeeHeadroom() {
     const sendMethods = ['eth_sendTransaction', 'wallet_sendTransaction'];
+    // 0.1 gwei. Fixed, because MetaMask does not serve `eth_maxPriorityFeePerGas` to sites.
+    const tip = BigInt(100_000_000);
     const patched = new WeakSet<object>();
 
     const patch = (provider: Eip1193Provider | undefined) => {
@@ -26,13 +28,8 @@ export function addFeeHeadroom() {
                 params: ['latest', false],
             })) as { baseFeePerGas?: string } | null;
             if (block?.baseFeePerGas == null) {
-                return tx;
+                throw new Error('No base fee in the latest block');
             }
-            const tip = BigInt(
-                (await request({
-                    method: 'eth_maxPriorityFeePerGas',
-                })) as string,
-            );
             const maxFee = BigInt(block.baseFeePerGas) * BigInt(2) + tip;
 
             return {
@@ -52,10 +49,7 @@ export function addFeeHeadroom() {
             if (!isPricedByWallet) {
                 return request(args);
             }
-            // On a failed fee read the transaction goes out as the page sent it.
-            const priced = await withFees(tx as Record<string, unknown>).catch(
-                () => tx,
-            );
+            const priced = await withFees(tx as Record<string, unknown>);
 
             return request({ ...args, params: [priced, ...rest] });
         };
