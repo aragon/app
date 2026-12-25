@@ -85,6 +85,10 @@ export interface ITransactionDialogFooterProps<
      */
     onDismiss?: () => void;
     /**
+     * Label of the custom dismissal action.
+     */
+    dismissLabel?: string;
+    /**
      * When true, the cancel button in the dialog footer is permanently disabled.
      */
     disableCancel?: boolean;
@@ -140,6 +144,7 @@ export const TransactionDialogFooter = <TCustomStepId extends string = string>(
         completion,
         primaryActionDisabled = false,
         onDismiss,
+        dismissLabel,
     } = props;
 
     // For two step transactions we move from first to second step automatically on success, so in those cases
@@ -220,9 +225,13 @@ export const TransactionDialogFooter = <TCustomStepId extends string = string>(
           : displaySuccessLink
             ? successLabel
             : submitLabel;
+    const stepActionLabel =
+        isCustom && !displayCompletion ? meta?.actionLabel : undefined;
 
     const processedSubmitLabel =
-        customSubmitLabel != null ? t(customSubmitLabel) : defaultSubmitLabel;
+        customSubmitLabel != null
+            ? t(customSubmitLabel)
+            : (stepActionLabel ?? defaultSubmitLabel);
 
     const handlePrimaryActionClick = () => {
         if (displayCompletion) {
@@ -278,7 +287,7 @@ export const TransactionDialogFooter = <TCustomStepId extends string = string>(
     // and navigates the user to a different page based on transaction type.
     const cancelButtonLabel = showProceedAnyway
         ? t('app.shared.transactionDialog.footer.proceedAnyway')
-        : t('app.shared.transactionDialog.footer.cancel');
+        : (dismissLabel ?? t('app.shared.transactionDialog.footer.cancel'));
     const fallbackUrl = indexingFallbackUrl ?? '/';
 
     return (

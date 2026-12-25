@@ -12,6 +12,7 @@ import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { FormWrapper, generateDialogContext } from '@/shared/testUtils';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
+import * as safeOwnerGuard from '../../hooks/useSafeOwnerGuard';
 import {
     type ISafeCreateTransactionWizardProps,
     SafeCreateTransactionWizard,
@@ -39,6 +40,11 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         useProposalActionsEditor,
         'useProposalActionsEditor',
     );
+    const useSafeOwnerGuardSpy = jest.spyOn(
+        safeOwnerGuard,
+        'useSafeOwnerGuard',
+    );
+    const checkOwner = jest.fn();
     const handleDownloadActions = jest.fn();
     const handleRemoveAllActions = jest.fn();
 
@@ -101,6 +107,8 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         ));
         trackSpy.mockImplementation(() => undefined);
         useSimulateActionsSpy.mockReturnValue(undefined);
+        useSafeOwnerGuardSpy.mockReturnValue({ check: checkOwner });
+        checkOwner.mockImplementation(({ onSuccess }) => onSuccess());
         mockEditor(0);
         useProposalActionsPresetSpy.mockReturnValue([]);
         mockContainer();
@@ -117,6 +125,8 @@ describe('<SafeCreateTransactionWizard /> component', () => {
         handleDownloadActions.mockReset();
         handleRemoveAllActions.mockReset();
         useProposalActionsPresetSpy.mockReset();
+        useSafeOwnerGuardSpy.mockReset();
+        checkOwner.mockReset();
         openMock.mockReset();
     });
 
@@ -279,6 +289,26 @@ describe('<SafeCreateTransactionWizard /> component', () => {
             { flow: 'safe_create_transaction', actionCount: actions.length },
             safePrivateProps,
         );
+    });
+
+    it('opens no create dialog for a wallet that is not an owner of the Safe', async () => {
+        checkOwner.mockImplementation(() => undefined);
+        render(createTestComponent());
+
+        await userEvent.click(
+            screen.getByRole('button', {
+                name: 'app.safe.safeCreateTransactionWizard.submitLabel',
+            }),
+        );
+
+        expect(useSafeOwnerGuardSpy).toHaveBeenCalledWith({
+            network,
+            safeAddress,
+        });
+        expect(checkOwner).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'create' }),
+        );
+        expect(openMock).not.toHaveBeenCalled();
     });
 
     it('gives the wizard events the Safe as private props', () => {

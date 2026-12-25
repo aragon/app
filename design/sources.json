@@ -753,6 +753,7 @@
         "SafeFlowTxDialog": {
             "sources": [
                 "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
+                "apps/app/src/modules/safe/dialogs/safeApproveTransactionDialog/**",
                 "apps/app/src/modules/safe/dialogs/safeProposalTransactionDialog/**",
                 "apps/app/src/modules/safe/components/safeExecutionDetails/**"
             ]
@@ -784,7 +785,9 @@
         },
         "SafeTransactionFlowDialog": {
             "sources": [
-                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**"
+                "apps/app/src/modules/safe/dialogs/safeCreateTransactionDialog/**",
+                "apps/app/src/modules/safe/components/safeSignatureDialog/**",
+                "apps/app/src/modules/safe/components/safeTransactionPreview/**"
             ]
         },
         "TransactionStatus": {
@@ -981,7 +984,7 @@
                 "apps/app/src/modules/workspace/pages/workspaceDetailsPage/**",
                 "apps/app/src/modules/workspace/components/workspace*AsideCard/**",
                 "apps/app/src/modules/workspace/components/workspaceTodoPreview/**",
-                "apps/app/src/modules/workspace/components/workspaceListItemSummary/**"
+                "apps/app/src/shared/components/listItemSummary/**"
             ]
         },
         "WsProposals": {
@@ -1014,7 +1017,7 @@
                 "apps/app/src/modules/workspace/pages/workspaceTransactionsPage/**",
                 "apps/app/src/modules/workspace/components/workspaceTransactionList/**",
                 "apps/app/src/modules/workspace/components/workspaceTransactionsAsideCard/**",
-                "apps/app/src/modules/workspace/components/workspaceListItemSummary/**"
+                "apps/app/src/shared/components/listItemSummary/**"
             ]
         },
         "WsTransactionsAccountDialog": {

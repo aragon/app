@@ -970,6 +970,43 @@ describe('<TransactionDialog /> component', () => {
         await waitFor(() => expect(prepareTransaction).toHaveBeenCalled());
     });
 
+    it.each([
+        {
+            label: 'the label of a known error',
+            prepareErrorLabel: 'Already executed',
+            errorLabel: 'Already executed',
+        },
+        {
+            label: 'the generic label without one',
+            prepareErrorLabel: undefined,
+            errorLabel: expect.stringMatching(/step.PREPARE.errorLabel/),
+        },
+    ])('shows $label when the transaction cannot be prepared', (params) => {
+        const { prepareErrorLabel, errorLabel } = params;
+        const error = new Error('Refused');
+        const getPrepareErrorLabel = jest.fn(() => prepareErrorLabel);
+        useMutationSpy.mockReturnValue({
+            status: 'error',
+            error,
+        } as unknown as ReactQuery.UseMutationResult);
+        const updateSteps = jest.fn();
+        const stepper = generateStepperResult<
+            ITransactionDialogStepMeta,
+            string
+        >({ updateSteps });
+        render(createTestComponent({ stepper, getPrepareErrorLabel }));
+
+        expect(getPrepareErrorLabel).toHaveBeenCalledWith(error);
+        expect(updateSteps).toHaveBeenLastCalledWith(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    id: TransactionDialogStep.PREPARE,
+                    meta: expect.objectContaining({ errorLabel }),
+                }),
+            ]),
+        );
+    });
+
     it('approve transaction step sends the transaction to the user wallet when network prop matches current chain', () => {
         const transaction = { from: '0x123', data: '0x000' };
         const network = Network.POLYGON_MAINNET;

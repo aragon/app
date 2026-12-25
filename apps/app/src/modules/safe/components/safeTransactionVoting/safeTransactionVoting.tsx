@@ -29,9 +29,11 @@ import {
     safeBodyPollInterval,
     safeQueueReadLimit,
 } from '../../constants/safeQueries';
+import type { ISafeApproveTransactionDialogParams } from '../../dialogs/safeApproveTransactionDialog';
 import type { ISafeCreateTransactionDialogParams } from '../../dialogs/safeCreateTransactionDialog';
 import type { ISafeTransactionDialogParams } from '../../dialogs/safeTransactionDialog';
 import { useIsContractWallet } from '../../hooks/useIsContractWallet';
+import { useSafeOwnerGuard } from '../../hooks/useSafeOwnerGuard';
 import {
     type ISafeAction,
     SafeActionBlockedReason,
@@ -96,6 +98,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     const { open } = useDialogContext();
     const { address: connectedAddress } = useWalletAccount();
     const { check: checkWalletConnection } = useConnectedWalletGuard();
+    const { check: checkOwner } = useSafeOwnerGuard({ network, safeAddress });
     const { buildEntityUrl } = useDaoChain({ network });
     const isContractWallet = useIsContractWallet({
         address: connectedAddress,
@@ -197,7 +200,21 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     // Once the nonce is used, its rejection has nothing left to cancel.
     const rejection = isOutcomeUnknown ? undefined : lifecycle?.slot.rejection;
 
-    const openTransactionDialog = () => {
+    const openApproveDialog = (
+        params: Omit<
+            ISafeApproveTransactionDialogParams,
+            'network' | 'safeAddress'
+        >,
+    ) =>
+        checkOwner({
+            action: params.action,
+            onSuccess: () =>
+                open(SafeDialogId.APPROVE_TRANSACTION, {
+                    params: { network, safeAddress, ...params },
+                }),
+        });
+
+    const openExecuteDialog = () => {
         const params: ISafeTransactionDialogParams = {
             network,
             safeAddress,
@@ -211,6 +228,16 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     };
 
     const openRejectionDialog = (rejectedNonce: string) => {
+        // A rejection already queued takes one more approval instead of being queued again.
+        if (rejection != null) {
+            openApproveDialog({
+                action: 'reject',
+                safeTxHash: rejection.safeTxHash,
+                onSafeStateChange: onRejectionSigned,
+            });
+            return;
+        }
+
         const params: ISafeCreateTransactionDialogParams = {
             network,
             safeAddress,
@@ -218,7 +245,8 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             onCreated: onRejectionSigned,
         };
 
-        checkWalletConnection({
+        checkOwner({
+            action: 'reject',
             onSuccess: () => open(SafeDialogId.CREATE_TRANSACTION, { params }),
         });
     };
@@ -266,7 +294,13 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             return isOffered(actions.approve) ? (
                 <Button
                     className="w-full md:w-fit"
-                    onClick={openTransactionDialog}
+                    onClick={() =>
+                        openApproveDialog({
+                            action: 'approve',
+                            safeTxHash,
+                            onSafeStateChange,
+                        })
+                    }
                     size="md"
                     variant="primary"
                 >
@@ -289,7 +323,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             <Button
                 className="w-full md:w-fit"
                 disabled={!isOffered(actions.execute)}
-                onClick={openTransactionDialog}
+                onClick={openExecuteDialog}
                 size="md"
                 variant="primary"
             >

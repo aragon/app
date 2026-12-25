@@ -1,7 +1,7 @@
 import { type ITagProps, Tag } from '@aragon/gov-ui-kit';
 import type { ReactNode } from 'react';
 
-export interface IWorkspaceListItemSummaryProps {
+export interface IListItemSummaryProps {
     /**
      * Avatar or icon leading the row.
      */
@@ -29,13 +29,11 @@ export interface IWorkspaceListItemSummaryProps {
 }
 
 /**
- * Summary of a row of the workspace lists: an avatar, a title with its identifier, a description, and a value or
- * a tag at the end. It only lays the row out, so the same summary heads an accordion item and fills a data-list
- * item, and the lists of a workspace read alike.
+ * Summary of a list row: an avatar, a title with its identifier, a description, and a value or a tag at the end. It
+ * only lays the row out, so the same summary heads an accordion item, fills a data-list item and shows a transaction in
+ * its dialog.
  */
-export const WorkspaceListItemSummary: React.FC<
-    IWorkspaceListItemSummaryProps
-> = (props) => {
+export const ListItemSummary: React.FC<IListItemSummaryProps> = (props) => {
     const { avatar, title, identifier, description, value, tag } = props;
 
     return (

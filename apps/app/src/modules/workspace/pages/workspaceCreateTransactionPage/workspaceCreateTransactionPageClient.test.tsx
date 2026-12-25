@@ -5,6 +5,7 @@ import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.
 import * as NextNavigation from 'next/navigation';
 import type { ISafeCreateTransactionWizardProps } from '@/modules/safe/components/safeCreateTransactionWizard';
 import * as safeCreateTransactionWizard from '@/modules/safe/components/safeCreateTransactionWizard';
+import * as safeOwnerGuard from '@/modules/safe/hooks/useSafeOwnerGuard';
 import { Network } from '@/shared/api/daoService';
 import { ReactQueryWrapper } from '@/shared/testUtils';
 import { WorkspaceQueryServiceKey } from '../../api/workspaceQueryService';
@@ -20,6 +21,12 @@ describe('<WorkspaceCreateTransactionPageClient /> component', () => {
         safeCreateTransactionWizard,
         'SafeCreateTransactionWizard',
     );
+
+    const useSafeOwnerGuardSpy = jest.spyOn(
+        safeOwnerGuard,
+        'useSafeOwnerGuard',
+    );
+    const checkOwner = jest.fn();
 
     const safeAddress = '0x0000000000000000000000000000000000000001';
     const scope = `${Network.ETHEREUM_SEPOLIA}-${safeAddress}`;
@@ -38,6 +45,7 @@ describe('<WorkspaceCreateTransactionPageClient /> component', () => {
             push: pushMock,
         } as unknown as AppRouterInstance);
         mockSearchParams(`ws=demo&scope=${scope}`);
+        useSafeOwnerGuardSpy.mockReturnValue({ check: checkOwner });
         wizardSpy.mockReturnValue(<div>safe wizard</div>);
     });
 
@@ -45,6 +53,8 @@ describe('<WorkspaceCreateTransactionPageClient /> component', () => {
         useRouterSpy.mockReset();
         useSearchParamsSpy.mockReset();
         wizardSpy.mockReset();
+        useSafeOwnerGuardSpy.mockReset();
+        checkOwner.mockReset();
         pushMock.mockReset();
     });
 
@@ -109,5 +119,43 @@ describe('<WorkspaceCreateTransactionPageClient /> component', () => {
         act(() => lastWizardProps()?.onCreated?.());
 
         expect(pushMock).toHaveBeenCalledWith('/transactions?ws=demo');
+    });
+
+    it('checks once that the reader is an owner of the Safe', () => {
+        const { rerender } = render(createTestComponent());
+        // The guard hands out a new function when the wallet or the owners change.
+        const nextCheckOwner = jest.fn();
+        useSafeOwnerGuardSpy.mockReturnValue({ check: nextCheckOwner });
+        rerender(createTestComponent());
+
+        expect(useSafeOwnerGuardSpy).toHaveBeenCalledWith({
+            network: Network.ETHEREUM_SEPOLIA,
+            safeAddress,
+        });
+        expect(checkOwner).toHaveBeenCalledTimes(1);
+        expect(checkOwner).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'create' }),
+        );
+        expect(nextCheckOwner).not.toHaveBeenCalled();
+        expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        {
+            label: 'the page the wizard was opened from',
+            query: `ws=demo&scope=${scope}&returnTo=${encodeURIComponent('/dashboard?ws=demo')}`,
+            url: '/dashboard?ws=demo',
+        },
+        {
+            label: 'the transactions when that page is unknown',
+            query: `ws=demo&scope=${scope}`,
+            url: `/transactions?ws=demo&scope=${scope}`,
+        },
+    ])('sends a reader who is not an owner to $label', ({ query, url }) => {
+        checkOwner.mockImplementation(({ onError }) => onError());
+        mockSearchParams(query);
+        render(createTestComponent());
+
+        expect(pushMock).toHaveBeenCalledWith(url);
     });
 });
