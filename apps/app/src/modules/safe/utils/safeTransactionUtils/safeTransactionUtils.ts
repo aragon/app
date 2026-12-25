@@ -56,7 +56,7 @@ export interface ISafeCurrentOwnerConfirmationsParams {
     /**
      * Transaction to read the confirmations of.
      */
-    transaction: ISafeMultisigTransaction;
+    transaction: Pick<ISafeMultisigTransaction, 'confirmations'>;
     /**
      * Current Safe owners (`ISafeInfo.owners`).
      */
@@ -84,6 +84,10 @@ export interface ISafeRejectionParams {
 
 export interface ISafeApprovalReadinessParams
     extends ISafeCurrentOwnerConfirmationsParams {
+    /**
+     * Transaction to check.
+     */
+    transaction: ISafeMultisigTransaction;
     /**
      * Live confirmation threshold (`ISafeInfo.threshold`).
      */

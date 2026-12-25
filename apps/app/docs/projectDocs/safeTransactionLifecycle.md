@@ -42,7 +42,7 @@ One pure function takes the known facts and returns the lifecycle. There is no s
 
 Two facts can exist only in this browser:
 
-- **An execution it has sent.** It is an input of the rules like the others (`pendingExecution`).
+- **An execution it has sent.** It is an input of the rules like the others (`hasPendingExecution`).
 - **A transaction approved on-chain but not proposed yet**, while a contract wallet creates or rejects. The chain holds only the approved hash, the content is known here alone. No card or list shows it, so it is not an input of the rules: `resume` uses it to finish the proposal.
 
 A dialog still has its own steps (preparing, signing, submitting). They describe the dialog, not the transaction, and stay out of the lifecycle.
@@ -50,33 +50,39 @@ A dialog still has its own steps (preparing, signing, submitting). They describe
 ### 3. One set of rules
 
 ```ts
+// A proposed transaction
 safeTransactionLifecycleUtils.getLifecycle({
     transaction,
-    safe, // owners, threshold, nonce, version, whether its queue is empty
+    safe, // address, chain, owners, threshold, nonce
     competitors, // the other queued transactions at the same nonce; undefined when not known
-    wallet, // address and whether it is a contract; undefined when disconnected
-    pendingExecution, // sent from this browser, not settled yet
+    nonceUsedBy, // hash of the transaction that used the nonce, when known
+    wallet, // address and whether it is a contract wallet; undefined when disconnected
+    hasPendingExecution, // sent from this browser, not settled yet
 });
-// → { state, slot, approvals, actions }
+// → { state, cancellation, slot, approvals, actions }
+
+// A transaction that is not proposed yet
+safeTransactionLifecycleUtils.getDraftActions({ safe, isQueueEmpty, wallet });
+// → { create, createAndExecute }
 ```
 
-The shape is a sketch; the first PR settles names and types.
+A transaction that is not proposed yet has no hash, approvals or competitors, so it has actions but no state. The spec calls it `DRAFT`.
 
 **States**
 
 | State | When |
 |---|---|
-| `DRAFT` | Built in the app, not proposed |
 | `AWAITING_CONFIRMATIONS` | Fewer approvals than the threshold |
 | `AWAITING_EXECUTION` | Enough approvals; executable only when its slot is next |
 | `EXECUTION_PENDING` | This browser sent an execution that has not settled |
 | `SUCCESS` | Executed, and its calls succeeded |
 | `FAILED` | Executed, but its calls failed. The nonce is used up |
 | `CANCELLED` | Another transaction used its nonce: rejected if that was a rejection, replaced otherwise |
-| `REMOVED_FROM_SERVICE` | Deleted from the queue. Signatures already given stay valid on-chain |
-| `OUTCOME_UNKNOWN` | Its nonce is used, but what used it is not known yet |
+| `OUTCOME_UNKNOWN` | Its nonce is used, but it is not known yet by what, or with which result |
 
 `OUTCOME_UNKNOWN` is ours, not the spec's. The queue can lag behind the chain, so for a moment a transaction that just executed looks the same as a cancelled one. A used nonce alone never yields `CANCELLED`.
+
+`REMOVED_FROM_SERVICE` (deleted from the queue, while the signatures already given stay valid on-chain) is added together with the endpoint that reports it, see [Facts missing today](#facts-missing-today).
 
 `HASH_APPROVED_ONCHAIN` is not a displayed state: no list or card has a transaction to show yet. It does occur while a contract wallet creates a transaction (see [Approve](#4-operations-are-plain-functions-with-typed-results)), as a step of that operation.
 
@@ -84,18 +90,20 @@ The shape is a sketch; the first PR settles names and types.
 
 This is what we display, not proof that the transaction can execute. The service checks a contract signature once, on submission, and the owner contract can invalidate it later while the count stays the same. `execute` therefore checks the signatures on-chain before the wallet opens, and returns `refused` when they no longer pass.
 
-**Slot** is the transaction's nonce and what competes for it: `next` or `waiting`, the other transactions at that nonce, and whether one of them is a rejection. Competitors come from the Safe's whole stored queue, never from the page of a list: a rejection can sit on another page or be filtered out. When they are not known, `reject` and `rejectAndExecute` are blocked with `queueUnknown`, not offered on a guess.
+**Slot** says whether the transaction's nonce is the Safe's current one, and holds the queued rejection of that nonce, if there is one. Competitors come from the Safe's whole stored queue, never from the page of a list: a rejection can sit on another page or be filtered out. When they are not known, `reject` and `rejectAndExecute` are blocked with `QUEUE_UNKNOWN`, not offered on a guess.
 
-**Actions** are `createAndExecute`, `approve`, `execute`, `approveAndExecute`, `reject` and `rejectAndExecute`. Each is either available or blocked with a reason code, for example `walletRequired`, `notOwner`, `alreadyApproved`, `belowThreshold`, `waitingForNonce`, `nonceUsed` or `executionPending`. The UI maps the code to text, and decides whether to hide, disable or explain the action.
+**Actions** on a proposed transaction are `approve`, `execute`, `approveAndExecute`, `reject` and `rejectAndExecute`, and on a new one `create` and `createAndExecute`. Each is either available or blocked with one reason code, such as `NOT_OWNER` or `WAITING_FOR_NONCE`. The codes and the order in which they apply are in `SafeActionBlockedReason`. The UI maps the code to text, and decides whether to hide, disable or explain the action.
 
 - The rules return codes and never translated text.
-- Content warnings (an incomplete action, a delegate call to an unknown contract) come back beside the actions and block nothing. Only a transaction whose content does not match its hash stops a signature.
+- Content warnings (an incomplete action, a delegate call to an unknown contract) are not part of the lifecycle and block none of its actions. Only a transaction whose content does not match its hash stops a signature.
 - Execution stays limited to owners, as today, although the contract accepts any account.
+- `approve` stays available past the threshold, also while the transaction waits for its nonce. The voting card of a Safe body offers that already, the approval card in workspaces follows.
+- An execution sent from this browser blocks only the actions that execute. Owners can still approve or reject while it is stuck.
 - Every action that executes needs the transaction's nonce to be the Safe's current nonce. The rules check it to offer the action, and `execute` reads it from the chain again right before the wallet opens. For `rejectAndExecute` this is the nonce of the transaction being rejected.
 - `approveAndExecute` needs a transaction that is exactly one approval short, and a connected owner who has not approved it. This is the spec's `caller_completes_threshold`.
 - `rejectAndExecute` needs the same of the queued rejection: exactly one approval short, and not approved by the connected owner. Without a queued rejection it needs a threshold of 1.
 - `createAndExecute` needs a threshold of 1 and an empty queue.
-- An action that executes also says whether the owner must sign first, so that the dialog can announce two wallet prompts. A contract wallet that would have to sign first is blocked with `contractWalletUnsupported` (see [below](#when-the-sender-must-sign-first)).
+- An action that executes also says whether the owner must sign first, so that the dialog can announce two wallet prompts. A contract wallet that would have to sign first is blocked with `CONTRACT_WALLET_UNSUPPORTED` (see [below](#when-the-sender-must-sign-first)).
 - `createAndExecute`, and `rejectAndExecute` without a queued rejection, execute directly, without a proposal (E8), because APP-1639 asks for one wallet transaction. The service's queue never holds them, so until they are mined only this browser knows about them.
 
 ### 4. Operations are plain functions with typed results
@@ -104,7 +112,7 @@ This is what we display, not proof that the transaction can execute. The service
 
 - **Reject** proposes the rejection of a nonce, or confirms it when the queue already holds it. The hash of a rejection is fixed by its nonce, so a second proposal would be the same transaction.
 - **Approve** is a message signature for an ordinary account and an on-chain `approveHash` transaction for a contract wallet. An EIP-7702 account has code but signs like an ordinary account, so having code is not enough to tell the two apart.
-- **A contract wallet creates or first rejects** in the opposite order, provided that the service accepts it. A proposal needs a signature, so the wallet would call `approveHash` first (E6), and once that is mined the app would propose with the approved-hash entry as the only signature (E7). No scenario of the spec covers that proposal, so this is decided only after a test against the service. Until then, contract wallets cannot propose a new transaction or a first rejection (`contractWalletUnsupported`). Approving a transaction that is already queued is not affected.
+- **A contract wallet creates or first rejects** in the opposite order, provided that the service accepts it. A proposal needs a signature, so the wallet would call `approveHash` first (E6), and once that is mined the app would propose with the approved-hash entry as the only signature (E7). No scenario of the spec covers that proposal, so this is decided only after a test against the service. Until then, contract wallets cannot propose a new transaction or a first rejection (`CONTRACT_WALLET_UNSUPPORTED`). Approving a transaction that is already queued is not affected.
 - **Execute** can be sent again after the wallet dropped or delayed it, but only after reading the Safe's nonce. If it has moved, the outcome is looked up instead. If it has not, a duplicate can only revert, because its first approval is tied to the transaction hash.
 - **The first approval passed to the Safe is always tied to the hash.** Sometimes the owner has to sign before executing for that. See [below](#when-the-sender-must-sign-first).
 - **Every write the service has a record of** asks the backend to sync that transaction: a proposal, a confirmation, and an `approveHash` or an execution of a proposed transaction. That includes the SPP dialog, which does not today. The sync reads the transaction from the service by its hash, so there is nothing to sync after an approval that comes before the proposal (E6), where it follows the proposal instead, or after sending a direct execution (E8), which reaches the backend through the Safe's history once mined.
@@ -125,7 +133,7 @@ The Safe checks only the first approvals of the payload, in ascending order of o
 2. If the sender's approval is needed and another owner's comes first, the sender's implicit approval is used. There is no extra prompt.
 3. If the sender's approval is needed and would come first, the owner signs the hash and that signature is used. With a threshold of 1 and no other approval this is always the case. It is a second wallet prompt, but still one wallet transaction, as APP-1639 asks.
 
-**Contract wallets** cannot sign in case 3, because the app does not produce contract signatures (ERC-1271) yet. The action is blocked with `contractWalletUnsupported`. The wrong nonce is also more likely for them, because an owner that is itself a Safe can take hours to approve the execution. They can still approve with `approveHash` and let another owner execute, because their approval is tied to the hash when they are not the sender. A Safe whose only owner is a contract wallet cannot execute from the app until it produces contract signatures, unless the transaction already carries one made elsewhere.
+**Contract wallets** cannot sign in case 3, because the app does not produce contract signatures (ERC-1271) yet. The action is blocked with `CONTRACT_WALLET_UNSUPPORTED`. The wrong nonce is also more likely for them, because an owner that is itself a Safe can take hours to approve the execution. They can still approve with `approveHash` and let another owner execute, because their approval is tied to the hash when they are not the sender. A Safe whose only owner is a contract wallet cannot execute from the app until it produces contract signatures, unless the transaction already carries one made elsewhere.
 
 This must be explained where it is implemented: in the JSDoc of `execute` and of the rule that blocks contract wallets, with a link to this section. The tests cover a wrong nonce, a double run, and a threshold lowered from 2 to 1 after sending, so that nobody removes the signature as a redundant prompt.
 
@@ -188,4 +196,3 @@ The current create and approve dialogs are not refactored, because step 4 replac
 
 - How do we find what used a nonce soon after it happened? The backend serves history from a cache for 10 minutes, and for an hour or more when Safe's service cannot be read, so `OUTCOME_UNKNOWN` could last that long.
 - Does the service accept a proposal whose only signature is an approved-hash entry? The spec's scenarios only cover one sent together with another owner's signature. The answer decides whether contract wallets can create and first reject.
-- Should an owner be able to approve a transaction that is not next in the queue but has enough approvals already? Safe accepts it. The voting card of a Safe body offers it, the approval card in workspaces does not, and with shared rules both follow one answer.
