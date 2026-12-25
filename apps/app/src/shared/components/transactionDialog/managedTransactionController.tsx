@@ -55,6 +55,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         preventCloseWhileBusy = false,
         children,
         prepareTransaction,
+        getPrepareErrorLabel,
         onCancelClick,
         onSuccess,
         onIndexed,
@@ -168,7 +169,10 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         mutate: prepareTransactionMutate,
         status: prepareTransactionStatus,
         data: transaction,
+        error: prepareError,
     } = useMutation({ mutationFn: prepareTransaction, onSuccess: nextStep });
+    const prepareErrorLabel =
+        prepareError == null ? undefined : getPrepareErrorLabel?.(prepareError);
 
     // Resume identity: explicit `intent.id` when the calldata is non-deterministic (e.g. proposals),
     // otherwise derived from the prepared transaction, which is stable for the same action.
@@ -479,10 +483,14 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
             order: (customSteps?.length ?? 0) + index,
             meta: {
                 label: t(`app.shared.transactionDialog.step.${stepId}.label`),
-                errorLabel: t(
-                    stepErrorLabelKey[stepId] ??
-                        `app.shared.transactionDialog.step.${stepId}.errorLabel`,
-                ),
+                errorLabel:
+                    stepId === TransactionDialogStep.PREPARE &&
+                    prepareErrorLabel != null
+                        ? prepareErrorLabel
+                        : t(
+                              stepErrorLabelKey[stepId] ??
+                                  `app.shared.transactionDialog.step.${stepId}.errorLabel`,
+                          ),
                 warningLabel:
                     stepId === TransactionDialogStep.CONFIRM
                         ? t(
@@ -499,6 +507,7 @@ export const ManagedTransactionController = <TCustomStepId extends string>(
         transactionType,
         customSteps,
         t,
+        prepareErrorLabel,
         stepErrorLabelKey,
         transactionStepStates,
         transactionStepActions,

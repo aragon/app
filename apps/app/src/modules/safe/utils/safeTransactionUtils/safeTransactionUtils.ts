@@ -233,6 +233,20 @@ class SafeTransactionUtils {
     };
 
     /**
+     * Identifier of a Safe transaction: the initials of its account followed by its nonce (e.g. `TS-43` for nonce 43 of
+     * "Treasury Safe"), or the nonce alone when the account has no name.
+     */
+    getIdentifier = (nonce: string, accountName?: string): string => {
+        const initials = (accountName ?? '')
+            .split(/\s+/)
+            .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? '')
+            .join('')
+            .toUpperCase();
+
+        return initials.length > 0 ? `${initials}-${nonce}` : `#${nonce}`;
+    };
+
+    /**
      * Whether the threshold read from the Safe is one its owners can reach. Anything else is a misread or a broken
      * Safe, and no signature should be asked for against it.
      */

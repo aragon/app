@@ -120,8 +120,8 @@
         "numberProgressInput.tsx"
     ],
     "caption--list-date": [
-        "transactionDataListItemStructure.tsx",
-        "workspaceListItemSummary.tsx"
+        "listItemSummary.tsx",
+        "transactionDataListItemStructure.tsx"
     ],
     "caption--markdown": [
         "prose.css"
@@ -344,7 +344,7 @@
         "routerSelectorDialog.tsx"
     ],
     "gap-phrase--fixed-6": [
-        "workspaceListItemSummary.tsx"
+        "listItemSummary.tsx"
     ],
     "gap-related--12-16": [
         "addressOutput.tsx",
@@ -356,6 +356,7 @@
         "gaugeVoterGaugeListItemStructure.tsx",
         "gaugeVoterLockListItem.tsx",
         "gaugeVoterVotingTerminal.tsx",
+        "listItemSummary.tsx",
         "memberDataListItemSkeleton.tsx",
         "proposalDataListItemSkeleton.tsx",
         "smartContractFunctionDataListItemStructure.tsx",
@@ -367,7 +368,6 @@
         "voteProposalDataListItemStructure.tsx",
         "workspaceAccountItem.tsx",
         "workspaceAccountSelector.tsx",
-        "workspaceListItemSummary.tsx",
         "workspaceSelector.tsx"
     ],
     "gap-related--12-8": [
@@ -600,6 +600,7 @@
         "emptyState.tsx",
         "inputContainer.tsx",
         "link.tsx",
+        "listItemSummary.tsx",
         "memberDataListItemStructure.tsx",
         "proposalDataListItemStructure.tsx",
         "radioCard.tsx",
@@ -610,8 +611,7 @@
         "setupStrategyDialogDistributionStream.tsx",
         "setupStrategyDialogDistributionUniswap.tsx",
         "transactionDataListItemStructure.tsx",
-        "workspaceAddressRow.tsx",
-        "workspaceListItemSummary.tsx"
+        "workspaceAddressRow.tsx"
     ],
     "gap-tight--4-6": [
         "assetDataListItemSkeleton.tsx",
@@ -1126,9 +1126,9 @@
         "assetDataListItemStructure.tsx",
         "gaugeVoterLockListItem.tsx",
         "governanceBodyInfo.tsx",
+        "listItemSummary.tsx",
         "proposalVotingProgressItem.tsx",
-        "transactionDataListItemStructure.tsx",
-        "workspaceListItemSummary.tsx"
+        "transactionDataListItemStructure.tsx"
     ],
     "supporting--sm-step-label": [
         "capitalDistributorCampaignListItemStructure.tsx",

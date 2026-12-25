@@ -51,6 +51,11 @@ export interface ITransactionDialogStepMeta extends ITransactionStatusStepMeta {
      * Automatically triggers the action when the step is active.
      */
     auto?: boolean;
+    /**
+     * Label of the primary action while the step is active, in any of its states. Used by custom flows only, instead of
+     * the submit label and "Retry".
+     */
+    actionLabel?: string;
 }
 
 export interface ITransactionDialogStep<TCustomStepId extends string = string>
@@ -167,6 +172,10 @@ export interface ITransactionDialogProps<
      */
     prepareTransaction: () => Promise<ITransactionRequest>;
     /**
+     * Label of the prepare step for a known error of `prepareTransaction`. The generic label is used without one.
+     */
+    getPrepareErrorLabel?: (error: unknown) => string | undefined;
+    /**
      * Callback called on cancel button click.
      */
     onCancelClick?: () => void;
@@ -266,7 +275,12 @@ export interface ITransactionDialogCustomProps<
      */
     showStatus?: boolean;
     /**
-     * Children rendered above the stepper.
+     * Whether the step status tracker comes before the children.
+     * @default true
+     */
+    statusBeforeChildren?: boolean;
+    /**
+     * Children rendered next to the stepper.
      */
     children?: ReactNode;
     /**
@@ -301,6 +315,10 @@ export interface ITransactionDialogCustomProps<
      * Disables dismissal while caller-owned work is pending.
      */
     disableCancel?: boolean;
+    /**
+     * Label of the dismissal action, "Close" by default.
+     */
+    dismissLabel?: string;
     /**
      * Scoped dismissal handler supplied by the owning dialog. It must close only that dialog
      * location rather than clearing the entire dialog stack.

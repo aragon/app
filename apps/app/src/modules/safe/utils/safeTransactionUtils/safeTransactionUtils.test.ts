@@ -499,4 +499,23 @@ describe('safeTransaction utils', () => {
             },
         );
     });
+
+    describe('getIdentifier', () => {
+        it('prefixes the nonce with the initials of the account name', () => {
+            expect(
+                safeTransactionUtils.getIdentifier('43', 'treasury  safe'),
+            ).toBe('TS-43');
+        });
+
+        it('ignores leading punctuation of a word', () => {
+            expect(safeTransactionUtils.getIdentifier('7', '(Ops) Safe')).toBe(
+                'OS-7',
+            );
+        });
+
+        it('falls back to the nonce alone when the account has no name', () => {
+            expect(safeTransactionUtils.getIdentifier('43')).toBe('#43');
+            expect(safeTransactionUtils.getIdentifier('43', '  ')).toBe('#43');
+        });
+    });
 });
