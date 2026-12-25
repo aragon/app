@@ -3,7 +3,6 @@
 import {
     AlertCard,
     AlertInline,
-    addressUtils,
     Button,
     Card,
     ChainEntityType,
@@ -24,7 +23,6 @@ import {
 import { safeMultisigSettingsUtils } from '@/plugins/safeMultisigPlugin/utils/safeMultisigSettingsUtils';
 import type { Network } from '@/shared/api/daoService';
 import {
-    type ISafeMultisigTransaction,
     useSafeInfo,
     useSafePendingTransaction,
     useSafePendingTransactions,
@@ -36,7 +34,13 @@ import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import type { ISafeCreateTransactionDialogParams } from '../../dialogs/safeCreateTransactionDialog';
 import type { ISafeTransactionDialogParams } from '../../dialogs/safeTransactionDialog';
-import { SafeApprovalReadiness } from '../../types';
+import { useIsContractWallet } from '../../hooks/useIsContractWallet';
+import {
+    type ISafeAction,
+    SafeActionBlockedReason,
+    SafeLifecycleState,
+} from '../../types';
+import { safeTransactionLifecycleUtils } from '../../utils/safeTransactionLifecycleUtils';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
 
 export interface ISafeTransactionVotingProps {
@@ -65,11 +69,16 @@ export interface ISafeTransactionVotingProps {
 
 const translationKey = 'app.safe.safeTransactionVoting';
 
+// A disconnected viewer is offered the action and asked to connect first.
+const isOffered = ({ blockedReason }: ISafeAction) =>
+    blockedReason == null ||
+    blockedReason === SafeActionBlockedReason.WALLET_REQUIRED;
+
 /**
  * Confirmation progress, confirming owners and Safe settings of a queued Safe transaction, with the actions the
  * connected owner can take on it: confirm it, execute it once it holds enough confirmations on the current nonce, or
  * reject it by signing the rejection of its nonce. A rejection already queued on that nonce is reported with its
- * approvals.
+ * approvals. The state and the actions come from `safeTransactionLifecycleUtils`.
  */
 export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     props,
@@ -88,6 +97,10 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     const { address: connectedAddress } = useWalletAccount();
     const { check: checkWalletConnection } = useConnectedWalletGuard();
     const { buildEntityUrl } = useDaoChain({ network });
+    const isContractWallet = useIsContractWallet({
+        address: connectedAddress,
+        network,
+    });
 
     // Owners confirm from anywhere, so both reads poll at the Safe body card's cadence.
     const queryOptions = { refetchInterval: safeBodyPollInterval };
@@ -104,23 +117,25 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             queryOptions,
         );
 
-    const isRejection = (candidate: ISafeMultisigTransaction) =>
-        safeTransactionUtils.isRejection({
-            safeTxHash: candidate.safeTxHash,
-            nonce: candidate.nonce,
+    const chainId = networkDefinitions[network].id;
+    const isRejectable =
+        transaction != null &&
+        !safeTransactionUtils.isRejection({
+            safeTxHash: transaction.safeTxHash,
+            nonce: transaction.nonce,
             safeAddress,
-            chainId: networkDefinitions[network].id,
+            chainId,
         });
-    const isRejectable = transaction != null && !isRejection(transaction);
 
     // The queue holds the rejection of the transaction once an owner signed one.
-    const { data: queue } = useSafePendingTransactions(
-        {
-            urlParams: { network, address: safeAddress },
-            queryParams: { limit: safeQueueReadLimit },
-        },
-        { ...queryOptions, enabled: isRejectable },
-    );
+    const { data: queue, isLoading: isQueueLoading } =
+        useSafePendingTransactions(
+            {
+                urlParams: { network, address: safeAddress },
+                queryParams: { limit: safeQueueReadLimit },
+            },
+            { ...queryOptions, enabled: isRejectable },
+        );
 
     // Once executed, the transaction leaves the queue before the transaction list refreshes: it has nothing left to
     // confirm, so the card is not rendered rather than showing a misleading empty state.
@@ -146,35 +161,41 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     const isLoading = safeInfo == null || transaction == null;
     const owners = safeInfo?.owners ?? [];
 
-    // The same confirmations the readiness counts, so the progress, the voters and the actions always agree.
-    const signers =
-        transaction == null
-            ? []
-            : safeTransactionUtils
-                  .getCurrentOwnerConfirmations({ transaction, owners })
-                  .map(({ owner }) => owner);
+    // A queue longer than one read can hold a rejection that is not in it, so its competitors are not known.
+    const competitors =
+        transaction != null && queue?.next === null
+            ? safeTransactionUtils.getNonceCompetitors({
+                  transactions: queue.results,
+                  transaction,
+              })
+            : undefined;
 
-    const readiness =
+    const lifecycle =
         safeInfo == null || transaction == null
             ? undefined
-            : safeTransactionUtils.getApprovalReadiness({
-                  currentNonce: safeInfo.nonce,
-                  owners: safeInfo.owners,
-                  threshold: safeInfo.threshold,
+            : safeTransactionLifecycleUtils.getLifecycle({
                   transaction,
+                  safe: { ...safeInfo, address: safeAddress, chainId },
+                  competitors,
+                  wallet:
+                      connectedAddress == null
+                          ? undefined
+                          : { address: connectedAddress, isContractWallet },
+                  // The dialog follows an execution already sent, so the card keeps offering to open it.
+                  hasPendingExecution: false,
               });
 
-    const isConnected = connectedAddress != null;
-    const isOwner = owners.some((owner) =>
-        addressUtils.isAddressEqual(owner, connectedAddress),
-    );
-    const hasConfirmed = signers.some((signer) =>
-        addressUtils.isAddressEqual(signer, connectedAddress),
-    );
+    const signers =
+        lifecycle?.approvals.confirmations.map(({ owner }) => owner) ?? [];
 
-    // A disconnected viewer is offered the action and asked to connect first; a connected wallet that is not an owner
-    // has nothing to sign or execute.
-    const canAct = !isConnected || isOwner;
+    const isOutcomeUnknown =
+        lifecycle?.state === SafeLifecycleState.OUTCOME_UNKNOWN;
+    const isWaitingForNonce =
+        lifecycle?.state === SafeLifecycleState.AWAITING_EXECUTION &&
+        !lifecycle.slot.isNext;
+
+    // Once the nonce is used, its rejection has nothing left to cancel.
+    const rejection = isOutcomeUnknown ? undefined : lifecycle?.slot.rejection;
 
     const openTransactionDialog = () => {
         const params: ISafeTransactionDialogParams = {
@@ -188,39 +209,6 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
             onSuccess: () => open(SafeDialogId.TRANSACTION, { params }),
         });
     };
-
-    // A transaction is rejected while it can still execute, and a rejection is not rejected in turn: its rejection
-    // would be the very same transaction.
-    const isRejectableNow =
-        isRejectable &&
-        safeInfo != null &&
-        safeTransactionUtils.isTransactionLive({
-            transaction,
-            currentNonce: safeInfo.nonce,
-        });
-
-    // A nonce has one rejection, so an owner rejecting a transaction that already has one approves that rejection.
-    const rejection =
-        isRejectableNow && queue != null
-            ? safeTransactionUtils
-                  .getNonceCompetitors({
-                      transactions: queue.results,
-                      transaction,
-                  })
-                  .find(isRejection)
-            : undefined;
-    const rejectionSigners =
-        rejection == null
-            ? []
-            : safeTransactionUtils
-                  .getCurrentOwnerConfirmations({
-                      transaction: rejection,
-                      owners,
-                  })
-                  .map(({ owner }) => owner);
-    const hasRejected = rejectionSigners.some((signer) =>
-        addressUtils.isAddressEqual(signer, connectedAddress),
-    );
 
     const openRejectionDialog = (rejectedNonce: string) => {
         const params: ISafeCreateTransactionDialogParams = {
@@ -249,23 +237,31 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                   t,
               });
 
-    const renderActions = () => {
-        if (readiness === SafeApprovalReadiness.AWAITING_APPROVALS) {
-            if (hasConfirmed) {
-                return (
-                    <Button
-                        className="w-full md:w-fit"
-                        disabled={true}
-                        iconLeft={IconType.CHECKMARK}
-                        size="md"
-                        variant="secondary"
-                    >
-                        {t(`${translationKey}.approved`)}
-                    </Button>
-                );
-            }
+    const renderAction = () => {
+        if (isOutcomeUnknown) {
+            return (
+                <AlertInline
+                    message={t(`${translationKey}.outcomeUnknown`)}
+                    variant="warning"
+                />
+            );
+        }
 
-            return canAct ? (
+        const { state, actions } = lifecycle ?? {};
+
+        if (
+            actions == null ||
+            actions.approve.blockedReason === SafeActionBlockedReason.NOT_OWNER
+        ) {
+            return null;
+        }
+
+        // While the transaction waits for its nonce it cannot execute, but it still takes approvals.
+        if (
+            state === SafeLifecycleState.AWAITING_CONFIRMATIONS ||
+            (isWaitingForNonce && isOffered(actions.approve))
+        ) {
+            return isOffered(actions.approve) ? (
                 <Button
                     className="w-full md:w-fit"
                     onClick={openTransactionDialog}
@@ -274,47 +270,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                 >
                     {t(`${translationKey}.approve`)}
                 </Button>
-            ) : null;
-        }
-
-        if (
-            readiness === SafeApprovalReadiness.READY_TO_EXECUTE ||
-            readiness === SafeApprovalReadiness.WAITING_FOR_NONCE
-        ) {
-            return canAct ? (
-                <Button
-                    className="w-full md:w-fit"
-                    disabled={
-                        readiness === SafeApprovalReadiness.WAITING_FOR_NONCE
-                    }
-                    onClick={openTransactionDialog}
-                    size="md"
-                    variant="primary"
-                >
-                    {t(`${translationKey}.execute`)}
-                </Button>
-            ) : null;
-        }
-
-        if (readiness === SafeApprovalReadiness.SUPERSEDED) {
-            return (
-                <AlertInline
-                    message={t(`${translationKey}.superseded`)}
-                    variant="warning"
-                />
-            );
-        }
-
-        return null;
-    };
-
-    const renderRejectAction = () => {
-        if (!(canAct && isRejectableNow)) {
-            return null;
-        }
-
-        if (hasRejected) {
-            return (
+            ) : (
                 <Button
                     className="w-full md:w-fit"
                     disabled={true}
@@ -322,24 +278,77 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                     size="md"
                     variant="secondary"
                 >
-                    {t(`${translationKey}.rejected`)}
+                    {t(`${translationKey}.approved`)}
                 </Button>
             );
         }
 
-        return (
+        return state === SafeLifecycleState.AWAITING_EXECUTION ? (
             <Button
                 className="w-full md:w-fit"
-                onClick={() => openRejectionDialog(transaction.nonce)}
+                disabled={!isOffered(actions.execute)}
+                onClick={openTransactionDialog}
                 size="md"
-                variant="critical"
+                variant="primary"
             >
-                {t(`${translationKey}.reject`)}
+                {t(`${translationKey}.execute`)}
             </Button>
-        );
+        ) : null;
     };
 
-    const actions = renderActions();
+    const renderRejectAction = () => {
+        if (transaction == null || lifecycle == null) {
+            return null;
+        }
+
+        const { reject } = lifecycle.actions;
+
+        switch (reject.blockedReason) {
+            case SafeActionBlockedReason.NONCE_USED:
+            case SafeActionBlockedReason.IS_REJECTION:
+                return null;
+            case SafeActionBlockedReason.ALREADY_APPROVED:
+                return (
+                    <Button
+                        className="w-full md:w-fit"
+                        disabled={true}
+                        iconLeft={IconType.CHECKMARK}
+                        size="md"
+                        variant="secondary"
+                    >
+                        {t(`${translationKey}.rejected`)}
+                    </Button>
+                );
+            default:
+                return (
+                    <Button
+                        className="w-full md:w-fit"
+                        disabled={!isOffered(reject)}
+                        onClick={() => openRejectionDialog(transaction.nonce)}
+                        size="md"
+                        variant="critical"
+                    >
+                        {t(`${translationKey}.reject`)}
+                    </Button>
+                );
+        }
+    };
+
+    // Why an action is disabled, where neither its label nor another alert says so.
+    const blockedReasons = [
+        lifecycle?.state === SafeLifecycleState.AWAITING_EXECUTION
+            ? lifecycle.actions.execute.blockedReason
+            : undefined,
+        lifecycle?.actions.reject.blockedReason,
+    ];
+    const isContractWalletBlocked = blockedReasons.includes(
+        SafeActionBlockedReason.CONTRACT_WALLET_UNSUPPORTED,
+    );
+    const isQueueUnknown =
+        !isQueueLoading &&
+        blockedReasons.includes(SafeActionBlockedReason.QUEUE_UNKNOWN);
+
+    const action = renderAction();
 
     return (
         <Card className="flex w-full flex-col border border-surface-secondary p-inset-surface shadow-raised">
@@ -361,7 +370,7 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                     membersCount={isLoading ? undefined : owners.length}
                     minApprovals={safeInfo?.threshold ?? 0}
                 >
-                    {readiness === SafeApprovalReadiness.WAITING_FOR_NONCE &&
+                    {isWaitingForNonce &&
                         safeInfo != null &&
                         transaction != null && (
                             <div className="pt-section">
@@ -393,7 +402,13 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                                     {t(
                                         `${translationKey}.rejectionQueued.description`,
                                         {
-                                            approvals: rejectionSigners.length,
+                                            approvals:
+                                                safeTransactionUtils.countCurrentOwnerApprovals(
+                                                    {
+                                                        transaction: rejection,
+                                                        owners,
+                                                    },
+                                                ),
                                             threshold: safeInfo.threshold,
                                             nonce: rejection.nonce,
                                         },
@@ -402,10 +417,28 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                             </AlertCard>
                         </div>
                     )}
-                    {actions != null && (
-                        <div className="flex flex-col items-start gap-related pt-section md:flex-row md:items-center">
-                            {actions}
-                            {renderRejectAction()}
+                    {action != null && (
+                        <div className="flex flex-col gap-related pt-section">
+                            <div className="flex flex-col items-start gap-related md:flex-row md:items-center">
+                                {action}
+                                {renderRejectAction()}
+                            </div>
+                            {isContractWalletBlocked && (
+                                <AlertInline
+                                    message={t(
+                                        `${translationKey}.contractWalletUnsupported`,
+                                    )}
+                                    variant="info"
+                                />
+                            )}
+                            {isQueueUnknown && (
+                                <AlertInline
+                                    message={t(
+                                        `${translationKey}.queueUnknown`,
+                                    )}
+                                    variant="warning"
+                                />
+                            )}
                         </div>
                     )}
                 </SafeMultisigProposalVotingBreakdownView>

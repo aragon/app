@@ -412,6 +412,15 @@ describe('safeTransactionLifecycle utils', () => {
             },
         );
 
+        it('does not ask for a wallet to reject a rejection', () => {
+            expect(
+                getReason('reject', {
+                    transaction: buildTransaction(buildRejection([])),
+                    wallet: undefined,
+                }),
+            ).toEqual(SafeActionBlockedReason.IS_REJECTION);
+        });
+
         it('blocks a second approval of the same owner', () => {
             expect(
                 getReason('approve', {

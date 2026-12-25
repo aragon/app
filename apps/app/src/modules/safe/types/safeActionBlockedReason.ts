@@ -5,12 +5,12 @@
 export enum SafeActionBlockedReason {
     /** The nonce is used, so the transaction has executed or never will. */
     NONCE_USED = 'NONCE_USED',
+    /** The transaction is itself the rejection of its nonce, so it cannot be rejected. */
+    IS_REJECTION = 'IS_REJECTION',
     /** No wallet is connected. */
     WALLET_REQUIRED = 'WALLET_REQUIRED',
     /** The connected wallet is not a current owner of the Safe. */
     NOT_OWNER = 'NOT_OWNER',
-    /** The transaction is itself the rejection of its nonce, so it cannot be rejected. */
-    IS_REJECTION = 'IS_REJECTION',
     /** The other transactions at the nonce are not known, so a queued rejection could be missed. */
     QUEUE_UNKNOWN = 'QUEUE_UNKNOWN',
     /** The connected owner has already approved the transaction, or its queued rejection when rejecting. */
