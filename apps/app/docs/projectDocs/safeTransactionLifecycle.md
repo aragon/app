@@ -32,7 +32,7 @@ The app has good building blocks for Safe transactions, but no single place that
 | Next free nonce, decoded actions | Building, signing, sending, following a pending execution |
 
 - The backend may pre-filter a list for a wallet, as the to-do list does. The labels and buttons of its rows still come from the app's rules.
-- Every response that lists transactions carries enough facts to run the rules, not a precomputed count. The [gaps](#facts-missing-today) are listed below.
+- Every response that lists transactions carries enough facts to run the rules, not a precomputed count. What is missing is listed in [Backend work](#backend-work).
 - Backend data is good enough to render from, never to sign from. Owners, threshold and nonce are read from the chain immediately before the wallet opens.
 - Proposing and confirming keep going through the app's `/api/safe` proxy. Moving them to `app-backend` can be decided later and does not affect the rest of this record.
 
@@ -82,7 +82,7 @@ A transaction that is not proposed yet has no hash, approvals or competitors, so
 
 `OUTCOME_UNKNOWN` is ours, not the spec's. The queue can lag behind the chain, so for a moment a transaction that just executed looks the same as a cancelled one. A used nonce alone never yields `CANCELLED`.
 
-`REMOVED_FROM_SERVICE` (deleted from the queue, while the signatures already given stay valid on-chain) is added together with the endpoint that reports it, see [Facts missing today](#facts-missing-today).
+`REMOVED_FROM_SERVICE` (deleted from the queue, while the signatures already given stay valid on-chain) is added together with the endpoint that reports it, see B1 in [Backend work](#backend-work).
 
 `HASH_APPROVED_ONCHAIN` is not a displayed state: no list or card has a transaction to show yet. It does occur while a contract wallet creates a transaction (see [Approve](#4-operations-are-plain-functions-with-typed-results)), as a step of that operation.
 
@@ -155,16 +155,34 @@ Existing utilities (`safeTransactionUtils`, `safeTransactionEnvelopeUtils`, `saf
 
 The rules are tested with a table of cases taken from the spec's scenarios, each naming the edge it covers. When the spec changes, we update the table and the commit named at the top of this record.
 
-## Facts missing today
+## Backend work
 
-| Need | Today | Change in `app-backend` |
-|---|---|---|
-| Run the rules on workspace list rows | Rows carry confirmation counts only | Add confirmations, owners, threshold, current nonce and competitors |
-| Run the rules on to-dos | Owners are missing. `hasNonceRival` says that a competitor exists, not whether it is a rejection or who approved it | Add owners, and competitors in place of `hasNonceRival` |
-| Know the competitors of a row in a paginated list | Not returned. The app sees only the rows of the loaded pages | For each row, the other live transactions at its nonce, from the Safe's whole stored queue: hash, whether it is a rejection, and who approved it. Left out when the stored queue is incomplete |
-| Find one transaction by hash | The app pages through the queue, then the whole history | An endpoint that reads one transaction by hash |
-| Tell removed, replaced and rejected transactions apart | The backend stores `removed` and `superseded`, the app reads neither. `superseded` only means that the nonce is used: it is set without knowing by what | Expose the stored state through the same endpoint, with the hash of the transaction that used the nonce when known. Without that hash the state is `OUTCOME_UNKNOWN` |
-| Label an execution "Failed" | The workspace list returns `isSuccessful` on executed rows, the app ignores it | None, the change is in the app |
+This table is the only list of what the app needs from `app-backend`. Each row gets a ticket, and small rows that touch the same code can share one.
+
+| ID | Needed for | Today | Change in `app-backend` | Ticket |
+|---|---|---|---|---|
+| B1. One transaction by hash | Telling executed, rejected, replaced and removed transactions apart, in the voting card, its summary and the new dialogs. Checking an uncertain write without paging through the queue and the history | The stored transaction has the state, but no endpoint reads it by hash. `superseded` does not say by what | An endpoint that returns the stored transaction, its state, and `nonceUsedBy`: the hash of the executed transaction stored at the same nonce, left out when there is none | [APP-1643](https://linear.app/aragon/issue/APP-1643) |
+| B2. Facts on workspace list rows | Status and buttons of the rows, step 2 | Rows carry the number of confirmations and `confirmationsRequired` | Add the confirmations, the Safe's owners, threshold and nonce, and the competitors | [APP-1644](https://linear.app/aragon/issue/APP-1644) |
+| B3. Facts on to-dos | The same for to-dos, step 2 | Rows carry the confirmations, threshold and nonce. Owners are missing, and `hasNonceRival` does not say whether the competitor is a rejection or who approved it | Add the owners, and the competitors in place of `hasNonceRival`, in the shape of B2 | [APP-1644](https://linear.app/aragon/issue/APP-1644) |
+| B4. Execution indexed | The execute dialogs report success once the lists show it, step 4 | The indexing status endpoint has no check for Safe executions | A new check type | [APP-1587](https://linear.app/aragon/issue/APP-1587) |
+| B5. Queue Service | Everything that reads the queue, step 6 | `safeTxService` calls the endpoints that Safe removes | Move those reads to the Queue Service | [APP-1645](https://linear.app/aragon/issue/APP-1645) |
+
+**Competitors** are the other live transactions at the nonce of a row, from the Safe's whole stored queue: hash, nonce and confirmations. They are left out when the stored queue is incomplete, so that the app can tell "none" from "not known". The app works out which one is a rejection.
+
+**`nonceUsedBy`** is known soon after an execution. The execution event settles a transaction that the backend already stores. For one it never saw queued, such as a direct execution (E8), the event triggers a read of the Safe's history that skips the cache. Until that read succeeds the state stays `OUTCOME_UNKNOWN`.
+
+Showing a failed execution as "Failed" needs no backend change: the workspace list already returns `isSuccessful`, and the app ignores it.
+
+**How a need gets on the list.** While working on an app step, we add a row when the rules lack a fact that the app cannot read reliably itself. The row says what needs the fact and what is returned today. A label, a reason or a "can execute" flag is never a row, because those are the app's to decide. The app does not wait or guess in the meantime: it passes the fact as not known, and the rules answer `OUTCOME_UNKNOWN` or `QUEUE_UNKNOWN`.
+
+**How it ships.** The backend goes first, and only adds fields, because the released app keeps reading the old ones. The app then uses the new field in its own PR. An old field, such as `hasNonceRival`, is removed after an app release that no longer reads it.
+
+**Order**
+
+1. **B1**, in parallel with step 3, so that it is there for the dialogs of step 4.
+2. **B5** on its own track, released before 19 January 2027. B1, B2 and B3 read the transactions that the backend stores, not Safe's service, so neither side waits for the other.
+3. **B2 and B3** together, then the workspace lists move to the rules, which completes step 2.
+4. **B4** with the execute dialog of step 4.
 
 ## Out of scope
 
@@ -183,16 +201,15 @@ Not built now, and left open by the design: deleting a queued transaction (E23),
 
 The current create and approve dialogs are not refactored, because step 4 replaces them.
 
-**Step 6 has a deadline.** Safe [removes the queue endpoints](https://safe.global/blog/new-queue-service-multichain-by-default) of its Transaction Service on 19 January 2027. Step 6 depends on none of the UI steps, so it does not have to wait for step 4. the same team owns both the app and the backend part, and the two switch together: Safe copies data between its two services with a delay of a few seconds, and in that gap a new transaction can be missing or its nonce handed out twice.
+**Step 6 has a deadline.** Safe [removes the queue endpoints](https://safe.global/blog/new-queue-service-multichain-by-default) of its Transaction Service on 19 January 2027. Step 6 depends on none of the UI steps, so it does not have to wait for step 4. The same team owns both the app and the backend part, and the two switch together: Safe copies data between its two services with a delay of a few seconds, and in that gap a new transaction can be missing or its nonce handed out twice.
 
 ## Consequences
 
 - A rule changes in one place, and every card, list and dialog agrees.
-- Lists need more data per row, so step 2 depends on a backend change for the workspace lists. The cards do not.
+- Lists need more data per row, so the workspace lists of step 2 wait for B2 and B3. The cards do not.
 - The rules run on every render of a list row, so they stay synchronous and cheap.
 - Until step 5, the SPP dialog keeps its own copy of the rules.
 
 ## Open questions
 
-- How do we find what used a nonce soon after it happened? The backend serves history from a cache for 10 minutes, and for an hour or more when Safe's service cannot be read, so `OUTCOME_UNKNOWN` could last that long.
 - Does the service accept a proposal whose only signature is an approved-hash entry? The spec's scenarios only cover one sent together with another owner's signature. The answer decides whether contract wallets can create and first reject.
