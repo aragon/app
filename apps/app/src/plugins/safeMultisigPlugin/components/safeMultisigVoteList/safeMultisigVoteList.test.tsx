@@ -37,7 +37,6 @@ describe('<SafeMultisigVoteList /> component', () => {
         isLoading: false,
         isError: false,
         signers: [otherOwner, viewer],
-        hasConnectedWalletSigned: true,
         approvalsAmount: 2,
         minApprovals: 2,
         membersCount: 2,

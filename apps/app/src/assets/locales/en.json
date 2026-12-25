@@ -3409,6 +3409,7 @@
           "unsupportedContractOwner": "This Safe owner contract cannot sign this transaction with the installed Safe version.",
           "walletRejected": "The wallet rejected the request. Nothing was submitted.",
           "authorityChanged": "The Safe's owners or threshold changed after these confirmations were collected, so they no longer authorise this transaction. Your confirmation is kept — the remaining owners can still sign.",
+          "contractWalletUnsupported": "Smart contract wallets can't take this action here yet. Connect another owner's wallet or use the Safe app.",
           "awaitingExecution": "The result won't be counted until the Safe transaction is executed.",
           "rateLimited": "Too many Safe{Wallet} read attempts.",
           "retry": "Retry",
@@ -3428,8 +3429,8 @@
           "nonceQueuedDescriptionBlocker": "It can be executed once the Safe reaches nonce {{transactionNonce}} — see",
           "nonceShared": "Another queued Safe transaction has this same nonce.",
           "nonceSharedDescription": "Whichever is executed first will replace the other, along with its confirmations.",
-          "replaced": "Another Safe transaction was executed at this nonce.",
-          "replacedDescription": "This one can no longer be executed and its confirmations are lost.",
+          "replaced": "The Safe already used the nonce of this transaction.",
+          "replacedDescription": "It was either executed or replaced by another one. If it was replaced, its confirmations are lost.",
           "reportGone": "This Safe transaction is no longer in the queue — it was executed or removed while this page was open. Nothing was signed.",
           "review": {
             "bundledExecution": "Confirm one transaction in your wallet to add your confirmation and execute this Safe transaction. This costs network gas.",

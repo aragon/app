@@ -41,17 +41,6 @@ export interface ISafeNonceCompetitorsParams {
     transaction: ISafeMultisigTransaction;
 }
 
-export interface ISafeConfirmedByParams {
-    /**
-     * Transaction to check the confirmations of.
-     */
-    transaction: ISafeMultisigTransaction;
-    /**
-     * Address to look for, or undefined when no wallet is connected.
-     */
-    address?: string;
-}
-
 export interface ISafeCurrentOwnerConfirmationsParams {
     /**
      * Transaction to read the confirmations of.
@@ -181,24 +170,6 @@ class SafeTransactionUtils {
                 BigInt(candidate.nonce) === BigInt(transaction.nonce),
         );
     };
-
-    hasNonceCompetition = (params: ISafeNonceCompetitorsParams): boolean =>
-        this.getNonceCompetitors(params).length > 0;
-
-    hasAddressConfirmed = (params: ISafeConfirmedByParams): boolean => {
-        const { transaction, address } = params;
-
-        if (address == null) {
-            return false;
-        }
-
-        return transaction.confirmations.some((confirmation) =>
-            addressUtils.isAddressEqual(confirmation.owner, address),
-        );
-    };
-
-    isThresholdReached = (transaction: ISafeMultisigTransaction): boolean =>
-        transaction.confirmations.length >= transaction.confirmationsRequired;
 
     /**
      * Whether a Safe transaction is the onchain rejection of its nonce: an empty call from the Safe to itself that

@@ -1,5 +1,6 @@
 import { calculateSafeTransactionHash } from '@safe-global/protocol-kit';
 import { zeroAddress } from 'viem';
+import type { ISafeConfirmation } from '@/shared/api/safeService';
 import {
     generateSafeConfirmation,
     generateSafeTransaction,
@@ -291,8 +292,13 @@ describe('safeTransactionLifecycle utils', () => {
 
             expect(
                 getLifecycle({ competitors: [replacement, rejection] }).slot,
-            ).toEqual({ isNext: true, rejection });
+            ).toEqual({
+                isNonceUsed: false,
+                isNext: true,
+                rejection,
+            });
             expect(getLifecycle({ competitors: [replacement] }).slot).toEqual({
+                isNonceUsed: false,
                 isNext: true,
                 rejection: undefined,
             });
@@ -300,31 +306,70 @@ describe('safeTransactionLifecycle utils', () => {
     });
 
     describe('actions', () => {
-        const allActions: Array<keyof ISafeLifecycleActions> = [
-            'approve',
-            'execute',
-            'approveAndExecute',
-            'reject',
-            'rejectAndExecute',
+        // Facts with which an owner can take each action.
+        const available: Array<{
+            action: keyof ISafeLifecycleActions;
+            confirmations: ISafeConfirmation[];
+        }> = [
+            { action: 'approve', confirmations: [] },
+            {
+                action: 'execute',
+                confirmations: [signedBy(bob), signedBy(carol)],
+            },
+            { action: 'approveAndExecute', confirmations: [signedBy(bob)] },
+            { action: 'reject', confirmations: [] },
+            { action: 'rejectAndExecute', confirmations: [] },
         ];
 
-        it.each(allActions)(
-            'blocks %s without a wallet, for a wallet that is not an owner and once the nonce is used',
-            (action) => {
-                expect(getReason(action, { wallet: undefined })).toEqual(
-                    SafeActionBlockedReason.WALLET_REQUIRED,
-                );
+        it.each(available)(
+            'blocks $action without a wallet, for a wallet that is not an owner and once the nonce is used',
+            ({ action, confirmations }) => {
+                const params = {
+                    transaction: buildTransaction({ confirmations }),
+                    competitors: [buildRejection()],
+                };
+
+                expect(getReason(action, params)).toBeUndefined();
                 expect(
-                    getReason(action, { wallet: account(stranger) }),
+                    getReason(action, { ...params, wallet: undefined }),
+                ).toEqual(SafeActionBlockedReason.WALLET_REQUIRED);
+                expect(
+                    getReason(action, {
+                        ...params,
+                        wallet: account(stranger),
+                    }),
                 ).toEqual(SafeActionBlockedReason.NOT_OWNER);
                 expect(
                     getReason(action, {
+                        ...params,
                         safe: buildSafe({ nonce: '6' }),
-                        wallet: undefined,
                     }),
                 ).toEqual(SafeActionBlockedReason.NONCE_USED);
             },
         );
+
+        it('names what blocks an action for everyone before asking for a wallet', () => {
+            const wallet = undefined;
+
+            expect(
+                getReason('execute', {
+                    wallet,
+                    transaction: buildTransaction({
+                        nonce: '6',
+                        confirmations: [signedBy(bob), signedBy(carol)],
+                    }),
+                }),
+            ).toEqual(SafeActionBlockedReason.WAITING_FOR_NONCE);
+            expect(getReason('approveAndExecute', { wallet })).toEqual(
+                SafeActionBlockedReason.BELOW_THRESHOLD,
+            );
+            expect(
+                getReason('reject', {
+                    wallet,
+                    transaction: buildTransaction(buildRejection([])),
+                }),
+            ).toEqual(SafeActionBlockedReason.IS_REJECTION);
+        });
 
         it.each<{ action: keyof ISafeLifecycleActions; approvers: string[] }>([
             { action: 'execute', approvers: [bob, carol] },
@@ -411,15 +456,6 @@ describe('safeTransactionLifecycle utils', () => {
                 );
             },
         );
-
-        it('does not ask for a wallet to reject a rejection', () => {
-            expect(
-                getReason('reject', {
-                    transaction: buildTransaction(buildRejection([])),
-                    wallet: undefined,
-                }),
-            ).toEqual(SafeActionBlockedReason.IS_REJECTION);
-        });
 
         it('blocks a second approval of the same owner', () => {
             expect(
@@ -634,12 +670,12 @@ describe('safeTransactionLifecycle utils', () => {
         ) =>
             safeTransactionLifecycleUtils.getDraftActions({
                 safe: buildSafe({ threshold: 1 }),
-                isQueueEmpty: true,
+                isCurrentNonceFree: true,
                 wallet: account(alice),
                 ...params,
             });
 
-        it('offers both actions on an empty queue with a threshold of 1, and signs before executing (E8)', () => {
+        it('offers both actions on a free current nonce with a threshold of 1, and signs before executing (E8)', () => {
             expect(getDraftActions()).toEqual({
                 create: { blockedReason: undefined },
                 createAndExecute: {
@@ -651,8 +687,8 @@ describe('safeTransactionLifecycle utils', () => {
 
         it.each([
             {
-                params: { isQueueEmpty: false },
-                reason: SafeActionBlockedReason.QUEUE_NOT_EMPTY,
+                params: { isCurrentNonceFree: false },
+                reason: SafeActionBlockedReason.WAITING_FOR_NONCE,
             },
             {
                 params: { safe: buildSafe({ threshold: 2 }) },

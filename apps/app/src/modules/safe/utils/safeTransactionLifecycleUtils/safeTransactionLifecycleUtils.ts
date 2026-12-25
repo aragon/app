@@ -55,7 +55,7 @@ class SafeTransactionLifecycleUtils {
      * Actions on a transaction that is not proposed yet.
      */
     getDraftActions = (params: ISafeDraftActionsParams): ISafeDraftActions => {
-        const { safe, isQueueEmpty, wallet } = params;
+        const { safe, isCurrentNonceFree, wallet } = params;
 
         const walletChecks = this.getWalletChecks(safe, wallet);
 
@@ -68,7 +68,7 @@ class SafeTransactionLifecycleUtils {
             createAndExecute: this.getExecuteAction(
                 {
                     ...walletChecks,
-                    QUEUE_NOT_EMPTY: !isQueueEmpty,
+                    WAITING_FOR_NONCE: !isCurrentNonceFree,
                     BELOW_THRESHOLD: safe.threshold > 1,
                 },
                 [],
@@ -130,9 +130,12 @@ class SafeTransactionLifecycleUtils {
     private getSlot = (params: ISafeLifecycleParams): ISafeLifecycleSlot => {
         const { transaction, safe, competitors } = params;
 
+        const isNonceUsed = this.isNonceUsed(params);
+
         return {
+            isNonceUsed,
             isNext:
-                !this.isNonceUsed(params) &&
+                !isNonceUsed &&
                 BigInt(transaction.nonce) === BigInt(safe.nonce),
             rejection: competitors?.find(({ safeTxHash, nonce }) =>
                 this.isRejection(safeTxHash, nonce, safe),
@@ -168,7 +171,7 @@ class SafeTransactionLifecycleUtils {
             params;
 
         const commonChecks: SafeActionChecks = {
-            NONCE_USED: this.isNonceUsed(params),
+            NONCE_USED: slot.isNonceUsed,
             ...this.getWalletChecks(safe, wallet),
         };
         const executeChecks: SafeActionChecks = {

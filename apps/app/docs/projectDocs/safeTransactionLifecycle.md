@@ -62,7 +62,7 @@ safeTransactionLifecycleUtils.getLifecycle({
 // → { state, cancellation, slot, approvals, actions }
 
 // A transaction that is not proposed yet
-safeTransactionLifecycleUtils.getDraftActions({ safe, isQueueEmpty, wallet });
+safeTransactionLifecycleUtils.getDraftActions({ safe, isCurrentNonceFree, wallet });
 // → { create, createAndExecute }
 ```
 
@@ -102,7 +102,7 @@ This is what we display, not proof that the transaction can execute. The service
 - Every action that executes needs the transaction's nonce to be the Safe's current nonce. The rules check it to offer the action, and `execute` reads it from the chain again right before the wallet opens. For `rejectAndExecute` this is the nonce of the transaction being rejected.
 - `approveAndExecute` needs a transaction that is exactly one approval short, and a connected owner who has not approved it. This is the spec's `caller_completes_threshold`.
 - `rejectAndExecute` needs the same of the queued rejection: exactly one approval short, and not approved by the connected owner. Without a queued rejection it needs a threshold of 1.
-- `createAndExecute` needs a threshold of 1 and an empty queue.
+- `createAndExecute` needs a threshold of 1 and a free current nonce. A new transaction takes the lowest free nonce, so one queued further back does not hold it up.
 - An action that executes also says whether the owner must sign first, so that the dialog can announce two wallet prompts. A contract wallet that would have to sign first is blocked with `CONTRACT_WALLET_UNSUPPORTED` (see [below](#when-the-sender-must-sign-first)).
 - `createAndExecute`, and `rejectAndExecute` without a queued rejection, execute directly, without a proposal (E8), because APP-1639 asks for one wallet transaction. The service's queue never holds them, so until they are mined only this browser knows about them.
 

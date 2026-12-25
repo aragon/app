@@ -123,6 +123,10 @@ export interface ISafeLifecycleApprovals {
  */
 export interface ISafeLifecycleSlot {
     /**
+     * Whether its nonce is used, so the transaction has executed or never will.
+     */
+    isNonceUsed: boolean;
+    /**
      * Whether its nonce is the current one of the Safe.
      */
     isNext: boolean;
@@ -193,9 +197,10 @@ export interface ISafeDraftActionsParams {
      */
     safe: Pick<ISafeLifecycleSafe, 'owners' | 'threshold'>;
     /**
-     * Whether nothing is queued in the Safe.
+     * Whether nothing queued holds the current nonce of the Safe. A new transaction takes the lowest free nonce, so
+     * it can then execute without waiting.
      */
-    isQueueEmpty: boolean;
+    isCurrentNonceFree: boolean;
     /**
      * Connected wallet, undefined when there is none.
      */

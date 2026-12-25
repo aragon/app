@@ -5,7 +5,8 @@ import { DateTime } from 'luxon';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { safeShortNameFromNetwork } from '@/modules/application/utils/proxySafeUtils/safeTxServiceNetworks';
-import { SafeTransactionState } from '@/modules/safe/types';
+import { useIsContractWallet } from '@/modules/safe/hooks/useIsContractWallet';
+import { safeTransactionLifecycleUtils } from '@/modules/safe/utils/safeTransactionLifecycleUtils';
 import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
 import { SppProposalType } from '@/plugins/sppPlugin/types';
 import { sppStageUtils } from '@/plugins/sppPlugin/utils/sppStageUtils';
@@ -15,8 +16,8 @@ import {
     useSafeInfo,
     useSafePendingTransactions,
 } from '@/shared/api/safeService';
+import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { safeBodyPollInterval } from '../../constants';
-import { safeMultisigProposalUtils } from '../../utils/safeMultisigProposalUtils';
 import { safeMultisigTransactionUtils } from '../../utils/safeMultisigTransactionUtils';
 import { useSafeSettledReport } from '../useSafeSettledReport';
 import type {
@@ -30,8 +31,8 @@ import type {
  * Safe body card.
  *
  * The reads are wallet-independent: the card is informative to an observer with no wallet
- * connected, and polling never restarts on connect or account change. Only "you have signed"
- * depends on the connected account.
+ * connected, and polling never restarts on connect or account change. Only the actions depend on the
+ * connected account.
  */
 export const useSafeMultisigBodyState = (
     params: IUseSafeMultisigBodyStateParams,
@@ -39,6 +40,17 @@ export const useSafeMultisigBodyState = (
     const { network, address, proposal, stage } = params;
 
     const { address: connectedAddress } = useWalletAccount();
+    const isContractWallet = useIsContractWallet({
+        address: connectedAddress,
+        network,
+    });
+    const wallet = useMemo(
+        () =>
+            connectedAddress == null
+                ? undefined
+                : { address: connectedAddress, isContractWallet },
+        [connectedAddress, isContractWallet],
+    );
 
     const isNetworkSupported = safeShortNameFromNetwork(network) != null;
     const bodyResult = sppStageUtils.getBodyResult(
@@ -197,7 +209,7 @@ export const useSafeMultisigBodyState = (
     const { stageIndex } = stage;
 
     const pendingReport = useMemo(() => {
-        if (currentNonce == null) {
+        if (safeInfo == null) {
             return undefined;
         }
 
@@ -213,32 +225,46 @@ export const useSafeMultisigBodyState = (
                 });
 
             if (report != null) {
+                const competitors = safeTransactionUtils.getNonceCompetitors({
+                    transactions,
+                    transaction,
+                });
+
                 reports.push({
                     transaction,
                     report,
-                    state: safeTransactionUtils.getTransactionState({
+                    lifecycle: safeTransactionLifecycleUtils.getLifecycle({
                         transaction,
-                        currentNonce,
+                        safe: {
+                            ...safeInfo,
+                            address,
+                            chainId: networkDefinitions[network].id,
+                        },
+                        competitors,
+                        wallet,
+                        // The dialog follows an execution already sent, so the card keeps offering to open it.
+                        hasPendingExecution: false,
                     }),
-                    status: safeMultisigProposalUtils.getTransactionStatus({
-                        transaction,
-                        currentNonce,
-                    }),
-                    hasNonceCompetition:
-                        safeTransactionUtils.hasNonceCompetition({
-                            transactions,
-                            transaction,
-                        }),
+                    hasNonceCompetition: competitors.length > 0,
                 });
             }
         }
 
         // A superseded report is only worth showing when nothing executable is left.
         return (
-            reports.find(({ state }) => state === SafeTransactionState.LIVE) ??
+            reports.find(({ lifecycle }) => !lifecycle.slot.isNonceUsed) ??
             reports[0]
         );
-    }, [transactions, currentNonce, pluginAddress, proposalIndex, stageIndex]);
+    }, [
+        transactions,
+        safeInfo,
+        address,
+        network,
+        wallet,
+        pluginAddress,
+        proposalIndex,
+        stageIndex,
+    ]);
 
     /**
      * The transaction this body's verdict rests on. The executed report wins: once a verdict is
@@ -258,23 +284,19 @@ export const useSafeMultisigBodyState = (
         ? settledReport?.transaction
         : pendingReport?.transaction;
 
-    // A settled body's confirmations are the ones that executed it; the queue no longer serves them.
-    const signers =
-        reportTransaction?.confirmations.map(({ owner }) => owner) ?? [];
-
-    // Nonce-exact: a Safe binds every signature to one nonce, so only the report sitting on the
-    // Safe's current nonce can execute. Anything further back is waiting, however well signed.
-    const reportNonce = pendingReport?.transaction.nonce;
-    const nonceGap =
-        reportNonce == null || currentNonce == null
-            ? 0
-            : BigInt(reportNonce) - BigInt(currentNonce);
+    // A queued report counts what the rules count, the current owners against the live threshold. A settled or superseded
+    // one keeps its own record: later changes of the owners or the threshold do not rewrite what happened.
+    const isReportQueued =
+        !isSettled && pendingReport?.lifecycle.slot.isNonceUsed === false;
+    const confirmations =
+        (isReportQueued
+            ? pendingReport?.lifecycle.approvals.confirmations
+            : reportTransaction?.confirmations) ?? [];
 
     /**
      * Whether nothing in the queue holds the Safe's current nonce. Allocation hands out the lowest
      * free slot, so an empty current nonce is the one case where a newly proposed report executes
-     * the moment it reaches threshold. `isExecutableNow` cannot answer this: it needs a report to
-     * already exist.
+     * the moment it reaches threshold.
      */
     const isCurrentNonceFree =
         currentNonce != null &&
@@ -282,6 +304,15 @@ export const useSafeMultisigBodyState = (
             ({ nonce, isExecuted }) =>
                 !isExecuted && BigInt(nonce) === BigInt(currentNonce),
         );
+
+    const draftActions =
+        safeInfo == null
+            ? undefined
+            : safeTransactionLifecycleUtils.getDraftActions({
+                  safe: safeInfo,
+                  isCurrentNonceFree,
+                  wallet,
+              });
 
     /**
      * The one Aragon proposal occupying the Safe's current nonce, from the backend's queue
@@ -341,37 +372,21 @@ export const useSafeMultisigBodyState = (
         settledResultType: bodyResult?.resultType,
         isStageCurrent,
         canStillAffectOutcome,
-        isExecutableNow:
-            pendingReport != null &&
-            !pendingReport.transaction.isExecuted &&
-            nonceGap === BigInt(0),
-        isCurrentNonceFree,
+        draftActions,
         nonceBlockerReport,
-        nonceDistance: nonceGap > BigInt(0) ? Number(nonceGap) : 0,
-        signers,
-        hasConnectedWalletSigned:
-            pendingReport != null &&
-            safeTransactionUtils.hasAddressConfirmed({
-                transaction: pendingReport.transaction,
-                address: connectedAddress,
-            }),
+        signers: confirmations.map(({ owner }) => owner),
         /**
-         * The transaction's own `confirmationsRequired` tracks the rules that applied far better
-         * than the live threshold, which is only a stand-in for a body with nothing queued yet -
-         * never for a settled one, where it would restate today's rules as history: a report
-         * executed by a 1-of-2 Safe would read "2 of 2" once the owners raise the threshold.
-         *
-         * It is not an immutable proposal-time value though. Upstream derives it from the Safe
-         * status at `(safe, nonce)` - the mining-time threshold once executed - and falls back to
-         * the Safe's latest status and finally the indexed confirmation count. A queued report has
-         * no status at its nonce yet, so this line serves a mining-time threshold for settled
-         * reports and a current-threshold fallback while queued. Best available record, not a
-         * guarantee. When the scan cannot find the report, these stay empty and the surface says
-         * so rather than inventing a count.
+         * An executed transaction states the threshold the service recorded when it was mined: the live one would
+         * restate today's rules as history, and a report executed by a 1-of-2 Safe would read "2 of 2" once the owners
+         * raise the threshold. It is the best record available, not a guarantee, as the service can fall back to the
+         * latest status of the Safe. When the scan cannot find the report, these stay empty and the surface says so
+         * rather than inventing a count.
          */
-        approvalsAmount: reportTransaction?.confirmations.length ?? 0,
+        approvalsAmount: confirmations.length,
         minApprovals:
-            reportTransaction?.confirmationsRequired ??
+            (isReportQueued
+                ? undefined
+                : reportTransaction?.confirmationsRequired) ??
             (isSettled ? 0 : (safeInfo?.threshold ?? 0)),
         membersCount: safeInfo?.owners.length,
     };
