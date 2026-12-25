@@ -30,6 +30,7 @@ import {
     type IAutocompleteInputGroup,
 } from '@/shared/components/forms/autocompleteInput';
 import { useTranslations } from '@/shared/components/translationsProvider';
+import { scrollUtils } from '@/shared/utils/scrollUtils';
 import type { IAllowedAction } from '../../../api/executeSelectorsService';
 import {
     type IProposalAction,
@@ -163,30 +164,10 @@ const invalidFileKey =
 // Share of the open search brought into view: the rest of the view keeps the last action above it, with its menu.
 const revealedSearchShare = 0.8;
 
-// The nearest ancestor that scrolls (the dialog the search sits in), else the window.
-const getScrollContainer = (element: HTMLElement): HTMLElement | Window => {
-    let parent = element.parentElement;
-
-    while (parent != null) {
-        const { overflowY } = window.getComputedStyle(parent);
-        const scrolls =
-            /(auto|scroll|overlay)/.test(overflowY) &&
-            parent.scrollHeight > parent.clientHeight;
-
-        if (scrolls) {
-            return parent;
-        }
-
-        parent = parent.parentElement;
-    }
-
-    return window;
-};
-
 // Scrolls down only as far as needed for most of the search to show, never past its top: a full search with room
 // under it would push the last action out of view.
 const revealSearch = (search: HTMLElement, behavior: ScrollBehavior) => {
-    const container = getScrollContainer(search);
+    const container = scrollUtils.getScrollContainer(search);
     const view =
         container === window
             ? { top: 0, bottom: window.innerHeight }
