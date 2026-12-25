@@ -1,6 +1,5 @@
 export {
     type ISafeApprovalReadinessParams,
-    type ISafeConfirmedByParams,
     type ISafeCurrentOwnerConfirmationsParams,
     type ISafeNonceCompetitorsParams,
     type ISafeOwnerThresholdParams,

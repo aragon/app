@@ -235,12 +235,6 @@ describe('safeTransaction utils', () => {
                     .getNonceCompetitors({ transactions, transaction })
                     .map(({ safeTxHash }) => safeTxHash),
             ).toEqual(['0xvariantB']);
-            expect(
-                safeTransactionUtils.hasNonceCompetition({
-                    transactions,
-                    transaction,
-                }),
-            ).toBeTruthy();
         });
 
         it('marks the sibling of an executed transaction as dead once the nonce is consumed', () => {
@@ -279,60 +273,6 @@ describe('safeTransaction utils', () => {
         });
     });
 
-    describe('hasAddressConfirmed', () => {
-        const owner = '0x00000000000000000000000000000000000000aB';
-
-        it.each([
-            {
-                label: 'the same address in a different case',
-                address: '0x00000000000000000000000000000000000000ab',
-                confirmed: true,
-            },
-            {
-                label: 'an owner that has not signed',
-                address: '0x0000000000000000000000000000000000000012',
-                confirmed: false,
-            },
-            {
-                label: 'no connected wallet',
-                address: undefined,
-                confirmed: false,
-            },
-        ])('returns $confirmed for $label', ({ address, confirmed }) => {
-            const transaction = generateSafeMultisigTransaction({
-                confirmations: [generateSafeConfirmation({ owner })],
-            });
-
-            expect(
-                safeTransactionUtils.hasAddressConfirmed({
-                    transaction,
-                    address,
-                }),
-            ).toEqual(confirmed);
-        });
-    });
-
-    describe('isThresholdReached', () => {
-        it.each([
-            { confirmations: 1, confirmationsRequired: 2, reached: false },
-            { confirmations: 2, confirmationsRequired: 2, reached: true },
-            { confirmations: 6, confirmationsRequired: 6, reached: true },
-        ])(
-            'returns $reached for $confirmations of $confirmationsRequired confirmations',
-            ({ confirmations, confirmationsRequired, reached }) => {
-                const transaction = generateSafeMultisigTransaction({
-                    confirmationsRequired,
-                    confirmations: Array.from({ length: confirmations }, () =>
-                        generateSafeConfirmation(),
-                    ),
-                });
-
-                expect(
-                    safeTransactionUtils.isThresholdReached(transaction),
-                ).toEqual(reached);
-            },
-        );
-    });
     describe('hasValidThreshold', () => {
         const owners = [
             '0x0000000000000000000000000000000000000011',

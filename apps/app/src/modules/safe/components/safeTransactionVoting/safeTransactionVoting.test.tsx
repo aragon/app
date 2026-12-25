@@ -25,6 +25,7 @@ import {
     generateSafeQueueResponse,
 } from '@/shared/testUtils/generators/safeResponse';
 import { SafeDialogId } from '../../constants/safeDialogId';
+import * as contractWalletApi from '../../hooks/useIsContractWallet';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
 import {
     type ISafeTransactionVotingProps,
@@ -56,6 +57,10 @@ describe('<SafeTransactionVoting /> component', () => {
     const useConnectedWalletGuardSpy = jest.spyOn(
         connectedWalletGuardApi,
         'useConnectedWalletGuard',
+    );
+    const useIsContractWalletSpy = jest.spyOn(
+        contractWalletApi,
+        'useIsContractWallet',
     );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
 
@@ -130,6 +135,7 @@ describe('<SafeTransactionVoting /> component', () => {
             >,
         );
         mockWallet(ownerOne);
+        useIsContractWalletSpy.mockReturnValue(false);
         useConnectedWalletGuardSpy.mockReturnValue({
             check: checkWalletConnection,
             result: true,
@@ -291,12 +297,47 @@ describe('<SafeTransactionVoting /> component', () => {
         ).toBeEnabled();
     });
 
-    it('still offers the rejection when the queue could not be read', () => {
+    it.each([
+        {
+            label: 'could not be read',
+            queue: generateReactQueryResultError({
+                error: new Error('Upstream error'),
+            }),
+        },
+        {
+            label: 'is longer than one read',
+            queue: generateReactQueryResultSuccess({
+                data: generateSafeQueueResponse({ next: '/next-page' }),
+            }),
+        },
+    ])(
+        'blocks the rejection and explains why when the queue $label',
+        (params) => {
+            mockSafe({ transaction: generateTransaction([ownerTwo]) });
+            useSafePendingTransactionsSpy.mockReturnValue(
+                params.queue as ReturnType<
+                    typeof safeService.useSafePendingTransactions
+                >,
+            );
+            render(createTestComponent());
+
+            expect(
+                screen.getByRole('button', {
+                    name: /safeTransactionVoting\.reject$/,
+                }),
+            ).toBeDisabled();
+            expect(
+                screen.getByText(/safeTransactionVoting.queueUnknown/),
+            ).toBeInTheDocument();
+        },
+    );
+
+    it('blocks the rejection without an alert while the queue is loading', () => {
         mockSafe({ transaction: generateTransaction([ownerTwo]) });
         useSafePendingTransactionsSpy.mockReturnValue(
-            generateReactQueryResultError({
-                error: new Error('Upstream error'),
-            }) as ReturnType<typeof safeService.useSafePendingTransactions>,
+            generateReactQueryResultLoading() as ReturnType<
+                typeof safeService.useSafePendingTransactions
+            >,
         );
         render(createTestComponent());
 
@@ -304,10 +345,56 @@ describe('<SafeTransactionVoting /> component', () => {
             screen.getByRole('button', {
                 name: /safeTransactionVoting\.reject$/,
             }),
+        ).toBeDisabled();
+        expect(
+            screen.queryByText(/safeTransactionVoting.queueUnknown/),
+        ).not.toBeInTheDocument();
+    });
+
+    it('blocks the first rejection of a contract wallet and explains why, but not the approval', () => {
+        useIsContractWalletSpy.mockReturnValue(true);
+        mockSafe({ transaction: generateTransaction([ownerTwo]) });
+        render(createTestComponent());
+
+        expect(
+            screen.getByRole('button', {
+                name: /safeTransactionVoting\.reject$/,
+            }),
+        ).toBeDisabled();
+        expect(
+            screen.getByRole('button', {
+                name: /safeTransactionVoting\.approve$/,
+            }),
         ).toBeEnabled();
         expect(
-            screen.queryByText(/safeTransactionVoting.rejectionQueued/),
-        ).not.toBeInTheDocument();
+            screen.getByText(/safeTransactionVoting.contractWalletUnsupported/),
+        ).toBeInTheDocument();
+    });
+
+    it('blocks the execution of a contract wallet whose own approval would not be tied to the transaction', () => {
+        useIsContractWalletSpy.mockReturnValue(true);
+        const approvedOnchain = generateSafeConfirmation({
+            owner: ownerOne,
+            signature: `0x${'a'.repeat(128)}01`,
+        });
+        mockSafe({
+            transaction: {
+                ...generateTransaction([]),
+                confirmations: [approvedOnchain],
+            },
+            queue: [generateRejection([ownerTwo])],
+            threshold: 1,
+        });
+        render(createTestComponent());
+
+        expect(
+            screen.getByRole('button', {
+                name: /safeTransactionVoting.execute/,
+            }),
+        ).toBeDisabled();
+        expect(
+            screen.getByText(/safeTransactionVoting.contractWalletUnsupported/),
+        ).toBeInTheDocument();
     });
 
     it('renders a disabled rejection signed button when the connected owner already signed the rejection', () => {
@@ -431,7 +518,38 @@ describe('<SafeTransactionVoting /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('explains that a transaction whose nonce was used can no longer be executed', () => {
+    it.each([
+        { label: 'an owner who has not approved', wallet: ownerOne },
+        { label: 'a disconnected viewer', wallet: undefined },
+    ])(
+        'offers one more approval to $label while the transaction waits for its nonce',
+        async ({ wallet }) => {
+            mockWallet(wallet);
+            mockSafe({
+                transaction: generateTransaction([ownerTwo], '12'),
+                nonce: '10',
+                threshold: 1,
+            });
+            render(createTestComponent());
+
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: /safeTransactionVoting\.approve$/,
+                }),
+            );
+            expect(open).toHaveBeenCalledWith(
+                SafeDialogId.TRANSACTION,
+                expect.anything(),
+            );
+            expect(
+                screen.queryByRole('button', {
+                    name: /safeTransactionVoting.execute/,
+                }),
+            ).not.toBeInTheDocument();
+        },
+    );
+
+    it('does not claim that a transaction whose nonce was used has been replaced', () => {
         mockSafe({
             transaction: generateTransaction([ownerTwo], '9'),
             nonce: '10',
@@ -439,7 +557,7 @@ describe('<SafeTransactionVoting /> component', () => {
         render(createTestComponent());
 
         expect(
-            screen.getByText(/safeTransactionVoting.superseded/),
+            screen.getByText(/safeTransactionVoting.outcomeUnknown/),
         ).toBeInTheDocument();
         expect(
             screen.queryByRole('button', { name: /safeTransactionVoting/ }),

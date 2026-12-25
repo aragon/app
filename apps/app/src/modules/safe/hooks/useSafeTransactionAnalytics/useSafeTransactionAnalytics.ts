@@ -13,7 +13,7 @@ import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
 import {
     type ISafeExecutionOutcomeReport,
     SafeExecutionResult,
-} from '../useSafeTransactionExecution';
+} from '../../utils/safeTransactionOperationUtils';
 
 /**
  * What an attempt does with a Safe transaction: create it, sign it or execute it.

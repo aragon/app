@@ -7,7 +7,7 @@ import {
     Progress,
     ProposalStatus,
 } from '@aragon/gov-ui-kit';
-import { SafeTransactionState } from '@/modules/safe/types';
+import { SafeLifecycleState } from '@/modules/safe/types';
 import { SppProposalType } from '@/plugins/sppPlugin/types';
 import { sppStageUtils } from '@/plugins/sppPlugin/utils/sppStageUtils';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -62,7 +62,8 @@ export const SafeMultisigProposalVotingSummary: React.FC<
             settledResultType === SppProposalType.VETO;
         const wasReplaced =
             settledResultType == null &&
-            pendingReport?.state === SafeTransactionState.SUPERSEDED;
+            pendingReport?.lifecycle.state ===
+                SafeLifecycleState.OUTCOME_UNKNOWN;
 
         let statusKey: string;
 

@@ -5,7 +5,6 @@ import {
     ProposalStatus,
 } from '@aragon/gov-ui-kit';
 import { render, screen } from '@testing-library/react';
-import { SafeTransactionState } from '@/modules/safe/types';
 import { Network } from '@/shared/api/daoService';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
@@ -16,10 +15,10 @@ import { SppProposalType } from '../../../sppPlugin/types';
 import { sppStageUtils } from '../../../sppPlugin/utils/sppStageUtils';
 import * as safeBodyStateApi from '../../hooks/useSafeMultisigBodyState';
 import {
+    generateSafeBodyReport,
     generateSafeBodyState,
     generateSafeConfirmation,
     generateSafeInfo,
-    generateSafeMultisigTransaction,
 } from '../../testUtils';
 import { SafeMultisigProposalVotingSummary } from './safeMultisigProposalVotingSummary';
 import type { ISafeMultisigProposalVotingSummaryProps } from './safeMultisigProposalVotingSummary.api';
@@ -34,33 +33,20 @@ describe('<SafeMultisigProposalVotingSummary /> component', () => {
     );
     const getStageStatusSpy = jest.spyOn(sppStageUtils, 'getStageStatus');
 
-    const pendingReport = {
-        transaction: generateSafeMultisigTransaction({
-            nonce: '7',
-            confirmationsRequired: 2,
-            confirmations: [generateSafeConfirmation({ owner: signer })],
-        }),
-        report: {
-            proposalId: BigInt(42),
-            stageId: 1,
-            resultType: SppProposalType.APPROVAL,
-            tryAdvance: false,
-        },
-        state: SafeTransactionState.LIVE,
-        status: ProposalStatus.ACTIVE,
-        hasNonceCompetition: false,
+    const safeInfo = generateSafeInfo({
+        nonce: '7',
+        threshold: 2,
+        owners: [signer, `0x${'2'.repeat(40)}`, `0x${'3'.repeat(40)}`],
+    });
+    const transaction = {
+        nonce: '7',
+        confirmations: [generateSafeConfirmation({ owner: signer })],
     };
 
     const state = generateSafeBodyState({
-        safeInfo: generateSafeInfo({
-            nonce: '7',
-            threshold: 2,
-            owners: [signer, `0x${'2'.repeat(40)}`, `0x${'3'.repeat(40)}`],
-        }),
-        pendingReport,
-        isExecutableNow: true,
+        safeInfo,
+        pendingReport: generateSafeBodyReport({ transaction, safe: safeInfo }),
         signers: [signer],
-        hasConnectedWalletSigned: true,
         approvalsAmount: 1,
         minApprovals: 2,
         membersCount: 3,
@@ -143,10 +129,10 @@ describe('<SafeMultisigProposalVotingSummary /> component', () => {
         getStageStatusSpy.mockReturnValue(ProposalStatus.REJECTED);
         useSafeMultisigBodyStateSpy.mockReturnValue({
             ...state,
-            pendingReport: {
-                ...pendingReport,
-                state: SafeTransactionState.SUPERSEDED,
-            },
+            pendingReport: generateSafeBodyReport({
+                transaction,
+                safe: { ...safeInfo, nonce: '8' },
+            }),
         });
 
         render(createTestComponent());

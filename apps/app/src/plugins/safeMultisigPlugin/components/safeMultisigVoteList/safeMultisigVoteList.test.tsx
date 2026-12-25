@@ -37,7 +37,6 @@ describe('<SafeMultisigVoteList /> component', () => {
         isLoading: false,
         isError: false,
         signers: [otherOwner, viewer],
-        hasConnectedWalletSigned: true,
         approvalsAmount: 2,
         minApprovals: 2,
         membersCount: 2,
@@ -186,9 +185,7 @@ describe('<SafeMultisigVoteList /> component', () => {
         render(createTestComponent());
 
         expect(
-            screen.getByText(
-                'app.plugins.safeMultisig.safeMultisigVoteList.empty.heading',
-            ),
+            screen.getByText('app.safe.safeVoteList.empty.heading'),
         ).toBeInTheDocument();
     });
 
@@ -204,9 +201,7 @@ describe('<SafeMultisigVoteList /> component', () => {
         render(createTestComponent());
 
         expect(
-            screen.queryByText(
-                'app.plugins.safeMultisig.safeMultisigVoteList.empty.heading',
-            ),
+            screen.queryByText('app.safe.safeVoteList.empty.heading'),
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
