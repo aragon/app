@@ -26,13 +26,14 @@ import * as networkSwitchApi from '@/shared/hooks/useNetworkSwitch';
 import { generateSafeInfoResponse } from '@/shared/testUtils/generators/safeResponse';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
-import * as safeExecutionApi from '../../hooks/useSafeTransactionExecution';
-import {
-    SafeExecutionPendingError,
-    SafeExecutionResult,
-} from '../../hooks/useSafeTransactionExecution';
 import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
 import { safeTransactionLookupUtils } from '../../utils/safeTransactionLookupUtils';
+import {
+    type IExecuteSafeTransactionParams,
+    SafeExecutionPendingError,
+    SafeExecutionResult,
+    safeTransactionOperationUtils,
+} from '../../utils/safeTransactionOperationUtils';
 import { SafeTransactionDialog } from './safeTransactionDialog';
 import type { ISafeTransactionDialogParams } from './safeTransactionDialog.api';
 
@@ -46,7 +47,6 @@ jest.mock('@safe-global/protocol-kit', () => ({
     __esModule: true,
     default: { init: jest.fn() },
     EthSafeTransaction: jest.fn(),
-    EthSafeSignature: jest.fn(),
 }));
 
 // The review content verifies the payload on its own; the dialog only consumes its verdict. It shows the Safe address,
@@ -85,13 +85,18 @@ describe('<SafeTransactionDialog /> component', () => {
     const signature = `0x${'3'.repeat(130)}`;
     const executionHash = `0x${'4'.repeat(64)}` as Hex;
 
+    const executedReport = {
+        result: SafeExecutionResult.EXECUTED,
+        hash: executionHash,
+        outcome: SafeExecutionOutcome.EXECUTION_SUCCESS,
+    } as const;
+
     const signingTranslationKey = 'app.safe.safeOwnerSigning';
     const translationKey = 'app.safe.safeTransactionDialog';
 
     const protocolKitModule = jest.requireMock('@safe-global/protocol-kit') as {
         default: { init: jest.Mock };
         EthSafeTransaction: jest.Mock;
-        EthSafeSignature: jest.Mock;
     };
 
     const useWalletAccountSpy = jest.spyOn(
@@ -110,10 +115,8 @@ describe('<SafeTransactionDialog /> component', () => {
         translationsProvider,
         'useTranslations',
     );
-    const useSafeTransactionExecutionSpy = jest.spyOn(
-        safeExecutionApi,
-        'useSafeTransactionExecution',
-    );
+    const executeSpy = jest.spyOn(safeTransactionOperationUtils, 'execute');
+    const resumeSpy = jest.spyOn(safeTransactionOperationUtils, 'resume');
     const getSafeInfoSpy = jest.spyOn(
         safeServiceApi.safeService,
         'getSafeInfo',
@@ -143,7 +146,6 @@ describe('<SafeTransactionDialog /> component', () => {
         getTransactionHash: jest.Mock;
         signTypedData: jest.Mock;
     };
-    let executeSafeTransaction: jest.Mock;
 
     const generateTransaction = (
         transaction?: Partial<ISafeMultisigTransaction>,
@@ -181,16 +183,11 @@ describe('<SafeTransactionDialog /> component', () => {
             getTransactionHash: jest.fn().mockResolvedValue(safeTxHash),
             signTypedData: jest.fn().mockResolvedValue({ data: signature }),
         };
-        executeSafeTransaction = jest.fn().mockResolvedValue({
-            result: SafeExecutionResult.EXECUTED,
-            hash: executionHash,
-        });
+        executeSpy.mockResolvedValue(executedReport);
+        resumeSpy.mockResolvedValue(executedReport);
         protocolKitModule.default.init.mockResolvedValue(protocolKit);
         protocolKitModule.EthSafeTransaction.mockImplementation(
             (data: unknown) => data,
-        );
-        protocolKitModule.EthSafeSignature.mockImplementation(
-            (signer: string, data: string) => ({ signer, data }),
         );
         getConnectionMock.mockReturnValue({
             address: owner,
@@ -222,10 +219,6 @@ describe('<SafeTransactionDialog /> component', () => {
         useTranslationsSpy.mockReturnValue({
             t: (key: string) => key,
         } as ReturnType<typeof translationsProvider.useTranslations>);
-        useSafeTransactionExecutionSpy.mockReturnValue({
-            execute: executeSafeTransaction,
-            resume: jest.fn(),
-        } as never);
         confirmSafeTransactionSpy.mockResolvedValue({});
         syncSafeTransactionSpy.mockResolvedValue(undefined);
         monitorTransactionErrorSpy.mockImplementation(() => undefined);
@@ -237,6 +230,8 @@ describe('<SafeTransactionDialog /> component', () => {
         findTransactionSpy.mockReset();
         confirmSafeTransactionSpy.mockReset();
         syncSafeTransactionSpy.mockReset();
+        executeSpy.mockReset();
+        resumeSpy.mockReset();
         localStorage.clear();
     });
 
@@ -400,19 +395,56 @@ describe('<SafeTransactionDialog /> component', () => {
         expect(
             await screen.findByText(`${translationKey}.executed`),
         ).toBeInTheDocument();
-        expect(executeSafeTransaction).toHaveBeenCalledWith(
+        expect(executeSpy).toHaveBeenCalledWith(
             expect.objectContaining({
                 safeTxHash,
                 safeAddress,
-                chainId,
-                signatures: [
-                    { signer: owner, data: signature },
-                    { signer: otherOwner, data: signature },
-                ],
+                network,
+                confirmations,
+                sender: owner,
             }),
         );
         expect(protocolKit.signTypedData).not.toHaveBeenCalled();
     });
+
+    it.each([
+        {
+            result: SafeExecutionResult.AUTHORITY_CHANGED,
+            message: 'executionUnavailable',
+        },
+        {
+            result: SafeExecutionResult.NONCE_CHANGED,
+            message: 'executionUnavailable',
+        },
+        {
+            result: SafeExecutionResult.CONTRACT_WALLET_UNSUPPORTED,
+            message: 'contractWalletUnsupported',
+        },
+        { result: SafeExecutionResult.REJECTED, message: 'executionFailed' },
+    ] as const)(
+        'explains an execution refused with $result',
+        async ({ result, message }) => {
+            executeSpy.mockResolvedValue({ result });
+            mockSafe({
+                transaction: generateTransaction({
+                    confirmations: [
+                        generateSafeConfirmation({ owner, signature }),
+                        generateSafeConfirmation({
+                            owner: otherOwner,
+                            signature,
+                        }),
+                    ],
+                }),
+            });
+            render(createTestComponent());
+
+            await userEvent.click(await confirmReview('execute'));
+
+            expect(
+                await screen.findByText(`${translationKey}.${message}`),
+            ).toBeInTheDocument();
+        },
+    );
 
     it('does not execute when the Safe no longer considers the transaction ready', async () => {
         const confirmations = [
@@ -434,7 +466,7 @@ describe('<SafeTransactionDialog /> component', () => {
         expect(
             await screen.findByText(`${translationKey}.executionUnavailable`),
         ).toBeInTheDocument();
-        expect(executeSafeTransaction).not.toHaveBeenCalled();
+        expect(executeSpy).not.toHaveBeenCalled();
         expect(monitorTransactionErrorSpy).toHaveBeenCalledWith(
             expect.any(Error),
             { flow: 'safe_transaction', step: 'execute', network },
@@ -552,7 +584,7 @@ describe('<SafeTransactionDialog /> component', () => {
             generateSafeConfirmation({ owner, signature }),
             generateSafeConfirmation({ owner: otherOwner, signature }),
         ];
-        executeSafeTransaction.mockRejectedValue(
+        executeSpy.mockRejectedValue(
             new UserRejectedRequestError(new Error('User rejected.')),
         );
         mockSafe({ transaction: generateTransaction({ confirmations }) });
@@ -682,17 +714,9 @@ describe('<SafeTransactionDialog /> component', () => {
             generateSafeConfirmation({ owner, signature }),
             generateSafeConfirmation({ owner: otherOwner, signature }),
         ];
-        const resumeSafeTransaction = jest.fn().mockResolvedValue({
-            result: SafeExecutionResult.EXECUTED,
-            hash: executionHash,
-        });
-        executeSafeTransaction.mockRejectedValue(
+        executeSpy.mockRejectedValue(
             new SafeExecutionPendingError(executionHash),
         );
-        useSafeTransactionExecutionSpy.mockReturnValue({
-            execute: executeSafeTransaction,
-            resume: resumeSafeTransaction,
-        } as never);
         mockSafe({ transaction: generateTransaction({ confirmations }) });
         render(createTestComponent());
 
@@ -706,39 +730,15 @@ describe('<SafeTransactionDialog /> component', () => {
         expect(
             await screen.findByText(`${translationKey}.executed`),
         ).toBeInTheDocument();
-        expect(resumeSafeTransaction).toHaveBeenCalledWith(
+        expect(resumeSpy).toHaveBeenCalledWith(
             expect.objectContaining({
                 hash: executionHash,
                 safeTxHash,
                 safeAddress,
-                chainId,
+                network,
             }),
         );
-        expect(executeSafeTransaction).toHaveBeenCalledTimes(1);
-    });
-
-    it('hands the execution only one signature per current owner', async () => {
-        const confirmations = [
-            generateSafeConfirmation({ owner, signature }),
-            generateSafeConfirmation({ owner, signature }),
-            generateSafeConfirmation({ owner: otherOwner, signature }),
-        ];
-        mockSafe({ transaction: generateTransaction({ confirmations }) });
-        render(createTestComponent());
-
-        await userEvent.click(await confirmReview('execute'));
-
-        expect(
-            await screen.findByText(`${translationKey}.executed`),
-        ).toBeInTheDocument();
-        expect(executeSafeTransaction).toHaveBeenCalledWith(
-            expect.objectContaining({
-                signatures: [
-                    { signer: owner, data: signature },
-                    { signer: otherOwner, data: signature },
-                ],
-            }),
-        );
+        expect(executeSpy).toHaveBeenCalledTimes(1);
     });
 
     it('refuses to send the execution once the wallet switched to another account', async () => {
@@ -746,20 +746,17 @@ describe('<SafeTransactionDialog /> component', () => {
             generateSafeConfirmation({ owner, signature }),
             generateSafeConfirmation({ owner: otherOwner, signature }),
         ];
-        executeSafeTransaction.mockImplementation(
-            (params: { beforeSubmit: () => void }) => {
+        executeSpy.mockImplementation(
+            (params: IExecuteSafeTransactionParams) => {
                 getConnectionMock.mockReturnValue({
                     address: otherOwner,
                     chainId,
                     status: 'connected',
                     connector: { getProvider: jest.fn() },
                 } as never);
-                params.beforeSubmit();
+                params.assertWallet();
 
-                return Promise.resolve({
-                    result: SafeExecutionResult.EXECUTED,
-                    hash: executionHash,
-                });
+                return Promise.resolve(executedReport);
             },
         );
         mockSafe({ transaction: generateTransaction({ confirmations }) });
@@ -781,7 +778,7 @@ describe('<SafeTransactionDialog /> component', () => {
             generateSafeConfirmation({ owner: otherOwner, signature }),
         ];
         // A broadcast whose hash is unusable leaves no record of the execution to follow.
-        executeSafeTransaction.mockRejectedValue(
+        executeSpy.mockRejectedValue(
             new SafeExecutionPendingError('0x' as Hex),
         );
         mockSafe({ transaction: generateTransaction({ confirmations }) });
@@ -816,17 +813,9 @@ describe('<SafeTransactionDialog /> component', () => {
             generateSafeConfirmation({ owner, signature }),
             generateSafeConfirmation({ owner: otherOwner, signature }),
         ];
-        const resumeSafeTransaction = jest.fn().mockResolvedValue({
-            result: SafeExecutionResult.EXECUTED,
-            hash: executionHash,
-        });
-        executeSafeTransaction.mockRejectedValue(
+        executeSpy.mockRejectedValue(
             new SafeExecutionPendingError(executionHash),
         );
-        useSafeTransactionExecutionSpy.mockReturnValue({
-            execute: executeSafeTransaction,
-            resume: resumeSafeTransaction,
-        } as never);
         mockSafe({ transaction: generateTransaction({ confirmations }) });
 
         // The execution is sent, then the dialog is closed while its outcome is still unknown, as on a reload.
@@ -860,12 +849,12 @@ describe('<SafeTransactionDialog /> component', () => {
         expect(
             await screen.findByText(`${translationKey}.executed`),
         ).toBeInTheDocument();
-        expect(resumeSafeTransaction).toHaveBeenCalledWith(
+        expect(resumeSpy).toHaveBeenCalledWith(
             expect.objectContaining({ hash: executionHash }),
         );
         expect(checkWalletConnection).not.toHaveBeenCalled();
         expect(withNetworkSwitch).not.toHaveBeenCalled();
-        expect(executeSafeTransaction).toHaveBeenCalledTimes(1);
+        expect(executeSpy).toHaveBeenCalledTimes(1);
     });
 
     it('reports a rejected network switch and keeps the action available', async () => {
@@ -1134,7 +1123,9 @@ describe('<SafeTransactionDialog /> component', () => {
         it.each([
             {
                 outcome: 'a refusal',
-                result: { result: SafeExecutionResult.AUTHORITY_CHANGED },
+                result: {
+                    result: SafeExecutionResult.AUTHORITY_CHANGED,
+                } as const,
                 status: 'authority_changed',
                 outcomePrivateProps: {},
             },
@@ -1144,14 +1135,14 @@ describe('<SafeTransactionDialog /> component', () => {
                     result: SafeExecutionResult.FAILED,
                     hash: executionHash,
                     outcome: SafeExecutionOutcome.OUTER_REVERT,
-                },
+                } as const,
                 status: 'outer_revert',
                 outcomePrivateProps: { transactionHash: executionHash },
             },
         ])(
             'tracks an execution ending in $outcome as failed with its status',
             async ({ result, status, outcomePrivateProps }) => {
-                executeSafeTransaction.mockResolvedValue(result);
+                executeSpy.mockResolvedValue(result);
                 mockReadyToExecute();
                 render(createTestComponent());
 
@@ -1167,7 +1158,7 @@ describe('<SafeTransactionDialog /> component', () => {
         );
 
         it('tracks an execution rejected in the wallet as failed with the wallet_rejected status', async () => {
-            executeSafeTransaction.mockRejectedValue(
+            executeSpy.mockRejectedValue(
                 new UserRejectedRequestError(new Error('User rejected.')),
             );
             mockReadyToExecute();
@@ -1184,17 +1175,9 @@ describe('<SafeTransactionDialog /> component', () => {
         });
 
         it('settles an execution with an unknown outcome once it is known, and an execution sent before the dialog opened without a start', async () => {
-            const resumeSafeTransaction = jest.fn().mockResolvedValue({
-                result: SafeExecutionResult.EXECUTED,
-                hash: executionHash,
-            });
-            executeSafeTransaction.mockRejectedValue(
+            executeSpy.mockRejectedValue(
                 new SafeExecutionPendingError(executionHash),
             );
-            useSafeTransactionExecutionSpy.mockReturnValue({
-                execute: executeSafeTransaction,
-                resume: resumeSafeTransaction,
-            } as never);
             mockReadyToExecute();
 
             const { unmount } = render(createTestComponent());

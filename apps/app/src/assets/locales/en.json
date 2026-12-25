@@ -3434,6 +3434,7 @@
           "reportGone": "This Safe transaction is no longer in the queue — it was executed or removed while this page was open. Nothing was signed.",
           "review": {
             "bundledExecution": "Confirm one transaction in your wallet to add your confirmation and execute this Safe transaction. This costs network gas.",
+            "signedExecution": "Your wallet will ask twice: first for your signature, which costs no gas, then to execute this Safe transaction, which costs network gas.",
             "executionOnly": "This transaction already carries every signature it needs, so your wallet will ask once, to execute it onchain, which costs gas.",
             "gasless": "Signing costs no gas. Aragon submits your signature to the Safe for you.",
             "reportOnly": "Reports this body's result for \"{{proposal}}\" to the governance process.",
@@ -4050,6 +4051,7 @@
         "alreadyExecuted": "This Safe transaction has already been executed.",
         "nonceConsumed": "Another transaction already used this Safe nonce, so this one can no longer be executed.",
         "executionUnavailable": "This Safe transaction is no longer ready to execute.",
+        "contractWalletUnsupported": "Smart contract wallets can't execute this transaction here yet. Connect another owner's wallet or use the Safe app.",
         "executionFailed": "The Safe transaction could not be executed.",
         "uncertain": "The result is not confirmed yet. Re-check before trying again.",
         "actions": {

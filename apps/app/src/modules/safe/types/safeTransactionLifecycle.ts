@@ -220,3 +220,28 @@ export interface ISafeDraftActions {
      */
     createAndExecute: ISafeExecuteAction;
 }
+
+/**
+ * Confirmations of a transaction and the account that sends its execution.
+ */
+export interface ISafeTiedConfirmationsParams {
+    /**
+     * Confirmations of current owners, one per owner.
+     */
+    confirmations: ISafeConfirmation[];
+    /**
+     * Address that sends the execution.
+     */
+    sender: string;
+}
+
+/**
+ * Facts that decide whether the sender of an execution has to sign first.
+ */
+export interface ISafeSignatureRequiredParams
+    extends ISafeTiedConfirmationsParams {
+    /**
+     * Threshold of the Safe.
+     */
+    threshold: number;
+}

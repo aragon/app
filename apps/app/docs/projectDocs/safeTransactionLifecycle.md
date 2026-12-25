@@ -194,9 +194,9 @@ Not built now, and left open by the design: deleting a queued transaction (E23),
 |---|---|
 | 1. Rules | `safeTransactionLifecycleUtils` and its tests. No visible change |
 | 2. Consumers | The two cards and the workspace lists read the rules; duplicates go |
-| 3. Operations | Moved out of the current hooks, which then only wrap them. The current dialogs keep working |
+| 3. Operations | Moved out of the current hooks, which then only wrap them. The current dialogs keep working. `approveHash` and confirming a queued rejection come with the dialogs of step 4 that first use them |
 | 4. Signing flow v2 | The new create, approve, reject and execute dialogs (APP-1247), then "X and execute" (APP-1639) |
-| 5. SPP dialog | Moves onto the shared operations and into the SPP plugin |
+| 5. SPP dialog | Moves onto the shared rules and signing operations, and into the SPP plugin. It executes through the shared `execute` since step 3 |
 | 6. Queue Service | The client in `shared/api/safeService` and the backend's queue reads move together |
 
 The current create and approve dialogs are not refactored, because step 4 replaces them.

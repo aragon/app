@@ -9,11 +9,11 @@ import {
     StateSkeletonBar,
 } from '@aragon/gov-ui-kit';
 import type Safe from '@safe-global/protocol-kit';
-import { generatePreValidatedSignature } from '@safe-global/protocol-kit';
+import type { EthSafeTransaction } from '@safe-global/protocol-kit';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type Hex, isHex, numberToHex, pad, toEventSelector } from 'viem';
-import { getBytecode, getConnection, watchConnection } from 'wagmi/actions';
+import { getConnection, watchConnection } from 'wagmi/actions';
 import { wagmiConfig } from '@/modules/application/constants/wagmi';
 import { useWalletAccount } from '@/modules/application/hooks/useWalletAccount';
 import { GovernanceServiceKey } from '@/modules/governance/api/governanceService';
@@ -22,15 +22,6 @@ import {
     type SafeTransactionAnalyticsStep,
     useSafeTransactionAnalytics,
 } from '@/modules/safe/hooks/useSafeTransactionAnalytics';
-import {
-    type ISafeExecutionOutcomeReport,
-    type ISafeRecoveryContext,
-    parseSafeRecoveryContext,
-    SafeExecutionPendingError,
-    SafeExecutionResult,
-    SafeExecutionSubmissionError,
-    useSafeTransactionExecution,
-} from '@/modules/safe/hooks/useSafeTransactionExecution';
 import { SafeExecutionOutcome } from '@/modules/safe/utils/safeExecutionOutcomeUtils';
 import {
     SafeProtocolKitError,
@@ -40,13 +31,24 @@ import {
     SafeBatchStatus,
     safeTransactionEnvelopeUtils,
 } from '@/modules/safe/utils/safeTransactionEnvelopeUtils';
+import { safeTransactionLifecycleUtils } from '@/modules/safe/utils/safeTransactionLifecycleUtils';
 import { safeTransactionLookupUtils } from '@/modules/safe/utils/safeTransactionLookupUtils';
-import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
+import {
+    type ISafeExecutionOutcomeReport,
+    type ISafeExecutionRefusal,
+    SafeExecutionPendingError,
+    SafeExecutionResult,
+    SafeExecutionSubmissionError,
+    safeTransactionOperationUtils,
+} from '@/modules/safe/utils/safeTransactionOperationUtils';
 import { safeMultisigTransactionUtils } from '@/plugins/safeMultisigPlugin/utils/safeMultisigTransactionUtils';
 import type { ISppProposal, ISppStage } from '@/plugins/sppPlugin/types';
 import { SppProposalType } from '@/plugins/sppPlugin/types';
 import { useDao } from '@/shared/api/daoService';
-import type { ISafeMultisigTransaction } from '@/shared/api/safeService';
+import type {
+    ISafeConfirmation,
+    ISafeMultisigTransaction,
+} from '@/shared/api/safeService';
 import {
     SafeServiceError,
     safeService,
@@ -73,6 +75,10 @@ import { useStepper } from '@/shared/hooks/useStepper';
 import { pendingTransactionManager } from '@/shared/utils/pendingTransactionManager';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeTransactionReviewContent } from '../../components/safeTransactionReviewContent';
+import {
+    type ISafeRecoveryContext,
+    parseSafeRecoveryContext,
+} from './safeRecoveryContext';
 
 /** Proposal identity and caller callbacks for the reviewed Safe transaction flow. */
 export interface ISafeProposalTransactionDialogParams {
@@ -103,14 +109,13 @@ interface IPreparedReport {
     safeVersion?: string | null;
 }
 
-type SafeTransaction = Awaited<ReturnType<Safe['createTransaction']>>;
-type SafeSignature = Parameters<SafeTransaction['addSignature']>[0];
+type SafeSignature = Awaited<ReturnType<Safe['signTypedData']>>;
 
 interface IExecutionContext {
     protocolKit: Safe;
-    safeTransaction: SafeTransaction;
+    safeTransaction: EthSafeTransaction;
     safeTxHash: Hex;
-    signatures: SafeSignature[];
+    confirmations: ISafeConfirmation[];
     landsOnCurrentNonce: boolean;
     transaction: ISafeMultisigTransaction;
     isNew: boolean;
@@ -137,6 +142,15 @@ const proposalResultReportedTopic = toEventSelector(
 const intentType = 'SAFE_PROPOSAL_RESULT';
 const translationKey = 'app.plugins.safeMultisig.safeMultisigSubmitVote';
 const dialogTranslationKey = 'app.safe.safeProposalTransactionDialog';
+
+/** Texts of an execution that was not sent. */
+const executionRefusalKeys: Record<ISafeExecutionRefusal['result'], string> = {
+    [SafeExecutionResult.AUTHORITY_CHANGED]: 'authorityChanged',
+    [SafeExecutionResult.NONCE_CHANGED]: 'replaced',
+    [SafeExecutionResult.CONTRACT_WALLET_UNSUPPORTED]:
+        'contractWalletUnsupported',
+    [SafeExecutionResult.REJECTED]: 'executionRejected',
+};
 
 const isObject = (value: unknown): value is object =>
     value != null && typeof value === 'object';
@@ -235,6 +249,15 @@ const resolveCostNote = (prepared: IPreparedReport, owner: string): string => {
     if (!executes) {
         return 'gasless';
     }
+    if (
+        safeTransactionLifecycleUtils.isSignatureRequired({
+            confirmations: transaction.confirmations,
+            threshold: transaction.confirmationsRequired,
+            sender: owner,
+        })
+    ) {
+        return 'signedExecution';
+    }
     return ownerSignatureOwed ? 'bundledExecution' : 'executionOnly';
 };
 
@@ -273,8 +296,8 @@ const getSafePlan = (params: {
         hasOwnerSignedSignature || hasOwnerSignature(transaction, owner);
     const enoughSignatures =
         signatureCount >= transaction.confirmationsRequired;
-    // The sender contributes a prevalidated signature at execution time, so a bundled
-    // execution needs no separate signing step when that one signature reaches threshold.
+    // The execution carries the approval of the sender, so it needs no separate signing step when that approval
+    // reaches the threshold.
     const reachesThresholdWithSender =
         enoughSignatures ||
         (!ownerSigned &&
@@ -329,6 +352,24 @@ const applyAuthority = (
     };
 };
 
+/** Adds a signature the service accepted but does not show yet. */
+const addConfirmation = (
+    confirmations: ISafeConfirmation[],
+    { signer, data }: SafeSignature,
+) => {
+    if (
+        !confirmations.some(({ owner }) =>
+            addressUtils.isAddressEqual(owner, signer),
+        )
+    ) {
+        confirmations.push({
+            owner: signer,
+            signature: data,
+            submissionDate: new Date().toISOString(),
+        });
+    }
+};
+
 /** Reviews, signs, submits, executes, and recovers a Safe proposal result in one transaction dialog. */
 export const SafeProposalTransactionDialog: React.FC<
     ISafeProposalTransactionDialogProps
@@ -361,7 +402,6 @@ export const SafeProposalTransactionDialog: React.FC<
     const walletPending = isConnecting || isReconnecting;
     const { mutateAsync: proposeTransaction } = useProposeSafeTransaction();
     const { mutateAsync: confirmTransaction } = useConfirmSafeTransaction();
-    const { execute, resume } = useSafeTransactionExecution();
     const analytics = useSafeTransactionAnalytics();
     const stepper = useStepper<
         ITransactionStatusStepMeta,
@@ -656,7 +696,7 @@ export const SafeProposalTransactionDialog: React.FC<
             ) {
                 throw new Error(t(`${translationKey}.nonceContested`));
             }
-            const { EthSafeSignature, EthSafeTransaction } = await import(
+            const { EthSafeTransaction } = await import(
                 '@safe-global/protocol-kit'
             );
             const protocolKit = await getProtocolKit(report.ownerAddress);
@@ -689,34 +729,21 @@ export const SafeProposalTransactionDialog: React.FC<
             ) {
                 throw new Error(t(`${translationKey}.hashMismatch`));
             }
-            const signatures = transaction.confirmations.map(
-                ({ owner, signature, signatureType }) =>
-                    new EthSafeSignature(
-                        owner,
-                        signature,
-                        signatureType === 'CONTRACT_SIGNATURE',
-                    ),
-            );
+            const confirmations = [...transaction.confirmations];
             const acceptedSignature = pendingSignatureRef.current;
             if (
                 acceptedSignature != null &&
                 serviceAcceptedHashRef.current?.toLowerCase() ===
-                    safeTxHash.toLowerCase() &&
-                !signatures.some((signature) =>
-                    addressUtils.isAddressEqual(
-                        signature.signer,
-                        acceptedSignature.signer,
-                    ),
-                )
+                    safeTxHash.toLowerCase()
             ) {
-                signatures.push(acceptedSignature);
+                addConfirmation(confirmations, acceptedSignature);
             }
             assertWallet(report.ownerAddress, report.walletRevision);
             return {
                 protocolKit,
                 safeTransaction,
                 safeTxHash,
-                signatures,
+                confirmations,
                 landsOnCurrentNonce:
                     BigInt(transaction.nonce) ===
                     BigInt(nextNonce.currentNonce),
@@ -768,20 +795,13 @@ export const SafeProposalTransactionDialog: React.FC<
         ) {
             throw new Error(t(`${translationKey}.authorityChanged`));
         }
-        if (
-            !safeTransactionUtils.supportsEip1271Signatures(
-                currentSafeInfo.version,
-            )
-        ) {
-            const ownerBytecode = await getBytecode(wagmiConfig, {
-                address: walletAddress as Hex,
-                chainId: requiredChainId,
-            });
-            if (ownerBytecode != null) {
-                throw new Error(
-                    t(`${translationKey}.unsupportedContractOwner`),
-                );
-            }
+        const canSign = await safeTransactionOperationUtils.canSign({
+            owner: walletAddress,
+            safeVersion: currentSafeInfo.version,
+            chainId: requiredChainId,
+        });
+        if (!canSign) {
+            throw new Error(t(`${translationKey}.unsupportedContractOwner`));
         }
         const nextNonce = await safeService.getSafeNextNonce({
             urlParams: { network, address: externalAddress },
@@ -978,13 +998,13 @@ export const SafeProposalTransactionDialog: React.FC<
                     ? prepared
                     : { ...prepared, transaction: exact, isNew: false };
             let context = await buildFreshContext(report);
-            const ownerSigned = context.signatures.some((item) =>
-                addressUtils.isAddressEqual(item.signer, owner),
+            const ownerSigned = context.confirmations.some((item) =>
+                addressUtils.isAddressEqual(item.owner, owner),
             );
             const livePlan = getSafePlan({
                 transaction: context.transaction,
                 owner,
-                signatureCount: context.signatures.length,
+                signatureCount: context.confirmations.length,
                 ownerSigned,
                 landsOnCurrentNonce: context.landsOnCurrentNonce,
                 bundleExecution: prepared.bundleExecution,
@@ -1013,7 +1033,7 @@ export const SafeProposalTransactionDialog: React.FC<
                         step: signStep,
                         status: getSignNotNeededStatus({
                             ownerSigned,
-                            signatureCount: context.signatures.length,
+                            signatureCount: context.confirmations.length,
                             confirmationsRequired:
                                 context.transaction.confirmationsRequired,
                         }),
@@ -1096,6 +1116,11 @@ export const SafeProposalTransactionDialog: React.FC<
             serviceWriteUncertainRef.current = false;
             if (hasSubmitted) {
                 analytics.succeed('safe_transaction_sign');
+                void safeTransactionOperationUtils.sync({
+                    network,
+                    safeAddress: externalAddress,
+                    safeTxHash: context.safeTxHash,
+                });
             } else {
                 // Accepted by this dialog before without a signature of the owner, so none was made.
                 analytics.fail('safe_transaction_sign', {
@@ -1109,20 +1134,15 @@ export const SafeProposalTransactionDialog: React.FC<
                 isNew: false,
             });
             refreshAfterAccepted();
-            if (
-                signature != null &&
-                !context.signatures.some((item) =>
-                    addressUtils.isAddressEqual(item.signer, signature.signer),
-                )
-            ) {
-                context.signatures.push(signature);
+            if (signature != null) {
+                addConfirmation(context.confirmations, signature);
             }
             const nextPlan = getSafePlan({
                 transaction: context.transaction,
                 owner,
-                signatureCount: context.signatures.length,
-                ownerSigned: context.signatures.some((item) =>
-                    addressUtils.isAddressEqual(item.signer, owner),
+                signatureCount: context.confirmations.length,
+                ownerSigned: context.confirmations.some((item) =>
+                    addressUtils.isAddressEqual(item.owner, owner),
                 ),
                 landsOnCurrentNonce: context.landsOnCurrentNonce,
                 bundleExecution: prepared.bundleExecution,
@@ -1299,13 +1319,7 @@ export const SafeProposalTransactionDialog: React.FC<
             setSubmittedHash(undefined);
             fail(
                 'EXECUTE',
-                t(
-                    `${translationKey}.${
-                        result.result === SafeExecutionResult.AUTHORITY_CHANGED
-                            ? 'authorityChanged'
-                            : 'executionRejected'
-                    }`,
-                ),
+                t(`${translationKey}.${executionRefusalKeys[result.result]}`),
             );
         },
         [analytics, fail, intentId, recoveryState.status, t, track],
@@ -1399,11 +1413,11 @@ export const SafeProposalTransactionDialog: React.FC<
                 submittedHashRef.current = hash;
                 setSubmittedHash(hash);
                 setExecutionPhase('verifying');
-                const result = await resume({
+                const result = await safeTransactionOperationUtils.resume({
                     hash,
                     safeTxHash: context.safeTxHash,
                     safeAddress: context.safeAddress,
-                    chainId: context.chainId,
+                    network,
                     verifyEffect,
                 });
                 finishExecution(result);
@@ -1420,19 +1434,14 @@ export const SafeProposalTransactionDialog: React.FC<
                 throw new Error(t(`${translationKey}.nonceNotCurrent`));
             }
             const executorApproval =
-                context.signatures.length <
+                context.confirmations.length <
                     context.transaction.confirmationsRequired &&
-                !context.signatures.some((signature) =>
+                !context.confirmations.some((confirmation) =>
                     addressUtils.isAddressEqual(
-                        signature.signer,
+                        confirmation.owner,
                         prepared.ownerAddress,
                     ),
                 );
-            if (executorApproval) {
-                context.signatures.push(
-                    generatePreValidatedSignature(prepared.ownerAddress),
-                );
-            }
             // The owner's approval carried by the execution is reported here: it never reaches the service.
             analytics.start(
                 'safe_transaction_execute',
@@ -1455,15 +1464,16 @@ export const SafeProposalTransactionDialog: React.FC<
             } satisfies ISafeRecoveryContext;
             recovery = executionRecovery;
             setExecutionPhase('wallet');
-            const result = await execute({
+            const result = await safeTransactionOperationUtils.execute({
                 protocolKit: context.protocolKit,
                 safeTransaction: context.safeTransaction,
                 safeTxHash: context.safeTxHash,
                 safeAddress: externalAddress,
-                chainId: requiredChainId,
-                signatures: context.signatures,
+                network,
+                confirmations: context.confirmations,
+                sender: prepared.ownerAddress,
                 verifyEffect,
-                beforeSubmit: () =>
+                assertWallet: () =>
                     assertWallet(
                         prepared.ownerAddress,
                         prepared.walletRevision,
@@ -1564,7 +1574,6 @@ export const SafeProposalTransactionDialog: React.FC<
         assertWallet,
         buildFreshContext,
         clearError,
-        execute,
         externalAddress,
         fail,
         finishExecution,
@@ -1579,7 +1588,6 @@ export const SafeProposalTransactionDialog: React.FC<
         recoveryPending,
         refreshAfterAccepted,
         requiredChainId,
-        resume,
         reviewGateBlocked,
         stage.stageIndex,
         t,

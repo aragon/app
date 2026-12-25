@@ -14,5 +14,7 @@ export type {
     ISafeLifecycleSafe,
     ISafeLifecycleSlot,
     ISafeLifecycleWallet,
+    ISafeSignatureRequiredParams,
+    ISafeTiedConfirmationsParams,
 } from './safeTransactionLifecycle';
 export { SafeTransactionState } from './safeTransactionState';

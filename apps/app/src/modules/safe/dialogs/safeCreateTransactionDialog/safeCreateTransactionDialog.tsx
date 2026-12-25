@@ -11,7 +11,6 @@ import {
     type ISafeMultisigTransaction,
     SafeServiceKey,
     safeService,
-    safeTransactionService,
 } from '@/shared/api/safeService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { useTranslations } from '@/shared/components/translationsProvider';
@@ -19,15 +18,11 @@ import { useNetworkSwitch } from '@/shared/hooks/useNetworkSwitch';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeTransactionReviewContent } from '../../components/safeTransactionReviewContent';
 import { SafeDialogId } from '../../constants/safeDialogId';
-import {
-    SafeSignatureSubmission,
-    useSafeOwnerSigning,
-} from '../../hooks/useSafeOwnerSigning';
+import { useSafeOwnerSigning } from '../../hooks/useSafeOwnerSigning';
 import {
     type SafeTransactionAnalyticsStep,
     useSafeTransactionAnalytics,
 } from '../../hooks/useSafeTransactionAnalytics';
-import { isUserRejectionError } from '../../hooks/useSafeTransactionExecution';
 import {
     type SafeSimulationStatus,
     safeAnalyticsUtils,
@@ -36,6 +31,11 @@ import {
     type SafeProtocolKit,
     safeProtocolKitUtils,
 } from '../../utils/safeProtocolKitUtils';
+import {
+    isUserRejectionError,
+    SafeSignatureSubmission,
+    safeTransactionOperationUtils,
+} from '../../utils/safeTransactionOperationUtils';
 import type { ISafeCreateTransactionDialogProps } from './safeCreateTransactionDialog.api';
 
 const translationKey = 'app.safe.safeCreateTransactionDialog';
@@ -265,33 +265,22 @@ export const SafeCreateTransactionDialog: React.FC<
         };
     }, [fail, hasUncertainSignature, prepare]);
 
-    const finishCreation = useCallback(
-        async (safeTxHash: string) => {
-            isCreatedRef.current = true;
-            analytics.succeed(analyticsFlow);
+    const finishCreation = useCallback(() => {
+        isCreatedRef.current = true;
+        analytics.succeed(analyticsFlow);
 
-            // Let the backend store the proposal so the workspace list shows it. Safe has already accepted it,
-            // so a failed sync still goes to success and the background pull picks the proposal up later.
-            await safeService
-                .syncSafeTransaction({
-                    urlParams: { network, address: safeAddress, safeTxHash },
-                })
-                .catch(() => undefined);
+        const keys = [
+            SafeServiceKey.SAFE_INFO,
+            SafeServiceKey.SAFE_PENDING_TRANSACTIONS,
+        ];
+        void Promise.all(
+            keys.map((key) =>
+                queryClient.invalidateQueries({ queryKey: [key] }),
+            ),
+        ).catch(() => undefined);
 
-            const keys = [
-                SafeServiceKey.SAFE_INFO,
-                SafeServiceKey.SAFE_PENDING_TRANSACTIONS,
-            ];
-            void Promise.all(
-                keys.map((key) =>
-                    queryClient.invalidateQueries({ queryKey: [key] }),
-                ),
-            ).catch(() => undefined);
-
-            setState('success');
-        },
-        [analytics, network, queryClient, safeAddress],
-    );
+        setState('success');
+    }, [analytics, queryClient]);
 
     /**
      * Builds the transaction again on the Safe's current queue, for the owner to review before signing: a transaction
@@ -389,15 +378,9 @@ export const SafeCreateTransactionDialog: React.FC<
                 submit: (signature) => {
                     step = 'submit';
 
-                    return safeTransactionService.proposeSafeTransaction({
-                        urlParams: { network, address: safeAddress },
-                        body: {
-                            safeTransactionData: safeTransaction.data,
-                            safeTxHash: transaction.safeTxHash,
-                            senderAddress: walletAddress,
-                            senderSignature: signature,
-                            origin: 'Aragon',
-                        },
+                    return safeTransactionOperationUtils.propose({
+                        ...signature,
+                        safeTransaction,
                     });
                 },
             });
@@ -408,7 +391,7 @@ export const SafeCreateTransactionDialog: React.FC<
                 return;
             }
 
-            await finishCreation(transaction.safeTxHash);
+            finishCreation();
         } catch (reason: unknown) {
             // A proposal that may have reached the service stays re-checkable rather than becoming a plain error.
             if (hasUncertainSignature()) {
@@ -453,10 +436,6 @@ export const SafeCreateTransactionDialog: React.FC<
     ]);
 
     const handleRecheckProposal = () => {
-        if (prepared == null) {
-            return;
-        }
-
         setError(undefined);
         setState('signing');
 
@@ -468,7 +447,7 @@ export const SafeCreateTransactionDialog: React.FC<
                     return;
                 }
 
-                return finishCreation(prepared.transaction.safeTxHash);
+                finishCreation();
             })
             .catch((reason: unknown) => {
                 setError(

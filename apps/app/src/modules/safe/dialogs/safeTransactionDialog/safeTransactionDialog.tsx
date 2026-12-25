@@ -11,7 +11,6 @@ import {
     type ISafeMultisigTransaction,
     SafeServiceKey,
     safeService,
-    safeTransactionService,
 } from '@/shared/api/safeService';
 import { useDialogContext } from '@/shared/components/dialogProvider';
 import { transactionDialogUtils } from '@/shared/components/transactionDialog/transactionDialogUtils';
@@ -25,26 +24,24 @@ import {
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeTransactionReviewContent } from '../../components/safeTransactionReviewContent';
 import { SafeDialogId } from '../../constants/safeDialogId';
-import {
-    SafeSignatureSubmission,
-    useSafeOwnerSigning,
-} from '../../hooks/useSafeOwnerSigning';
+import { useSafeOwnerSigning } from '../../hooks/useSafeOwnerSigning';
 import {
     type SafeTransactionAnalyticsStep,
     useSafeTransactionAnalytics,
 } from '../../hooks/useSafeTransactionAnalytics';
+import { SafeApprovalReadiness } from '../../types';
+import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
+import { safeProtocolKitUtils } from '../../utils/safeProtocolKitUtils';
+import { safeTransactionLookupUtils } from '../../utils/safeTransactionLookupUtils';
 import {
     type ISafeExecutionOutcomeReport,
     isUserRejectionError,
     SafeExecutionPendingError,
     SafeExecutionResult,
     SafeExecutionSubmissionError,
-    useSafeTransactionExecution,
-} from '../../hooks/useSafeTransactionExecution';
-import { SafeApprovalReadiness } from '../../types';
-import { SafeExecutionOutcome } from '../../utils/safeExecutionOutcomeUtils';
-import { safeProtocolKitUtils } from '../../utils/safeProtocolKitUtils';
-import { safeTransactionLookupUtils } from '../../utils/safeTransactionLookupUtils';
+    SafeSignatureSubmission,
+    safeTransactionOperationUtils,
+} from '../../utils/safeTransactionOperationUtils';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
 import type { ISafeTransactionDialogProps } from './safeTransactionDialog.api';
 
@@ -74,6 +71,16 @@ interface IPreparedTransaction {
  * Step of the dialog a failure happened in, reported with the error.
  */
 type SafeTransactionStep = 'load' | 'confirm' | 'execute';
+
+/**
+ * Texts of the execution results that have their own.
+ */
+const executionErrorKeys: Partial<Record<SafeExecutionResult, string>> = {
+    [SafeExecutionResult.AUTHORITY_CHANGED]: 'executionUnavailable',
+    [SafeExecutionResult.NONCE_CHANGED]: 'executionUnavailable',
+    [SafeExecutionResult.CONTRACT_WALLET_UNSUPPORTED]:
+        'contractWalletUnsupported',
+};
 
 type DialogState =
     | 'loading'
@@ -113,7 +120,6 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
     const { t } = useTranslations();
     const { address: walletAddress } = useWalletAccount();
     const queryClient = useQueryClient();
-    const { execute, resume } = useSafeTransactionExecution();
     const { requiredChainId, withNetworkSwitch } = useNetworkSwitch({
         network,
     });
@@ -229,17 +235,10 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         onSafeStateChange?.();
     }, [onSafeStateChange, queryClient]);
 
-    // Let the backend store the confirmation so the workspace list shows it. Safe has already accepted it, so a
-    // failed sync still goes to success and the list item's refresh picks the confirmation up later.
-    const finishConfirmation = useCallback(async () => {
-        await safeService
-            .syncSafeTransaction({
-                urlParams: { network, address: safeAddress, safeTxHash },
-            })
-            .catch(() => undefined);
+    const finishConfirmation = useCallback(() => {
         invalidateSafeQueries();
         setState('success');
-    }, [invalidateSafeQueries, network, safeAddress, safeTxHash]);
+    }, [invalidateSafeQueries]);
 
     const getPendingExecution = useCallback(
         () => pendingTransactionManager.get(executionIntentId),
@@ -362,11 +361,11 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 return;
             }
 
-            const errorKey =
-                result.result === SafeExecutionResult.AUTHORITY_CHANGED
-                    ? 'executionUnavailable'
-                    : 'executionFailed';
-            setError(t(`${translationKey}.${errorKey}`));
+            setError(
+                t(
+                    `${translationKey}.${executionErrorKeys[result.result] ?? 'executionFailed'}`,
+                ),
+            );
             setState('error');
         },
         [
@@ -446,11 +445,11 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             registerExecutionSubmitted(hash);
         }
 
-        const result = await resume({
+        const result = await safeTransactionOperationUtils.resume({
             hash,
             safeTxHash,
             safeAddress,
-            chainId: requiredChainId,
+            network,
         });
         finishExecution(result);
     }, [
@@ -458,9 +457,8 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         finishExecution,
         getPendingExecution,
         markExecutionPending,
+        network,
         registerExecutionSubmitted,
-        requiredChainId,
-        resume,
         safeAddress,
         safeTxHash,
     ]);
@@ -531,31 +529,17 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 transaction,
                 expectedSafeTxHash: safeTxHash,
             });
-            const { EthSafeSignature } = await import(
-                '@safe-global/protocol-kit'
-            );
-            // The confirmations the readiness counted, so a duplicated or removed signer cannot reach the execution.
-            const signatures = safeTransactionUtils
-                .getCurrentOwnerConfirmations({ transaction, owners })
-                .map(
-                    ({ owner, signature, signatureType }) =>
-                        new EthSafeSignature(
-                            owner,
-                            signature,
-                            signatureType === 'CONTRACT_SIGNATURE',
-                        ),
-                );
 
-            const result = await execute({
+            const result = await safeTransactionOperationUtils.execute({
                 protocolKit,
                 safeTransaction,
                 safeTxHash,
                 safeAddress,
-                chainId: requiredChainId,
-                signatures,
+                network,
+                confirmations: transaction.confirmations,
+                sender: walletAddress,
                 onSubmitted: registerExecutionSubmitted,
-                // The wallet sends from whichever account is active, so the owner is checked again right before it.
-                beforeSubmit: () => {
+                assertWallet: () => {
                     if (
                         safeProtocolKitUtils.getOwnerConnection(
                             walletAddress,
@@ -574,7 +558,6 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         analytics,
         analyticsPrivateProps,
         buildSafeTransaction,
-        execute,
         finishExecution,
         handleExecutionError,
         isExecutionPending,
@@ -644,7 +627,13 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                     step,
                     status: 'already_confirmed',
                 });
-                await finishConfirmation();
+                // Confirmed outside this dialog, so the backend may not have stored it yet.
+                await safeTransactionOperationUtils.sync({
+                    network,
+                    safeAddress,
+                    safeTxHash,
+                });
+                finishConfirmation();
                 return;
             }
 
@@ -657,10 +646,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 submit: (signature) => {
                     step = 'submit';
 
-                    return safeTransactionService.confirmSafeTransaction({
-                        urlParams: { network, safeTxHash },
-                        body: { signature },
-                    });
+                    return safeTransactionOperationUtils.confirm(signature);
                 },
             });
 
@@ -671,7 +657,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
             }
 
             analytics.succeed('safe_transaction_sign');
-            await finishConfirmation();
+            finishConfirmation();
         } catch (reason: unknown) {
             // A confirmation that may have reached the service stays re-checkable rather than becoming a plain error.
             if (hasUncertainSignature()) {
@@ -707,6 +693,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
         prepared,
         readSigningContext,
         returnToReady,
+        safeAddress,
         safeTxHash,
         signAndSubmit,
         t,
@@ -726,7 +713,7 @@ export const SafeTransactionDialog: React.FC<ISafeTransactionDialogProps> = (
                 }
 
                 analytics.succeed('safe_transaction_sign');
-                return finishConfirmation();
+                finishConfirmation();
             })
             .catch((reason: unknown) => {
                 setError(

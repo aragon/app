@@ -12,6 +12,8 @@ import {
     type ISafeLifecycleSafe,
     type ISafeLifecycleSlot,
     type ISafeLifecycleWallet,
+    type ISafeSignatureRequiredParams,
+    type ISafeTiedConfirmationsParams,
     SafeActionBlockedReason,
     SafeCancellation,
     SafeLifecycleState,
@@ -76,6 +78,57 @@ class SafeTransactionLifecycleUtils {
                 wallet,
             ),
         };
+    };
+
+    /**
+     * Whether the sender has to sign the hash before executing. This is not a redundant prompt: do not remove it.
+     *
+     * `execTransaction` takes no nonce. The Safe hashes the transaction with its current nonce, and only the approvals
+     * over that hash tie the execution to the nonce it was made for. The approval of an owner who sends the execution
+     * is accepted without checking the hash, also after an `approveHash`. The Safe checks the first approvals by owner
+     * address, as many as its threshold at that moment, so when the one of the sender comes first and the threshold is
+     * 1, or is lowered to 1 before the execution is mined, nothing else is checked. The execution can then:
+     *
+     * - run at the wrong nonce, when another transaction is mined first. A rejection cancels the wrong transaction;
+     * - run twice, at two nonces, when it is sent twice.
+     *
+     * So the first approval must be tied to the hash. The one of the sender is not needed when the others reach the
+     * threshold, and is safe when another owner comes first. See "When the sender must sign first" in
+     * `docs/projectDocs/safeTransactionLifecycle.md`.
+     */
+    isSignatureRequired = (params: ISafeSignatureRequiredParams): boolean => {
+        const { confirmations, threshold, sender } = params;
+
+        const tiedConfirmations = this.getTiedConfirmations({
+            confirmations,
+            sender,
+        });
+
+        // Also false when the sender has signed, as no address is lower than itself.
+        return (
+            tiedConfirmations.length < threshold &&
+            tiedConfirmations.every(
+                ({ owner }) => BigInt(sender) < BigInt(owner),
+            )
+        );
+    };
+
+    /**
+     * Confirmations the Safe checks against the hash when the sender executes: all but an on-chain approval of the
+     * sender, see `isSignatureRequired`.
+     */
+    getTiedConfirmations = (
+        params: ISafeTiedConfirmationsParams,
+    ): ISafeConfirmation[] => {
+        const { confirmations, sender } = params;
+
+        return confirmations.filter(
+            (confirmation) =>
+                !(
+                    addressUtils.isAddressEqual(confirmation.owner, sender) &&
+                    this.isApprovedHash(confirmation)
+                ),
+        );
     };
 
     private getState = (
@@ -280,11 +333,11 @@ class SafeTransactionLifecycleUtils {
     ): ISafeExecuteAction => {
         const requiresSignature =
             wallet != null &&
-            this.isSignatureRequired(
+            this.isSignatureRequired({
                 confirmations,
-                safe.threshold,
-                wallet.address,
-            );
+                threshold: safe.threshold,
+                sender: wallet.address,
+            });
 
         return {
             ...this.getAction({
@@ -294,46 +347,6 @@ class SafeTransactionLifecycleUtils {
             }),
             requiresSignature,
         };
-    };
-
-    /**
-     * Whether the sender has to sign the hash before executing. This is not a redundant prompt: do not remove it.
-     *
-     * `execTransaction` takes no nonce. The Safe hashes the transaction with its current nonce, and only the approvals
-     * over that hash tie the execution to the nonce it was made for. The approval of an owner who sends the execution
-     * is accepted without checking the hash, also after an `approveHash`. The Safe checks the first approvals by owner
-     * address, as many as its threshold at that moment, so when the one of the sender comes first and the threshold is
-     * 1, or is lowered to 1 before the execution is mined, nothing else is checked. The execution can then:
-     *
-     * - run at the wrong nonce, when another transaction is mined first. A rejection cancels the wrong transaction;
-     * - run twice, at two nonces, when it is sent twice.
-     *
-     * So the first approval must be tied to the hash. The one of the sender is not needed when the others reach the
-     * threshold, and is safe when another owner comes first. See "When the sender must sign first" in
-     * `docs/projectDocs/safeTransactionLifecycle.md`.
-     */
-    private isSignatureRequired = (
-        confirmations: ISafeConfirmation[],
-        threshold: number,
-        sender: string,
-    ): boolean => {
-        const isFromSender = ({ owner }: ISafeConfirmation) =>
-            addressUtils.isAddressEqual(owner, sender);
-
-        const others = confirmations.filter(
-            (confirmation) => !isFromSender(confirmation),
-        );
-        const hasSenderSigned = confirmations.some(
-            (confirmation) =>
-                isFromSender(confirmation) &&
-                !this.isApprovedHash(confirmation),
-        );
-
-        return (
-            !hasSenderSigned &&
-            others.length < threshold &&
-            others.every(({ owner }) => BigInt(sender) < BigInt(owner))
-        );
     };
 
     // An on-chain approval is stored as a signature whose last byte, `v`, is 1. A contract signature has its own layout.

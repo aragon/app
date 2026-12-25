@@ -1,5 +1,5 @@
-import { SafeExecutionResult } from '../../hooks/useSafeTransactionExecution';
 import { SafeExecutionOutcome } from '../safeExecutionOutcomeUtils';
+import { SafeExecutionResult } from '../safeTransactionOperationUtils';
 import { safeAnalyticsUtils } from './safeAnalyticsUtils';
 
 describe('safeAnalytics utils', () => {
