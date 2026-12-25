@@ -752,7 +752,7 @@
         },
         "SafeFlowTxDialog": {
             "sources": [
-                "apps/app/src/modules/safe/dialogs/safeTransactionDialog/**",
+                "apps/app/src/modules/safe/dialogs/safeExecuteTransactionDialog/**",
                 "apps/app/src/modules/safe/dialogs/safeApproveTransactionDialog/**",
                 "apps/app/src/modules/safe/dialogs/safeProposalTransactionDialog/**",
                 "apps/app/src/modules/safe/components/safeExecutionDetails/**"

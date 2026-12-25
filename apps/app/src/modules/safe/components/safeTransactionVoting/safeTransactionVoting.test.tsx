@@ -495,31 +495,52 @@ describe('<SafeTransactionVoting /> component', () => {
         ).toBeDisabled();
     });
 
-    it('renders no action to a connected wallet that is not an owner', () => {
-        mockWallet(nonOwner);
-        mockSafe({ transaction: generateTransaction([ownerTwo]) });
-        render(createTestComponent());
+    it.each(['approve', 'reject'])(
+        'offers to %s to a wallet that is not an owner, which the owner check then stops',
+        async (action) => {
+            checkOwner.mockImplementation(() => undefined);
+            mockWallet(nonOwner);
+            mockSafe({ transaction: generateTransaction([ownerTwo]) });
+            render(createTestComponent());
 
-        expect(
-            screen.queryByRole('button', { name: /safeTransactionVoting/ }),
-        ).not.toBeInTheDocument();
-    });
+            await userEvent.click(
+                screen.getByRole('button', {
+                    name: `app.safe.safeTransactionVoting.${action}`,
+                }),
+            );
 
-    it('offers the execution once the transaction is approved on the current nonce', async () => {
-        mockSafe({ transaction: generateTransaction([ownerOne, ownerTwo]) });
-        render(createTestComponent());
+            expect(checkOwner).toHaveBeenCalledWith(
+                expect.objectContaining({ action }),
+            );
+            expect(open).not.toHaveBeenCalled();
+        },
+    );
 
-        const executeButton = screen.getByRole('button', {
-            name: /safeTransactionVoting.execute/,
-        });
-        expect(executeButton).toBeEnabled();
+    it.each([
+        { label: 'an owner', wallet: ownerOne },
+        { label: 'a wallet that is not an owner', wallet: nonOwner },
+    ])(
+        'offers the execution of an approved transaction to $label',
+        async ({ wallet }) => {
+            mockWallet(wallet);
+            mockSafe({
+                transaction: generateTransaction([ownerOne, ownerTwo]),
+            });
+            render(createTestComponent());
 
-        await userEvent.click(executeButton);
-        expect(open).toHaveBeenCalledWith(
-            SafeDialogId.TRANSACTION,
-            expect.anything(),
-        );
-    });
+            const executeButton = screen.getByRole('button', {
+                name: /safeTransactionVoting.execute/,
+            });
+            expect(executeButton).toBeEnabled();
+
+            await userEvent.click(executeButton);
+            expect(checkOwner).not.toHaveBeenCalled();
+            expect(open).toHaveBeenCalledWith(
+                SafeDialogId.EXECUTE_TRANSACTION,
+                expect.anything(),
+            );
+        },
+    );
 
     it('disables the execution and explains why while an earlier nonce is queued', () => {
         mockSafe({
@@ -603,16 +624,6 @@ describe('<SafeTransactionVoting /> component', () => {
                 name: /safeTransactionVoting.approved/,
             }),
         ).toBeInTheDocument();
-    });
-
-    it('offers no action to a former owner whose approval no longer counts', () => {
-        mockWallet(nonOwner);
-        mockSafe({ transaction: generateTransaction([nonOwner, ownerTwo]) });
-        render(createTestComponent());
-
-        expect(
-            screen.queryByRole('button', { name: /safeTransactionVoting/ }),
-        ).not.toBeInTheDocument();
     });
 
     it('counts an owner listed twice once, so the threshold is not reached early', () => {

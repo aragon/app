@@ -4,7 +4,6 @@ import type {
     ISafeConfirmation,
     ISafeMultisigTransaction,
 } from '@/shared/api/safeService';
-import { SafeApprovalReadiness } from '../../types/safeApprovalReadiness';
 import { SafeTransactionState } from '../../types/safeTransactionState';
 import { safeTxTypes } from '../safeTransactionEnvelopeUtils/safeTxTypes';
 
@@ -69,22 +68,6 @@ export interface ISafeRejectionParams {
      * ID of the chain the Safe is deployed on.
      */
     chainId: number;
-}
-
-export interface ISafeApprovalReadinessParams
-    extends ISafeCurrentOwnerConfirmationsParams {
-    /**
-     * Transaction to read the state of.
-     */
-    transaction: ISafeMultisigTransaction;
-    /**
-     * Live confirmation threshold (`ISafeInfo.threshold`).
-     */
-    threshold: number;
-    /**
-     * Current nonce of the Safe (`ISafeInfo.nonce`).
-     */
-    currentNonce: string;
 }
 
 /**
@@ -294,48 +277,6 @@ class SafeTransactionUtils {
     countCurrentOwnerApprovals = (
         params: ISafeCurrentOwnerConfirmationsParams,
     ): number => this.getCurrentOwnerConfirmations(params).length;
-
-    /**
-     * What the owners can do next with a Safe transaction, from its execution state, its current-owner confirmations
-     * against the live threshold and its nonce position.
-     */
-    getApprovalReadiness = (
-        params: ISafeApprovalReadinessParams,
-    ): SafeApprovalReadiness => {
-        const { transaction, owners, threshold, currentNonce } = params;
-
-        if (transaction.isExecuted) {
-            if (transaction.isSuccessful === true) {
-                return SafeApprovalReadiness.EXECUTED_SUCCESS;
-            }
-
-            if (transaction.isSuccessful === false) {
-                return SafeApprovalReadiness.EXECUTED_FAILURE;
-            }
-
-            return SafeApprovalReadiness.EXECUTED_UNKNOWN;
-        }
-
-        if (
-            this.getTransactionState({ transaction, currentNonce }) ===
-            SafeTransactionState.SUPERSEDED
-        ) {
-            return SafeApprovalReadiness.SUPERSEDED;
-        }
-
-        const approvalCount = this.countCurrentOwnerApprovals({
-            transaction,
-            owners,
-        });
-
-        if (approvalCount < threshold) {
-            return SafeApprovalReadiness.AWAITING_APPROVALS;
-        }
-
-        return BigInt(transaction.nonce) === BigInt(currentNonce)
-            ? SafeApprovalReadiness.READY_TO_EXECUTE
-            : SafeApprovalReadiness.WAITING_FOR_NONCE;
-    };
 
     // A 65-byte ECDSA signature, or a contract signature whose dynamic part makes it longer.
     private hasWellFormedSignature = (
