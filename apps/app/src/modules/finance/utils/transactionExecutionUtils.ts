@@ -46,8 +46,15 @@ export interface IExecutionActionsQuery {
     };
 }
 
-const actionDecodingRefetchInterval = 2000;
-const maxActionDecodingRequests = 10;
+/**
+ * Interval (in milliseconds) at which the actions of an execution are read again until the backend has them.
+ */
+export const actionDecodingRefetchInterval = 2000;
+
+/**
+ * Number of reads after which actions the backend still does not have are no longer awaited.
+ */
+export const maxActionDecodingRequests = 10;
 
 class TransactionExecutionUtils {
     /**

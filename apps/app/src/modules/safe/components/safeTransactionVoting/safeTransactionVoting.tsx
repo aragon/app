@@ -33,6 +33,7 @@ import type { ISafeApproveTransactionDialogParams } from '../../dialogs/safeAppr
 import type { ISafeCreateTransactionDialogParams } from '../../dialogs/safeCreateTransactionDialog';
 import type { ISafeExecuteTransactionDialogParams } from '../../dialogs/safeExecuteTransactionDialog';
 import { useIsContractWallet } from '../../hooks/useIsContractWallet';
+import { useSafeGasRefund } from '../../hooks/useSafeGasRefund';
 import { useSafeOwnerGuard } from '../../hooks/useSafeOwnerGuard';
 import { useSafeTransactionWarnings } from '../../hooks/useSafeTransactionWarnings';
 import {
@@ -41,9 +42,9 @@ import {
     SafeLifecycleState,
 } from '../../types';
 import { safeSettingsUtils } from '../../utils/safeSettingsUtils';
+import { safeTransactionDetailsUtils } from '../../utils/safeTransactionDetailsUtils';
 import { safeTransactionLifecycleUtils } from '../../utils/safeTransactionLifecycleUtils';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
-
 import { SafeTransactionWarningTooltip } from '../safeTransactionWarningTooltip';
 import { SafeVoteList } from '../safeVoteList';
 import { SafeVotingBreakdown } from '../safeVotingBreakdown';
@@ -148,6 +149,10 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
     const warnings = useSafeTransactionWarnings({
         network,
         safeAddress,
+        transaction: transaction ?? undefined,
+    });
+    const gasRefund = useSafeGasRefund({
+        network,
         transaction: transaction ?? undefined,
     });
 
@@ -262,10 +267,20 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
         });
     };
 
+    // The technical details of the transaction are listed with the settings of the Safe until they get a place of
+    // their own.
     const settings =
-        safeInfo == null
+        safeInfo == null || transaction == null
             ? []
             : [
+                  ...(gasRefund == null
+                      ? []
+                      : [
+                            {
+                                term: t('app.safe.safeGasRefund.term'),
+                                definition: gasRefund,
+                            },
+                        ]),
                   safeSettingsUtils.addressRow({
                       address: safeAddress,
                       safeHref: buildEntityUrl({
@@ -276,6 +291,13 @@ export const SafeTransactionVoting: React.FC<ISafeTransactionVotingProps> = (
                       t,
                   }),
                   ...safeSettingsUtils.liveConfigurationRows({ safeInfo, t }),
+                  ...safeTransactionDetailsUtils.getRows({
+                      transaction,
+                      safeAddress,
+                      safeVersion: safeInfo.version,
+                      chainId,
+                      t,
+                  }),
               ];
 
     const renderMainButton = (params: {

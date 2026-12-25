@@ -49,4 +49,11 @@ export const InactiveProcess: Story = {
     },
 };
 
+/**
+ * Summary of an execution whose actions are still loading, so their number is not known yet.
+ */
+export const LoadingActions: Story = {
+    args: { ...InactiveProcess.args, totalActions: undefined, isLoadingActions: true },
+};
+
 export default meta;

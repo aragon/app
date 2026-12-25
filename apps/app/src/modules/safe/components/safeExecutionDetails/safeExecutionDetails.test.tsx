@@ -1,5 +1,6 @@
 import { GukModulesProvider } from '@aragon/gov-ui-kit';
-import { render, screen } from '@testing-library/react';
+import { QueryClient } from '@tanstack/react-query';
+import { act, render, screen } from '@testing-library/react';
 import { TransactionSide } from '@/modules/finance/api/financeService';
 import * as transactionExecutionActions from '@/modules/finance/components/transactionExecutionActions';
 import { generateTransaction } from '@/modules/finance/testUtils';
@@ -58,6 +59,7 @@ describe('<SafeExecutionDetails /> component', () => {
 
     const createTestComponent = (
         props?: Partial<ISafeExecutionDetailsProps>,
+        queryClient?: QueryClient,
     ) => {
         const completeProps: ISafeExecutionDetailsProps = {
             transaction: generateTransaction({
@@ -69,7 +71,7 @@ describe('<SafeExecutionDetails /> component', () => {
         };
 
         return (
-            <GukModulesProvider>
+            <GukModulesProvider queryClient={queryClient}>
                 <SafeExecutionDetails {...completeProps} />
             </GukModulesProvider>
         );
@@ -236,5 +238,111 @@ describe('<SafeExecutionDetails /> component', () => {
             }),
             undefined,
         );
+    });
+
+    describe('when the backend has not read the transaction yet', () => {
+        const getActionsSpy = jest.spyOn(
+            safeService.safeService,
+            'getSafeTransactionActions',
+        );
+        const { useSafeTransactionActions } = jest.requireActual<
+            typeof safeService
+        >('@/shared/api/safeService/queries');
+
+        const transaction = {
+            ...generateTransaction({ side: TransactionSide.EXECUTION }),
+            actionCount: null,
+        };
+        const buildError = (code: safeService.SafeServiceErrorCode) =>
+            new safeService.SafeServiceError(code, 'error', 404);
+
+        // The app does not retry a failed query either.
+        const renderDetails = () =>
+            render(
+                createTestComponent(
+                    { transaction },
+                    new QueryClient({
+                        defaultOptions: { queries: { retry: 0 } },
+                    }),
+                ),
+            );
+        const wait = (duration: number) =>
+            act(() => jest.advanceTimersByTimeAsync(duration));
+        const getActionsProps = () =>
+            transactionExecutionActionsSpy.mock.lastCall?.[0];
+
+        beforeEach(() => {
+            jest.useFakeTimers();
+            useSafeTransactionActionsSpy.mockImplementation(
+                useSafeTransactionActions,
+            );
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+            getActionsSpy.mockReset();
+        });
+
+        it('keeps loading the actions until they arrive', async () => {
+            getActionsSpy.mockRejectedValue(
+                buildError(safeService.SafeServiceErrorCode.NOT_FOUND),
+            );
+            renderDetails();
+            await wait(0);
+
+            // The first read failed, and the next one has not started.
+            expect(getActionsSpy).toHaveBeenCalledTimes(1);
+            expect(screen.getByText('Loading actions data')).toBeVisible();
+            expect(getActionsProps()).toMatchObject({
+                actionCount: 1,
+                isLoading: true,
+                isError: false,
+            });
+
+            getActionsSpy.mockResolvedValue({
+                decoding: false,
+                actions: [],
+                rawActions: [
+                    { to, data: '0x12', value: '0' },
+                    { to, data: '0x34', value: '0' },
+                ],
+            });
+            await wait(2500);
+
+            expect(screen.getByText('2')).toBeInTheDocument();
+            expect(getActionsProps()).toMatchObject({
+                actionCount: 2,
+                isLoading: false,
+            });
+        });
+
+        it('reports the actions as not loaded after ten reads', async () => {
+            getActionsSpy.mockRejectedValue(
+                buildError(safeService.SafeServiceErrorCode.NOT_FOUND),
+            );
+            renderDetails();
+            await wait(17_000);
+            expect(getActionsSpy).toHaveBeenCalledTimes(9);
+            expect(getActionsProps()).toMatchObject({ isError: false });
+
+            await wait(60_000);
+            expect(getActionsSpy).toHaveBeenCalledTimes(10);
+            expect(getActionsProps()).toMatchObject({
+                isError: true,
+                isLoading: false,
+            });
+            expect(screen.queryByText('Total actions')).not.toBeInTheDocument();
+        });
+
+        it('reports any other error at once', async () => {
+            getActionsSpy.mockRejectedValue(
+                buildError(safeService.SafeServiceErrorCode.UPSTREAM_ERROR),
+            );
+            renderDetails();
+            await wait(10_000);
+
+            expect(getActionsSpy).toHaveBeenCalledTimes(1);
+            expect(getActionsProps()).toMatchObject({ isError: true });
+        });
     });
 });

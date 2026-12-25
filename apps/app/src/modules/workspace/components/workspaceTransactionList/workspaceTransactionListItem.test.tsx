@@ -321,6 +321,22 @@ describe('<WorkspaceTransactionListItem /> component', () => {
         );
     });
 
+    it('labels a Safe transaction as failed when what it was meant to do failed, even though it is executed', () => {
+        const transaction = generateWorkspaceTransaction({
+            side: TransactionSide.EXECUTION,
+            safeTxHash: '0xff54',
+            nonce: '21',
+            isSuccessful: false,
+        });
+        const account = generateWorkspaceAccount({
+            type: WorkspaceAccountType.SAFE,
+        });
+        render(createTestComponent({ transaction, account }));
+
+        const header = screen.getByRole('button', { name: /status\.failed/ });
+        expect(header).not.toHaveTextContent(/status\.executed/);
+    });
+
     it('renders a pending Safe transaction with its submission date and active status', () => {
         const submittedAt = 1_793_804_572;
         const transaction = generateWorkspacePendingTransaction({
