@@ -56,7 +56,7 @@ export interface ISafeCurrentOwnerConfirmationsParams {
     /**
      * Transaction to read the confirmations of.
      */
-    transaction: ISafeMultisigTransaction;
+    transaction: Pick<ISafeMultisigTransaction, 'confirmations'>;
     /**
      * Current Safe owners (`ISafeInfo.owners`).
      */
@@ -85,6 +85,10 @@ export interface ISafeRejectionParams {
 export interface ISafeApprovalReadinessParams
     extends ISafeCurrentOwnerConfirmationsParams {
     /**
+     * Transaction to read the state of.
+     */
+    transaction: ISafeMultisigTransaction;
+    /**
      * Live confirmation threshold (`ISafeInfo.threshold`).
      */
     threshold: number;
@@ -108,6 +112,9 @@ export interface ISafeOwnerThresholdParams {
     owners: string[];
 }
 
+// Code of an ordinary account that delegates to a contract (EIP-7702), followed by the address of the contract.
+const delegationPrefix = '0xef0100';
+
 /**
  * Pure rules of a Safe transaction: its liveness in the Safe queue, its confirmations and what the owners can do next.
  * They know nothing about DAOs or proposals, so the Safe module, the Safe multisig plugin and the SPP plugin share them.
@@ -118,6 +125,13 @@ export interface ISafeOwnerThresholdParams {
  * same. Deriving on every read is what makes the rule recoverable — no transition is tracked.
  */
 class SafeTransactionUtils {
+    /**
+     * Whether the code at an address makes it a contract wallet, which cannot sign like an ordinary account. An account
+     * that delegates to a contract (EIP-7702) has code but still signs with its own key, so it is not one.
+     */
+    isContractWalletCode = (code?: Hex | null): boolean =>
+        code != null && !code.toLowerCase().startsWith(delegationPrefix);
+
     supportsEip1271Signatures = (version: string | null): boolean => {
         if (version == null) {
             return false;
