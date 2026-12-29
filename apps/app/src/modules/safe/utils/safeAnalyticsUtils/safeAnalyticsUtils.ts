@@ -1,7 +1,7 @@
 import type { IProposalCreateAction } from '@/modules/governance/dialogs/publishProposalDialog';
 import type { ISimulatedActions } from '@/modules/governance/dialogs/simulateActionsDialog';
-import type { ISafeExecutionOutcomeReport } from '../../hooks/useSafeTransactionExecution';
 import { SafeExecutionOutcome } from '../safeExecutionOutcomeUtils';
+import type { ISafeExecutionOutcomeReport } from '../safeTransactionOperationUtils';
 
 /**
  * Result of the latest simulation of the actions a Safe transaction is created from, `not_run` when they were not

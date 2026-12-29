@@ -1,5 +1,4 @@
-import type { ProposalStatus } from '@aragon/gov-ui-kit';
-import type { SafeTransactionState } from '@/modules/safe/types';
+import type { ISafeDraftActions, ISafeLifecycle } from '@/modules/safe/types';
 import type {
     ISppProposal,
     ISppStage,
@@ -43,13 +42,9 @@ export interface ISafeMultisigBodyReport {
      */
     report: ISafeProposalResultReport;
     /**
-     * Whether the transaction can still execute.
+     * State of the transaction and what the connected wallet can do with it.
      */
-    state: SafeTransactionState;
-    /**
-     * Proposal status the state maps onto, so a dead-but-confirmed report reads as expired.
-     */
-    status: ProposalStatus;
+    lifecycle: ISafeLifecycle;
     /**
      * Whether another queued transaction competes for the same nonce.
      */
@@ -57,8 +52,8 @@ export interface ISafeMultisigBodyReport {
 }
 
 /**
- * A report that has executed. Deliberately narrower than `ISafeMultisigBodyReport`: liveness,
- * status and nonce competition are all questions about whether a transaction can still execute,
+ * A report that has executed. Deliberately narrower than `ISafeMultisigBodyReport`: the
+ * lifecycle and nonce competition are questions about whether a transaction can still execute,
  * and this one already has.
  */
 export type ISafeMultisigSettledReport = Pick<
@@ -134,17 +129,9 @@ export interface IUseSafeMultisigBodyStateReturn {
      */
     canStillAffectOutcome: boolean;
     /**
-     * Whether the queued transaction can execute against the Safe right now: its nonce is the
-     * Safe's current nonce. A Safe binds each confirmation to one exact nonce, so a fully-confirmed
-     * transaction one place further back is not executable - it is waiting.
+     * What the connected wallet can do when it has to propose a new report. Absent until the Safe is read.
      */
-    isExecutableNow: boolean;
-    /**
-     * Whether the Safe's current nonce is unoccupied, so a report proposed now would land on it and
-     * be executable as soon as it reaches threshold. Distinct from `isExecutableNow`, which
-     * describes a report that already exists.
-     */
-    isCurrentNonceFree: boolean;
+    draftActions?: ISafeDraftActions;
     /**
      * Aragon proposal occupying the Safe's current nonce, when the backend correlates that
      * transaction to exactly one. A Safe can be reused by anything, so an unmatched or ambiguous
@@ -152,26 +139,17 @@ export interface IUseSafeMultisigBodyStateReturn {
      */
     nonceBlockerReport?: IAragonProposalReport;
     /**
-     * Positive distance from the Safe's current nonce to the queued report's nonce, or zero.
-     * Not a transaction count: nonce slots may be empty or have competing transactions.
-     */
-    nonceDistance: number;
-    /**
      * Owners that confirmed the report the verdict rests on: the executed one once settled, the
      * queued one while it is still collecting.
      */
     signers: string[];
     /**
-     * Whether the connected wallet has already confirmed the queued report.
-     */
-    hasConnectedWalletSigned: boolean;
-    /**
      * Confirmations collected by the report the verdict rests on.
      */
     approvalsAmount: number;
     /**
-     * Confirmations the report the verdict rests on required. Captured per transaction, since the
-     * Safe threshold can change while a transaction is queued and again after one executes.
+     * Confirmations required: the live threshold of the Safe while the report is queued, and what the service recorded
+     * for a report that executed or whose nonce is used, since the threshold can change afterwards.
      */
     minApprovals: number;
     /**

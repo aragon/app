@@ -384,7 +384,7 @@ reusable. Mapped to the gaps above:
 | B4 Safe members | `SafeOwnerList` (removed), and `safeSettingsUtils.authorityRows` for the threshold | safe-biz-logic |
 | B6 Safe assets card | `SafeBalanceList` (removed) / `safeBalanceUtils` (note: a *second* source for balances — see below) | safe-biz-logic |
 | B5 Safe eligibility | `useSafeInfo().owners` is the owner check the TODO asks for | safe-biz-logic |
-| B5 Safe transaction creation | `useProposeSafeTransaction`, `useConfirmSafeTransaction`, `safeTransactionEnvelopeUtils`, `useSafeTransactionExecution`, `safeNativeTransactionDialog` | both |
+| B5 Safe transaction creation | `useProposeSafeTransaction`, `useConfirmSafeTransaction`, `safeTransactionEnvelopeUtils`, `safeTransactionOperationUtils`, `safeNativeTransactionDialog` | both |
 | Proposals (P1) | `useSafeDaoProposals` paging, `SafeMultisig*` slot components, `SafeTransactionState` | app-1165 |
 | Transport | `safeService` + `/api/safe/{chainId}/{...path}` proxy route, `safeServiceError`, `safeQueryConfig`, EIP-3770 Safe-app deep links | safe-biz-logic |
 

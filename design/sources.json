@@ -685,7 +685,9 @@
                 "apps/app/src/modules/governance/dialogs/executeDialog/**",
                 "apps/app/src/modules/governance/dialogs/nestedActionsDialog/**",
                 "apps/app/src/plugins/sppPlugin/**",
-                "apps/app/src/plugins/safeMultisigPlugin/**"
+                "apps/app/src/plugins/safeMultisigPlugin/**",
+                "apps/app/src/modules/safe/components/safeVotingBreakdown/**",
+                "apps/app/src/modules/safe/components/safeVoteList/**"
             ]
         },
         "NorthstarDaoProposals": {

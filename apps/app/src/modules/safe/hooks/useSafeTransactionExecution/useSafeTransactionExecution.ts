@@ -21,17 +21,17 @@ import {
     waitForTransactionReceipt,
 } from 'wagmi/actions';
 import { wagmiConfig } from '@/modules/application/constants/wagmi';
-import {
-    isRecord,
-    isUnsignedIntegerString,
-} from '@/shared/api/safeService/domain/safeDomainUtils';
+import { isRecord } from '@/shared/api/safeService/domain/safeDomainUtils';
 import { monitoringUtils } from '@/shared/utils/monitoringUtils';
 import {
     type ISafeExecutionReceipt,
     SafeExecutionOutcome,
     safeExecutionOutcomeUtils,
 } from '../../utils/safeExecutionOutcomeUtils';
-import type { ISafeTransactionEnvelope } from '../../utils/safeTransactionEnvelopeUtils';
+import {
+    type ISafeExecutionOutcomeReport,
+    SafeExecutionResult,
+} from '../../utils/safeTransactionOperationUtils';
 
 /**
  * Taken from protocol-kit's own surface rather than `@safe-global/types-kit`, which this workspace
@@ -40,115 +40,6 @@ import type { ISafeTransactionEnvelope } from '../../utils/safeTransactionEnvelo
  */
 type SafeTransaction = Awaited<ReturnType<Safe['createTransaction']>>;
 type SafeSignature = Parameters<SafeTransaction['addSignature']>[0];
-
-/**
- * Serializable identity needed to recover a Safe execution after its receipt read or the dialog
- * itself is gone. Signatures are intentionally excluded: they are wallet-authorisation material,
- * not reload state.
- */
-export interface ISafeRecoveryContext {
-    safeAddress: Hex;
-    chainId: number;
-    safeTxHash: string;
-    reviewedTx: ISafeTransactionEnvelope;
-    proposal: {
-        proposalId: string;
-        pluginAddress: Hex;
-        stageIndex: number;
-    };
-}
-
-const isSafeTransactionEnvelope = (
-    value: unknown,
-): value is ISafeTransactionEnvelope => {
-    if (!isRecord(value)) {
-        return false;
-    }
-
-    return (
-        typeof value.to === 'string' &&
-        addressUtils.isAddress(value.to) &&
-        isUnsignedIntegerString(value.value) &&
-        typeof value.data === 'string' &&
-        isHex(value.data) &&
-        (value.operation === 0 || value.operation === 1) &&
-        isUnsignedIntegerString(value.safeTxGas) &&
-        isUnsignedIntegerString(value.baseGas) &&
-        isUnsignedIntegerString(value.gasPrice) &&
-        typeof value.gasToken === 'string' &&
-        addressUtils.isAddress(value.gasToken) &&
-        typeof value.refundReceiver === 'string' &&
-        addressUtils.isAddress(value.refundReceiver) &&
-        isUnsignedIntegerString(value.nonce)
-    );
-};
-
-/**
- * Validates persisted recovery data before any hash, address, or envelope value reaches a Safe
- * client or receipt verifier.
- */
-export const parseSafeRecoveryContext = (
-    value: unknown,
-): ISafeRecoveryContext | undefined => {
-    if (!isRecord(value) || !isSafeTransactionEnvelope(value.reviewedTx)) {
-        return undefined;
-    }
-
-    const proposal = value.proposal;
-    if (
-        !isRecord(proposal) ||
-        typeof proposal.proposalId !== 'string' ||
-        proposal.proposalId.length === 0 ||
-        typeof proposal.pluginAddress !== 'string' ||
-        !addressUtils.isAddress(proposal.pluginAddress) ||
-        typeof proposal.stageIndex !== 'number' ||
-        !Number.isInteger(proposal.stageIndex) ||
-        proposal.stageIndex < 0
-    ) {
-        return undefined;
-    }
-
-    if (
-        typeof value.safeAddress !== 'string' ||
-        !addressUtils.isAddress(value.safeAddress) ||
-        typeof value.chainId !== 'number' ||
-        !Number.isInteger(value.chainId) ||
-        value.chainId <= 0 ||
-        typeof value.safeTxHash !== 'string' ||
-        !isHex(value.safeTxHash) ||
-        value.safeTxHash.length !== 66
-    ) {
-        return undefined;
-    }
-
-    return {
-        safeAddress: value.safeAddress as Hex,
-        chainId: value.chainId,
-        safeTxHash: value.safeTxHash,
-        reviewedTx: value.reviewedTx,
-        proposal: {
-            proposalId: proposal.proposalId,
-            pluginAddress: proposal.pluginAddress as Hex,
-            stageIndex: proposal.stageIndex,
-        },
-    };
-};
-
-/**
- * Why an execution failed before any gas was spent, or what it produced after.
- *
- * `AUTHORITY_CHANGED` and `REJECTED` are refusals: nothing was submitted, the collected signatures
- * are untouched, and the transaction is still executable if the Safe's state comes back into line.
- * `EFFECT_MISSING` is the opposite - the transaction executed, the nonce is spent, and the caller's
- * own effect is absent from the receipt.
- */
-export enum SafeExecutionResult {
-    AUTHORITY_CHANGED = 'AUTHORITY_CHANGED',
-    REJECTED = 'REJECTED',
-    EXECUTED = 'EXECUTED',
-    EFFECT_MISSING = 'EFFECT_MISSING',
-    FAILED = 'FAILED',
-}
 
 /**
  * The outer transaction is known, but its receipt or effect could not be reconciled yet. The hash
@@ -289,33 +180,6 @@ export interface IResumeSafeExecutionParams {
     chainId: number;
     verifyEffect?: (receipt: ISafeExecutionReceipt) => boolean;
 }
-
-/**
- * Discriminated so a caller cannot read a hash that does not exist, or map a successful outcome
- * through a table of failure copy: a refusal has no hash, and only `FAILED` can carry an outcome
- * other than `EXECUTION_SUCCESS`.
- */
-export type ISafeExecutionOutcomeReport =
-    | {
-          result:
-              | SafeExecutionResult.AUTHORITY_CHANGED
-              | SafeExecutionResult.REJECTED;
-      }
-    | {
-          result: SafeExecutionResult.FAILED;
-          hash: Hex;
-          outcome: Exclude<
-              SafeExecutionOutcome,
-              SafeExecutionOutcome.EXECUTION_SUCCESS
-          >;
-      }
-    | {
-          result:
-              | SafeExecutionResult.EXECUTED
-              | SafeExecutionResult.EFFECT_MISSING;
-          hash: Hex;
-          outcome: SafeExecutionOutcome.EXECUTION_SUCCESS;
-      };
 
 interface IClassifySafeExecutionReceiptParams {
     hash: Hex;
