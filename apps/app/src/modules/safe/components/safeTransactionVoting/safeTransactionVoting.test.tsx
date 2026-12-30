@@ -26,6 +26,7 @@ import {
 } from '@/shared/testUtils/generators/safeResponse';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import * as contractWalletApi from '../../hooks/useIsContractWallet';
+import * as safeOwnerGuard from '../../hooks/useSafeOwnerGuard';
 import { safeTransactionUtils } from '../../utils/safeTransactionUtils';
 import {
     type ISafeTransactionVotingProps,
@@ -62,10 +63,15 @@ describe('<SafeTransactionVoting /> component', () => {
         contractWalletApi,
         'useIsContractWallet',
     );
+    const useSafeOwnerGuardSpy = jest.spyOn(
+        safeOwnerGuard,
+        'useSafeOwnerGuard',
+    );
     const useDialogContextSpy = jest.spyOn(dialogProvider, 'useDialogContext');
 
     const open = jest.fn();
     const checkWalletConnection = jest.fn();
+    const checkOwner = jest.fn();
 
     const mockSafe = (params: {
         transaction?: ISafeMultisigTransaction;
@@ -143,6 +149,8 @@ describe('<SafeTransactionVoting /> component', () => {
         checkWalletConnection.mockImplementation(({ onSuccess } = {}) =>
             onSuccess?.(),
         );
+        useSafeOwnerGuardSpy.mockReturnValue({ check: checkOwner });
+        checkOwner.mockImplementation(({ onSuccess }) => onSuccess());
         useDialogContextSpy.mockReturnValue(generateDialogContext({ open }));
     });
 
@@ -184,7 +192,7 @@ describe('<SafeTransactionVoting /> component', () => {
         ).toBeInTheDocument();
     });
 
-    it('opens the Safe transaction dialog once the wallet is connected when an owner approves', async () => {
+    it('opens the approval once the wallet is known to be an owner', async () => {
         const onSafeStateChange = jest.fn();
         mockSafe({ transaction: generateTransaction([ownerTwo]) });
         render(createTestComponent({ onSafeStateChange }));
@@ -195,9 +203,12 @@ describe('<SafeTransactionVoting /> component', () => {
             }),
         );
 
-        expect(checkWalletConnection).toHaveBeenCalled();
-        expect(open).toHaveBeenCalledWith(SafeDialogId.TRANSACTION, {
+        expect(checkOwner).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'approve' }),
+        );
+        expect(open).toHaveBeenCalledWith(SafeDialogId.APPROVE_TRANSACTION, {
             params: {
+                action: 'approve',
                 network: Network.ETHEREUM_SEPOLIA,
                 safeAddress,
                 safeTxHash,
@@ -206,7 +217,7 @@ describe('<SafeTransactionVoting /> component', () => {
         });
     });
 
-    it('opens the rejection of the transaction nonce once the wallet is connected when an owner rejects', async () => {
+    it('opens the rejection of the transaction nonce once the wallet is known to be an owner', async () => {
         const onSafeStateChange = jest.fn();
         const onRejectionSigned = jest.fn();
         mockSafe({ transaction: generateTransaction([ownerTwo], '12') });
@@ -218,7 +229,9 @@ describe('<SafeTransactionVoting /> component', () => {
             }),
         );
 
-        expect(checkWalletConnection).toHaveBeenCalled();
+        expect(checkOwner).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'reject' }),
+        );
         expect(open).toHaveBeenCalledWith(SafeDialogId.CREATE_TRANSACTION, {
             params: {
                 network: Network.ETHEREUM_SEPOLIA,
@@ -275,12 +288,13 @@ describe('<SafeTransactionVoting /> component', () => {
         );
     });
 
-    it('reports the rejection queued on the nonce of the transaction, which the owner can still sign', () => {
+    it('reports the rejection queued on the nonce of the transaction, which the owner can approve', async () => {
+        const onRejectionSigned = jest.fn();
         mockSafe({
             transaction: generateTransaction([ownerTwo]),
             queue: [generateRejection([ownerTwo])],
         });
-        render(createTestComponent());
+        render(createTestComponent({ onRejectionSigned }));
 
         expect(
             screen.getByText(/safeTransactionVoting.rejectionQueued.title/),
@@ -290,11 +304,24 @@ describe('<SafeTransactionVoting /> component', () => {
                 /rejectionQueued.description \(approvals=1,threshold=2,nonce=10\)/,
             ),
         ).toBeInTheDocument();
-        expect(
+
+        await userEvent.click(
             screen.getByRole('button', {
                 name: /safeTransactionVoting\.reject$/,
             }),
-        ).toBeEnabled();
+        );
+        expect(checkOwner).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'reject' }),
+        );
+        expect(open).toHaveBeenCalledWith(SafeDialogId.APPROVE_TRANSACTION, {
+            params: {
+                action: 'reject',
+                network: Network.ETHEREUM_SEPOLIA,
+                safeAddress,
+                safeTxHash: rejectionTxHash,
+                onSafeStateChange: onRejectionSigned,
+            },
+        });
     });
 
     it.each([
@@ -538,7 +565,7 @@ describe('<SafeTransactionVoting /> component', () => {
                 }),
             );
             expect(open).toHaveBeenCalledWith(
-                SafeDialogId.TRANSACTION,
+                SafeDialogId.APPROVE_TRANSACTION,
                 expect.anything(),
             );
             expect(

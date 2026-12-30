@@ -9,6 +9,11 @@ import {
 } from '@aragon/gov-ui-kit';
 import { useCurrentWorkspace } from '@/modules/addressBook/hooks/useCurrentWorkspace';
 import { proposalUtils } from '@/modules/governance/utils/proposalUtils';
+import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
+import {
+    type IListItemSummaryProps,
+    ListItemSummary,
+} from '@/shared/components/listItemSummary';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { WorkspaceAccountType } from '../../api/workspaceService';
@@ -26,10 +31,6 @@ import { workspaceTodoUtils } from '../../utils/workspaceTodoUtils';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
 import type { IWorkspaceUrlParams } from '../../utils/workspaceUrlUtils';
 import { WorkspaceAccountAvatar } from '../workspaceAccountAvatar';
-import {
-    type IWorkspaceListItemSummaryProps,
-    WorkspaceListItemSummary,
-} from '../workspaceListItemSummary';
 
 export interface IWorkspaceTodoListItemProps {
     /**
@@ -40,7 +41,7 @@ export interface IWorkspaceTodoListItemProps {
 
 type TranslationFunction = ReturnType<typeof useTranslations>['t'];
 
-interface IWorkspaceTodoDisplay extends IWorkspaceListItemSummaryProps {
+interface IWorkspaceTodoDisplay extends IListItemSummaryProps {
     /**
      * Page the to-do is acted on.
      */
@@ -113,7 +114,7 @@ const buildTransactionDisplay = (
                 hasInteractiveAncestor={true}
             />
         ),
-        identifier: workspaceTransactionUtils.getSafeTransactionTitle(
+        identifier: safeTransactionUtils.getIdentifier(
             transaction.nonce,
             accountName,
         ),
@@ -183,7 +184,7 @@ export const WorkspaceTodoListItem: React.FC<IWorkspaceTodoListItemProps> = (
             href={href}
             onClick={() => workspaceAnalyticsUtils.trackTodoClick(todo, 'list')}
         >
-            <WorkspaceListItemSummary {...summary} />
+            <ListItemSummary {...summary} />
         </DataList.Item>
     );
 };

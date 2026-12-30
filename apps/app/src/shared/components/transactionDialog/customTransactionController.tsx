@@ -54,11 +54,13 @@ export const CustomTransactionController = <TCustomStepId extends string>(
         transactionInfo,
         network = Network.ETHEREUM_MAINNET,
         showStatus = true,
+        statusBeforeChildren = true,
         children,
         isComplete,
         completion,
         primaryActionDisabled,
         disableCancel,
+        dismissLabel,
         onDismiss,
         transactionType,
         transactionHash,
@@ -278,6 +280,7 @@ export const CustomTransactionController = <TCustomStepId extends string>(
                     activeStep={activeStepInfo}
                     completion={completion}
                     disableCancel={disableCancel}
+                    dismissLabel={dismissLabel}
                     indexingFallbackUrl={indexingFallbackUrl}
                     isComplete={isCompleteWithIndexing}
                     mode="custom"
@@ -292,7 +295,7 @@ export const CustomTransactionController = <TCustomStepId extends string>(
             isCrossNetworkTransaction={isCrossNetworkTransaction}
             networkName={networkName}
             showStatus={showStatus}
-            statusBeforeChildren
+            statusBeforeChildren={statusBeforeChildren}
             steps={composedSteps}
             title={title}
             transactionInfo={transactionInfo}

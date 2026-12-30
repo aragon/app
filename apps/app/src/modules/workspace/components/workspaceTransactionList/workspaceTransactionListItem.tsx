@@ -31,6 +31,7 @@ import { SafeTransactionSimulation } from '@/modules/safe/components/safeTransac
 import { SafeTransactionVoting } from '@/modules/safe/components/safeTransactionVoting';
 import { safeTransactionUtils } from '@/modules/safe/utils/safeTransactionUtils';
 import type { IDao } from '@/shared/api/daoService';
+import { ListItemSummary } from '@/shared/components/listItemSummary';
 import { useTranslations } from '@/shared/components/translationsProvider';
 import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import {
@@ -46,7 +47,6 @@ import {
 } from '../../api/workspaceService';
 import { useWorkspaceAccountName } from '../../hooks/useWorkspaceAccountText';
 import { workspaceTransactionUtils } from '../../utils/workspaceTransactionUtils';
-import { WorkspaceListItemSummary } from '../workspaceListItemSummary';
 
 export interface IWorkspaceTransactionListItemProps
     extends Pick<ITransactionListItemProps, 'index'> {
@@ -290,10 +290,7 @@ const buildExecutionDisplay = (
     // account alone, its status tag already saying it executed.
     const safeTransactionIdentifier =
         row.kind === 'safe' && transaction.nonce != null
-            ? workspaceTransactionUtils.getSafeTransactionTitle(
-                  transaction.nonce,
-                  accountName,
-              )
+            ? safeTransactionUtils.getIdentifier(transaction.nonce, accountName)
             : undefined;
 
     return {
@@ -463,7 +460,7 @@ export const WorkspaceTransactionListItem: React.FC<
                 chainId={networkDefinitions[row.transaction.network].id}
             >
                 <Accordion.ItemHeader>
-                    <WorkspaceListItemSummary
+                    <ListItemSummary
                         avatar={
                             <AvatarIcon
                                 icon={icon}

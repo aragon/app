@@ -9,10 +9,6 @@ import {
     Link as KitLink,
     Tag,
 } from '@aragon/gov-ui-kit';
-import {
-    getMultiSendCallOnlyDeployments,
-    getMultiSendDeployments,
-} from '@safe-global/safe-deployments';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 import type { Hex } from 'viem';
@@ -25,12 +21,10 @@ import { networkDefinitions } from '@/shared/constants/networkDefinitions';
 import { useDaoChain } from '@/shared/hooks/useDaoChain';
 import { safeCalldataUtils } from '../../utils/safeCalldataUtils';
 import {
-    type ISafeCall,
-    maxSafeBatchDepth,
-    SafeBatchStatus,
     SafeHashVerification,
     safeTransactionEnvelopeUtils,
 } from '../../utils/safeTransactionEnvelopeUtils';
+import { safeTransactionWarningUtils } from '../../utils/safeTransactionWarningUtils';
 
 export interface ISafeTransactionReviewContentProps {
     /**
@@ -67,17 +61,6 @@ export interface ISafeTransactionReviewContentProps {
     onGateChange?: (isPayloadMisdescribed: boolean) => void;
 }
 
-interface IReviewedCall {
-    /**
-     * Call as carried by the transaction.
-     */
-    call: ISafeCall;
-    /**
-     * Nesting level, 0 for the transaction itself.
-     */
-    depth: number;
-}
-
 const translationKey = 'app.safe.safeTransactionReviewDialog';
 
 /**
@@ -99,60 +82,6 @@ const safeVersionAbi = [
  * semver core selects the EIP-712 domain, so only the core is compared.
  */
 const semverCore = (version: string): string => version.split('+')[0];
-
-/**
- * Flattens a transaction into the calls it actually executes, depth first, and reports whether the
- * list is the whole story. A batch whose packed calls do not add up yields the prefix that did
- * unpack, and the caller is told so — a decoded prefix is not a reviewed transaction.
- */
-const collectCalls = (
-    call: ISafeCall,
-    depth = 0,
-): { calls: IReviewedCall[]; isComplete: boolean } => {
-    const { status, calls: innerCalls } =
-        safeTransactionEnvelopeUtils.inspectBatch(call.data);
-
-    if (status === SafeBatchStatus.NOT_A_BATCH) {
-        return { calls: [{ call, depth }], isComplete: true };
-    }
-
-    if (status === SafeBatchStatus.UNRECOGNIZED) {
-        return { calls: [{ call, depth }], isComplete: false };
-    }
-
-    // The cap bounds a hostile payload. Stopping short is not a complete review either.
-    if (depth >= maxSafeBatchDepth) {
-        return { calls: [{ call, depth }], isComplete: false };
-    }
-
-    const collected = innerCalls.map((innerCall) =>
-        collectCalls(innerCall, depth + 1),
-    );
-
-    return {
-        calls: [{ call, depth }, ...collected.flatMap((entry) => entry.calls)],
-        isComplete:
-            status === SafeBatchStatus.COMPLETE &&
-            collected.every((entry) => entry.isComplete),
-    };
-};
-
-/**
- * Every MultiSend and MultiSendCallOnly deployment of `safe-deployments` for Safe 1.3.0, 1.4.1 and 1.5.0 (canonical,
- * eip155 and zkSync), lowercased for comparison. The protocol kit batches through whichever deployment the registry
- * lists first for a chain, which is not always the canonical one (e.g. eip155 on Sepolia), so a batch the app built
- * itself must not be reported as an unrecognised delegate target.
- */
-const knownDelegateTargets = new Set(
-    ['1.3.0', '1.4.1', '1.5.0'].flatMap((version) =>
-        [getMultiSendDeployments, getMultiSendCallOnlyDeployments].flatMap(
-            (getDeployments) =>
-                Object.values(
-                    getDeployments({ version })?.deployments ?? {},
-                ).map(({ address }) => address.toLowerCase()),
-        ),
-    ),
-);
 
 /**
  * The reviewable payload of a Safe transaction: its fields, the device-comparison hashes, every
@@ -221,9 +150,8 @@ export const SafeTransactionReviewContent: React.FC<
         safeVersion != null &&
         semverCore(chainVersion) !== semverCore(safeVersion);
 
-    const { calls, isComplete } = collectCalls(
-        safeTransactionEnvelopeUtils.getCall(transaction),
-    );
+    const { calls, isComplete } =
+        safeTransactionWarningUtils.collectCalls(transaction);
 
     // Decoding is a readability aid, never an authorisation check - and the reason is stronger than
     // "a decode can fail": this decode is an Aragon backend call, so the friendly labels arrive
@@ -284,7 +212,8 @@ export const SafeTransactionReviewContent: React.FC<
      */
     const delegateCalls = calls.filter(({ call }) => call.operation === 1);
     const hasUnrecognisedDelegateTarget = delegateCalls.some(
-        ({ call }) => !knownDelegateTargets.has(call.to.toLowerCase()),
+        ({ call }) =>
+            !safeTransactionWarningUtils.isTrustedDelegateTarget(call.to),
     );
 
     /**

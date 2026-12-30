@@ -1,20 +1,15 @@
 import { render, screen } from '@testing-library/react';
-import {
-    type IWorkspaceListItemSummaryProps,
-    WorkspaceListItemSummary,
-} from './workspaceListItemSummary';
+import { type IListItemSummaryProps, ListItemSummary } from './listItemSummary';
 
-describe('<WorkspaceListItemSummary /> component', () => {
-    const createTestComponent = (
-        props?: Partial<IWorkspaceListItemSummaryProps>,
-    ) => {
-        const completeProps: IWorkspaceListItemSummaryProps = {
+describe('<ListItemSummary /> component', () => {
+    const createTestComponent = (props?: Partial<IListItemSummaryProps>) => {
+        const completeProps: IListItemSummaryProps = {
             avatar: <span>avatar</span>,
             title: 'Ecosystem incentives',
             ...props,
         };
 
-        return <WorkspaceListItemSummary {...completeProps} />;
+        return <ListItemSummary {...completeProps} />;
     };
 
     it('renders the avatar, the title and the description', () => {

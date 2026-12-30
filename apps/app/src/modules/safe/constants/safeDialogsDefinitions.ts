@@ -1,6 +1,8 @@
 import type { IDialogComponentDefinitions } from '@/shared/components/dialogProvider';
+import { SafeApproveTransactionDialog } from '../dialogs/safeApproveTransactionDialog';
 import { SafeCreateTransactionDialog } from '../dialogs/safeCreateTransactionDialog';
 import { SafeDeployTransactionDialog } from '../dialogs/safeDeployTransactionDialog';
+import { SafePermissionCheckDialog } from '../dialogs/safePermissionCheckDialog';
 import { SafeProposalTransactionDialog } from '../dialogs/safeProposalTransactionDialog';
 import { SafeTransactionDialog } from '../dialogs/safeTransactionDialog';
 import { SafeDialogId } from './safeDialogId';
@@ -19,10 +21,18 @@ export const safeDialogsDefinitions: Record<
     [SafeDialogId.TRANSACTION]: {
         Component: SafeTransactionDialog,
     },
-    // Same again: re-checking a proposal whose submission got no answer is read-only and must survive wallet
-    // disconnection, and signing guards on the connected owner and chain itself.
     [SafeDialogId.CREATE_TRANSACTION]: {
         Component: SafeCreateTransactionDialog,
+        requiresWallet: true,
+    },
+    [SafeDialogId.APPROVE_TRANSACTION]: {
+        Component: SafeApproveTransactionDialog,
+        requiresWallet: true,
+    },
+    [SafeDialogId.PERMISSION_CHECK]: {
+        Component: SafePermissionCheckDialog,
+        hiddenDescription:
+            'app.governance.permissionCheckDialog.a11y.description',
     },
     [SafeDialogId.DEPLOY_TRANSACTION]: {
         Component: SafeDeployTransactionDialog,

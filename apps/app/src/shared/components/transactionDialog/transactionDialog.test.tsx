@@ -970,6 +970,43 @@ describe('<TransactionDialog /> component', () => {
         await waitFor(() => expect(prepareTransaction).toHaveBeenCalled());
     });
 
+    it.each([
+        {
+            label: 'the label of a known error',
+            prepareErrorLabel: 'Already executed',
+            errorLabel: 'Already executed',
+        },
+        {
+            label: 'the generic label without one',
+            prepareErrorLabel: undefined,
+            errorLabel: expect.stringMatching(/step.PREPARE.errorLabel/),
+        },
+    ])('shows $label when the transaction cannot be prepared', (params) => {
+        const { prepareErrorLabel, errorLabel } = params;
+        const error = new Error('Refused');
+        const getPrepareErrorLabel = jest.fn(() => prepareErrorLabel);
+        useMutationSpy.mockReturnValue({
+            status: 'error',
+            error,
+        } as unknown as ReactQuery.UseMutationResult);
+        const updateSteps = jest.fn();
+        const stepper = generateStepperResult<
+            ITransactionDialogStepMeta,
+            string
+        >({ updateSteps });
+        render(createTestComponent({ stepper, getPrepareErrorLabel }));
+
+        expect(getPrepareErrorLabel).toHaveBeenCalledWith(error);
+        expect(updateSteps).toHaveBeenLastCalledWith(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    id: TransactionDialogStep.PREPARE,
+                    meta: expect.objectContaining({ errorLabel }),
+                }),
+            ]),
+        );
+    });
+
     it('approve transaction step sends the transaction to the user wallet when network prop matches current chain', () => {
         const transaction = { from: '0x123', data: '0x000' };
         const network = Network.POLYGON_MAINNET;
@@ -1416,6 +1453,53 @@ describe('<TransactionDialog /> component', () => {
             undefined,
         );
     });
+
+    it.each([
+        { verified: true, state: 'success' },
+        { verified: false, state: 'error' },
+    ])(
+        'completes a mined transaction only when its receipt is verified (verified: $verified)',
+        ({ verified, state }) => {
+            const receipt = { status: 'success' };
+            useWaitForTransactionReceiptSpy.mockReturnValue(
+                generateReactQueryResultSuccess({
+                    data: receipt,
+                }) as unknown as Wagmi.UseWaitForTransactionReceiptReturnType,
+            );
+            const onSuccess = jest.fn();
+            const verifyReceipt = jest.fn(() => verified);
+            const nextStep = jest.fn();
+            const updateSteps = jest.fn();
+            const stepper = generateStepperResult<
+                ITransactionDialogStepMeta,
+                string
+            >({ nextStep, updateSteps });
+            render(
+                createTestComponent({
+                    analytics: { flow: 'flow' },
+                    onSuccess,
+                    stepper,
+                    verifyReceipt,
+                }),
+            );
+
+            const steps = updateSteps.mock
+                .lastCall?.[0] as ITransactionDialogStep[];
+            const completions = verified ? 1 : 0;
+            expect(verifyReceipt).toHaveBeenCalledWith(receipt);
+            expect(
+                steps.find(({ id }) => id === TransactionDialogStep.CONFIRM)
+                    ?.meta.state,
+            ).toEqual(state);
+            expect(onSuccess).toHaveBeenCalledTimes(completions);
+            expect(nextStep).toHaveBeenCalledTimes(completions);
+            expect(trackAnalyticsSpy).toHaveBeenLastCalledWith(
+                verified ? 'transaction_end' : 'transaction_failed',
+                expect.anything(),
+                undefined,
+            );
+        },
+    );
 
     it('overrides the approve error label for a known wallet error', () => {
         usePendingTransactionMock.mockReturnValue({

@@ -28,6 +28,7 @@ import { WizardPage } from '@/shared/components/wizards/wizardPage';
 import { plausibleAnalyticsUtils } from '@/shared/utils/plausibleAnalyticsUtils';
 import { SafeDialogId } from '../../constants/safeDialogId';
 import type { ISafeCreateTransactionDialogParams } from '../../dialogs/safeCreateTransactionDialog';
+import { useSafeOwnerGuard } from '../../hooks/useSafeOwnerGuard';
 import {
     SafeCreateTransactionWizardStep,
     safeCreateTransactionWizardId,
@@ -147,6 +148,7 @@ export const SafeCreateTransactionWizard: React.FC<
 
     const { t } = useTranslations();
     const { open } = useDialogContext();
+    const { check: checkOwner } = useSafeOwnerGuard({ network, safeAddress });
     const presetActions = useProposalActionsPreset({
         accountAddress: safeAddress,
     });
@@ -193,7 +195,10 @@ export const SafeCreateTransactionWizard: React.FC<
             { flow: analyticsFlow, actionCount: values.actions.length },
             analyticsPrivateProps,
         );
-        open(SafeDialogId.CREATE_TRANSACTION, { params });
+        checkOwner({
+            action: 'create',
+            onSuccess: () => open(SafeDialogId.CREATE_TRANSACTION, { params }),
+        });
     };
 
     const processedSteps = useMemo(

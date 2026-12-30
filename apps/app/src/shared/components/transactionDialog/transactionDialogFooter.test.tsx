@@ -139,6 +139,53 @@ describe('<TransactionDialogFooter /> component', () => {
         expect(close).not.toHaveBeenCalled();
     });
 
+    it.each(['idle', 'pending', 'error', 'warning'] as const)(
+        'labels the primary action of a custom step in its %s state with the label of the step',
+        (state) => {
+            const activeStep = {
+                id: 'SIGN',
+                meta: { state, actionLabel: 'Sign message' },
+            } as ITransactionDialogStep;
+            render(createTestComponent({ mode: 'custom', activeStep }));
+
+            expect(
+                screen.getByRole('button', { name: 'Sign message' }),
+            ).toBeInTheDocument();
+        },
+    );
+
+    it('labels the completion of a custom flow with its own label, not with the one of the last step', () => {
+        const activeStep = {
+            id: 'SIGN',
+            meta: { state: 'success', actionLabel: 'Sign message' },
+        } as ITransactionDialogStep;
+        render(
+            createTestComponent({
+                mode: 'custom',
+                isComplete: true,
+                completion: { label: 'Done' },
+                activeStep,
+            }),
+        );
+
+        expect(
+            screen.getByRole('button', { name: 'Done' }),
+        ).toBeInTheDocument();
+    });
+
+    it('labels the dismissal with the given label', () => {
+        render(
+            createTestComponent({
+                mode: 'custom',
+                dismissLabel: 'Continue in background',
+            }),
+        );
+
+        expect(
+            screen.getByRole('button', { name: 'Continue in background' }),
+        ).toBeInTheDocument();
+    });
+
     it('keeps completion disabled while a caller-owned gate is active', async () => {
         const onClick = jest.fn();
 
