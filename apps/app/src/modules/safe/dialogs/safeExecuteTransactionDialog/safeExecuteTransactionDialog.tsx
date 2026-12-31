@@ -1,7 +1,12 @@
 'use client';
 
 import { ChainEntityType, IconType, invariant } from '@aragon/gov-ui-kit';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+    skipToken,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import type { Hex } from 'viem';
 import { ApplicationDialogId } from '@/modules/application/constants/applicationDialogId';
@@ -171,7 +176,18 @@ export const SafeExecuteTransactionDialog: React.FC<
     const [transaction, setTransaction] = useState(
         queuedTransaction ?? undefined,
     );
-    const [isExecuted, setIsExecuted] = useState(false);
+
+    // The execution that used the nonce. Kept until the page is reloaded, as a dialog that was closed can be the one to
+    // see it, and the answer to another request can still arrive after it.
+    const executedHashKey = ['safeExecutedHash', reference];
+    const { data: executedHash } = useQuery<Hex>({
+        queryKey: executedHashKey,
+        queryFn: skipToken,
+        gcTime: Number.POSITIVE_INFINITY,
+    });
+    const isExecuted = executedHash != null;
+    const hasExecuted = () => queryClient.getQueryData(executedHashKey) != null;
+
     const [isSlow, setIsSlow] = useState(false);
 
     const refresh = () => {
@@ -195,11 +211,14 @@ export const SafeExecuteTransactionDialog: React.FC<
         }
     };
 
-    const registerSubmitted = (hash: Hex) =>
-        pendingTransactionManager.registerSubmitted(intentId, {
-            hash,
-            chainId,
-        });
+    const registerSubmitted = (hash: Hex) => {
+        if (!hasExecuted()) {
+            pendingTransactionManager.registerSubmitted(intentId, {
+                hash,
+                chainId,
+            });
+        }
+    };
 
     const prepareMutation = useMutation({
         mutationFn: async () =>
@@ -222,16 +241,16 @@ export const SafeExecuteTransactionDialog: React.FC<
             report.outcome === SafeExecutionOutcome.EXECUTION_SUCCESS ||
             report.outcome === SafeExecutionOutcome.EXECUTION_FAILURE;
 
-        if (isNonceUsed) {
-            setIsExecuted(true);
-        }
-
         // An execution sent twice, or followed again by a reopened dialog, is settled once.
-        const pending = pendingTransactionManager.get(intentId);
-        if (pending == null || (!isNonceUsed && pending.hash !== report.hash)) {
+        const { hash: currentHash } =
+            pendingTransactionManager.get(intentId) ?? {};
+        if (hasExecuted() || (!isNonceUsed && currentHash !== report.hash)) {
             return;
         }
 
+        if (isNonceUsed) {
+            queryClient.setQueryData(executedHashKey, report.hash);
+        }
         pendingTransactionManager.clear(intentId);
         // An execution sent before the dialog opened is settled without a start of its own.
         analytics.resume(...analyticsParams);
@@ -315,11 +334,13 @@ export const SafeExecuteTransactionDialog: React.FC<
                 return sent.hash;
             } catch (error: unknown) {
                 if (error instanceof SafeExecutionSubmissionError) {
-                    pendingTransactionManager.registerSubmissionUncertain(
-                        intentId,
-                        { chainId },
-                        { recovery: reference },
-                    );
+                    if (!hasExecuted()) {
+                        pendingTransactionManager.registerSubmissionUncertain(
+                            intentId,
+                            { chainId },
+                            { recovery: reference },
+                        );
+                    }
                     throw error;
                 }
 
@@ -387,23 +408,21 @@ export const SafeExecuteTransactionDialog: React.FC<
             stack: true,
         });
 
+    // An execution sent before may still be mined.
+    const sendOrConfirm = pendingExecution == null ? send : confirmResend;
+
     const handleConfirmAction = (params?: ITransactionDialogActionParams) => {
         if (followMutation.isIdle && initialHash != null) {
             followMutation.mutate(initialHash);
             return;
         }
 
-        if (isSlow) {
-            confirmResend(params);
-            return;
-        }
-
-        send(params);
+        sendOrConfirm(params);
     };
 
     // An execution sent before the dialog opened skips the steps before its confirmation.
     const prepareState =
-        activeStep === TransactionDialogStep.PREPARE
+        activeStep === TransactionDialogStep.PREPARE && !isExecuted
             ? prepareMutation.status
             : 'success';
     const failedCheckLabel = getErrorLabel(sendMutation.error);
@@ -432,7 +451,8 @@ export const SafeExecuteTransactionDialog: React.FC<
           ? followState
           : 'idle';
 
-    const executionHash = followMutation.data?.hash ?? pendingHash;
+    const executionHash =
+        executedHash ?? followMutation.data?.hash ?? pendingHash;
 
     const steps: ITransactionDialogStep<TransactionDialogStep>[] = [
         {
@@ -461,7 +481,7 @@ export const SafeExecuteTransactionDialog: React.FC<
                     t(`${sharedKey}.step.APPROVE.errorLabel`),
                 warningLabel: t(`${translationKey}.uncertain`),
                 state: signState,
-                action: pendingExecution == null ? send : confirmResend,
+                action: sendOrConfirm,
                 actionLabel:
                     signActionLabelKey == null
                         ? undefined
