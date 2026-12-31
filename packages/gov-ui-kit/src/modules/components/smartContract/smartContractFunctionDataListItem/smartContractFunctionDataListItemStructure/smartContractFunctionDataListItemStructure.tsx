@@ -7,7 +7,6 @@ import {
     Button,
     DataList,
     Dropdown,
-    Icon,
     IconType,
     type IDataListItemProps,
     revealUnsafeCharacters,
@@ -17,6 +16,7 @@ import {
 import { AddressNetworkContext } from '../../../../../core/components/addressResolution/addressNetworkProvider';
 import { ChainEntityType, useBlockExplorer } from '../../../../hooks';
 import { useGukModulesContext } from '../../../gukModulesProvider';
+import { SmartContractFunctionWarningIcon } from '../smartContractFunctionWarningIcon';
 
 export type ISmartContractFunctionDataListItemProps = IDataListItemProps & {
     /**
@@ -53,6 +53,10 @@ export type ISmartContractFunctionDataListItemProps = IDataListItemProps & {
      * @default false
      */
     displayWarning?: boolean;
+    /**
+     * What the warning is about, shown as the tooltip of the warning icon. Displays the icon when set.
+     */
+    warningLabel?: string;
 };
 
 export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContractFunctionDataListItemProps> = (
@@ -67,6 +71,7 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
         onRemove,
         asChild,
         displayWarning = false,
+        warningLabel,
         chainId: givenChainId,
         ...otherProps
     } = props;
@@ -85,7 +90,7 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
     const functionLabel = functionName ?? copy.smartContractFunctionDataListItemStructure.notVerified.function;
 
     const hasVerifiedNames = !!functionName && !!contractName;
-    const displayWarningFeedback = displayWarning || !hasVerifiedNames;
+    const displayWarningFeedback = displayWarning || warningLabel != null || !hasVerifiedNames;
 
     const containerClassName = asChild
         ? 'border-none p-0! shadow-none!'
@@ -99,9 +104,7 @@ export const SmartContractFunctionDataListItemStructure: React.FC<ISmartContract
                 {/* The function, its warning, then its selector, dimmed. */}
                 <div className="flex min-w-0 flex-wrap items-center gap-related">
                     <p className={classNames('type-title-item--picker-row', functionLabelStyle)}>{functionLabel}</p>
-                    {displayWarningFeedback && (
-                        <Icon className="icon-warning-primary" icon={IconType.WARNING} size="md" />
-                    )}
+                    {displayWarningFeedback && <SmartContractFunctionWarningIcon label={warningLabel} />}
                     {functionSelector && (
                         <p className="type-title-item--picker-row text-surface-tertiary">{functionSelector}</p>
                     )}

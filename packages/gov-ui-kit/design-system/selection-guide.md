@@ -754,7 +754,7 @@ DialogFooter: footer/actions region of the Dialog compound (Compound modal dialo
 
 **References**
 
-- `kit:src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx:32`
+- `kit:src/core/components/dialogs/dialog/dialogFooter/dialogFooter.tsx:37`
 - `kit:src/core/components/dialogs/dialog/dialogFooter/dialogFooter.stories.tsx:1`
 
 ### Dialog.Header
@@ -1310,7 +1310,7 @@ ProposalActionsItem: individual item element of the ProposalActions compound (Co
 
 **References**
 
-- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:23`
+- `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.tsx:24`
 - `kit:src/modules/components/proposal/proposalActions/proposalActionsItem/proposalActionsItem.stories.tsx:1`
 
 ### ProposalActions.ItemSkeleton
@@ -1584,7 +1584,7 @@ SmartContractFunctionDataListItemStructure: presentational item structure driven
 
 **References**
 
-- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:58`
+- `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.tsx:62`
 - `kit:src/modules/components/smartContract/smartContractFunctionDataListItem/smartContractFunctionDataListItemStructure/smartContractFunctionDataListItemStructure.stories.tsx:1`
 
 ### Spinner

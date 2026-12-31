@@ -92,6 +92,22 @@ describe('safeTransactionWarning utils', () => {
                 safeTransactionWarningUtils.getWarnings(transaction),
             ).toEqual([SafeTransactionWarning.INCOMPLETE_ACTION]);
         });
+
+        it('warns about a gas refund, but not on the action', () => {
+            const transaction = generateSafeMultisigTransaction({
+                to: target,
+                operation: 0,
+                data: '0x1234',
+                gasPrice: '1',
+            });
+
+            expect(
+                safeTransactionWarningUtils.getWarnings(transaction),
+            ).toEqual([SafeTransactionWarning.GAS_REFUND]);
+            expect(
+                safeTransactionWarningUtils.getActionWarnings(transaction),
+            ).toEqual([[]]);
+        });
     });
 
     describe('getActionWarnings', () => {

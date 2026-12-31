@@ -6,6 +6,7 @@ import { useChains } from 'wagmi';
 import { Accordion, AlertCard, Button, Dropdown, IconType, invariant, Tooltip } from '../../../../../core';
 import { useGukModulesContext } from '../../../gukModulesProvider';
 import { SmartContractFunctionDataListItem } from '../../../smartContract';
+import { SmartContractFunctionWarningIcon } from '../../../smartContract/smartContractFunctionDataListItem/smartContractFunctionWarningIcon';
 import { useProposalActionsContext } from '../proposalActionsContext';
 import {
     ProposalActionsDecoder,
@@ -33,6 +34,7 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
         editMode: editModeProp,
         formPrefix,
         chainId = mainnet.id,
+        warnings = [],
         ...web3Props
     } = props;
 
@@ -135,6 +137,8 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
     const displayDecodeWarning = isRawCalldataAction && activeViewMode === ProposalActionsDecoderView.RAW;
     const displayHeaderWarning = displayValueWarning || displayDecodeWarning;
 
+    const warningLabel = warnings.length > 0 ? warnings.map(({ message }) => message).join('. ') : undefined;
+
     const formattedValue = formatUnits(parsedValue, 18); // use parsedValue to avoid crashes
 
     const viewModes = [
@@ -175,9 +179,12 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
             >
                 {isNativeSend ? (
                     // No function, selector or contract: the recipient and the amount are in the body.
-                    <p className="type-title-item--picker-row text-surface-primary">
-                        {isUnsetSend ? copy.proposalActionsItem.transfer : copy.proposalActionsItem.nativeTransfer}
-                    </p>
+                    <div className="flex items-center gap-related">
+                        <p className="type-title-item--picker-row text-surface-primary">
+                            {isUnsetSend ? copy.proposalActionsItem.transfer : copy.proposalActionsItem.nativeTransfer}
+                        </p>
+                        {warningLabel != null && <SmartContractFunctionWarningIcon label={warningLabel} />}
+                    </div>
                 ) : (
                     <SmartContractFunctionDataListItem.Structure
                         asChild={true}
@@ -188,6 +195,7 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
                         displayWarning={displayHeaderWarning}
                         functionName={action.inputData?.function}
                         functionSelector={functionSelector}
+                        warningLabel={warningLabel}
                     />
                 )}
             </Accordion.ItemHeader>
@@ -196,6 +204,11 @@ export const ProposalActionsItem = <TAction extends IProposalAction = IProposalA
                 forceMount={editMode ? true : undefined}
             >
                 <div className="flex flex-col items-start gap-y-section--24-32 self-start">
+                    {warnings.map(({ message, description }) => (
+                        <AlertCard className="w-full" key={message} message={message} variant="warning">
+                            {description}
+                        </AlertCard>
+                    ))}
                     {displayDecodeWarning && (
                         <AlertCard
                             className="w-full"

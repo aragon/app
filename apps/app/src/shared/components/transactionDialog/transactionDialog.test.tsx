@@ -48,17 +48,23 @@ jest.mock('./transactionDialogFooter', () => ({
         activeStep,
         dialogId,
         disableCancel,
+        hasWarning,
         onProceedAnyway,
     }: {
         activeStep?: ITransactionDialogStep<string>;
         dialogId?: string;
         disableCancel?: boolean;
+        hasWarning?: boolean;
         onProceedAnyway?: () => void;
     }) => {
         const action = activeStep?.meta.action;
         const label = activeStep?.meta.label;
         return (
-            <div data-dialog-id={dialogId} data-testid="footer-mock">
+            <div
+                data-dialog-id={dialogId}
+                data-has-warning={hasWarning}
+                data-testid="footer-mock"
+            >
                 <button disabled={disableCancel} type="button">
                     cancel
                 </button>
@@ -296,13 +302,23 @@ describe('<TransactionDialog /> component', () => {
         expect(screen.getByTestId('footer-mock')).toBeInTheDocument();
     });
 
-    it('forwards its dialog id and proceed-anyway callback to the footer', () => {
+    it('forwards its dialog id, warning and proceed-anyway callback to the footer', () => {
         const onProceedAnyway = jest.fn();
-        render(createTestComponent({ dialogId: 'DIALOG', onProceedAnyway }));
+        render(
+            createTestComponent({
+                dialogId: 'DIALOG',
+                hasWarning: true,
+                onProceedAnyway,
+            }),
+        );
 
         expect(screen.getByTestId('footer-mock')).toHaveAttribute(
             'data-dialog-id',
             'DIALOG',
+        );
+        expect(screen.getByTestId('footer-mock')).toHaveAttribute(
+            'data-has-warning',
+            'true',
         );
         fireEvent.click(screen.getByTestId('footer-proceed-anyway'));
         expect(onProceedAnyway).toHaveBeenCalled();

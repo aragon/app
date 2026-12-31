@@ -67,6 +67,7 @@ export const CustomTransactionController = <TCustomStepId extends string>(
         transactionHash,
         indexingFallbackUrl,
         onIndexed,
+        hasWarning,
     } = props;
     const { activeStep, steps, updateSteps, updateActiveStep } = stepper;
     const { t } = useTranslations();
@@ -282,6 +283,7 @@ export const CustomTransactionController = <TCustomStepId extends string>(
                     completion={completion}
                     disableCancel={disableCancel}
                     dismissLabel={dismissLabel}
+                    hasWarning={hasWarning}
                     indexingFallbackUrl={indexingFallbackUrl}
                     isComplete={isCompleteWithIndexing}
                     mode="custom"

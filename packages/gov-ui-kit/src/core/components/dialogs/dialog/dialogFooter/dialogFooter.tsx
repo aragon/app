@@ -27,14 +27,30 @@ export interface IDialogFooterProps extends ComponentPropsWithoutRef<'div'> {
      * Displays the primary actions with error variant when set to true.
      */
     hasError?: boolean;
+    /**
+     * Displays the primary action with the warning variant when set to true, for an action that needs caution. The error
+     * variant comes first when both are set.
+     */
+    hasWarning?: boolean;
 }
 
 export const DialogFooter: React.FC<IDialogFooterProps> = (props) => {
-    const { primaryAction, secondaryAction, variant = 'default', hasError, className, children, ...otherProps } = props;
+    const {
+        primaryAction,
+        secondaryAction,
+        variant = 'default',
+        hasError,
+        hasWarning,
+        className,
+        children,
+        ...otherProps
+    } = props;
 
     const { label: primaryLabel, ...primaryButtonProps } = primaryAction ?? {};
 
     const { label: secondaryLabel, ...secondaryButtonProps } = secondaryAction ?? {};
+
+    const primaryVariant = hasError ? 'critical' : hasWarning ? 'warning' : 'primary';
 
     const footerClassNames = classNames(
         'flex flex-col rounded-b-surface gradient-surface-primary-to-t px-inset-dialog pt-inset-dialog--fixed-12 pb-inset-dialog backdrop-blur-md',
@@ -53,7 +69,7 @@ export const DialogFooter: React.FC<IDialogFooterProps> = (props) => {
             {children}
             <div className={actionsClassNames}>
                 {primaryAction && (
-                    <Button size="md" {...primaryButtonProps} variant={hasError ? 'critical' : 'primary'}>
+                    <Button size="md" {...primaryButtonProps} variant={primaryVariant}>
                         {primaryLabel}
                     </Button>
                 )}
