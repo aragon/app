@@ -318,7 +318,10 @@ export const SafeSignatureDialog: React.FC<ISafeSignatureDialogProps> = (
         submitMutation.data === SafeSignatureSubmission.ACCEPTED;
 
     const signState = isComplete ? 'success' : signMutation.status;
-    const signActionLabelKey = signActionLabelKeys[signState];
+    const failedCheckLabel = getErrorLabel(signMutation.error);
+    // A failed check never reached the wallet, so the button says "Retry", the default of the footer.
+    const signActionLabelKey =
+        failedCheckLabel == null ? signActionLabelKeys[signState] : undefined;
 
     const submitState = isComplete
         ? 'success'
@@ -350,7 +353,7 @@ export const SafeSignatureDialog: React.FC<ISafeSignatureDialogProps> = (
                 label: t(`${translationKey}.step.sign.label`),
                 errorLabel: isUserRejectionError(signMutation.error)
                     ? t(`${sharedKey}.step.APPROVE.errorLabel`)
-                    : (getErrorLabel(signMutation.error) ??
+                    : (failedCheckLabel ??
                       t(`${translationKey}.step.sign.errorLabel`)),
                 state: signState,
                 action: (params) =>

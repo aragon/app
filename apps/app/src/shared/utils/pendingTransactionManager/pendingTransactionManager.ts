@@ -145,6 +145,13 @@ export class PendingTransactionManager {
     };
 
     /**
+     * Records that a caller-owned flow is about to open the wallet, until it registers the outcome or clears the
+     * record. Like a PENDING `send`, it is not persisted.
+     */
+    registerPending = (intentId: string): void =>
+        this.update(intentId, { status: PendingTransactionStatus.PENDING });
+
+    /**
      * Mirrors a hash that was broadcast by a caller-owned flow. Unlike `send`, this never submits
      * anything and deliberately keeps no request that could be used for a blind resend.
      */

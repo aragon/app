@@ -59,6 +59,7 @@ export const CustomTransactionController = <TCustomStepId extends string>(
         isComplete,
         completion,
         primaryActionDisabled,
+        showConfirmWarning,
         disableCancel,
         dismissLabel,
         onDismiss,
@@ -294,6 +295,7 @@ export const CustomTransactionController = <TCustomStepId extends string>(
             }
             isCrossNetworkTransaction={isCrossNetworkTransaction}
             networkName={networkName}
+            showConfirmWarning={showConfirmWarning}
             showStatus={showStatus}
             statusBeforeChildren={statusBeforeChildren}
             steps={composedSteps}
