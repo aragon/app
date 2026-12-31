@@ -1,5 +1,13 @@
 import classNames from 'classnames';
-import { AddressOutput, addressName, DateFormat, DefinitionList, formatterUtils, HashOutput } from '../../../../core';
+import {
+    AddressOutput,
+    addressName,
+    DateFormat,
+    DefinitionList,
+    formatterUtils,
+    HashOutput,
+    Spinner,
+} from '../../../../core';
 import { ChainEntityType, useBlockExplorer } from '../../../hooks';
 import { useGukModulesContext } from '../../gukModulesProvider';
 import type { ITransactionDetailSummaryProps } from './transactionDetailSummary.api';
@@ -11,6 +19,7 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
         proposalId,
         proposalHref,
         totalActions,
+        isLoadingActions = false,
         transactionHash,
         date,
         className,
@@ -74,7 +83,16 @@ export const TransactionDetailSummary: React.FC<ITransactionDetailSummaryProps> 
                         {proposalId}
                     </DefinitionList.Item>
                 )}
-                <DefinitionList.Item term={componentCopy.totalActions}>{totalActions}</DefinitionList.Item>
+                {(totalActions != null || isLoadingActions) && (
+                    <DefinitionList.Item term={componentCopy.totalActions}>
+                        {totalActions ?? (
+                            <span className="flex items-center gap-related text-accent-primary">
+                                <Spinner size="md" variant="primary" />
+                                {componentCopy.loadingActions}
+                            </span>
+                        )}
+                    </DefinitionList.Item>
+                )}
                 <DefinitionList.Item term={componentCopy.transaction}>
                     <HashOutput href={transactionHref} value={transactionHash} />
                 </DefinitionList.Item>
