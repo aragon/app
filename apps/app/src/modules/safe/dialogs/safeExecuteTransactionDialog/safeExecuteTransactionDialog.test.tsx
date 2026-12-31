@@ -119,11 +119,14 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
     const logErrorSpy = jest.spyOn(monitoringUtils, 'logError');
     const trackSpy = jest.spyOn(plausibleAnalyticsUtils, 'track');
 
+    let queryClient: QueryClient;
+
     const open = jest.fn();
     const close = jest.fn();
     const onSafeStateChange = jest.fn();
 
     beforeEach(() => {
+        queryClient = new QueryClient();
         useWalletAccountSpy.mockReturnValue({
             address: sender,
             chainId,
@@ -173,7 +176,7 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
 
     const createTestComponent = () => (
         <GukModulesProvider>
-            <QueryClientProvider client={new QueryClient()}>
+            <QueryClientProvider client={queryClient}>
                 <Dialog.Root open={true}>
                     <SafeExecuteTransactionDialog
                         location={{
@@ -202,19 +205,20 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
 
     /** Follows each execution until the test settles it. */
     const holdFollowing = () => {
-        const settlers = new Map<
-            Hex,
-            (report: ISafeSettledExecution) => void
-        >();
+        const settlers: [Hex, (report: ISafeSettledExecution) => void][] = [];
         followSpy.mockImplementation(
             ({ hash }) =>
                 new Promise((resolve) => {
-                    settlers.set(hash, resolve);
+                    settlers.push([hash, resolve]);
                 }),
         );
 
         return (hash: Hex, report: ISafeSettledExecution) =>
-            act(async () => settlers.get(hash)?.(report));
+            act(async () =>
+                settlers
+                    .filter(([followedHash]) => followedHash === hash)
+                    .map(([, resolve]) => resolve(report)),
+            );
     };
 
     const events = () => trackSpy.mock.calls.map(([event]) => event);
@@ -267,6 +271,19 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
         expect(assertWallet).not.toThrow();
         getOwnerConnectionSpy.mockReturnValue(undefined);
         expect(assertWallet).toThrow();
+    });
+
+    it('is still finished when opened again before the page is up to date', async () => {
+        const { unmount } = render(createTestComponent());
+        await clickSign();
+        await findButton(doneLabel);
+        unmount();
+        prepareSpy.mockClear();
+
+        render(createTestComponent());
+        expect(await findButton(doneLabel)).toBeInTheDocument();
+        expect(screen.getAllByTestId('CHECKMARK')).toHaveLength(3);
+        expect(prepareSpy).not.toHaveBeenCalled();
     });
 
     it('finishes as normal when the calls of the transaction failed, which uses its nonce too', async () => {
@@ -472,6 +489,22 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
             );
         },
     );
+
+    it('offers to send again after the transaction is cancelled in the wallet', async () => {
+        const settle = holdFollowing();
+        render(createTestComponent());
+        await clickSign();
+        await waitFor(() => expect(followSpy).toHaveBeenCalledTimes(1));
+
+        act(() => followSpy.mock.calls[0][0].onSubmitted?.(secondHash));
+        await settle(
+            firstHash,
+            failed(SafeExecutionOutcome.UNMATCHED, secondHash),
+        );
+
+        expect(await findButton(retryLabel)).toBeInTheDocument();
+        expect(pendingTransactionManager.getActive()).toEqual([]);
+    });
 
     it('keeps following when the receipt cannot be read', async () => {
         jest.useFakeTimers();
@@ -758,6 +791,86 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
                         name: new RegExp(`${sharedKey}.step.CONFIRM.addon`),
                     }),
                 ).toHaveAttribute('href', expect.stringContaining(followed));
+            },
+        );
+
+        it.each([
+            { order: 'before', hashes: [secondHash, firstHash] },
+            { order: 'after', hashes: [firstHash, secondHash] },
+        ])(
+            'finishes with the first execution when the second is reverted $order it',
+            async ({ hashes }) => {
+                const { user, settle } = await renderSlow();
+                sendSpy.mockResolvedValue({ hash: secondHash });
+                await resend(user);
+                await waitFor(() => expect(followSpy).toHaveBeenCalledTimes(2));
+
+                for (const hash of hashes) {
+                    await settle(
+                        hash,
+                        hash === firstHash
+                            ? executed()
+                            : failed(SafeExecutionOutcome.OUTER_REVERT, hash),
+                    );
+                    await act(() => jest.advanceTimersByTimeAsync(0));
+                }
+
+                expect(await findButton(doneLabel)).toBeInTheDocument();
+                expect(
+                    screen.getByRole('link', {
+                        name: new RegExp(`${sharedKey}.step.CONFIRM.addon`),
+                    }),
+                ).toHaveAttribute('href', expect.stringContaining(firstHash));
+                expect(onSafeStateChange).toHaveBeenCalledTimes(1);
+                expect(
+                    events().filter(
+                        (event) => event === 'safe_transaction_execute_success',
+                    ),
+                ).toHaveLength(1);
+            },
+        );
+
+        it.each([
+            {
+                answer: 'is lost',
+                sending: () =>
+                    Promise.reject(
+                        new SafeExecutionSubmissionError('Answer lost'),
+                    ),
+            },
+            {
+                answer: 'is a rejection',
+                sending: () =>
+                    Promise.reject(
+                        new UserRejectedRequestError(new Error('Rejected')),
+                    ),
+            },
+            {
+                answer: 'is a hash',
+                sending: () => Promise.resolve({ hash: secondHash }),
+            },
+        ])(
+            'stays finished when the answer to the second $answer after the first is mined, also when reopened',
+            async ({ sending }) => {
+                const { user, settle, unmount } = await renderSlow();
+                let answerWallet: () => void = () => undefined;
+                sendSpy.mockReturnValueOnce(
+                    new Promise((resolve) => {
+                        answerWallet = () => resolve(sending());
+                    }),
+                );
+                await resend(user);
+                await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(2));
+                unmount();
+                render(createTestComponent());
+                await findButton(pendingLabel);
+
+                await settle(firstHash, executed());
+                await act(async () => answerWallet());
+
+                expect(await findButton(doneLabel)).toBeInTheDocument();
+                expect(pendingTransactionManager.getActive()).toEqual([]);
+                expect(onSafeStateChange).toHaveBeenCalledTimes(1);
             },
         );
 
