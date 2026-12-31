@@ -3969,8 +3969,8 @@
       },
       "safeGasRefund": {
         "term": "Gas refund",
-        "toExecutor": "Pays for the gas used, at up to {{price}} per unit plus a fixed {{fixed}}, to whoever executes.",
-        "toReceiver": "Pays for the gas used, at up to {{price}} per unit plus a fixed {{fixed}}, to the refund receiver below.",
+        "toExecutor": "Pays for the gas used plus a fixed {{baseGas}} units of gas, at up to {{price}} per unit, to whoever executes.",
+        "toReceiver": "Pays for the gas used plus a fixed {{baseGas}} units of gas, at up to {{price}} per unit, to the refund receiver below.",
         "unknownToken": "{{amount}} units of the gas token below"
       },
       "safeTransactionReviewDialog": {

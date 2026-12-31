@@ -49,9 +49,9 @@ describe('useSafeGasRefund hook', () => {
         );
     });
 
-    it('gives the price of the gas and the fixed part in the native token, paid to whoever executes', () => {
+    it('gives the fixed gas and the price of the gas in the native token, paid to whoever executes', () => {
         expect(renderTestHook()).toEqual(
-            'app.safe.safeGasRefund.toExecutor (price=0.00000001 ETH,fixed=0.0005 ETH)',
+            'app.safe.safeGasRefund.toExecutor (baseGas=50000,price=0.00000001 ETH)',
         );
         expect(useTokenSpy).toHaveBeenCalledWith(
             expect.objectContaining({ enabled: false }),
@@ -60,13 +60,13 @@ describe('useSafeGasRefund hook', () => {
 
     it('still gives the price when the transaction sets no gas limits', () => {
         expect(renderTestHook({ safeTxGas: '0', baseGas: '0' })).toEqual(
-            'app.safe.safeGasRefund.toExecutor (price=0.00000001 ETH,fixed=0 ETH)',
+            'app.safe.safeGasRefund.toExecutor (baseGas=0,price=0.00000001 ETH)',
         );
     });
 
     it('says the refund goes to the refund receiver when the transaction names one', () => {
         expect(renderTestHook({ refundReceiver: gasToken })).toEqual(
-            'app.safe.safeGasRefund.toReceiver (price=0.00000001 ETH,fixed=0.0005 ETH)',
+            'app.safe.safeGasRefund.toReceiver (baseGas=50000,price=0.00000001 ETH)',
         );
     });
 
@@ -81,7 +81,7 @@ describe('useSafeGasRefund hook', () => {
         });
 
         expect(renderTestHook({ gasToken, gasPrice: '20' })).toEqual(
-            'app.safe.safeGasRefund.toExecutor (price=0.00002 USDC,fixed=1 USDC)',
+            'app.safe.safeGasRefund.toExecutor (baseGas=50000,price=0.00002 USDC)',
         );
         expect(useTokenSpy).toHaveBeenCalledWith(
             expect.objectContaining({ address: gasToken, enabled: true }),
@@ -94,7 +94,7 @@ describe('useSafeGasRefund hook', () => {
 
         mockToken({ isError: true });
         expect(renderTestHook({ gasToken, gasPrice: '20' })).toMatch(
-            /unknownToken \(amount=20\).*unknownToken \(amount=1000000\)/,
+            /unknownToken \(amount=20\)/,
         );
     });
 });

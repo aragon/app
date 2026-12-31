@@ -48,20 +48,18 @@ export const useSafeGasRefund = (
 
     const { baseGas, gasPrice, refundReceiver } = transaction;
     const token = isNative ? nativeCurrency : gasToken;
-    const formatAmount = (amount: bigint) =>
+    const price =
         token == null
-            ? t(`${translationKey}.unknownToken`, { amount: amount.toString() })
+            ? t(`${translationKey}.unknownToken`, { amount: gasPrice })
             : `${formatterUtils.formatNumber(
-                  formatUnits(amount, token.decimals),
+                  formatUnits(BigInt(gasPrice), token.decimals),
                   { format: NumberFormat.TOKEN_AMOUNT_LONG },
               )} ${token.symbol}`;
 
     return t(
         `${translationKey}.${refundReceiver === zeroAddress ? 'toExecutor' : 'toReceiver'}`,
         // The gas used is not known, and no field caps it: `safeTxGas` leaves out what the Safe itself spends on the call.
-        {
-            price: formatAmount(BigInt(gasPrice)),
-            fixed: formatAmount(BigInt(baseGas) * BigInt(gasPrice)),
-        },
+        // A refund in the native token uses the gas price of the execution when that is lower, also for `baseGas`.
+        { baseGas, price },
     );
 };
