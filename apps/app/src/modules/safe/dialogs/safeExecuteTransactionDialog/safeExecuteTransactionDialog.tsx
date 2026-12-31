@@ -141,13 +141,17 @@ export const SafeExecuteTransactionDialog: React.FC<
     });
     const pendingExecution = usePendingTransaction(intentId);
     const { hash: pendingHash, submittedAt } = pendingExecution ?? {};
-    const hasNoHash = pendingExecution != null && pendingHash == null;
     // The answer of the wallet was lost, so an execution may be on its way without a hash to follow.
-    const isUncertain = hasNoHash && pendingExecution.recovery != null;
-    // The wallet is open, maybe since before the dialog was closed and opened again.
-    const isAwaitingWallet = hasNoHash && !isUncertain;
+    const isUncertain = pendingExecution != null && pendingHash == null;
 
-    const [initialHash] = useState(pendingHash);
+    const walletRequestId = buildIntentId({
+        type: 'safe-transaction-execution-request',
+        ...reference,
+    });
+    // The wallet is open, maybe since before the dialog was closed and opened again.
+    const isAwaitingWallet = usePendingTransaction(walletRequestId) != null;
+
+    const [initialHash] = useState(isAwaitingWallet ? undefined : pendingHash);
     const stepper = useStepper<
         ITransactionDialogStepMeta,
         TransactionDialogStep
@@ -223,8 +227,8 @@ export const SafeExecuteTransactionDialog: React.FC<
         }
 
         // An execution sent twice, or followed again by a reopened dialog, is settled once.
-        const { hash } = pendingTransactionManager.get(intentId) ?? {};
-        if (hash == null || (!isNonceUsed && hash !== report.hash)) {
+        const pending = pendingTransactionManager.get(intentId);
+        if (pending == null || (!isNonceUsed && pending.hash !== report.hash)) {
             return;
         }
 
@@ -265,16 +269,13 @@ export const SafeExecuteTransactionDialog: React.FC<
         mutationFn: async () => {
             analytics.start(...analyticsParams);
 
-            // An execution sent before keeps its record until this one is sent.
-            const isFirst = pendingTransactionManager.get(intentId) == null;
-            if (isFirst) {
-                pendingTransactionManager.registerPending(intentId);
-            }
-
             try {
                 await new Promise<void>((resolve, reject) =>
                     withNetworkSwitch(resolve, reject),
                 );
+                // Not earlier: the answer to a network switch never arrives once the dialog is closed.
+                pendingTransactionManager.registerPending(walletRequestId);
+
                 const protocolKit = await safeProtocolKitUtils.initForOwner({
                     owner: sender,
                     chainId,
@@ -322,9 +323,6 @@ export const SafeExecuteTransactionDialog: React.FC<
                     throw error;
                 }
 
-                if (isFirst) {
-                    pendingTransactionManager.clear(intentId);
-                }
                 analytics.failOnError(
                     analyticsFlow,
                     error,
@@ -340,13 +338,16 @@ export const SafeExecuteTransactionDialog: React.FC<
             updateActiveStep(TransactionDialogStep.CONFIRM);
         },
         onError: refreshIfNotExecutable,
+        onSettled: () => pendingTransactionManager.clear(walletRequestId),
     });
 
     const { mutate: follow } = followMutation;
     const isSentBeforeReopening =
-        activeStep === TransactionDialogStep.APPROVE && sendMutation.isIdle;
+        activeStep === TransactionDialogStep.APPROVE &&
+        sendMutation.isIdle &&
+        !isAwaitingWallet;
 
-    // The wallet confirmed a request made before the dialog was closed and opened again.
+    // The wallet answered a request made before the dialog was closed and opened again.
     useEffect(() => {
         if (isSentBeforeReopening && pendingHash != null) {
             follow(pendingHash);
@@ -460,7 +461,7 @@ export const SafeExecuteTransactionDialog: React.FC<
                     t(`${sharedKey}.step.APPROVE.errorLabel`),
                 warningLabel: t(`${translationKey}.uncertain`),
                 state: signState,
-                action: isUncertain ? confirmResend : send,
+                action: pendingExecution == null ? send : confirmResend,
                 actionLabel:
                     signActionLabelKey == null
                         ? undefined
