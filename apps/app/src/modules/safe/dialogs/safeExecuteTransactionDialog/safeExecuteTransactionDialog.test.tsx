@@ -66,6 +66,14 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
         safeTransaction: { nonce: 7 } as never,
     };
 
+    const networkSwitch: networkSwitchApi.IUseNetworkSwitchReturn = {
+        requiredChainId: chainId,
+        isCrossNetworkTransaction: false,
+        networkName: 'Sepolia',
+        switchChainStatus: 'idle',
+        withNetworkSwitch: (onSend) => onSend(),
+    };
+
     const executed = (hash = firstHash): ISafeSettledExecution => ({
         result: SafeExecutionResult.EXECUTED,
         hash,
@@ -122,13 +130,7 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
             isConnecting: false,
             isReconnecting: false,
         });
-        useNetworkSwitchSpy.mockReturnValue({
-            requiredChainId: chainId,
-            isCrossNetworkTransaction: false,
-            networkName: 'Sepolia',
-            switchChainStatus: 'idle',
-            withNetworkSwitch: (onSend) => onSend(),
-        });
+        useNetworkSwitchSpy.mockReturnValue(networkSwitch);
         useDialogContextSpy.mockReturnValue(
             generateDialogContext({ open, close }),
         );
@@ -185,6 +187,7 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
     );
 
     const signLabel = `${sharedKey}.footer.approve.idle`;
+    const pendingLabel = `${sharedKey}.footer.approve.pending`;
     const resendLabel = `${sharedKey}.footer.approve.error`;
     const resendSlowLabel = `${sharedKey}.footer.confirm.warning`;
     const retryLabel = `${sharedKey}.footer.retry`;
@@ -419,6 +422,16 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
             expect(await screen.findByText(uncertainLabel)).toBeInTheDocument();
         });
 
+        it('waits for the second one when reopened while the wallet is open', async () => {
+            const { unmount } = await renderUncertain();
+            sendSpy.mockReturnValueOnce(new Promise(() => undefined));
+            await confirmResend();
+            unmount();
+            render(createTestComponent());
+
+            expect(await findButton(pendingLabel)).toBeDisabled();
+        });
+
         it('stops warning once the transaction can no longer be executed', async () => {
             await renderUncertain();
             prepareSpy.mockRejectedValueOnce(
@@ -526,9 +539,25 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
         await waitFor(() => expect(onSafeStateChange).toHaveBeenCalledTimes(1));
     });
 
-    describe('reopened while the wallet is open', () => {
-        const pendingLabel = `${sharedKey}.footer.approve.pending`;
+    it('can sign again after it was closed during a network switch', async () => {
+        const withNetworkSwitch = jest.fn();
+        // The answer to a switch never arrives once the dialog is closed.
+        useNetworkSwitchSpy.mockReturnValue({
+            ...networkSwitch,
+            withNetworkSwitch,
+        });
+        const { unmount } = render(createTestComponent());
+        await clickSign();
+        await waitFor(() => expect(withNetworkSwitch).toHaveBeenCalled());
+        unmount();
 
+        useNetworkSwitchSpy.mockReturnValue(networkSwitch);
+        render(createTestComponent());
+        await clickSign();
+        expect(await findButton(doneLabel)).toBeInTheDocument();
+    });
+
+    describe('reopened while the wallet is open', () => {
         const reopen = async () => {
             let settleSending: {
                 resolve: (value: { hash: Hex }) => void;
@@ -586,12 +615,12 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
                 advanceTimers: jest.advanceTimersByTime,
             });
             const settle = holdFollowing();
-            render(createTestComponent());
+            const { unmount } = render(createTestComponent());
             await clickSign(user);
             await waitFor(() => expect(followSpy).toHaveBeenCalled());
             act(() => jest.advanceTimersByTime(90_000));
 
-            return { user, settle };
+            return { user, settle, unmount };
         };
 
         const resend = async (
@@ -656,6 +685,81 @@ describe('<SafeExecuteTransactionDialog /> component', () => {
             expect(await findButton(doneLabel)).toBeInTheDocument();
             expect(events()).toContain('safe_transaction_execute_success');
         });
+
+        it('warns again before another one when the wallet rejects the second', async () => {
+            const { user } = await renderSlow();
+            sendSpy.mockRejectedValueOnce(
+                new UserRejectedRequestError(new Error('Rejected')),
+            );
+            await resend(user);
+            open.mockClear();
+
+            await user.click(await findButton(resendLabel));
+            expect(open).toHaveBeenCalledWith(
+                ApplicationDialogId.RETRY_TRANSACTION_WARNING,
+                expect.anything(),
+            );
+            expect(sendSpy).toHaveBeenCalledTimes(2);
+        });
+
+        it('settles the first execution when the answer to the second is lost', async () => {
+            const { user, settle } = await renderSlow();
+            sendSpy.mockRejectedValueOnce(
+                new SafeExecutionSubmissionError('Answer lost'),
+            );
+            await resend(user);
+            expect(
+                await screen.findByText(`${translationKey}.uncertain`),
+            ).toBeInTheDocument();
+
+            await settle(firstHash, executed());
+            expect(onSafeStateChange).toHaveBeenCalledTimes(1);
+            expect(events()).toContain('safe_transaction_execute_success');
+            expect(pendingTransactionManager.getActive()).toEqual([]);
+        });
+
+        it.each([
+            { answer: 'confirms', followed: secondHash },
+            { answer: 'rejects', followed: firstHash },
+        ])(
+            'waits for the second one when reopened while the wallet is open, and follows the right one when it $answer',
+            async ({ answer, followed }) => {
+                const { user, unmount } = await renderSlow();
+                let answerWallet: () => void = () => undefined;
+                sendSpy.mockReturnValueOnce(
+                    new Promise((resolve, reject) => {
+                        answerWallet = () =>
+                            answer === 'confirms'
+                                ? resolve({ hash: secondHash })
+                                : reject(
+                                      new UserRejectedRequestError(
+                                          new Error('Rejected'),
+                                      ),
+                                  );
+                    }),
+                );
+                await resend(user);
+                await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(2));
+                unmount();
+                followSpy.mockClear();
+                render(createTestComponent());
+
+                expect(await findButton(pendingLabel)).toBeDisabled();
+                expect(followSpy).not.toHaveBeenCalled();
+
+                await act(async () => answerWallet());
+                await waitFor(() =>
+                    expect(followSpy).toHaveBeenLastCalledWith(
+                        expect.objectContaining({ hash: followed }),
+                    ),
+                );
+                expect(
+                    screen.getByRole('link', {
+                        name: new RegExp(`${sharedKey}.step.CONFIRM.addon`),
+                    }),
+                ).toHaveAttribute('href', expect.stringContaining(followed));
+            },
+        );
 
         it('keeps the second execution when the wallet replaces the first one', async () => {
             const { user } = await renderSlow();
